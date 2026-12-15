@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # The newest that Playwright 1.56 (the resume's PDF) can install a browser on
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
