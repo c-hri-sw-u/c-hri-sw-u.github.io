@@ -5,7 +5,8 @@ const resize = () => stage.style.setProperty('--s', fit.clientWidth / 1136);
 new ResizeObserver(resize).observe(fit);
 resize();
 
-// After the panel opens, a pointer clicks an action, then a language; then visitors can click them too.
+// After the panel opens, a pointer picks an action (which only selects it), then a language (which runs it);
+// then visitors can click them too.
 // The results are written here in advance; nothing is sent anywhere.
 const qp = stage.querySelector('.qp');
 const out = qp.querySelector('.box.out span');
@@ -27,8 +28,9 @@ const typeOut = (text) => {
 };
 const pick = (cap) => {
   const kind = cap.dataset.pick, label = cap.dataset.label;
-  if (kind === 'process') action = label; else { language = label; qp.classList.add('lang-picked'); }
   for (const c of caps) if (c.dataset.pick === kind) c.classList.toggle('on', c === cap);
+  if (kind === 'process') { action = label; return; }       // choosing an action only selects it
+  language = label; qp.classList.add('lang-picked');         // choosing a language runs it
   if (action) typeOut(results[action][language]);
 };
 const press = (cap) => { cap.classList.add('pressed'); setTimeout(() => cap.classList.remove('pressed'), 140); };
@@ -45,16 +47,18 @@ const reset = () => {
   for (const c of caps) c.classList.remove('on');
 };
 const tour = () => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pick(capPoint('🔤 Translate').cap); return; }
-  const a = capPoint('🔤 Translate'), l = capPoint('日本語');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pick(capPoint('🔤 Translate').cap); pick(capPoint('简体中文').cap); return; }
+  const a = capPoint('🔤 Translate'), z = capPoint('简体中文'), l = capPoint('日本語');
   pointer.style.transition = 'none';
   pointer.style.transform = `translate(${a.x + 140}px, ${a.y - 90}px)`;
   void pointer.offsetWidth; pointer.style.transition = '';
   later(2500, () => { pointer.style.opacity = 1; moveTo(a, 700); });
   later(3350, () => { press(a.cap); pick(a.cap); });
-  later(5300, () => moveTo(l, 800));
-  later(6250, () => { press(l.cap); pick(l.cap); });
-  later(8300, () => { pointer.style.opacity = 0; });
+  later(4100, () => moveTo(z, 700));
+  later(4950, () => { press(z.cap); pick(z.cap); });
+  later(7000, () => moveTo(l, 700));
+  later(7850, () => { press(l.cap); pick(l.cap); });
+  later(9900, () => { pointer.style.opacity = 0; });
 };
 const play = () => { reset(); stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play'); tour(); };
 new IntersectionObserver((entries, observer) => {
