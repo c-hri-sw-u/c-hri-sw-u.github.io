@@ -154,35 +154,13 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .menubar { position: absolute; inset: 0 0 auto 0; height: 22px; background: rgba(255,255,255,.55); display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 11px; }
 .menubar span { width: 10px; height: 10px; border-radius: 3px; background: #1A1A1A; }
 .menubar i { width: 34px; height: 6px; border-radius: 3px; background: rgba(0,0,0,.18); }
-.dock-panel { z-index: 1; position: absolute; top: 44px; left: 0; width: 216px; transform-origin: 100% 0; animation: dock-panel 9s infinite; }
+.dock-panel { z-index: 1; position: absolute; top: 44px; left: 0; width: 216px; transform-origin: calc(100% - 20px) 24px; will-change: transform, opacity; }
 .dock-panel .eye { pointer-events: none; }
-.dock-tab { position: absolute; top: 44px; right: 0; width: 40px; height: 48px; display: flex; align-items: center; justify-content: center; opacity: 0; animation: dock-tab 9s infinite; }
-.dock-cursor { z-index: 2; position: absolute; top: 0; left: 0; width: 18px; height: 18px; animation: dock-cursor 9s infinite; }
-.dock-snap { z-index: 0; position: absolute; top: 22px; bottom: 0; right: 0; width: 80px; background: rgba(255,255,255,.28); border-left: 1px dashed rgba(0,0,0,.25); opacity: 0; animation: dock-snap 9s infinite; }
-@keyframes dock-panel {
-  0% { transform: translateX(40px); opacity: 0; }
-  3% { transform: translateX(40px); opacity: 1; }
-  30% { transform: translateX(calc(100cqw - 270px)); }
-  36% { transform: translateX(calc(100cqw - 208px)); }
-  100% { transform: translateX(calc(100cqw - 208px)) scale(.4); opacity: 0; }
-  44% { opacity: 1; } 48% { opacity: 0; transform: translateX(calc(100cqw - 208px)) scale(.4); }
-  70% { opacity: 0; transform: translateX(calc(100cqw - 208px)) scale(.4); }
-  74%, 88% { opacity: 1; transform: translateX(calc(100cqw - 208px)) scale(1); }
-  92%, 97% { opacity: 0; transform: translateX(calc(100cqw - 208px)) scale(.4); }
-}
-@keyframes dock-tab { 0%, 46% { opacity: 0; } 50%, 70% { opacity: 1; } 73%, 90% { opacity: 0; } 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
-@keyframes dock-snap { 0%, 18% { opacity: 0; } 26%, 34% { opacity: 1; } 40%, 100% { opacity: 0; } }
-@keyframes dock-cursor {
-  0% { transform: translate(60px, 52px); }
-  30% { transform: translate(calc(100cqw - 250px), 52px); }
-  36% { transform: translate(calc(100cqw - 188px), 52px); }
-  46% { transform: translate(calc(100cqw - 150px), 190px); }
-  62% { transform: translate(calc(100cqw - 150px), 190px); }
-  70%, 86% { transform: translate(calc(100cqw - 22px), 62px); }
-  94% { transform: translate(calc(100cqw - 160px), 220px); }
-  100% { transform: translate(60px, 52px); }
-}
-@media (prefers-reduced-motion: reduce) { .dock-panel, .dock-tab, .dock-cursor, .dock-snap { animation: none; } .dock-panel { transform: translateX(calc(100cqw - 208px)); } .dock-cursor { display: none; } }
+.dock-tab { position: absolute; top: 44px; right: 0; width: 40px; height: 48px; display: flex; align-items: center; justify-content: center; opacity: 0; will-change: opacity; }
+.dock-cursor { z-index: 2; position: absolute; top: 0; left: 0; width: 20px; height: 20px; will-change: transform; }
+.dock-cursor svg { position: absolute; inset: 0; width: 20px; height: 20px; }
+.dock-cursor .grab, .dock-cursor.grabbing .arrow { display: none; }
+.dock-cursor.grabbing .grab { display: block; }
 
 /* Tour of the windows */
 .tour { max-width: 1136px; margin: 0 auto; padding: 0 32px 112px; }

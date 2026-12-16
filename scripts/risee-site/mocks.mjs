@@ -60,14 +60,13 @@ export function historyWindow() {
 </div>`;
 }
 
-// The eye panel docks to the nearest screen edge when dropped within 80 points of it (EyePlacement.snapDistance),
-// shrinks to a pair of eyes (EyePlacement.dockedSize, 40 × 48) and opens again under the mouse.
+// The eye panel, dropped at a screen edge, docks there and shrinks to a pair of eyes (EyePlacement.dockedSize,
+// 40 × 48); it opens again under the mouse and folds when the mouse leaves. page.js plays it.
 export function dockDemo(eyePanelHtml) {
   return `<div class="dock-screen" role="img" aria-label="The eye panel is dragged towards the right edge of the screen, snaps to it, shrinks to a pair of eyes, and opens again when the pointer reaches it">
   <div class="menubar" aria-hidden="true"><span></span><b>Risee</b><i></i><i></i><i></i></div>
   <div class="dock-panel">${eyePanelHtml}</div>
   <div class="dock-tab"><img src="img/eyes_closed.png" alt="" width="24" height="24"></div>
-  <svg class="dock-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
-  <span class="dock-snap" aria-hidden="true"></span>
+  <span class="dock-cursor" aria-hidden="true"><svg class="arrow" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="grab" viewBox="0 0 24 24"><g fill="#fff" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11.5V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"/><path d="M14 10V8a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 9.9V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5"/><path d="M6 14a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0"/></g><g fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11.5V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"/><path d="M14 10V8a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 9.9V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5"/><path d="M6 14a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0"/></g></svg></span>
 </div>`;
 }
