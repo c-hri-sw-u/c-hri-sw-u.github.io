@@ -52,9 +52,6 @@ kbd { font: inherit; background: #fff; border: 1px solid #D6D5D1; border-bottom-
 kbd.space { padding: 5px 24px; }
 
 .qp { position: absolute; left: 300px; top: 382px; width: 546px; height: 255px; font-family: var(--sans); }
-/* Safari ignores clip-path on backdrop-filter, so each blur is a blurred copy of the window, clipped to its board */
-.qp-blur { position: absolute; inset: 0; overflow: hidden; background: var(--stage); }
-.window.ghost { left: -252px; top: -342px; filter: blur(8px); box-shadow: none; pointer-events: none; }
 .qp-rings { position: absolute; inset: 0; overflow: visible; font-family: var(--sans); }
 .box { position: absolute; left: 85px; width: 376px; height: 40px; border-radius: 20px; background: rgba(255,255,255,.933); border: 1px solid rgba(200,200,200,.2); box-shadow: 0 0 10px #fff; display: flex; align-items: center; padding: 0 64px 0 16px; font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; }
 .box.in { top: 84px; } .box.out { top: 131px; }

@@ -6,7 +6,7 @@ const here = new URL('.', import.meta.url).pathname;
 const file = new URL('../../public/Risee/index.html', import.meta.url).pathname;
 const run = (...a) => execFileSync('node', [here + 'panel.mjs', ...a], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
 const parts = {
-  blur: run('blur'),
+  blur: '',
   panel: run(),
   chain: run('chain'),
   'eye-hero': eyePanel(),

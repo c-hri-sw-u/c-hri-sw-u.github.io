@@ -139,6 +139,11 @@ out.push(`<svg class="qp-rings" width="${QI.windowWidth}" height="${H}" viewBox=
 out.push(`<defs><filter id="qp-board" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="rgb(80,80,80)" flood-opacity="0.2"/></filter>`
   + `<filter id="qp-glow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#000" flood-opacity="0.08"/></filter>`
   + `<path id="qp-pr" d="${P.path}"/><path id="qp-lr" d="${LR.path}"/></defs>`);
+// The app blurs what is behind its boards. Browsers can't clip that blur to these shapes reliably (Safari draws a
+// rectangle), so the page paints a frosted fill in the boards' exact shapes instead.
+const FROST = 'rgba(238,238,236,0.9)';
+out.push(`<path d="${B.path}" fill="${FROST}"/>`);
+for (const [ring, g] of [[P, laid.filter((c) => c.board === 'actions')], [P, laid.filter((c) => c.board === 'tools')], [LR, laidL]]) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${FROST}" stroke-width="${QI.capsuleBoardHeight}" stroke-linecap="round" stroke-linejoin="round"/>`); }
 out.push(`<path class="qp-board" d="${B.path}" fill="${C.boardBg}" filter="url(#qp-board)"/>`);
 const groups = [[P, laid.filter((c) => c.board === 'actions')], [P, laid.filter((c) => c.board === 'tools')], [LR, laidL]];
 for (const [ring, g] of groups) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${C.boardBg}" stroke-width="${QI.capsuleBoardHeight}" stroke-linecap="round" stroke-linejoin="round" filter="url(#qp-board)"/>`); }
@@ -188,7 +193,7 @@ for (const c of laidL) drawCapsule(LR, 'qp-lr', c, laidL);
 out.push('</svg>');
 if (!process.argv[2]) console.log(out.join('\n'));
 // Backdrop blur behind the capsule boards (BoardBlur/RingBlur): divs clipped to each board's band.
-if (process.argv[2] === 'blur') {
+if (process.argv[2] === 'blur-divs') {
   const band = (ring, s, len) => {
     const w = QI.capsuleBoardHeight / 2, n = Math.max(2, Math.ceil(len / 2)), a = [], b = [];
     for (let i = 0; i <= n; i++) { const p = ring.point(s + len * i / n); a.push([p.x - Math.sin(p.ang) * w, p.y + Math.cos(p.ang) * w]); b.push([p.x + Math.sin(p.ang) * w, p.y - Math.cos(p.ang) * w]); }
