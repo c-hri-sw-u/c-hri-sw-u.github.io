@@ -1,6 +1,7 @@
 // Draws Risee's quick panel as SVG, using the app's own geometry
 // (Sources/Risee/QuickInput/RingGeometry.swift, RingLayout.swift, RingViews.swift).
 // Usage: node panel.mjs > panel.svg
+import { icons as lucide } from './icons.mjs';
 const QI = { windowWidth: 546, frameWidth: 376, paddingY: 84, processInset: 23, languageInset: 57, boardInset: 6,
   capsuleGap: 5, pinGap: 10, toolGap: 24, instructionAfterToolsGap: 108, startLead: 8, capsuleHeight: 24,
   capsulePaddingX: 12, capsuleBoardHeight: 34, chainWidth: 8, fusionRadius: 10, outputGap: 7, minBoxHeight: 40 };
@@ -128,7 +129,7 @@ for (let i = 0; i < languages.length; i++) {
 }
 
 const C = { capsuleActive: '#1A1A1A', capsuleDefault: '#FFFFFF', textActive: '#FFFFFF', textDefault: '#333333',
-  boardBg: 'rgba(220,220,220,0.2)', markerActive: '#1A1A1A', instructionBg: 'rgba(220,220,220,0.95)', instructionText: '#555555' };
+  boardBg: 'rgba(190,190,188,0.42)', markerActive: '#1A1A1A', instructionBg: 'rgba(220,220,220,0.95)', instructionText: '#555555' };
 const active = new Set(['p0']);   // Translate ran; no language picked by hand, so the language marker is grey
 const span = (g) => { if (!g.length) return null; const a = g[0], z = g[g.length - 1]; const s = a.start + 12; return [s, z.start + z.len - 12 - s]; };
 
@@ -151,15 +152,9 @@ const marker = (ring, s, color) => {
 marker(P, 0, C.markerActive);
 marker(LR, startOffset, '#BBBBBB');
 
-const icons = {
-  wand: '<path d="M-5 5.5 3.5-3M1.6-6.2v2.2M5.2-2.6h2.2M4.6-5.6l1.4-1.4M-1.2-4.2l.8.8" />',
-  pin: '<path d="M-3-6.5h6M-2-6.5v4.2l-3 3h10l-3-3v-4.2M0 .7v6" />',
-  hand: '<path d="M-3.6 1.5v-5a1.1 1.1 0 0 1 2.2 0v-1.8a1.1 1.1 0 0 1 2.2 0v1.2a1.1 1.1 0 0 1 2.2 0v.8a1.1 1.1 0 0 1 2.2 0v5a4.4 4.4 0 0 1-4.4 4.4h-.6a4 4 0 0 1-3.3-1.8L-5.5 1a1.1 1.1 0 0 1 1.9-1.1z" />',
-  xmark: '<path d="M-3.8-3.8 3.8 3.8M3.8-3.8-3.8 3.8" />',
-  left: '<path d="M2-4.5-2.5 0 2 4.5" />', right: '<path d="M-2-4.5 2.5 0-2 4.5" />',
-  globe: '<circle r="5.5"/><path d="M-5.5 0h11M0-5.5c-3 3-3 8 0 11M0-5.5c3 3 3 8 0 11" />',
-  home: '<path transform="scale(-1 1)" d="M3.5 1.2A3.8 3.8 0 1 1 2.4-2.8M2.6-5.2l-.2 2.4 2.4.2" />',
-};
+// SF Symbols at 11 pt semibold in the app; Lucide icons at 13 px here
+const ICON = 14;
+const glyph = (name, x, y, color, deg = 0) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(deg)}) scale(${f(ICON / 24)}) translate(-12 -12)" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${lucide[name]}</g>`;
 const isBottom = (ring, s) => { const p = ring.point(s); return Math.abs(Math.cos(p.ang)) >= Math.abs(Math.sin(p.ang)) && p.y > y0 + h / 2; };
 const drawCapsule = (ring, rid, c, all) => {
   const same = all.filter((o) => o.board && o.board === c.board);
@@ -174,11 +169,11 @@ const drawCapsule = (ring, rid, c, all) => {
     const dir = 1, lw = textWidth(c.label), content = 16 + lw;
     const at = mid + dir * (-content / 2 + 8 - 1.5), lc = mid + dir * (content / 2 - lw / 2);
     const p = ring.point(at), deg = p.ang * 180 / Math.PI;
-    out.push(`<g transform="translate(${f(p.x)} ${f(p.y)}) rotate(${f(deg)})" fill="none" stroke="${tc}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons.home}</g>`);
+    out.push(glyph('home', p.x, p.y, tc, deg));
     out.push(`<text font-size="12" font-weight="500" fill="${tc}" dominant-baseline="central"><textPath href="#${rid}" startOffset="${f(lc)}" text-anchor="middle">${c.label}</textPath></text>`);
   } else if (c.symbol) {
     const p = ring.point(mid);
-    out.push(`<g transform="translate(${f(p.x)} ${f(p.y)})" fill="none" stroke="${tc}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons[c.symbol]}</g>`);
+    out.push(glyph(c.symbol, p.x, p.y, tc));
   } else if (c.kind === 'instruction' && isBottom(ring, mid)) {
     const p = ring.point(mid);
     out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="10" fill="${tc}" text-anchor="middle" dominant-baseline="central">${c.label}</text>`);

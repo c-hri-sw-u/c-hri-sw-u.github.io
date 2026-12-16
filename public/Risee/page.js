@@ -1,6 +1,15 @@
 // Fit the fixed-size demo stage to the page, play it when it comes into view, and let the eyes toggle the blur.
 const fit = document.querySelector('.stage-fit');
 const stage = document.querySelector('.stage');
+// The blur behind the quick panel's boards: a blurred copy of the window under each one
+const win = document.querySelector('.window');
+for (const layer of document.querySelectorAll('.qp-blur')) {
+  const ghost = win.cloneNode(true);
+  ghost.classList.add('ghost');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  layer.append(ghost);
+}
 const resize = () => stage.style.setProperty('--s', fit.clientWidth / 1136);
 new ResizeObserver(resize).observe(fit);
 resize();
