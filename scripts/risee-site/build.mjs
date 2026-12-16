@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { eyePanel } from './eye.mjs';
 import { drawPanel, chainSvg } from './panel.mjs';
+import { icons as lucideIcons } from './icons.mjs';
 import { actionsWindow, keysWindow, historyWindow, dockDemo, learnDemo } from './mocks.mjs';
 const here = new URL('.', import.meta.url).pathname;
 const file = new URL('../../public/Risee/index.html', import.meta.url).pathname;
@@ -36,8 +37,9 @@ const parts = {
   // Actions: the same selection through each action, with the prompt behind it (page.js plays and switches them)
   chain: `<div class="act-demo">
 <div class="act-src"><span class="lbl">Selected text</span>Every unfamiliar word is a small door left ajar.</div>
-${chainSvg([['🔤 Translate', '🚀 Summarize', '💅 Polish'], ['💡 Explain', '💬 Reply', '🃏 Flashcard']], { width: 420, rowH: 46, on: [], cls: 'chain act-chain' }).svg}
-<div class="act-card" aria-live="polite"><p class="act-prompt"><span class="lbl">Prompt</span><span class="t"></span><span class="own" hidden>Your own action</span></p><p class="act-result"></p></div>
+${chainSvg([['🔤 Translate', '🚀 Summarize', '💅 Polish', '💡 Explain', '💬 Reply', '🃏 Flashcard']], { width: 544, rowH: 46, on: [], cls: 'chain act-chain' }).svg}
+<div class="act-card" aria-live="polite"><p class="act-prompt"><span class="lbl">Prompt</span><span class="t"></span><span class="own" hidden>Your own action</span></p><p class="act-result"><span class="lbl">Result</span><span class="t"></span></p></div>
+<div class="act-history"><svg viewBox="0 0 24 24">${lucideIcons.clock}</svg>History<b>0</b></div>
 </div>`,
   'eye-hero': eyePanel(),
   'eye-learn': learnDemo(eyePanel({ theme: 'dark' })),

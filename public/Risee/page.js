@@ -352,7 +352,26 @@ if (actDemo) {
     ['r1i1', 'Write a short, friendly reply to the text.', 'Love this. I’m going to start keeping a list of my doors.'],
     ['r1i2', 'Pick the hardest word. Give its meaning and an example.', 'ajar (adj.): slightly open. “She left the door ajar so the cat could get in.”', 'en', true],
   ];
-  const promptEl = actDemo.querySelector('.act-prompt .t'), ownEl = actDemo.querySelector('.act-prompt .own'), resultEl = actDemo.querySelector('.act-result');
+  const promptEl = actDemo.querySelector('.act-prompt .t'), ownEl = actDemo.querySelector('.act-prompt .own');
+  const resultBox = actDemo.querySelector('.act-result'), resultEl = resultBox.querySelector('.t');
+  const historyEl = actDemo.querySelector('.act-history'), countEl = historyEl.querySelector('b');
+  let count = 0, flyTimer = 0;
+  // Every result is kept: a copy of it drops into History
+  const collect = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { countEl.textContent = ++count; return; }
+    const from = resultEl.getBoundingClientRect(), to = historyEl.getBoundingClientRect();
+    const fly = document.createElement('div');
+    fly.className = 'act-fly'; fly.textContent = resultEl.textContent; fly.lang = resultEl.lang;
+    fly.style.left = from.left + 'px'; fly.style.top = from.top + 'px';
+    document.body.append(fly);
+    const dx = to.left + to.width / 2 - from.left - fly.offsetWidth / 2, dy = to.top + to.height / 2 - from.top - fly.offsetHeight / 2;
+    fly.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: .3 }],
+      { duration: 650, easing: 'cubic-bezier(.5,0,.3,1)' }).onfinish = () => {
+      fly.remove();
+      countEl.textContent = ++count;
+      historyEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 250 });
+    };
+  };
   let current = -1, auto = 0;
   const show = (n) => {
     current = n;
@@ -364,12 +383,16 @@ if (actDemo) {
     promptEl.textContent = prompt;
     ownEl.hidden = !own;
     resultEl.textContent = result; resultEl.lang = lang;
-    resultEl.classList.remove('fresh'); void resultEl.offsetWidth; resultEl.classList.add('fresh');
+    resultBox.classList.remove('fresh'); void resultBox.offsetWidth; resultBox.classList.add('fresh');
+    clearTimeout(flyTimer); flyTimer = setTimeout(collect, 900);
   };
-  show(0);
-  const start = () => { if (!auto && !matchMedia('(prefers-reduced-motion: reduce)').matches) auto = setInterval(() => show((current + 1) % actions.length), 2800); };
+  const start = () => { if (!auto && !matchMedia('(prefers-reduced-motion: reduce)').matches) auto = setInterval(() => show((current + 1) % actions.length), 3200); };
   const stop = () => { clearInterval(auto); auto = 0; };
-  new IntersectionObserver((e) => { if (e[0].isIntersecting && auto !== -1) start(); else if (auto !== -1) stop(); }, { threshold: 0.4 }).observe(actDemo);
+  let shown = false;
+  new IntersectionObserver((e) => {
+    if (e[0].isIntersecting && !shown) { shown = true; show(0); }
+    if (e[0].isIntersecting && auto !== -1) start(); else if (auto !== -1) stop();
+  }, { threshold: 0.4 }).observe(actDemo);
   actDemo.querySelector('.act-chain').addEventListener('click', (e) => {
     const k = [...e.target.classList].find((c) => /^r\di\d$/.test(c));
     if (!k) return;
