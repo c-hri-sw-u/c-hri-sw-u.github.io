@@ -13,13 +13,18 @@ const steps = {
   'step-select': `<div class="step-vis sel" aria-hidden="true"><p>Some lead nowhere. Every unfamiliar word is <mark>a small door left ajar.</mark> Others open onto a room.</p></div>`,
   'step-keys': `<div class="step-vis keys-vis" aria-hidden="true"><kbd>⇧</kbd><kbd>⌥</kbd><kbd class="space">Space</kbd></div>`,
   'step-pick': (() => {
-    // Redrawn for this card: pick an action, then a language, and the result comes. Played by CSS (style.css).
-    const W = 290, c = chainSvg([['🔤 Translate', '🚀 Summarize', '💅 Polish'], ['简体中文', 'English', '日本語']], { width: W, rowH: 40, on: [], cls: 'pick-chain' });
-    const at = (r, i) => c.centres.find((p) => p.row === r && p.i === i);
-    const a = at(0, 0), l = at(1, 0);
-    return `<div class="step-vis pick" aria-hidden="true"><div class="pick-demo" style="--ax:${a.x}px;--ay:${a.y}px;--lx:${l.x}px;--ly:${l.y}px">
-${c.svg}
-<div class="pick-out" lang="zh"><span>一扇虚掩的小门。</span></div>
+    // Redrawn for this card. Languages above, actions below. Picking an action slides the languages so the first
+    // one is centred on it; picking another language slides that one onto the action, and the result comes.
+    // Played by CSS (style.css).
+    const W = 290;
+    const acts = chainSvg([['🔤 Translate', '🚀 Summarize', '💅 Polish']], { width: W, rowH: 40, on: [], cls: 'pick-chain acts' });
+    const langs = chainSvg([['简体中文', 'English', '日本語']], { width: W, rowH: 40, on: [], cls: 'pick-chain langs' });
+    const a0 = acts.centres[0].x, a1 = acts.centres[1].x, l0 = langs.centres[0].x, l1 = langs.centres[1].x;
+    const vars = `--s0:${a0 - l0}px;--s1:${a1 - l0}px;--s2:${a1 - l1}px;--ax:${a1}px;--ex:${l1 + a1 - l0}px`;
+    return `<div class="step-vis pick" aria-hidden="true"><div class="pick-demo" style="${vars}">
+<div class="pick-langs">${langs.svg}</div>
+${acts.svg}
+<div class="pick-out" lang="en"><span>New words open new rooms.</span></div>
 <svg class="pick-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
 </div></div>`;
   })(),
