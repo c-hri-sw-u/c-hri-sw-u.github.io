@@ -562,13 +562,14 @@ if (matchDemo) {
   const tools = inBox.querySelector('b').outerHTML;   // speak and copy, as on the panel's boxes
   matchDemo.innerHTML = `<div class="scenes" role="tablist">${scenes.map((s, i) => `<button type="button" role="tab" data-i="${i}">${s.name}</button>`).join('')}</div>`
     + `<div class="mpanel"><div class="box mbox in"><span></span>${tools}</div><div class="box mbox out"><span></span>${tools}</div></div>`
-    + `<div class="mhist"><p class="mh-title"><svg viewBox="0 0 24 24">${'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'}</svg>History</p><div class="mh-rows"></div></div>`
+    + `<div class="mfoot"><div class="act-history">${document.querySelector('.act-history svg')?.outerHTML || ''}History<b>0</b></div></div>`
     + `<p class="hint">Select any words in either box</p>`;
   const mb = document.createElement('div');
   mb.className = 'sel-bubble'; mb.hidden = true; mb.innerHTML = bubble.innerHTML;
   matchDemo.append(mb);
   const spans = { in: matchDemo.querySelector('.mbox.in span'), out: matchDemo.querySelector('.mbox.out span') };
-  const rows = matchDemo.querySelector('.mh-rows');
+  const hist = matchDemo.querySelector('.act-history'), histCount = hist.querySelector('b');
+  let kept = 0;
   let scene = scenes[0], sel = null, auto = 0, at = 0, touched = false, visible = false;
   const memory = new Map();
   const chunksOf = (side) => side === 'in' ? scene.src : scene.res;
@@ -609,17 +610,26 @@ if (matchDemo) {
   const save = () => {
     if (!sel) return;
     const mem = memory.get(sel.key) || {};
-    if (mem.row) { mem.row.remove(); mem.row = null; }
+    if (mem.row) { mem.row = null; histCount.textContent = --kept; }
     else {
+      // Same as the actions demo: a copy of the pair drops into History
       const other = sel.side === 'in' ? 'out' : 'in', pair = mem.hl ? matched(other, sel.ids) : '';
       const [a, b] = sel.side === 'in' ? [sel.text, pair] : [pair, sel.text];
-      const row = document.createElement('div'); row.className = 'mh-row';
-      row.innerHTML = `<p class="mh-head">${scene.name.split(' ')[0]} ${scene.name.split(' ').slice(1).join(' ')} <span>just now</span>${BOOKMARK}</p>`
-        + (a ? `<p class="mh-card">${a}</p>` : '') + (b ? `<p class="mh-card" lang="${scene.lang}">${b}</p>` : '');
-      rows.prepend(row);
-      if (rows.children.length > 2) rows.lastChild.remove();
-      if (!reduced()) row.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300 });
-      mem.row = row;
+      const done = () => { histCount.textContent = ++kept;
+        if (!reduced()) hist.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 250 }); };
+      if (reduced()) done();
+      else {
+        const from = getSelection().rangeCount ? getSelection().getRangeAt(0).getBoundingClientRect() : spans[sel.side].getBoundingClientRect();
+        const to = hist.getBoundingClientRect();
+        const fly = document.createElement('div');
+        fly.className = 'act-fly'; fly.innerHTML = `${a}${a && b ? ' · ' : ''}<span lang="${scene.lang}">${b}</span>`;
+        fly.style.left = from.left + 'px'; fly.style.top = from.top + 'px';
+        document.body.append(fly);
+        const dx = to.left + to.width / 2 - from.left - fly.offsetWidth / 2, dy = to.top + to.height / 2 - from.top - fly.offsetHeight / 2;
+        fly.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: .3 }],
+          { duration: 650, easing: 'cubic-bezier(.5,0,.3,1)' }).onfinish = () => { fly.remove(); done(); };
+      }
+      mem.row = true;
     }
     memory.set(sel.key, mem);
     mb.querySelector('.save').classList.toggle('on', !!mem.row);
