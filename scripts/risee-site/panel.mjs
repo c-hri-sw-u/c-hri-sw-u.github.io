@@ -108,7 +108,8 @@ for (const s of specs) {
   if (s.kind === 'instruction' && prevTool && cursor > 0) { gap = Math.round(QI.instructionAfterToolsGap + straightV); eff = cursor - QI.capsuleGap; }
   const start = QI.startLead + gap + eff;
   if (start + len > P.L - QI.capsuleHeight - 0.5) break;
-  laid.push({ ...s, start, len, board: s.kind === 'process' ? 'actions' : s.kind === 'tool' ? 'tools' : null });
+  // CapsuleKind.board: the edit wand sits on the actions strip; pin, drag and close have their own
+  laid.push({ ...s, start, len, board: s.kind === 'process' || s.id === 'edit' ? 'actions' : s.kind === 'tool' ? 'tools' : null });
   cursor += len + QI.capsuleGap; prevTool = isTool;
 }
 // RingLayout.layoutLanguages, anchored on the active action
@@ -129,7 +130,7 @@ for (let i = 0; i < languages.length; i++) {
 }
 
 const C = { capsuleActive: '#1A1A1A', capsuleDefault: '#FFFFFF', textActive: '#FFFFFF', textDefault: '#333333',
-  boardBg: 'rgba(190,190,188,0.42)', markerActive: '#1A1A1A', instructionBg: 'rgba(220,220,220,0.95)', instructionText: '#555555' };
+  boardBg: 'rgba(220,220,220,0.2)', markerActive: '#1A1A1A', instructionBg: 'rgba(220,220,220,0.95)', instructionText: '#555555' };
 const active = new Set(['p0']);   // Translate ran; no language picked by hand, so the language marker is grey
 const span = (g) => { if (!g.length) return null; const a = g[0], z = g[g.length - 1]; const s = a.start + 12; return [s, z.start + z.len - 12 - s]; };
 
