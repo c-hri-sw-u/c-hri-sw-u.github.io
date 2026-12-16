@@ -38,7 +38,7 @@ const parts = {
   chain: `<div class="act-demo">
 <div class="act-src"><span class="lbl">Selected text</span>Every unfamiliar word is a small door left ajar.</div>
 ${chainSvg([['🔤 Translate', '🚀 Summarize', '💅 Polish', '💡 Explain', '💬 Reply', '🃏 Flashcard']], { width: 544, rowH: 46, on: [], cls: 'chain act-chain' }).svg}
-<div class="act-card" aria-live="polite"><p class="act-prompt"><span class="lbl">Prompt</span><span class="t"></span><span class="own" hidden>Your own action</span></p><p class="act-result"><span class="lbl">Result</span><span class="t"></span></p></div>
+<div class="act-card" aria-live="polite"><p class="act-prompt"><span class="lbl">Prompt</span><span class="t"></span><a class="own" href="#tour" data-tab="tab-actions" hidden>+ Your own action</a></p><p class="act-result"><span class="lbl">Result</span><span class="t"></span></p></div>
 <div class="act-history"><svg viewBox="0 0 24 24">${lucideIcons.clock}</svg>History<b>0</b></div>
 </div>`,
   'eye-hero': eyePanel(),

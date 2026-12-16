@@ -400,3 +400,8 @@ if (actDemo) {
     show(actions.findIndex((a) => a[0] === k));
   });
 }
+
+// Links that open a tab of the tour, such as "+ Your own action"
+for (const link of document.querySelectorAll('a[data-tab]')) {
+  link.addEventListener('click', () => { const tab = document.getElementById(link.dataset.tab); if (tab) select(tab); });
+}

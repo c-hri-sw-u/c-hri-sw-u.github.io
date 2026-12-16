@@ -299,7 +299,7 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .act-card { align-self: stretch; min-height: 132px; padding: 14px 16px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .act-card p { margin: 0; }
 .act-prompt { font-size: 13px; color: #6B6B68; line-height: 1.5; }
-.act-prompt .own { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px dashed #B8B7B2; border-radius: 10px; font-size: 11px; color: #6B6B68; }
+.act-prompt .own { text-decoration: none; display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px dashed #B8B7B2; border-radius: 10px; font-size: 11px; color: #6B6B68; }
 .act-prompt .own[hidden] { display: none; }
 .act-result { margin-top: 12px !important; padding-top: 12px; border-top: 1px solid #EEEEEC; font-size: 15px; line-height: 1.55; color: var(--ink); }
 .act-result .t { display: block; }
@@ -311,3 +311,4 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .act-history svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .act-history b { min-width: 18px; padding: 0 5px; border-radius: 9px; background: #1A1A1A; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
 .act-fly { position: fixed; z-index: 5; max-width: 260px; padding: 6px 12px; border-radius: 12px; background: #fff; font: 13px var(--sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0,0,0,.12); pointer-events: none; }
+.act-prompt .own:hover { color: var(--ink); border-color: #888; }
