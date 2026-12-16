@@ -114,7 +114,7 @@ for (const s of specs) {
 }
 // RingLayout.layoutLanguages, anchored on the active action
 // The pinned languages, the pages of the others, and the globe that opens the language settings
-const languages = [{ label: '简体中文' }, { label: 'English' }, { symbol: 'left', page: true }, { label: '1/22', home: true }, { symbol: 'right', page: true }, { symbol: 'globe' }]
+const languages = [{ label: '简体中文' }, { label: '日本語' }, { symbol: 'left', page: true }, { label: '1/22', home: true }, { symbol: 'right', page: true }, { symbol: 'globe' }]
   .map((c, i) => ({ id: 'l' + i, ...c, kind: 'language', board: 'languages' }));
 const anchorAction = laid[0];
 const anchorPoint = P.point(anchorAction.start + anchorAction.len / 2);
@@ -131,7 +131,7 @@ for (let i = 0; i < languages.length; i++) {
 
 const C = { capsuleActive: '#1A1A1A', capsuleDefault: '#FFFFFF', textActive: '#FFFFFF', textDefault: '#333333',
   boardBg: 'rgba(220,220,220,0.2)', markerActive: '#1A1A1A', instructionBg: 'rgba(220,220,220,0.95)', instructionText: '#555555' };
-const active = new Set(['p0']);   // Translate ran; no language picked by hand, so the language marker is grey
+const active = new Set();   // page.js plays the clicks: an action, then a language
 const span = (g) => { if (!g.length) return null; const a = g[0], z = g[g.length - 1]; const s = a.start + 12; return [s, z.start + z.len - 12 - s]; };
 
 const out = [];
@@ -150,13 +150,13 @@ for (const [ring, g] of groups) { const sp = span(g); if (sp) out.push(`<path d=
 for (const [ring, g] of groups) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${C.capsuleDefault}" stroke-width="${QI.chainWidth}" stroke-linecap="round"/>`); }
 
 // The little triangles where each ring starts (RingMarker)
-const marker = (ring, s, color) => {
+const marker = (ring, s, color, cls = '') => {
   const p = ring.point(s), a = p.ang + Math.PI;
   const pts = [[4, 0], [-2, 3.5], [-2, -3.5]].map(([x, y]) => [p.x + x * Math.cos(a) - y * Math.sin(a), p.y + x * Math.sin(a) + y * Math.cos(a)]);
-  out.push(`<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${color}" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`);
+  out.push(`<path${cls ? ` class="${cls}"` : ''} d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${color}" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`);
 };
 marker(P, 0, C.markerActive);
-marker(LR, startOffset, '#BBBBBB');
+marker(LR, startOffset, '#BBBBBB', 'lang-marker');
 
 // SF Symbols at 11 pt semibold in the app; Lucide icons at 13 px here
 const ICON = 14;
@@ -172,7 +172,9 @@ const drawCapsule = (ring, rid, c, all) => {
   const fill = c.kind === 'instruction' ? C.instructionBg : on ? C.capsuleActive : C.capsuleDefault;
   const tc = c.kind === 'instruction' ? C.instructionText : on ? C.textActive : C.textDefault;
   if (before || after) out.push(`<path d="${ring.fused(c.start, c.len, before, after)}" fill="${C.capsuleDefault}"/>`);
-  out.push(`<path d="${ring.fused(c.start, c.len, false, false)}" fill="${fill}" filter="url(#qp-glow)"/>`);
+  const pick = (c.kind === 'process' || c.kind === 'language') && c.label && !c.home && !c.symbol ? ` data-pick="${c.kind}" data-label="${c.label}"` : '';
+  if (pick) out.push(`<g class="cap"${pick}>`);
+  out.push(`<path class="cap-fill" d="${ring.fused(c.start, c.len, false, false)}" fill="${fill}" filter="url(#qp-glow)"/>`);
   const mid = c.start + c.len / 2;
   if (c.home) {
     const dir = 1, lw = textWidth(c.label), content = 16 + lw;
@@ -188,8 +190,9 @@ const drawCapsule = (ring, rid, c, all) => {
     out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="10" fill="${tc}" text-anchor="middle" dy="${dy(10)}">${c.label}</text>`);
   } else {
     const size = c.kind === 'instruction' ? 10 : 12, weight = c.kind === 'instruction' ? 400 : 500;
-    out.push(`<text font-size="${size}" font-weight="${weight}" fill="${tc}" dy="${dy(size)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(mid)}" text-anchor="middle">${c.label}</textPath></text>`);
+    out.push(`<text class="cap-text" font-size="${size}" font-weight="${weight}" fill="${tc}" dy="${dy(size)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(mid)}" text-anchor="middle">${c.label}</textPath></text>`);
   }
+  if (pick) out.push('</g>');
 };
 for (const c of laid) drawCapsule(P, 'qp-pr', c, laid);
 for (const c of laidL) drawCapsule(LR, 'qp-lr', c, laidL);

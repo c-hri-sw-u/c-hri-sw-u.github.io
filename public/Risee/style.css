@@ -67,11 +67,9 @@ kbd.space { padding: 5px 24px; }
 .stage.play kbd { animation: press .25s ease-in-out backwards; }
 .stage.play kbd:nth-child(1) { animation-delay: 1.5s; } .stage.play kbd:nth-child(2) { animation-delay: 1.62s; } .stage.play kbd:nth-child(3) { animation-delay: 1.74s; }
 .stage.play .qp { animation: open .3s 2.1s cubic-bezier(.2,.8,.2,1) backwards; }
-.stage.play .box.out span { animation: type 1s 2.9s steps(19) backwards; }
 @keyframes select { from { background-size: 0 100%; } }
 @keyframes press { 50% { transform: translateY(2px); background: #EDEDEA; border-bottom-width: 1px; } }
 @keyframes open { from { opacity: 0; transform: scale(.97); } }
-@keyframes type { from { clip-path: inset(0 100% 0 0); } }
 @media (prefers-reduced-motion: reduce) { .stage.play * { animation: none !important; } }
 
 /* The eye panel */
@@ -230,3 +228,15 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .learn-cursor svg { width: 18px; height: 18px; display: block; }
 .eye-toggle img { transition: transform .1s; }
 .eye-toggle.pressed img { transform: scale(.85); }
+
+/* The quick panel in the hero: click an action, then a language (page.js plays it first) */
+.qp .cap { cursor: pointer; }
+.qp .cap-fill, .qp .cap-text { transition: fill .15s; }
+.qp .cap.on .cap-fill { fill: #1A1A1A; }
+.qp .cap.on .cap-text { fill: #fff; }
+.qp .cap:not(.on):hover .cap-fill { fill: #F0F0F0; }
+.qp .cap.pressed { transform-box: fill-box; transform-origin: center; transform: scale(.94); }
+.qp.lang-picked .lang-marker { fill: #1A1A1A; stroke: #1A1A1A; }
+.stage-cursor { z-index: 5; position: absolute; top: 0; left: 0; width: 22px; height: 22px; opacity: 0; pointer-events: none; transition: opacity .25s; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+.stage-cursor svg { width: 22px; height: 22px; display: block; }
+.stage-cursor { transition-property: opacity, transform; transition-timing-function: ease, cubic-bezier(.45,0,.2,1); }

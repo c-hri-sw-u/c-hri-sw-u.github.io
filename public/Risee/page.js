@@ -5,7 +5,58 @@ const resize = () => stage.style.setProperty('--s', fit.clientWidth / 1136);
 new ResizeObserver(resize).observe(fit);
 resize();
 
-const play = () => { stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play'); };
+// After the panel opens, a pointer clicks an action, then a language; then visitors can click them too.
+// The results are written here in advance; nothing is sent anywhere.
+const qp = stage.querySelector('.qp');
+const out = qp.querySelector('.box.out span');
+const pointer = stage.querySelector('.stage-cursor');
+const caps = [...qp.querySelectorAll('.cap')];
+const results = {
+  '🔤 Translate': { '简体中文': '每一个陌生的单词，都是一扇虚掩的小门。', '日本語': '知らない単語は、少し開いた小さな扉だ。' },
+  '🚀 Summarize': { '简体中文': '生词是通往新知的门。', '日本語': '知らない単語は、新しい世界への扉。' },
+  '💅 Polish': { '简体中文': '每个陌生的词，都是一扇半掩的小门。', '日本語': '見知らぬ言葉はどれも、そっと開いた小さな扉。' },
+};
+let action = null, language = '简体中文', typing = 0, timers = [];
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+const typeOut = (text) => {
+  clearInterval(typing);
+  out.lang = language === '日本語' ? 'ja' : 'zh';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { out.textContent = text; return; }
+  let i = 0; out.textContent = '';
+  typing = setInterval(() => { out.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 40);
+};
+const pick = (cap) => {
+  const kind = cap.dataset.pick, label = cap.dataset.label;
+  if (kind === 'process') action = label; else { language = label; qp.classList.add('lang-picked'); }
+  for (const c of caps) if (c.dataset.pick === kind) c.classList.toggle('on', c === cap);
+  if (action) typeOut(results[action][language]);
+};
+const press = (cap) => { cap.classList.add('pressed'); setTimeout(() => cap.classList.remove('pressed'), 140); };
+for (const cap of caps) cap.addEventListener('click', () => { stopPointer(); pick(cap); });
+const capPoint = (label) => {           // the capsule's centre, in stage pixels
+  const cap = caps.find((c) => c.dataset.label === label), b = cap.getBBox();
+  return { cap, x: qp.offsetLeft + b.x + b.width / 2, y: qp.offsetTop + b.y + b.height / 2 };
+};
+const moveTo = (p, ms) => { pointer.style.transitionDuration = `.25s, ${ms}ms`; pointer.style.transform = `translate(${p.x - 5}px, ${p.y - 3}px)`; };
+function stopPointer() { timers.forEach(clearTimeout); timers = []; pointer.style.opacity = 0; }
+const reset = () => {
+  stopPointer(); clearInterval(typing); out.textContent = '';
+  action = null; language = '简体中文'; qp.classList.remove('lang-picked');
+  for (const c of caps) c.classList.remove('on');
+};
+const tour = () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pick(capPoint('🔤 Translate').cap); return; }
+  const a = capPoint('🔤 Translate'), l = capPoint('日本語');
+  pointer.style.transition = 'none';
+  pointer.style.transform = `translate(${a.x + 140}px, ${a.y - 90}px)`;
+  void pointer.offsetWidth; pointer.style.transition = '';
+  later(2500, () => { pointer.style.opacity = 1; moveTo(a, 700); });
+  later(3350, () => { press(a.cap); pick(a.cap); });
+  later(5300, () => moveTo(l, 800));
+  later(6250, () => { press(l.cap); pick(l.cap); });
+  later(8300, () => { pointer.style.opacity = 0; });
+};
+const play = () => { reset(); stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play'); tour(); };
 new IntersectionObserver((entries, observer) => {
   if (entries.some((e) => e.isIntersecting)) { play(); observer.disconnect(); }
 }, { threshold: 0.4 }).observe(stage);
