@@ -547,46 +547,117 @@ for (const link of document.querySelectorAll('a[data-tab]')) {
   link.addEventListener('click', () => { const tab = document.getElementById(link.dataset.tab); if (tab) select(tab); });
 }
 
-// Highlight and keep: the same aligned chunks as the hero, for translating, polishing and checking grammar.
-// Point at a phrase to see its match; click to keep the pair.
+// Highlight and keep: the panel's two boxes with the app's selection bubble, for translating, polishing and
+// checking grammar. Select text in either box: Highlight marks the matching part on the other side in yellow,
+// the bookmark keeps the pair in History. Until a visitor selects something, it shows this by itself.
 const matchDemo = document.querySelector('.match-demo');
 if (matchDemo) {
   const scenes = [
-    { name: 'Translate', out: '简体中文', lang: 'zh', src: SRC, res: chunked['🔤 Translate']['简体中文'], tour: [2, 3, 7, 0] },
-    { name: 'Polish', out: 'English', lang: 'en', src: SRC, res: chunked['💅 Polish']['English'], tour: [3, 6, 8] },
-    { name: 'Grammar check', out: 'English', lang: 'en', tour: [0, 1, 3, 5],
+    { name: '🔤 Translate', out: '简体中文', lang: 'zh', src: SRC, res: chunked['🔤 Translate']['简体中文'], tour: ['a small door', 'left ajar.', 'a whole room'] },
+    { name: '💅 Polish', out: 'English', lang: 'en', src: SRC, res: chunked['💅 Polish']['English'], tour: ['left ajar.', 'you did not know was there.'] },
+    { name: '✅ Grammar check', out: 'English', lang: 'en', tour: ['words', 'are', 'leaved ajar.'],
       src: [['Every unfamiliar words', 0], ' ', ['are', 1], ' ', ['a small door', 2], ' ', ['leaved ajar.', 3], ' ', ['Some lead', 4], ' ', ['to nowhere.', 5]],
       res: [['Every unfamiliar word', 0], ' ', ['is', 1], ' ', ['a small door', 2], ' ', ['left ajar.', 3], ' ', ['Some lead', 4], ' ', ['nowhere.', 5]] },
   ];
-  const side = (label, chunks, lang) => `<div class="side" lang="${lang}"><span class="lbl">${label}</span>${chunks.map((c) =>
-    typeof c === 'string' ? c : `<span class="c" data-id="${c[1]}">${c[0]}</span>`).join('')}</div>`;
+  const tools = inBox.querySelector('b').outerHTML;   // speak and copy, as on the panel's boxes
   matchDemo.innerHTML = `<div class="scenes" role="tablist">${scenes.map((s, i) => `<button type="button" role="tab" data-i="${i}">${s.name}</button>`).join('')}</div>`
-    + '<div class="sides"></div><div class="kept" aria-live="polite"></div><p class="hint">Point at a phrase, click to keep the pair</p>';
-  const sides = matchDemo.querySelector('.sides'), kept = matchDemo.querySelector('.kept');
-  let scene = scenes[0], auto = 0, at = 0, touched = false, visible = false;
-  const mark = (id) => sides.querySelectorAll('.c').forEach((c) => c.classList.toggle('on', c.dataset.id === String(id)));
-  const pair = (id) => [scene.src, scene.res].map((cs) => cs.filter((c) => typeof c !== 'string' && c[1] === id).map((c) => c[0]).join(''));
-  const step = () => mark(scene.tour[at++ % scene.tour.length]);
-  const run = () => { clearInterval(auto); if (visible && !touched && !reduced()) { step(); auto = setInterval(step, 1800); } };
-  const show = (i) => {
-    scene = scenes[i]; at = 0;
+    + `<div class="mpanel"><div class="box mbox in"><span></span>${tools}</div><div class="box mbox out"><span></span>${tools}</div></div>`
+    + `<div class="mhist"><p class="mh-title"><svg viewBox="0 0 24 24">${'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'}</svg>History</p><div class="mh-rows"></div></div>`
+    + `<p class="hint">Select any words in either box</p>`;
+  const mb = document.createElement('div');
+  mb.className = 'sel-bubble'; mb.hidden = true; mb.innerHTML = bubble.innerHTML;
+  matchDemo.append(mb);
+  const spans = { in: matchDemo.querySelector('.mbox.in span'), out: matchDemo.querySelector('.mbox.out span') };
+  const rows = matchDemo.querySelector('.mh-rows');
+  let scene = scenes[0], sel = null, auto = 0, at = 0, touched = false, visible = false;
+  const memory = new Map();
+  const chunksOf = (side) => side === 'in' ? scene.src : scene.res;
+  const paint = (side, ids) => {
+    const cs = chunksOf(side), span = spans[side];
+    if (!ids || !ids.size) { span.textContent = flat(cs); return; }
+    span.innerHTML = '';
+    for (const c of cs) { const t = typeof c === 'string' ? c : c[0]; if (typeof c !== 'string' && ids.has(c[1])) { const m = document.createElement('mark'); m.className = 'match'; m.textContent = t; span.append(m); } else span.append(t); }
+  };
+  const matched = (side, ids) => chunksOf(side).filter((c) => typeof c !== 'string' && ids.has(c[1])).map((c) => c[0]).join(scene.lang === 'zh' && side === 'out' ? '' : ' … ');
+  const hide = () => { mb.hidden = true; sel = null; paint('in'); paint('out'); };
+  const show = (side, s, e, rect) => {
+    const text = flat(chunksOf(side)).slice(s, e);
+    const ids = new Set(ranges(chunksOf(side)).filter((r) => r.id >= 0 && r.e > s && r.s < e).map((r) => r.id));
+    const key = `${scene.name}|${side}|${s}|${e}`, mem = memory.get(key) || {};
+    sel = { side, s, e, ids, key, text };
+    paint(side === 'in' ? 'out' : 'in', mem.hl ? ids : null);
+    mb.querySelector('.note').hidden = true;
+    mb.querySelector('.hl').classList.toggle('on', !!mem.hl);
+    mb.querySelector('.save').classList.toggle('on', !!mem.row);
+    mb.hidden = false;
+    const box = matchDemo.getBoundingClientRect(), x = (rect.left + rect.right) / 2 - box.left;
+    const below = side === 'out' && rect.top - 35 < spans.in.closest('.mbox').getBoundingClientRect().bottom;
+    mb.classList.toggle('below', below);
+    mb.style.left = Math.max(0, x - mb.offsetWidth / 2) + 'px';
+    mb.style.top = (below ? rect.bottom - box.top + 7 : rect.top - box.top - 35) + 'px';
+  };
+  const highlight = () => {
+    if (!sel) return;
+    const mem = memory.get(sel.key) || {}, want = !mem.hl;
+    const other = sel.side === 'in' ? 'out' : 'in', found = want ? matched(other, sel.ids) : '';
+    mem.hl = want && !!found;
+    memory.set(sel.key, mem);
+    paint(other, mem.hl ? sel.ids : null);
+    mb.querySelector('.hl').classList.toggle('on', mem.hl);
+    mb.querySelector('.note').hidden = !(want && !found);
+  };
+  const save = () => {
+    if (!sel) return;
+    const mem = memory.get(sel.key) || {};
+    if (mem.row) { mem.row.remove(); mem.row = null; }
+    else {
+      const other = sel.side === 'in' ? 'out' : 'in', pair = mem.hl ? matched(other, sel.ids) : '';
+      const [a, b] = sel.side === 'in' ? [sel.text, pair] : [pair, sel.text];
+      const row = document.createElement('div'); row.className = 'mh-row';
+      row.innerHTML = `<p class="mh-head">${scene.name.split(' ')[0]} ${scene.name.split(' ').slice(1).join(' ')} <span>just now</span>${BOOKMARK}</p>`
+        + (a ? `<p class="mh-card">${a}</p>` : '') + (b ? `<p class="mh-card" lang="${scene.lang}">${b}</p>` : '');
+      rows.prepend(row);
+      if (rows.children.length > 2) rows.lastChild.remove();
+      if (!reduced()) row.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300 });
+      mem.row = row;
+    }
+    memory.set(sel.key, mem);
+    mb.querySelector('.save').classList.toggle('on', !!mem.row);
+  };
+  mb.addEventListener('mousedown', (e) => e.preventDefault());
+  mb.querySelector('.hl').addEventListener('click', () => { touched = true; clearInterval(auto); highlight(); });
+  mb.querySelector('.save').addEventListener('click', () => { touched = true; clearInterval(auto); save(); });
+  mb.querySelector('.say').addEventListener('click', () => {
+    if (!sel || !('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(sel.text); u.lang = sel.side === 'in' || scene.lang === 'en' ? 'en-US' : 'zh-CN';
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+  matchDemo.addEventListener('mousedown', (e) => { if (mb.contains(e.target)) return; touched = true; clearInterval(auto); hide(); });
+  matchDemo.addEventListener('mouseup', () => setTimeout(() => {
+    const s = getSelection(); if (!s.rangeCount || s.isCollapsed) return;
+    const r = s.getRangeAt(0);
+    const side = ['in', 'out'].find((k) => spans[k].contains(r.startContainer) && spans[k].contains(r.endContainer));
+    if (!side) return;
+    const a = offsetIn(spans[side], r.startContainer, r.startOffset), b = offsetIn(spans[side], r.endContainer, r.endOffset);
+    if (b > a) show(side, a, b, r.getBoundingClientRect());
+  }));
+  const select = (text) => {   // as a visitor would: select it, then press Highlight
+    const span = spans.in; paint('in');
+    const s = span.textContent.indexOf(text), r = document.createRange();
+    r.setStart(span.firstChild, s); r.setEnd(span.firstChild, s + text.length);
+    show('in', s, s + text.length, r.getBoundingClientRect());
+    const g = getSelection(); g.removeAllRanges(); g.addRange(r);
+    setTimeout(() => { if (!touched && sel) { memory.delete(sel.key); highlight(); } }, 700);
+  };
+  const step = () => select(scene.tour[at++ % scene.tour.length]);
+  const run = () => { clearInterval(auto); if (visible && !touched && !reduced()) { step(); auto = setInterval(step, 2600); } };
+  const pickScene = (i) => {
+    scene = scenes[i]; at = 0; hide();
     matchDemo.querySelectorAll('.scenes button').forEach((b, n) => b.setAttribute('aria-selected', String(n === i)));
-    sides.innerHTML = side('Original', scene.src, 'en') + side(`${scene.name} · ${scene.out}`, scene.res, scene.lang);
     run();
   };
-  show(0);
-  new IntersectionObserver((e) => { visible = e[0].isIntersecting; run(); }, { threshold: 0.4 }).observe(matchDemo);
-  matchDemo.querySelector('.scenes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
-  sides.addEventListener('mouseover', (e) => { const c = e.target.closest('.c'); if (!c) return; touched = true; clearInterval(auto); mark(c.dataset.id); });
-  sides.addEventListener('click', (e) => {
-    const c = e.target.closest('.c'); if (!c) return;
-    const id = +c.dataset.id, [a, b] = pair(id), key = `${scene.name}|${id}`;
-    const old = kept.querySelector(`[data-key="${key}"]`);
-    if (old) { old.remove(); return; }
-    const chip = document.createElement('span'); chip.dataset.key = key;
-    chip.innerHTML = `${BOOKMARK}<span>${a} → <span lang="${scene.lang}">${b}</span></span>`;
-    kept.prepend(chip);
-    if (kept.children.length > 4) kept.lastChild.remove();
-    if (!reduced()) chip.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 250 });
-  });
+  matchDemo.querySelector('.scenes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickScene(+b.dataset.i); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mb.hidden) hide(); });
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (!visible) { clearInterval(auto); getSelection().removeAllRanges(); } else run(); }, { threshold: 0.5 }).observe(matchDemo);
+  pickScene(0);
 }
