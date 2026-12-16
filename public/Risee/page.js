@@ -547,31 +547,44 @@ for (const link of document.querySelectorAll('a[data-tab]')) {
   link.addEventListener('click', () => { const tab = document.getElementById(link.dataset.tab); if (tab) select(tab); });
 }
 
-// Highlight and keep: the same aligned chunks as the hero. Point at a phrase to see its match; click to keep it.
+// Highlight and keep: the same aligned chunks as the hero, for translating, polishing and checking grammar.
+// Point at a phrase to see its match; click to keep the pair.
 const matchDemo = document.querySelector('.match-demo');
 if (matchDemo) {
-  const zh = chunked['🔤 Translate']['简体中文'];
+  const scenes = [
+    { name: 'Translate', out: '简体中文', lang: 'zh', src: SRC, res: chunked['🔤 Translate']['简体中文'], tour: [2, 3, 7, 0] },
+    { name: 'Polish', out: 'English', lang: 'en', src: SRC, res: chunked['💅 Polish']['English'], tour: [3, 6, 8] },
+    { name: 'Grammar check', out: 'English', lang: 'en', tour: [0, 1, 3, 5],
+      src: [['Every unfamiliar words', 0], ' ', ['are', 1], ' ', ['a small door', 2], ' ', ['leaved ajar.', 3], ' ', ['Some lead', 4], ' ', ['to nowhere.', 5]],
+      res: [['Every unfamiliar word', 0], ' ', ['is', 1], ' ', ['a small door', 2], ' ', ['left ajar.', 3], ' ', ['Some lead', 4], ' ', ['nowhere.', 5]] },
+  ];
   const side = (label, chunks, lang) => `<div class="side" lang="${lang}"><span class="lbl">${label}</span>${chunks.map((c) =>
     typeof c === 'string' ? c : `<span class="c" data-id="${c[1]}">${c[0]}</span>`).join('')}</div>`;
-  matchDemo.innerHTML = side('Original', SRC, 'en') + side('Translate · 简体中文', zh, 'zh')
-    + '<div class="kept" aria-live="polite"></div><p class="hint">Point at a phrase, click to keep the pair</p>';
-  const kept = matchDemo.querySelector('.kept');
-  const mark = (id) => matchDemo.querySelectorAll('.c').forEach((c) => c.classList.toggle('on', c.dataset.id === String(id)));
-  const pair = (id) => [SRC, zh].map((cs) => cs.filter((c) => typeof c !== 'string' && c[1] === id).map((c) => c[0]).join(''));
-  let auto = 0, ids = [2, 3, 7, 0], at = 0, touched = false;
-  const step = () => mark(ids[at++ % ids.length]);
-  new IntersectionObserver((e) => {
-    clearInterval(auto);
-    if (e[0].isIntersecting && !touched && !reduced()) { step(); auto = setInterval(step, 1800); }
-  }, { threshold: 0.4 }).observe(matchDemo);
-  matchDemo.addEventListener('mouseover', (e) => { const c = e.target.closest('.c'); if (!c) return; touched = true; clearInterval(auto); mark(c.dataset.id); });
-  matchDemo.addEventListener('click', (e) => {
+  matchDemo.innerHTML = `<div class="scenes" role="tablist">${scenes.map((s, i) => `<button type="button" role="tab" data-i="${i}">${s.name}</button>`).join('')}</div>`
+    + '<div class="sides"></div><div class="kept" aria-live="polite"></div><p class="hint">Point at a phrase, click to keep the pair</p>';
+  const sides = matchDemo.querySelector('.sides'), kept = matchDemo.querySelector('.kept');
+  let scene = scenes[0], auto = 0, at = 0, touched = false, visible = false;
+  const mark = (id) => sides.querySelectorAll('.c').forEach((c) => c.classList.toggle('on', c.dataset.id === String(id)));
+  const pair = (id) => [scene.src, scene.res].map((cs) => cs.filter((c) => typeof c !== 'string' && c[1] === id).map((c) => c[0]).join(''));
+  const step = () => mark(scene.tour[at++ % scene.tour.length]);
+  const run = () => { clearInterval(auto); if (visible && !touched && !reduced()) { step(); auto = setInterval(step, 1800); } };
+  const show = (i) => {
+    scene = scenes[i]; at = 0;
+    matchDemo.querySelectorAll('.scenes button').forEach((b, n) => b.setAttribute('aria-selected', String(n === i)));
+    sides.innerHTML = side('Original', scene.src, 'en') + side(`${scene.name} · ${scene.out}`, scene.res, scene.lang);
+    run();
+  };
+  show(0);
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; run(); }, { threshold: 0.4 }).observe(matchDemo);
+  matchDemo.querySelector('.scenes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  sides.addEventListener('mouseover', (e) => { const c = e.target.closest('.c'); if (!c) return; touched = true; clearInterval(auto); mark(c.dataset.id); });
+  sides.addEventListener('click', (e) => {
     const c = e.target.closest('.c'); if (!c) return;
-    const id = +c.dataset.id, old = kept.querySelector(`[data-id="${id}"]`);
+    const id = +c.dataset.id, [a, b] = pair(id), key = `${scene.name}|${id}`;
+    const old = kept.querySelector(`[data-key="${key}"]`);
     if (old) { old.remove(); return; }
-    const [en, zhText] = pair(id);
-    const chip = document.createElement('span'); chip.dataset.id = id;
-    chip.innerHTML = `${BOOKMARK}${en} · <span lang="zh">${zhText}</span>`;
+    const chip = document.createElement('span'); chip.dataset.key = key;
+    chip.innerHTML = `${BOOKMARK}<span>${a} → <span lang="${scene.lang}">${b}</span></span>`;
     kept.prepend(chip);
     if (kept.children.length > 4) kept.lastChild.remove();
     if (!reduced()) chip.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 250 });
