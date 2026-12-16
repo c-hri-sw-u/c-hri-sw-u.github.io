@@ -217,17 +217,16 @@ export function drawPanel({ output = 0, action = null, language = null, langOffs
 const isCli = typeof process !== 'undefined' && process.argv?.[1]?.endsWith('panel.mjs');
 if (isCli && !process.argv[2]) console.log(drawPanel().svg);
 
-// A straight chain of capsules, for the Actions section: node panel.mjs chain
-if (isCli && process.argv[2] === 'chain') {
-  const rows = [['🔤 Translate', '🚀 Summarize', '💅 Polish'], ['💡 Explain', '💬 Reply', '✉️ Email']];
-  const W = 420, rowH = 52;
-  const o = [`<svg class="chain" width="${W}" height="${rows.length * rowH}" viewBox="0 0 ${W} ${rows.length * rowH}" aria-hidden="true">`];
+// Straight chains of capsules, for the Actions section and the steps.
+// on: the [row, index] pairs drawn picked. Every capsule's shape and label carry the class k r<row>i<index>, so CSS
+// can pick them. Returns the SVG and each capsule's centre.
+export function chainSvg(rows, { width = 420, rowH = 52, on = [[0, 0]], cls = 'chain' } = {}) {
+  const W = width, centres = [];
+  const o = [`<svg class="${cls}" width="${W}" height="${rows.length * rowH}" viewBox="0 0 ${W} ${rows.length * rowH}" aria-hidden="true">`];
   rows.forEach((labels, ri) => {
     const items = labels.map((label) => ({ label, len: Math.max(textWidth(label) + 24, 24) }));
     const total = items.reduce((a, c) => a + c.len, 0) + QI.capsuleGap * (items.length - 1);
     const y = ri * rowH + rowH / 2, sx = (W - total) / 2;
-    const point = (s) => ({ x: sx + s, y, ang: 0 });
-    const line = { point };
     let s = 0;
     items.forEach((c) => { c.start = s; s += c.len + QI.capsuleGap; });
     const a = items[0].start + 12, z = items[items.length - 1].start + items[items.length - 1].len - 12;
@@ -246,12 +245,16 @@ if (isCli && process.argv[2] === 'chain') {
       return 'M' + pts.map(([x, yy]) => `${f(x)} ${f(yy)}`).join('L') + 'Z';
     };
     items.forEach((c, i) => {
-      const on = ri === 0 && i === 0;
+      const isOn = on.some(([r, n]) => r === ri && n === i), k = `k r${ri}i${i}`;
       if (items.length > 1) o.push(`<path d="${fusedLine(c.start, c.len, i > 0, i < items.length - 1)}" fill="#fff"/>`);
-      o.push(`<path d="${fusedLine(c.start, c.len, false, false)}" fill="${on ? '#1A1A1A' : '#fff'}" filter="url(#qp-glow)"/>`);
-      o.push(`<text x="${f(sx + c.start + c.len / 2)}" y="${y}" font-size="12" font-weight="500" fill="${on ? '#fff' : '#333'}" text-anchor="middle" dy="${dy(12)}">${c.label}</text>`);
+      o.push(`<path class="${k}" d="${fusedLine(c.start, c.len, false, false)}" fill="${isOn ? '#1A1A1A' : '#fff'}" filter="url(#qp-glow)"/>`);
+      o.push(`<text class="${k}" x="${f(sx + c.start + c.len / 2)}" y="${y}" font-size="12" font-weight="500" fill="${isOn ? '#fff' : '#333'}" text-anchor="middle" dy="${dy(12)}">${c.label}</text>`);
+      centres.push({ row: ri, i, x: f(sx + c.start + c.len / 2), y });
     });
   });
   o.push('</svg>');
-  console.log(o.join('\n'));
+  return { svg: o.join('\n'), centres };
+}
+if (isCli && process.argv[2] === 'chain') {
+  console.log(chainSvg([['🔤 Translate', '🚀 Summarize', '💅 Polish'], ['💡 Explain', '💬 Reply', '✉️ Email']]).svg);
 }

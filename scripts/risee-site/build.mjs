@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { eyePanel } from './eye.mjs';
-import { drawPanel } from './panel.mjs';
+import { drawPanel, chainSvg } from './panel.mjs';
 import { actionsWindow, keysWindow, historyWindow, dockDemo, learnDemo } from './mocks.mjs';
 const here = new URL('.', import.meta.url).pathname;
 const file = new URL('../../public/Risee/index.html', import.meta.url).pathname;
@@ -12,8 +12,17 @@ const speaker = '<b aria-hidden="true"></b>';
 const steps = {
   'step-select': `<div class="step-vis sel" aria-hidden="true"><p>Some lead nowhere. Every unfamiliar word is <mark>a small door left ajar.</mark> Others open onto a room.</p></div>`,
   'step-keys': `<div class="step-vis keys-vis" aria-hidden="true"><kbd>⇧</kbd><kbd>⌥</kbd><kbd class="space">Space</kbd></div>`,
-  'step-pick': `<div class="step-vis pick" aria-hidden="true"><div class="mini-qp">${drawPanel({ output: 1, action: '🔤 Translate', language: '简体中文', ids: 'mq' }).svg}
-<div class="box in"><span>a small door left ajar.</span></div><div class="box out"><span lang="zh">一扇虚掩的小门。</span></div></div></div>`,
+  'step-pick': (() => {
+    // Redrawn for this card: pick an action, then a language, and the result comes. Played by CSS (style.css).
+    const W = 290, c = chainSvg([['🔤 Translate', '🚀 Summarize', '💅 Polish'], ['简体中文', 'English', '日本語']], { width: W, rowH: 40, on: [], cls: 'pick-chain' });
+    const at = (r, i) => c.centres.find((p) => p.row === r && p.i === i);
+    const a = at(0, 0), l = at(1, 0);
+    return `<div class="step-vis pick" aria-hidden="true"><div class="pick-demo" style="--ax:${a.x}px;--ay:${a.y}px;--lx:${l.x}px;--ly:${l.y}px">
+${c.svg}
+<div class="pick-out" lang="zh"><span>一扇虚掩的小门。</span></div>
+<svg class="pick-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div></div>`;
+  })(),
 };
 const parts = {
   ...steps,

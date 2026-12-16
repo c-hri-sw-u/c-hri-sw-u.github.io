@@ -260,9 +260,29 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .keys-vis kbd { animation: step-press 2.4s ease-in-out infinite; }
 .keys-vis kbd:nth-child(2) { animation-delay: .12s; } .keys-vis kbd:nth-child(3) { animation-delay: .24s; }
 @keyframes step-press { 0%, 30%, 48%, 100% { transform: none; background: #fff; border-bottom-width: 3px; } 36%, 42% { transform: translateY(2px); background: #EDEDEA; border-bottom-width: 1px; } }
-.mini-qp { position: absolute; left: 0; top: 0; width: 546px; height: 255px; transform-origin: 0 0; transform: translate(-4px, -16px) scale(.95); font-family: var(--sans); }
-.step-vis.pick { justify-content: flex-start; align-items: flex-start; }
-.step-vis.pick kbd { position: absolute; right: 14px; bottom: 14px; font: 500 13px var(--sans); animation: step-press 2.4s ease-in-out infinite; }
-.mini-qp .qp-rings { position: absolute; inset: 0; overflow: visible; }
-.mini-qp .box { padding-right: 16px; }
+.pick-demo { position: relative; width: 290px; height: 128px; }
+.pick-chain { display: block; overflow: visible; font-family: var(--sans); }
+.pick-chain .k { animation: 5s infinite; }
+.pick-chain path.r0i0 { animation-name: pick-a; } .pick-chain text.r0i0 { animation-name: pick-a-text; }
+.pick-chain path.r1i0 { animation-name: pick-l; } .pick-chain text.r1i0 { animation-name: pick-l-text; }
+@keyframes pick-a { 0%, 21% { fill: #fff; } 23%, 94% { fill: #1A1A1A; } 97%, 100% { fill: #fff; } }
+@keyframes pick-a-text { 0%, 21% { fill: #333; } 23%, 94% { fill: #fff; } 97%, 100% { fill: #333; } }
+@keyframes pick-l { 0%, 47% { fill: #fff; } 49%, 94% { fill: #1A1A1A; } 97%, 100% { fill: #fff; } }
+@keyframes pick-l-text { 0%, 47% { fill: #333; } 49%, 94% { fill: #fff; } 97%, 100% { fill: #333; } }
+.pick-out { position: absolute; left: 30px; right: 30px; top: 88px; height: 36px; border-radius: 18px; background: rgba(255,255,255,.933); box-shadow: 0 0 10px #fff; display: flex; align-items: center; padding: 0 14px; font: 13px var(--sans); color: var(--ink); animation: pick-out 5s infinite; transform-origin: 50% 0; }
+.pick-out span { animation: pick-type 5s steps(8) infinite; }
+@keyframes pick-out { 0%, 52% { opacity: 0; transform: scaleY(.6); } 56%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes pick-type { 0%, 56% { clip-path: inset(0 100% 0 0); } 72%, 100% { clip-path: inset(0 0 0 0); } }
+.pick-cursor { position: absolute; left: 0; top: 0; width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); animation: pick-cursor 5s infinite; }
+@keyframes pick-cursor {
+  0% { transform: translate(250px, 120px); opacity: 0; }
+  4% { opacity: 1; }
+  18% { transform: translate(calc(var(--ax) - 4px), calc(var(--ay) - 2px)); }
+  21% { transform: translate(calc(var(--ax) - 4px), calc(var(--ay) - 2px)) scale(.85); }
+  24%, 28% { transform: translate(calc(var(--ax) - 4px), calc(var(--ay) - 2px)); }
+  44% { transform: translate(calc(var(--lx) - 4px), calc(var(--ly) - 2px)); }
+  47% { transform: translate(calc(var(--lx) - 4px), calc(var(--ly) - 2px)) scale(.85); }
+  50%, 60% { transform: translate(calc(var(--lx) - 4px), calc(var(--ly) - 2px)); opacity: 1; }
+  75%, 100% { transform: translate(250px, 120px); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) { .step-vis * { animation: none !important; } }
