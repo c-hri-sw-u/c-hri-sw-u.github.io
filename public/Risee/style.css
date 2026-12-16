@@ -260,7 +260,9 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .keys-vis kbd { animation: step-press 2.4s ease-in-out infinite; }
 .keys-vis kbd:nth-child(2) { animation-delay: .12s; } .keys-vis kbd:nth-child(3) { animation-delay: .24s; }
 @keyframes step-press { 0%, 30%, 48%, 100% { transform: none; background: #fff; border-bottom-width: 3px; } 36%, 42% { transform: translateY(2px); background: #EDEDEA; border-bottom-width: 1px; } }
-.mini-qp { position: absolute; left: 50%; top: 50%; width: 546px; height: 255px; transform: translate(-50%, -50%) scale(.6); font-family: var(--sans); }
+.mini-qp { position: absolute; left: 0; top: 0; width: 546px; height: 255px; transform-origin: 0 0; transform: translate(-4px, -16px) scale(.95); font-family: var(--sans); }
+.step-vis.pick { justify-content: flex-start; align-items: flex-start; }
+.step-vis.pick kbd { position: absolute; right: 14px; bottom: 14px; font: 500 13px var(--sans); animation: step-press 2.4s ease-in-out infinite; }
 .mini-qp .qp-rings { position: absolute; inset: 0; overflow: visible; }
 .mini-qp .box { padding-right: 16px; }
 @media (prefers-reduced-motion: reduce) { .step-vis * { animation: none !important; } }
