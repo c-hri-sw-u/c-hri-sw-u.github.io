@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { eyePanel } from './eye.mjs';
-import { actionsWindow, keysWindow, historyWindow, dockDemo } from './mocks.mjs';
+import { actionsWindow, keysWindow, historyWindow, dockDemo, learnDemo } from './mocks.mjs';
 const here = new URL('.', import.meta.url).pathname;
 const file = new URL('../../public/Risee/index.html', import.meta.url).pathname;
 const run = (...a) => execFileSync('node', [here + 'panel.mjs', ...a], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
@@ -11,8 +11,7 @@ const parts = {
   panel: run(),
   chain: run('chain'),
   'eye-hero': eyePanel(),
-  'eye-closed': eyePanel({ theme: 'dark' }),
-  'eye-open': eyePanel({ theme: 'dark', revealed: true }),
+  'eye-learn': learnDemo(eyePanel({ theme: 'dark' })),
   dock: dockDemo(eyePanel()),
   'mock-history': historyWindow(),
   'mock-actions': actionsWindow(),

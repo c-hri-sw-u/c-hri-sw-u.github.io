@@ -100,3 +100,56 @@ if (screen) {
   };
   requestAnimationFrame(frame);
 }
+
+// For language learners: the pointer clicks the eyes to show the text in your language, then clicks again to blur it.
+const learn = document.querySelector('.learn-demo');
+if (learn) {
+  const eye = learn.querySelector('.eye');
+  const button = learn.querySelector('.eye-toggle');
+  const cursor = learn.querySelector('.learn-cursor');
+  const cap = document.querySelector('.learn-cap');
+  const card = learn.querySelectorAll('.card.native')[1] || learn.querySelector('.card.native');
+  const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const local = (el) => { let x = 0, y = 0; for (let n = el; n && n !== learn; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y }; };
+  const LOOP = 6;
+  let start = performance.now(), visible = false, stopped = false, lastRevealed = null;
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible) start = performance.now(); }, { threshold: 0.3 }).observe(learn);
+  const setRevealed = (on) => {
+    if (on === lastRevealed) return;
+    lastRevealed = on;
+    eye.classList.toggle('revealed', on);
+    button.setAttribute('aria-pressed', String(on));
+    cap.textContent = on ? 'Eyes open: check yourself' : 'Eyes closed: recall first';
+  };
+  // A real click takes over from the animation
+  button.addEventListener('click', (e) => {
+    if (!e.isTrusted) return;
+    stopped = true; cursor.style.display = 'none'; button.classList.remove('pressed');
+    lastRevealed = eye.classList.contains('revealed');
+    cap.textContent = lastRevealed ? 'Eyes open: check yourself' : 'Eyes closed: recall first';
+  });
+  const frame = (now) => {
+    if (stopped) return;
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    const b = local(button), c = local(card);
+    const at = { x: b.x + 11, y: b.y + 11 };                       // the eyes
+    const read = { x: c.x + card.offsetWidth * 0.6, y: c.y + 10 };  // a line in your language
+    const rest = { x: learn.offsetWidth + 18, y: learn.offsetHeight * 0.7 };      // just off the panel
+    const t = matchMedia('(prefers-reduced-motion: reduce)').matches ? -1 : (Math.max(0, now - start) / 1000) % LOOP;
+    if (t < 0) { cursor.style.display = 'none'; setRevealed(false); return; }
+    let p;
+    if (t < 1.0) p = { x: lerp(rest.x, at.x, ease(seg(t, 0.2, 1.0))), y: lerp(rest.y, at.y, ease(seg(t, 0.2, 1.0))) };
+    else if (t < 1.6) p = at;
+    else if (t < 3.0) { const m = ease(seg(t, 1.6, 2.3)); p = { x: lerp(at.x, read.x, m), y: lerp(at.y, read.y, m) }; }
+    else if (t < 4.2) { const m = ease(seg(t, 3.0, 3.7)); p = { x: lerp(read.x, at.x, m), y: lerp(read.y, at.y, m) }; }
+    else { const m = ease(seg(t, 4.6, 5.6)); p = { x: lerp(at.x, rest.x, m), y: lerp(at.y, rest.y, m) }; }
+    const press = (t > 1.1 && t < 1.25) || (t > 3.9 && t < 4.05);
+    button.classList.toggle('pressed', press);
+    setRevealed(t >= 1.25 && t < 4.05);
+    cursor.style.transform = `translate(${p.x - 4}px, ${p.y - 2}px)${press ? ' scale(.9)' : ''}`;
+  };
+  requestAnimationFrame(frame);
+}

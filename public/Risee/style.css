@@ -223,3 +223,10 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .langcap { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(0,0,0,.06); } .langcap .ic { width: 9px; height: 9px; stroke-width: 3; }
 @media (max-width: 560px) { .actions-pane { flex-direction: column; height: auto; } .sidebar { width: 100%; } .prompt { min-height: 90px; } .search { min-width: 0; } }
 @media (min-width: 721px) { .tour-pane { min-height: 620px; } }
+
+/* For language learners: a pointer clicks the eyes (page.js) */
+.learn-demo { position: relative; zoom: 1.3; }
+.learn-cursor { position: absolute; top: 0; left: 0; width: 18px; height: 18px; pointer-events: none; will-change: transform; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.learn-cursor svg { width: 18px; height: 18px; display: block; }
+.eye-toggle img { transition: transform .1s; }
+.eye-toggle.pressed img { transform: scale(.85); }
