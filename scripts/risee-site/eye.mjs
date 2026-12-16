@@ -1,7 +1,7 @@
 import { icons } from './icons.mjs';
 // The eye panel (Sources/Risee/Eye/EyeView.swift) as HTML. Used by build.mjs.
 const items = [
-  ['left ajar', '虚掩着'],
+  ['threshold', '门槛'],
   ['to linger', '流连，逗留'],
   ['serendipity', '意外的惊喜'],
 ];

@@ -17,23 +17,30 @@ const out = outBox.querySelector('span');
 const pointer = stage.querySelector('.stage-cursor');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const source = inBox.querySelector('span').textContent;
-const results = {
+// Each result is written as chunks, each tied to the parts of the selection it comes from (0 to 8 below), so any
+// part a visitor selects can be matched on the other side, as Highlight does in the app.
+const SRC = [['Every unfamiliar word', 0], ' ', ['is', 1], ' ', ['a small door', 2], ' ', ['left ajar.', 3], ' ',
+  ['Some lead', 4], ' ', ['nowhere.', 5], ' ', ['Others open onto', 6], ' ', ['a whole room', 7], ' ', ['you did not know was there.', 8]];
+const chunked = {
   '🔤 Translate': {
-    '简体中文': '每一个陌生的单词，都是一扇虚掩的小门。有些门后什么也没有，有些却通向一整个你从不知道的房间。',
-    'English': source,
-    '日本語': '知らない単語は、どれも少しだけ開いた小さな扉だ。どこにも通じない扉もあれば、知らなかった部屋へと続く扉もある。',
+    '简体中文': [['每一个陌生的单词', 0], '，', ['都是', 1], ['一扇', 2], ['虚掩的', 3], ['小门', 2], '。', ['有些门后', 4], ['什么也没有', 5], '，', ['有些却通向', 6], ['一整个', 7], ['你从不知道的', 8], ['房间', 7], '。'],
+    'English': SRC,
+    '日本語': [['知らない単語は', 0], '、どれも', ['少しだけ開いた', 3], ['小さな扉', 2], ['だ', 1], '。', ['どこにも通じない', 5], ['扉もあれば', 4], '、', ['知らなかった', 8], ['部屋へと', 7], ['続く扉もある', 6], '。'],
   },
   '🚀 Summarize': {
-    '简体中文': '每个生词都可能为你打开一个新世界。',
-    'English': 'Every new word might open up something you never knew.',
-    '日本語': '新しい単語は、未知の世界への入口になりうる。',
+    '简体中文': [['每个生词', 0], ['都可能为你打开', 6], ['一个新世界', 7], '。'],
+    'English': [['Every new word', 0], ' ', ['might open up', 6], ' ', ['something', 7], ' ', ['you never knew', 8], '.'],
+    '日本語': [['新しい単語は', 0], '、', ['未知の', 8], ['世界への', 7], ['入口になりうる', 6], '。'],
   },
   '💅 Polish': {
-    '简体中文': '每个陌生的词，都是一扇半掩的门。有的门后空无一物，有的却通向一间你从未知晓的房间。',
-    'English': 'Every unfamiliar word is a door left slightly ajar. Some lead nowhere; others open onto a room you never knew was there.',
-    '日本語': '見知らぬ言葉はどれも、半ば開いた扉のようなもの。行き止まりの扉もあれば、思いもよらない部屋へと開く扉もある。',
+    '简体中文': [['每个陌生的词', 0], '，', ['都是', 1], ['一扇', 2], ['半掩的', 3], ['门', 2], '。', ['有的门后', 4], ['空无一物', 5], '，', ['有的却通向', 6], ['一间', 7], ['你从未知晓的', 8], ['房间', 7], '。'],
+    'English': [['Every unfamiliar word', 0], ' ', ['is', 1], ' ', ['a door', 2], ' ', ['left slightly ajar', 3], '. ', ['Some lead', 4], ' ', ['nowhere', 5], '; ', ['others open onto', 6], ' ', ['a room', 7], ' ', ['you never knew was there', 8], '.'],
+    '日本語': [['見知らぬ言葉は', 0], 'どれも、', ['半ば開いた', 3], ['扉', 2], ['のようなもの', 1], '。', ['行き止まりの', 5], ['扉もあれば', 4], '、', ['思いもよらない', 8], ['部屋へと', 7], ['開く扉もある', 6], '。'],
   },
 };
+const flat = (chunks) => chunks.map((c) => typeof c === 'string' ? c : c[0]).join('');
+const results = {};
+for (const [a, langs] of Object.entries(chunked)) { results[a] = {}; for (const [l, c] of Object.entries(langs)) results[a][l] = flat(c); }
 const fresh = () => ({ output: 0, outputH: 40, action: null, language: null, langOffset: null, pressed: null });
 const state = { ...fresh(), pinned: false, inputH: 40 };
 let langLength = 1;
@@ -86,6 +93,7 @@ const typeOut = (text) => {
   let i = 0; out.textContent = '';
   typing = setInterval(() => { out.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, Math.min(40, 1600 / text.length));
 };
+const typed = () => out.textContent.length > 0 && out.textContent === (results[state.action]?.[state.language] ?? '') ;
 // Roll the language ring after a change to the action or the language
 const roll = (change) => {
   const fromOffset = restingOffset();
@@ -103,7 +111,7 @@ const pick = (kind, label) => {
   const to = roll(() => { state.language = label; });   // choosing a language runs the action
   if (!state.action) { animate(to, 450); return; }
   const text = results[state.action][label];
-  clearInterval(typing); out.textContent = '';
+  clearInterval(typing); out.textContent = ''; marks.clear();
   to.output = 1; to.outputH = measure(text);
   animate(to, 450, () => typeOut(text));
 };
@@ -111,9 +119,9 @@ const press = (name) => { state.pressed = name; render(); setTimeout(() => { sta
 
 // Closing and opening again
 const isOpen = () => !qp.classList.contains('closed');
-const close = () => { stopPointer(); clearInterval(typing); qp.classList.add('closed'); };
+const close = () => { stopPointer(); clearInterval(typing); marks.clear(); qp.classList.add('closed'); };
 const open = () => {
-  cancelAnimationFrame(tween); clearInterval(typing); out.textContent = '';
+  cancelAnimationFrame(tween); clearInterval(typing); out.textContent = ''; marks.clear();
   Object.assign(state, fresh());
   render();
   qp.classList.remove('closed');
@@ -158,6 +166,136 @@ qp.addEventListener('pointerdown', (e) => {
   addEventListener('pointermove', move); addEventListener('pointerup', up);
 });
 
+// Select text in the input or the result: a bubble offers Highlight (marks the matching part on the other side),
+// Speak, and Add to History, which puts the pair at the top of the eye panel. Selecting the same text again
+// brings back its highlight and saved state, as in the app (SelectionBubble.swift).
+const inSpan = inBox.querySelector('span');
+const heroEye = stage.querySelector('.hero-eye .eye-box');
+const entryTemplate = heroEye.querySelector('.entry').cloneNode(true);
+const BOOKMARK = '<svg class="bm" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+const bubble = document.createElement('div');
+bubble.className = 'sel-bubble'; bubble.hidden = true;
+bubble.innerHTML = `<button type="button" class="hl" title="Highlight the matching part"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg></button><span class="note" hidden>No match</span>`
+  + `<button type="button" class="say" title="Read aloud"><svg viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></svg></button>`
+  + `<button type="button" class="save" title="Add to History">${BOOKMARK}</button><i></i>`;
+stage.append(bubble);
+const ranges = (chunks) => { let at = 0; return chunks.map((c) => { const t = typeof c === 'string' ? c : c[0]; const r = { s: at, e: at + t.length, id: typeof c === 'string' ? -1 : c[1] }; at += t.length; return r; }); };
+const sideChunks = (side) => side === 'in' ? SRC : chunked[state.action]?.[state.language];
+const marks = {
+  sel: null,            // { side, s, e, ids, key }
+  memory: new Map(),    // key -> { hl, entry }
+  paint(side, ids) {    // mark the chunks tied to ids on this side
+    const span = side === 'in' ? inSpan : out, chunks = sideChunks(side);
+    if (!chunks) return;
+    if (!ids || !ids.size) { span.textContent = flat(chunks); return; }
+    span.innerHTML = '';
+    for (const c of chunks) {
+      const t = typeof c === 'string' ? c : c[0];
+      if (typeof c !== 'string' && ids?.has(c[1])) { const m = document.createElement('mark'); m.className = 'match'; m.textContent = t; span.append(m); }
+      else span.append(t);
+    }
+  },
+  matched(side, ids) {  // the other side's text tied to ids
+    return (sideChunks(side) || []).filter((c) => typeof c !== 'string' && ids.has(c[1])).map((c) => c[0]).join(side === 'in' ? ' … ' : '');
+  },
+  clear() { bubble.hidden = true; this.sel = null; inSpan.textContent = source; if (state.language && typed()) this.paint('out', null); },
+  unsaveAll() { for (const m of this.memory.values()) m.entry?.remove(); this.memory.clear(); renumber(); },
+};
+const renumber = () => heroEye.querySelectorAll('.entry').forEach((en, i) => en.querySelectorAll('.card i').forEach((x) => { x.firstChild.textContent = String(i + 1); }));
+const offsetIn = (span, node, off) => { const r = document.createRange(); r.setStart(span, 0); r.setEnd(node, off); return r.toString().length; };
+const showBubble = (side, s, e, rect) => {
+  const chunks = sideChunks(side);
+  const ids = new Set(ranges(chunks).filter((r) => r.id >= 0 && r.e > s && r.s < e).map((r) => r.id));
+  const key = `${state.action}|${state.language}|${side}|${s}|${e}`;
+  marks.sel = { side, s, e, ids, key };
+  const mem = marks.memory.get(key) || {};
+  const other = side === 'in' ? 'out' : 'in';
+  marks.paint(other, mem.hl ? ids : null);
+  bubble.querySelector('.hl').hidden = !typed();
+  bubble.querySelector('.note').hidden = true;
+  bubble.querySelector('.hl').classList.toggle('on', !!mem.hl);
+  bubble.querySelector('.save').classList.toggle('on', !!mem.entry);
+  bubble.hidden = false;
+  // Above the selection; below it when that would cover the input (a selection on the result's first line)
+  const sr = stage.getBoundingClientRect(), sc = sr.width / 1136;
+  const x = ((rect.left + rect.right) / 2 - sr.left) / sc, top = (rect.top - sr.top) / sc, bottom = (rect.bottom - sr.top) / sc;
+  const inBottom = (inBox.getBoundingClientRect().bottom - sr.top) / sc;
+  const below = side === 'out' && top - 35 < inBottom;
+  bubble.classList.toggle('below', below);
+  bubble.style.left = Math.max(8, x - bubble.offsetWidth / 2) + 'px';
+  bubble.style.top = (below ? bottom + 7 : top - 35) + 'px';
+};
+const readSelection = () => {
+  const sel = getSelection();
+  if (!sel.rangeCount || sel.isCollapsed) return;
+  const r = sel.getRangeAt(0);
+  const span = [inSpan, out].find((sp) => sp.contains(r.startContainer) && sp.contains(r.endContainer));
+  if (!span || (span === out && !typed())) return;
+  const s = offsetIn(span, r.startContainer, r.startOffset), e = offsetIn(span, r.endContainer, r.endOffset);
+  if (e <= s) return;
+  stopPointer();
+  showBubble(span === inSpan ? 'in' : 'out', s, e, r.getBoundingClientRect());
+};
+qp.addEventListener('mouseup', () => setTimeout(readSelection));
+stage.addEventListener('mousedown', (e) => { if (!bubble.contains(e.target) && !bubble.hidden) marks.clear(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bubble.hidden) marks.clear(); });
+bubble.addEventListener('mousedown', (e) => e.preventDefault());   // keep the selection
+bubble.addEventListener('click', (e) => e.stopPropagation());
+const toggleHighlight = () => {
+  const m = marks.sel; if (!m) return;
+  const mem = marks.memory.get(m.key) || {}; mem.hl = !mem.hl; marks.memory.set(m.key, mem);
+  const other = m.side === 'in' ? 'out' : 'in';
+  const found = mem.hl && marks.matched(other, m.ids);
+  marks.paint(other, mem.hl ? m.ids : null);
+  bubble.querySelector('.hl').classList.toggle('on', !!found);
+  bubble.querySelector('.note').hidden = !mem.hl || !!found;
+  if (mem.hl && !found) mem.hl = false;
+};
+const selectedText = () => { const m = marks.sel; return m ? (m.side === 'in' ? source : results[state.action][state.language]).slice(m.s, m.e) : ''; };
+const toggleSave = () => {
+  const m = marks.sel; if (!m) return;
+  const mem = marks.memory.get(m.key) || {};
+  if (mem.entry) { mem.entry.remove(); mem.entry = null; }
+  else {
+    const other = m.side === 'in' ? 'out' : 'in';
+    const pair = mem.hl ? marks.matched(other, m.ids) : '';
+    const [top, bottom] = m.side === 'in' ? [selectedText(), pair] : [pair, selectedText()];
+    const entry = entryTemplate.cloneNode(true);
+    const rows = entry.querySelectorAll('.row');
+    rows[0].querySelector('.card > span').textContent = top;
+    rows[1].querySelector('.card > span').textContent = bottom;
+    rows[1].querySelector('.card > span').lang = out.lang;
+    if (!top) rows[0].remove(); if (!bottom) rows[1].remove();
+    entry.querySelector('.card i').insertAdjacentHTML('beforeend', BOOKMARK);
+    heroEye.querySelector('.entry').before(entry);
+    const all = heroEye.querySelectorAll('.entry');
+    if (all.length > 3) all[all.length - 1].remove();
+    if (!reduced()) entry.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300 });
+    mem.entry = entry;
+  }
+  marks.memory.set(m.key, mem);
+  renumber();
+  bubble.querySelector('.save').classList.toggle('on', !!mem.entry);
+};
+bubble.querySelector('.hl').addEventListener('click', () => { stopPointer(); toggleHighlight(); });
+bubble.querySelector('.save').addEventListener('click', () => { stopPointer(); toggleSave(); });
+bubble.querySelector('.say').addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(selectedText());
+  u.lang = marks.sel?.side === 'in' ? 'en-US' : { zh: 'zh-CN', ja: 'ja-JP', en: 'en-US' }[out.lang];
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+});
+// For the guided run: select a part of the input as a visitor would
+const selectInput = (text) => {
+  const s = source.indexOf(text), r = document.createRange();
+  inSpan.textContent = source;
+  r.setStart(inSpan.firstChild, s); r.setEnd(inSpan.firstChild, s + text.length);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  showBubble('in', s, s + text.length, r.getBoundingClientRect());
+};
+const elPoint = (el) => { const sr = stage.getBoundingClientRect(), sc = sr.width / 1136, r = el.getBoundingClientRect(); return { x: (r.left + r.width / 2 - sr.left) / sc, y: (r.top + r.height / 2 - sr.top) / sc }; };
+const pointAt = (p, ms) => { pointer.style.transitionDuration = `.25s, ${ms}ms`; pointer.style.transform = `translate(${p.x - 5}px, ${p.y - 3}px)`; };
+
 // The guided run
 let timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -168,7 +306,7 @@ const capPoint = (label) => {           // the capsule's centre, in stage pixels
 const moveTo = (label, ms) => { const p = capPoint(label); pointer.style.transitionDuration = `.25s, ${ms}ms`; pointer.style.transform = `translate(${p.x - 5}px, ${p.y - 3}px)`; };
 function stopPointer() { timers.forEach(clearTimeout); timers = []; pointer.style.opacity = 0; }
 const reset = () => {
-  stopPointer(); clearInterval(typing); cancelAnimationFrame(tween); out.textContent = '';
+  stopPointer(); clearInterval(typing); cancelAnimationFrame(tween); out.textContent = ''; marks.clear(); marks.unsaveAll();
   Object.assign(state, fresh(), { pinned: false });
   qp.style.left = qp.style.top = '';
   qp.classList.remove('closed');
@@ -185,11 +323,14 @@ const tour = () => {
   later(3350, () => click('process', '🔤 Translate'));
   later(4100, () => moveTo('简体中文', 700));
   later(4950, () => click('language', '简体中文'));
-  later(7900, () => moveTo('🚀 Summarize', 700));
-  later(8750, () => click('process', '🚀 Summarize'));
-  later(9500, () => moveTo('English', 700));
-  later(10350, () => click('language', 'English'));
-  later(12300, () => { pointer.style.opacity = 0; });
+  // Select “a small door”, highlight its match in the result, and keep the pair in the eye panel
+  later(7600, () => { const r = document.createRange(), s = source.indexOf('a small door'); r.setStart(inSpan.firstChild, s); r.setEnd(inSpan.firstChild, s + 12); const b = r.getBoundingClientRect(), sr = stage.getBoundingClientRect(), sc = sr.width / 1136; pointAt({ x: (b.left - sr.left) / sc, y: (b.top + b.height / 2 - sr.top) / sc }, 700); });
+  later(8400, () => selectInput('a small door'));
+  later(9000, () => pointAt(elPoint(bubble.querySelector('.hl')), 500));
+  later(9600, () => toggleHighlight());
+  later(10500, () => pointAt(elPoint(bubble.querySelector('.save')), 400));
+  later(11000, () => toggleSave());
+  later(12600, () => { marks.clear(); getSelection().removeAllRanges(); pointer.style.opacity = 0; });
 };
 const play = () => { reset(); stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play'); tour(); };
 render();

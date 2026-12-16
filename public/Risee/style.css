@@ -316,3 +316,19 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .act-add:hover { background: #fff; color: var(--ink); }
 .steps-head { max-width: 1136px; margin: 0 auto; padding: 0 32px 40px; }
 .lede strong { color: var(--ink); font-weight: 600; }
+
+/* The selection bubble (SelectionBubble.swift) */
+.sel-bubble { z-index: 6; position: absolute; display: flex; align-items: center; height: 28px; padding: 0 4px; border-radius: 14px; background: #1A1A1A; color: #fff; box-shadow: 0 1px 8px rgba(0,0,0,.25); font: 500 11px var(--sans); }
+.sel-bubble[hidden], .sel-bubble [hidden] { display: none; }
+.sel-bubble button { width: 28px; height: 22px; padding: 0; border: 0; border-radius: 11px; background: none; color: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.sel-bubble button:hover { background: rgba(255,255,255,.18); }
+.sel-bubble button.on { color: #FFCC00; }
+.sel-bubble svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sel-bubble .save.on svg { fill: currentColor; }
+.sel-bubble .note { padding: 0 8px 0 0; opacity: .75; }
+.sel-bubble i { position: absolute; left: 50%; bottom: -5px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top: 5px solid #1A1A1A; }
+.sel-bubble.below i { bottom: auto; top: -5px; border-top: 0; border-bottom: 5px solid #1A1A1A; }
+.box span { user-select: text; cursor: text; }
+.box mark.match { background: rgba(255,204,0,.5); color: inherit; border-radius: 2px; }
+.box span::selection, .box mark::selection { background: #B4D5FE; }
+.card i .bm { display: block; width: 7px; height: 7px; margin-top: 2px; fill: var(--index); stroke: none; }
