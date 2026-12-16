@@ -161,6 +161,9 @@ marker(LR, startOffset, '#BBBBBB');
 // SF Symbols at 11 pt semibold in the app; Lucide icons at 13 px here
 const ICON = 14;
 const glyph = (name, x, y, color, deg = 0) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(deg)}) scale(${f(ICON / 24)}) translate(-12 -12)" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${lucide[name]}</g>`;
+// PathText.draw: the baseline sits capHeight / 2 + 1 below the ring, so the capitals are centred on it.
+// Set with dy instead of dominant-baseline, which Safari ignores on textPath. SF Pro's cap height is 0.705 em.
+const dy = (size) => f(size * 0.705 / 2 + 1);
 const isBottom = (ring, s) => { const p = ring.point(s); return Math.abs(Math.cos(p.ang)) >= Math.abs(Math.sin(p.ang)) && p.y > y0 + h / 2; };
 const drawCapsule = (ring, rid, c, all) => {
   const same = all.filter((o) => o.board && o.board === c.board);
@@ -176,16 +179,16 @@ const drawCapsule = (ring, rid, c, all) => {
     const at = mid + dir * (-content / 2 + 8 - 1.5), lc = mid + dir * (content / 2 - lw / 2);
     const p = ring.point(at), deg = p.ang * 180 / Math.PI;
     out.push(glyph('home', p.x, p.y, tc, deg));
-    out.push(`<text font-size="12" font-weight="500" fill="${tc}" dominant-baseline="central"><textPath href="#${rid}" startOffset="${f(lc)}" text-anchor="middle">${c.label}</textPath></text>`);
+    out.push(`<text font-size="12" font-weight="500" fill="${tc}" dy="${dy(12)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(lc)}" text-anchor="middle">${c.label}</textPath></text>`);
   } else if (c.symbol) {
     const p = ring.point(mid);
     out.push(glyph(c.symbol, p.x, p.y, tc));
   } else if (c.kind === 'instruction' && isBottom(ring, mid)) {
     const p = ring.point(mid);
-    out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="10" fill="${tc}" text-anchor="middle" dominant-baseline="central">${c.label}</text>`);
+    out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="10" fill="${tc}" text-anchor="middle" dy="${dy(10)}">${c.label}</text>`);
   } else {
     const size = c.kind === 'instruction' ? 10 : 12, weight = c.kind === 'instruction' ? 400 : 500;
-    out.push(`<text font-size="${size}" font-weight="${weight}" fill="${tc}" dominant-baseline="central"><textPath href="#${rid}" startOffset="${f(mid)}" text-anchor="middle">${c.label}</textPath></text>`);
+    out.push(`<text font-size="${size}" font-weight="${weight}" fill="${tc}" dy="${dy(size)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(mid)}" text-anchor="middle">${c.label}</textPath></text>`);
   }
 };
 for (const c of laid) drawCapsule(P, 'qp-pr', c, laid);
@@ -241,7 +244,7 @@ if (process.argv[2] === 'chain') {
       const on = ri === 0 && i === 0;
       if (items.length > 1) o.push(`<path d="${fusedLine(c.start, c.len, i > 0, i < items.length - 1)}" fill="#fff"/>`);
       o.push(`<path d="${fusedLine(c.start, c.len, false, false)}" fill="${on ? '#1A1A1A' : '#fff'}" filter="url(#qp-glow)"/>`);
-      o.push(`<text x="${f(sx + c.start + c.len / 2)}" y="${y}" font-size="12" font-weight="500" fill="${on ? '#fff' : '#333'}" text-anchor="middle" dominant-baseline="central">${c.label}</text>`);
+      o.push(`<text x="${f(sx + c.start + c.len / 2)}" y="${y}" font-size="12" font-weight="500" fill="${on ? '#fff' : '#333'}" text-anchor="middle" dy="${dy(12)}">${c.label}</text>`);
     });
   });
   o.push('</svg>');
