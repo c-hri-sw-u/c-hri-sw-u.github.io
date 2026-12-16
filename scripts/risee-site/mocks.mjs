@@ -1,0 +1,73 @@
+// Mockups of Risee's windows (Sources/Risee/History, Settings) and the eye panel docking to a screen edge.
+// Used by build.mjs. SF Symbols are stood in for by Lucide icons.
+import { icons } from './icons.mjs';
+const ic = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+const lights = '<span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>';
+
+// Settings: a preferences window with toolbar tabs (SettingsWindow.swift)
+const tabs = (active) => `<div class="prefs-tabs">${[['gear', 'General'], ['wand', 'Actions'], ['globe', 'Languages'], ['key', 'API Keys']]
+  .map(([i, t]) => `<span class="${t === active ? 'on' : ''}">${ic(i)}${t}</span>`).join('')}</div>`;
+
+export function actionsWindow() {
+  const list = [['🔤', 'Translate'], ['🚀', 'Summarize'], ['💅', 'Polish'], ['💡', 'Explain'], ['💬', 'Reply'], ['✉️', 'Email'], ['🃏', 'Flashcard']];
+  return `<div class="mac win prefs" role="img" aria-label="Risee Settings, Actions: a list of actions on the left, and the selected action's icon, name and instructions on the right">
+  <div class="titlebar">${lights}<b>Actions</b></div>
+  ${tabs('Actions')}
+  <div class="actions-pane">
+    <div class="fieldbox sidebar">
+      <ul>${list.map(([e, n]) => `<li class="${n === 'Flashcard' ? 'sel' : ''}"><span>${e}</span>${n}</li>`).join('')}</ul>
+      <div class="pm"><span>${ic('plus')}</span><span>${ic('minus')}</span></div>
+    </div>
+    <div class="detail">
+      <div class="grid">
+        <span>Icon</span><span class="emoji">🃏</span>
+        <span>Name</span><span class="tf">Flashcard</span>
+        <span>History</span><span class="cb"><i>${ic('check')}</i>Save results to history</span>
+      </div>
+      <p class="lab">Instructions</p>
+      <div class="fieldbox prompt">Make a flashcard for the Content. Front: the word or phrase. Back: its meaning in the Target Language, one example sentence, and how to say it.</div>
+    </div>
+  </div>
+</div>`;
+}
+
+export function keysWindow() {
+  return `<div class="mac win prefs" role="img" aria-label="Risee Settings, API Keys: provider OpenRouter, a saved key, a model, and a working connection test">
+  <div class="titlebar">${lights}<b>API Keys</b></div>
+  ${tabs('API Keys')}
+  <div class="keys-pane">
+    <div class="seg"><span class="on">Actions</span><span>Read Aloud</span></div>
+    <div class="form">
+      <div class="row"><span>Provider</span><span class="pop">OpenRouter ${ic('updown')}</span></div>
+      <div class="row"><span>API key</span><span class="key"><span class="tf secure">••••••••••••••••••••••</span><a>Get a key</a></span></div>
+      <div class="row"><span>Model</span><span class="pop">openai/gpt-6-luna ${ic('updown')}</span></div>
+    </div>
+    <p class="foot">Risee calls the provider directly with your own key. The key is stored in your Mac's Keychain and is never sent anywhere else.</p>
+    <div class="form"><div class="row"><span class="btnm">Test Connection</span><span class="ok">${ic('check-circle')}Working</span></div></div>
+  </div>
+</div>`;
+}
+
+export function historyWindow() {
+  const box = (text, lang, zh) => `<div class="hbox"><p${zh ? ' lang="zh"' : ''}>${text}</p><div class="hb"><span class="langcap">${lang} ${ic('down')}</span><span class="sp"></span>${ic('speaker')}${ic('copy')}</div></div>`;
+  const row = (action, when, a, al, b, bl) => `<div class="hrow"><div class="cap"><span>${action}</span><em>${when}</em><span class="sp"></span>${ic('trash')}</div>${box(a, al)}${box(b, bl, true)}</div>`;
+  return `<div class="mac win history" role="img" aria-label="Risee History: each result with its input, output, languages, read aloud and copy buttons">
+  <div class="titlebar tall">${lights}<b>History</b><span class="sp"></span><span class="pop">All Actions ${ic('updown')}</span><span class="tbtn">${ic('trash')}</span><span class="search">${ic('search')}Search</span></div>
+  <div class="hlist">
+    ${row('🔤 Translate', '2 minutes ago', 'Every unfamiliar word is a small door left ajar.', 'English', '每一个陌生的单词，都是一扇虚掩的小门。', '简体中文')}
+    ${row('🔤 Translate', '1 hour ago', 'serendipity', 'English', '意外的惊喜', '简体中文')}
+  </div>
+</div>`;
+}
+
+// The eye panel docks to the nearest screen edge when dropped within 80 points of it (EyePlacement.snapDistance),
+// shrinks to a pair of eyes (EyePlacement.dockedSize, 40 × 48) and opens again under the mouse.
+export function dockDemo(eyePanelHtml) {
+  return `<div class="dock-screen" role="img" aria-label="The eye panel is dragged towards the right edge of the screen, snaps to it, shrinks to a pair of eyes, and opens again when the pointer reaches it">
+  <div class="menubar" aria-hidden="true"><span></span><b>Risee</b><i></i><i></i><i></i></div>
+  <div class="dock-panel">${eyePanelHtml}</div>
+  <div class="dock-tab"><img src="img/eyes_closed.png" alt="" width="24" height="24"></div>
+  <svg class="dock-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <span class="dock-snap" aria-hidden="true"></span>
+</div>`;
+}

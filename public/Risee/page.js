@@ -18,3 +18,24 @@ for (const button of document.querySelectorAll('.eye-toggle')) {
     button.setAttribute('aria-pressed', String(revealed));
   });
 }
+
+// The tour of Risee's windows: tabs, with arrow keys between them
+const tabList = [...document.querySelectorAll('.tour-tabs [role="tab"]')];
+const select = (tab) => {
+  for (const t of tabList) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  }
+};
+tabList.forEach((tab, i) => {
+  tab.addEventListener('click', () => select(tab));
+  tab.addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    const next = tabList[(i + step + tabList.length) % tabList.length];
+    select(next);
+    next.focus();
+  });
+});
