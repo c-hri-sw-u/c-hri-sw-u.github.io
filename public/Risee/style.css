@@ -315,3 +315,4 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .act-add { padding: 6px 12px; border: 1px dashed #A8A7A2; border-radius: 16px; font: 500 13px var(--sans); color: #444; text-decoration: none; }
 .act-add:hover { background: #fff; color: var(--ink); }
 .steps-head { max-width: 1136px; margin: 0 auto; padding: 0 32px 40px; }
+.lede strong { color: var(--ink); font-weight: 600; }
