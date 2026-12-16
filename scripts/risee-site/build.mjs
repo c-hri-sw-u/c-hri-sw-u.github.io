@@ -33,7 +33,12 @@ const parts = {
   ...steps,
   blur: '',
   panel: run(),
-  chain: run('chain'),
+  // Actions: the same selection through each action, with the prompt behind it (page.js plays and switches them)
+  chain: `<div class="act-demo">
+<div class="act-src"><span class="lbl">Selected text</span>Every unfamiliar word is a small door left ajar.</div>
+${chainSvg([['🔤 Translate', '🚀 Summarize', '💅 Polish'], ['💡 Explain', '💬 Reply', '🃏 Flashcard']], { width: 420, rowH: 46, on: [], cls: 'chain act-chain' }).svg}
+<div class="act-card" aria-live="polite"><p class="act-prompt"><span class="lbl">Prompt</span><span class="t"></span><span class="own" hidden>Your own action</span></p><p class="act-result"></p></div>
+</div>`,
   'eye-hero': eyePanel(),
   'eye-learn': learnDemo(eyePanel({ theme: 'dark' })),
   dock: dockDemo(eyePanel()),

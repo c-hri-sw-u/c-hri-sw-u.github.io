@@ -340,3 +340,40 @@ if (learn) {
   };
   requestAnimationFrame(frame);
 }
+
+// Actions: the same selection through each action. It steps through them until a visitor picks one.
+const actDemo = document.querySelector('.act-demo');
+if (actDemo) {
+  const actions = [
+    ['r0i0', 'Translate the text into 简体中文.', '每一个陌生的单词，都是一扇虚掩的小门。', 'zh'],
+    ['r0i1', 'Sum up the text in one short sentence.', 'New words open new doors.'],
+    ['r0i2', 'Make the text clearer and more natural. Keep its meaning.', 'Each unfamiliar word is a door left slightly open.'],
+    ['r1i0', 'Explain what the text means, in plain words.', 'It’s a metaphor: every new word is a small chance to discover something, if you choose to look it up.'],
+    ['r1i1', 'Write a short, friendly reply to the text.', 'Love this. I’m going to start keeping a list of my doors.'],
+    ['r1i2', 'Pick the hardest word. Give its meaning and an example.', 'ajar (adj.): slightly open. “She left the door ajar so the cat could get in.”', 'en', true],
+  ];
+  const promptEl = actDemo.querySelector('.act-prompt .t'), ownEl = actDemo.querySelector('.act-prompt .own'), resultEl = actDemo.querySelector('.act-result');
+  let current = -1, auto = 0;
+  const show = (n) => {
+    current = n;
+    const [key, prompt, result, lang = 'en', own = false] = actions[n];
+    for (const el of actDemo.querySelectorAll('.act-chain .k')) {
+      const on = el.classList.contains(key);
+      el.setAttribute('fill', el.tagName === 'text' ? (on ? '#fff' : '#333') : (on ? '#1A1A1A' : '#fff'));
+    }
+    promptEl.textContent = prompt;
+    ownEl.hidden = !own;
+    resultEl.textContent = result; resultEl.lang = lang;
+    resultEl.classList.remove('fresh'); void resultEl.offsetWidth; resultEl.classList.add('fresh');
+  };
+  show(0);
+  const start = () => { if (!auto && !matchMedia('(prefers-reduced-motion: reduce)').matches) auto = setInterval(() => show((current + 1) % actions.length), 2800); };
+  const stop = () => { clearInterval(auto); auto = 0; };
+  new IntersectionObserver((e) => { if (e[0].isIntersecting && auto !== -1) start(); else if (auto !== -1) stop(); }, { threshold: 0.4 }).observe(actDemo);
+  actDemo.querySelector('.act-chain').addEventListener('click', (e) => {
+    const k = [...e.target.classList].find((c) => /^r\di\d$/.test(c));
+    if (!k) return;
+    stop(); auto = -1;   // a visitor took over
+    show(actions.findIndex((a) => a[0] === k));
+  });
+}
