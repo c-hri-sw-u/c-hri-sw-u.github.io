@@ -348,9 +348,9 @@ if (actDemo) {
     ['r0i0', 'Translate the text into 简体中文.', '每一个陌生的单词，都是一扇虚掩的小门。', 'zh'],
     ['r0i1', 'Sum up the text in one short sentence.', 'New words open new doors.'],
     ['r0i2', 'Make the text clearer and more natural. Keep its meaning.', 'Each unfamiliar word is a door left slightly open.'],
-    ['r1i0', 'Explain what the text means, in plain words.', 'It’s a metaphor: every new word is a small chance to discover something, if you choose to look it up.'],
-    ['r1i1', 'Write a short, friendly reply to the text.', 'Love this. I’m going to start keeping a list of my doors.'],
-    ['r1i2', 'Pick the hardest word. Give its meaning and an example.', 'ajar (adj.): slightly open. “She left the door ajar so the cat could get in.”', 'en', true],
+    ['r0i3', 'Explain what the text means, in plain words.', 'It’s a metaphor: every new word is a small chance to discover something, if you choose to look it up.'],
+    ['r0i4', 'Write a short, friendly reply to the text.', 'Love this. I’m going to start keeping a list of my doors.'],
+    ['r0i5', 'Pick the hardest word. Give its meaning and an example.', 'ajar (adj.): slightly open. “She left the door ajar so the cat could get in.”', 'en', true],
   ];
   const promptEl = actDemo.querySelector('.act-prompt .t'), ownEl = actDemo.querySelector('.act-prompt .own');
   const resultBox = actDemo.querySelector('.act-result'), resultEl = resultBox.querySelector('.t');
