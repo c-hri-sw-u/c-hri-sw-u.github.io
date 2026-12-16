@@ -25,7 +25,8 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.03em; }
 .btn.white { background: #fff; color: var(--ink); }
 .btn.outline { color: #F0F0F0; border: 1px solid #555; font-weight: 500; }
 
-.hero { max-width: 1200px; margin: 0 auto; padding: 72px 32px 40px; text-align: center; }
+.hero { max-width: 1200px; margin: 0 auto; padding: 48px 32px 40px; text-align: center; }
+.hero-icon { display: block; margin: 0 auto 20px; width: 168px; height: 168px; filter: drop-shadow(0 12px 24px rgba(0,0,0,.12)); }
 .eyebrow { margin: 0 0 16px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 .hero h1 { font-size: clamp(44px, 7vw, 72px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 700; }
 .lede { margin: 24px auto 0; max-width: 600px; font-size: 19px; line-height: 1.55; color: var(--text); }
