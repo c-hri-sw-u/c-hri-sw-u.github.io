@@ -90,7 +90,7 @@ const dy = (size) => f(size * 0.705 / 2 + 1);   // see PathText.draw below
 // langOffset: where the language ring starts, to roll it between two anchors; by default it sits under the action.
 // inputH, outputH: the boxes' heights. pinned: the pin is on.
 export function drawPanel({ output = 0, action = null, language = null, langOffset = null, pinned = false,
-  inputH = QI.minBoxHeight, outputH = QI.minBoxHeight } = {}) {
+  inputH = QI.minBoxHeight, outputH = QI.minBoxHeight, ids = 'qp' } = {}) {
   h = inputH + (QI.outputGap + outputH) * output;
   H = QI.paddingY * 2 + h;
   const P = makeRing(QI.processInset), LR = makeRing(QI.languageInset), B = makeRing(QI.boardInset);
@@ -208,7 +208,9 @@ export function drawPanel({ output = 0, action = null, language = null, langOffs
   for (const c of laid) drawCapsule(P, 'qp-pr', c, laid);
   for (const c of laidL) drawCapsule(LR, 'qp-lr', c, laidL);
   out.push('</svg>');
-  return { svg: out.join('\n'), langOffset: startOffset, langLength: LR.L, height: H };
+  // ids: a prefix for the SVG's ids, so two panels on one page don't share their paths
+  const svg = out.join('\n').replace(/(id="|#)qp-(board|glow|pr|lr)\b/g, `$1${ids}-$2`);
+  return { svg, langOffset: startOffset, langLength: LR.L, height: H };
 }
 
 // CLI

@@ -248,3 +248,19 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 48px; display: flex;
 .stage-cursor { transition-property: opacity, transform; transition-timing-function: ease, cubic-bezier(.45,0,.2,1); }
 .try { margin: 16px auto 0; max-width: 640px; text-align: center; font-size: 13px; color: var(--muted); }
 .try + .replay { margin-top: 0; }
+
+/* The pictures in the three steps */
+.step-vis { height: 150px; margin-bottom: 20px; border-radius: 14px; background: var(--stage); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+.step-vis.sel p { margin: 0 20px; padding: 14px 16px; background: #fff; border-radius: 10px; font: 15px/1.6 Georgia, "Times New Roman", serif; color: #2A2A2A; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.step-vis.sel mark { animation: step-select 4s ease-out infinite; }
+@keyframes step-select { 0%, 12% { background-size: 0 100%; } 45%, 100% { background-size: 100% 100%; } }
+.keys-vis { gap: 8px; font: 500 15px var(--sans); }
+.keys-vis kbd { padding: 8px 14px; }
+.keys-vis kbd.space { padding: 8px 30px; }
+.keys-vis kbd { animation: step-press 2.4s ease-in-out infinite; }
+.keys-vis kbd:nth-child(2) { animation-delay: .12s; } .keys-vis kbd:nth-child(3) { animation-delay: .24s; }
+@keyframes step-press { 0%, 30%, 48%, 100% { transform: none; background: #fff; border-bottom-width: 3px; } 36%, 42% { transform: translateY(2px); background: #EDEDEA; border-bottom-width: 1px; } }
+.mini-qp { position: absolute; left: 50%; top: 50%; width: 546px; height: 255px; transform: translate(-50%, -50%) scale(.6); font-family: var(--sans); }
+.mini-qp .qp-rings { position: absolute; inset: 0; overflow: visible; }
+.mini-qp .box { padding-right: 16px; }
+@media (prefers-reduced-motion: reduce) { .step-vis * { animation: none !important; } }

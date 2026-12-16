@@ -2,11 +2,21 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { eyePanel } from './eye.mjs';
+import { drawPanel } from './panel.mjs';
 import { actionsWindow, keysWindow, historyWindow, dockDemo, learnDemo } from './mocks.mjs';
 const here = new URL('.', import.meta.url).pathname;
 const file = new URL('../../public/Risee/index.html', import.meta.url).pathname;
 const run = (...a) => execFileSync('node', [here + 'panel.mjs', ...a], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+// The small pictures in the three steps
+const speaker = '<b aria-hidden="true"></b>';
+const steps = {
+  'step-select': `<div class="step-vis sel" aria-hidden="true"><p>Some lead nowhere. Every unfamiliar word is <mark>a small door left ajar.</mark> Others open onto a room.</p></div>`,
+  'step-keys': `<div class="step-vis keys-vis" aria-hidden="true"><kbd>⇧</kbd><kbd>⌥</kbd><kbd class="space">Space</kbd></div>`,
+  'step-pick': `<div class="step-vis pick" aria-hidden="true"><div class="mini-qp">${drawPanel({ output: 1, action: '🔤 Translate', language: '简体中文', ids: 'mq' }).svg}
+<div class="box in"><span>a small door left ajar.</span></div><div class="box out"><span lang="zh">一扇虚掩的小门。</span></div></div></div>`,
+};
 const parts = {
+  ...steps,
   blur: '',
   panel: run(),
   chain: run('chain'),
