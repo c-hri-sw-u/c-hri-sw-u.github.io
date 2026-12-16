@@ -85,11 +85,14 @@ function makeRing(d) {
 const P = makeRing(QI.processInset), LR = makeRing(QI.languageInset), B = makeRing(QI.boardInset);
 
 const cap = (spec) => {
-  if (spec.symbol && !spec.label) return 16 + 2 * 12;
+  if (spec.symbol && !spec.label) return spec.page ? 36 : 16 + 2 * 12;
+  if (spec.home) return 16 + textWidth(spec.label) + 24;
   return Math.max((spec.symbol ? 16 : 0) + textWidth(spec.label, spec.kind === 'instruction' ? 10 : 12) + 24, 24);
 };
 const specs = [
-  ...['🔤 Translate', '🚀 Summarize', '💅 Polish', '💡 Explain', '💬 Reply', '✉️ Email'].map((label, i) => ({ id: 'p' + i, label, kind: 'process' })),
+  // The first page of actions (QuickInputState.processPageSize = 3), then its page controls
+  ...['🔤 Translate', '🚀 Summarize', '💅 Polish'].map((label, i) => ({ id: 'p' + i, label, kind: 'process' })),
+  { id: 'pp', symbol: 'left', page: true, kind: 'process' }, { id: 'ph', label: '1/2', home: true, kind: 'process' }, { id: 'pn', symbol: 'right', page: true, kind: 'process' },
   { id: 'edit', symbol: 'wand', kind: 'tool' }, { id: 'pin', symbol: 'pin', kind: 'tool' },
   { id: 'drag', symbol: 'hand', kind: 'tool' }, { id: 'close', symbol: 'xmark', kind: 'tool' },
   { id: 'ins', label: 'Return ⏎: Run  |  ⌥ + Arrows: Navigate |  Esc: Close / Go Back', kind: 'instruction' },
@@ -108,7 +111,9 @@ for (const s of specs) {
   cursor += len + QI.capsuleGap; prevTool = isTool;
 }
 // RingLayout.layoutLanguages, anchored on the active action
-const languages = ['中文', 'English', '日本語', 'Español', 'Français', 'Deutsch'].map((label, i) => ({ id: 'l' + i, label, kind: 'language', board: 'languages' }));
+// The pinned languages, the pages of the others, and the globe that opens the language settings
+const languages = [{ label: '简体中文' }, { label: 'English' }, { symbol: 'left', page: true }, { label: '1/22', home: true }, { symbol: 'right', page: true }, { symbol: 'globe' }]
+  .map((c, i) => ({ id: 'l' + i, ...c, kind: 'language', board: 'languages' }));
 const anchorAction = laid[0];
 const anchorPoint = P.point(anchorAction.start + anchorAction.len / 2);
 const align = LR.closest(anchorPoint);
@@ -124,7 +129,7 @@ for (let i = 0; i < languages.length; i++) {
 
 const C = { capsuleActive: '#1A1A1A', capsuleDefault: '#FFFFFF', textActive: '#FFFFFF', textDefault: '#333333',
   boardBg: 'rgba(220,220,220,0.2)', markerActive: '#1A1A1A', instructionBg: 'rgba(220,220,220,0.95)', instructionText: '#555555' };
-const active = new Set(['p0', 'l0']);
+const active = new Set(['p0']);   // Translate ran; no language picked by hand, so the language marker is grey
 const span = (g) => { if (!g.length) return null; const a = g[0], z = g[g.length - 1]; const s = a.start + 12; return [s, z.start + z.len - 12 - s]; };
 
 const out = [];
@@ -144,13 +149,16 @@ const marker = (ring, s, color) => {
   out.push(`<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${color}" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`);
 };
 marker(P, 0, C.markerActive);
-marker(LR, startOffset, C.markerActive);
+marker(LR, startOffset, '#BBBBBB');
 
 const icons = {
   wand: '<path d="M-5 5.5 3.5-3M1.6-6.2v2.2M5.2-2.6h2.2M4.6-5.6l1.4-1.4M-1.2-4.2l.8.8" />',
   pin: '<path d="M-3-6.5h6M-2-6.5v4.2l-3 3h10l-3-3v-4.2M0 .7v6" />',
   hand: '<path d="M-3.6 1.5v-5a1.1 1.1 0 0 1 2.2 0v-1.8a1.1 1.1 0 0 1 2.2 0v1.2a1.1 1.1 0 0 1 2.2 0v.8a1.1 1.1 0 0 1 2.2 0v5a4.4 4.4 0 0 1-4.4 4.4h-.6a4 4 0 0 1-3.3-1.8L-5.5 1a1.1 1.1 0 0 1 1.9-1.1z" />',
   xmark: '<path d="M-3.8-3.8 3.8 3.8M3.8-3.8-3.8 3.8" />',
+  left: '<path d="M2-4.5-2.5 0 2 4.5" />', right: '<path d="M-2-4.5 2.5 0-2 4.5" />',
+  globe: '<circle r="5.5"/><path d="M-5.5 0h11M0-5.5c-3 3-3 8 0 11M0-5.5c3 3 3 8 0 11" />',
+  home: '<path transform="scale(-1 1)" d="M3.5 1.2A3.8 3.8 0 1 1 2.4-2.8M2.6-5.2l-.2 2.4 2.4.2" />',
 };
 const isBottom = (ring, s) => { const p = ring.point(s); return Math.abs(Math.cos(p.ang)) >= Math.abs(Math.sin(p.ang)) && p.y > y0 + h / 2; };
 const drawCapsule = (ring, rid, c, all) => {
@@ -162,7 +170,13 @@ const drawCapsule = (ring, rid, c, all) => {
   if (before || after) out.push(`<path d="${ring.fused(c.start, c.len, before, after)}" fill="${C.capsuleDefault}"/>`);
   out.push(`<path d="${ring.fused(c.start, c.len, false, false)}" fill="${fill}" filter="url(#qp-glow)"/>`);
   const mid = c.start + c.len / 2;
-  if (c.symbol) {
+  if (c.home) {
+    const dir = 1, lw = textWidth(c.label), content = 16 + lw;
+    const at = mid + dir * (-content / 2 + 8 - 1.5), lc = mid + dir * (content / 2 - lw / 2);
+    const p = ring.point(at), deg = p.ang * 180 / Math.PI;
+    out.push(`<g transform="translate(${f(p.x)} ${f(p.y)}) rotate(${f(deg)})" fill="none" stroke="${tc}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons.home}</g>`);
+    out.push(`<text font-size="12" font-weight="500" fill="${tc}" dominant-baseline="central"><textPath href="#${rid}" startOffset="${f(lc)}" text-anchor="middle">${c.label}</textPath></text>`);
+  } else if (c.symbol) {
     const p = ring.point(mid);
     out.push(`<g transform="translate(${f(p.x)} ${f(p.y)})" fill="none" stroke="${tc}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons[c.symbol]}</g>`);
   } else if (c.kind === 'instruction' && isBottom(ring, mid)) {
