@@ -115,6 +115,8 @@ function makeRing(d) {
 }
 
 const dy = (size) => f(size * 0.705 / 2 + 1);   // see PathText.draw below
+// Text rides the middle lap of a three-lap copy of each ring, so a label that crosses the ring's start (as the
+// language ring rolls) is never cut off.
 
 // One frame of the panel. output: how far the output box has opened (0 to 1). action, language: the picked ones.
 // langOffset: where the language ring starts, to roll it between two anchors; by default it sits under the action.
@@ -157,7 +159,9 @@ function drawPanel({ output = 0, action = null, language = null, langOffset = nu
   const anchorPoint = P.point(anchorAction.start + anchorAction.len / 2);
   const align = LR.closest(anchorPoint);
   const lens = languages.map(cap);
-  const anchorCenter = QI.startLead + QI.capsuleGap + lens[0] / 2;
+  // The picked language (or the first) sits beside the active action
+  const pickedIndex = Math.max(0, languages.findIndex((c) => c.label === language));
+  const anchorCenter = QI.startLead + QI.capsuleGap + lens.slice(0, pickedIndex).reduce((a, l) => a + l + QI.capsuleGap, 0) + lens[pickedIndex] / 2;
   const startOffset = langOffset ?? LR.wrap(align - anchorCenter);
   const laidL = []; let lc = 0;
   for (let i = 0; i < languages.length; i++) {
@@ -174,7 +178,7 @@ function drawPanel({ output = 0, action = null, language = null, langOffset = nu
   out.push(`<svg class="qp-rings" width="${QI.windowWidth}" height="${H}" viewBox="0 0 ${QI.windowWidth} ${H}" aria-hidden="true">`);
   out.push(`<defs><filter id="qp-board" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="rgb(80,80,80)" flood-opacity="0.2"/></filter>`
     + `<filter id="qp-glow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#000" flood-opacity="0.08"/></filter>`
-    + `<path id="qp-pr" d="${P.path}"/><path id="qp-lr" d="${LR.path}"/></defs>`);
+    + `<path id="qp-pr" d="${P.path.repeat(3)}"/><path id="qp-lr" d="${LR.path.repeat(3)}"/></defs>`);
   // The app blurs what is behind its boards. Browsers can't clip that blur to these shapes reliably (Safari draws a
   // rectangle), so the page paints a frosted fill in the boards' exact shapes instead.
   const FROST = 'rgba(238,238,236,0.9)';
@@ -216,7 +220,7 @@ function drawPanel({ output = 0, action = null, language = null, langOffset = nu
       const at = mid + dir * (-content / 2 + 8 - 1.5), lc = mid + dir * (content / 2 - lw / 2);
       const p = ring.point(at), deg = p.ang * 180 / Math.PI;
       out.push(glyph('home', p.x, p.y, tc, deg));
-      out.push(`<text font-size="12" font-weight="500" fill="${tc}" dy="${dy(12)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(lc)}" text-anchor="middle">${c.label}</textPath></text>`);
+      out.push(`<text font-size="12" font-weight="500" fill="${tc}" dy="${dy(12)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(ring.wrap(lc) + ring.L)}" text-anchor="middle">${c.label}</textPath></text>`);
     } else if (c.symbol) {
       const p = ring.point(mid);
       out.push(glyph(c.symbol, p.x, p.y, tc));
@@ -225,7 +229,7 @@ function drawPanel({ output = 0, action = null, language = null, langOffset = nu
       out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="10" fill="${tc}" text-anchor="middle" dy="${dy(10)}">${c.label}</text>`);
     } else {
       const size = c.kind === 'instruction' ? 10 : 12, weight = c.kind === 'instruction' ? 400 : 500;
-      out.push(`<text class="cap-text" font-size="${size}" font-weight="${weight}" fill="${tc}" dy="${dy(size)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(mid)}" text-anchor="middle">${c.label}</textPath></text>`);
+      out.push(`<text class="cap-text" font-size="${size}" font-weight="${weight}" fill="${tc}" dy="${dy(size)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(ring.wrap(mid) + ring.L)}" text-anchor="middle">${c.label}</textPath></text>`);
     }
     if (pick) out.push('</g>');
   };

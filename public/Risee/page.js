@@ -67,11 +67,15 @@ const pick = (kind, label) => {
     animate({ langOffset: target }, 450);
     return;
   }
-  state.language = label;          // choosing a language runs the action
-  if (!state.action) { render(); return; }
+  // choosing a language runs the action; the ring rolls so that language sits beside the action
+  const fromOffset = restingOffset();
+  state.language = label;
+  const to = { langOffset: restingOffset() };
+  state.langOffset = fromOffset;
+  if (!state.action) { animate(to, 450); return; }
   const text = results[state.action][label];
-  if (state.output < 1) { out.textContent = ''; animate({ output: 1 }, 320, () => typeOut(text)); }
-  else { render(); typeOut(text); }
+  if (state.output < 1) { out.textContent = ''; to.output = 1; }
+  animate(to, 450, () => typeOut(text));
 };
 const press = (label) => { state.pressed = label; render(); setTimeout(() => { state.pressed = null; render(); }, 140); };
 qp.addEventListener('click', (e) => {
