@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found</title>
+<meta name="robots" content="noindex">
+<!-- Paths on GitHub Pages are case-sensitive. These sites are found however their name is written. -->
+<script>
+{
+  const [, first, ...rest] = location.pathname.split('/')
+  const site = ['JustJazz', 'Nightshift'].find((name) => name.toLowerCase() === first.toLowerCase())
+  // Written right already: then it is a page in there that is missing
+  if (site && site !== first) location.replace(`/${site}/${rest.join('/')}${location.search}${location.hash}`)
+}
+</script>
+<style>body{background:#000;color:#f1efe6;font:16px/1.6 system-ui;padding:24px}a{color:inherit}</style>
+</head>
+<body><p>There is no page here.</p><p><a href="/">Go to gochris.work</a></p></body>
+</html>
