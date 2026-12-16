@@ -546,3 +546,34 @@ if (actDemo) {
 for (const link of document.querySelectorAll('a[data-tab]')) {
   link.addEventListener('click', () => { const tab = document.getElementById(link.dataset.tab); if (tab) select(tab); });
 }
+
+// Highlight and keep: the same aligned chunks as the hero. Point at a phrase to see its match; click to keep it.
+const matchDemo = document.querySelector('.match-demo');
+if (matchDemo) {
+  const zh = chunked['🔤 Translate']['简体中文'];
+  const side = (label, chunks, lang) => `<div class="side" lang="${lang}"><span class="lbl">${label}</span>${chunks.map((c) =>
+    typeof c === 'string' ? c : `<span class="c" data-id="${c[1]}">${c[0]}</span>`).join('')}</div>`;
+  matchDemo.innerHTML = side('Original', SRC, 'en') + side('Translate · 简体中文', zh, 'zh')
+    + '<div class="kept" aria-live="polite"></div><p class="hint">Point at a phrase, click to keep the pair</p>';
+  const kept = matchDemo.querySelector('.kept');
+  const mark = (id) => matchDemo.querySelectorAll('.c').forEach((c) => c.classList.toggle('on', c.dataset.id === String(id)));
+  const pair = (id) => [SRC, zh].map((cs) => cs.filter((c) => typeof c !== 'string' && c[1] === id).map((c) => c[0]).join(''));
+  let auto = 0, ids = [2, 3, 7, 0], at = 0, touched = false;
+  const step = () => mark(ids[at++ % ids.length]);
+  new IntersectionObserver((e) => {
+    clearInterval(auto);
+    if (e[0].isIntersecting && !touched && !reduced()) { step(); auto = setInterval(step, 1800); }
+  }, { threshold: 0.4 }).observe(matchDemo);
+  matchDemo.addEventListener('mouseover', (e) => { const c = e.target.closest('.c'); if (!c) return; touched = true; clearInterval(auto); mark(c.dataset.id); });
+  matchDemo.addEventListener('click', (e) => {
+    const c = e.target.closest('.c'); if (!c) return;
+    const id = +c.dataset.id, old = kept.querySelector(`[data-id="${id}"]`);
+    if (old) { old.remove(); return; }
+    const [en, zhText] = pair(id);
+    const chip = document.createElement('span'); chip.dataset.id = id;
+    chip.innerHTML = `${BOOKMARK}${en} · <span lang="zh">${zhText}</span>`;
+    kept.prepend(chip);
+    if (kept.children.length > 4) kept.lastChild.remove();
+    if (!reduced()) chip.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 250 });
+  });
+}

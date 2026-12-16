@@ -63,7 +63,7 @@ export function historyWindow() {
 // The eye panel, dropped at a screen edge, docks there and shrinks to a pair of eyes (EyePlacement.dockedSize,
 // 40 × 48); it opens again under the mouse and folds when the mouse leaves. page.js plays it.
 export function dockDemo(eyePanelHtml) {
-  return `<div class="dock-screen" role="img" aria-label="The eye panel is dragged towards the right edge of the screen, snaps to it, shrinks to a pair of eyes, and opens again when the pointer reaches it">
+  return `<div class="dock-screen" role="img" aria-label="The eye panel is dragged by its eyes to the right edge of the screen, folds into a pair of eyes there, and opens again when the pointer reaches it">
   <div class="menubar" aria-hidden="true"><span></span><b>Risee</b><i></i><i></i><i></i></div>
   <div class="dock-panel">${eyePanelHtml}</div>
   <div class="dock-tab"><img src="img/eyes_closed.png" alt="" width="24" height="24"></div>
