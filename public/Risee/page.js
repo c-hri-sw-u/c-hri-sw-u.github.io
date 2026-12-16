@@ -5,36 +5,65 @@ const resize = () => stage.style.setProperty('--s', fit.clientWidth / 1136);
 new ResizeObserver(resize).observe(fit);
 resize();
 
-// After the panel opens, a pointer picks an action (which only selects it), then a language (which runs it); then
-// visitors can click them too. The rings are redrawn every frame with the app's geometry (qp.js), so when the output
-// box opens they stretch with the panel, and the language ring rolls to sit beside the chosen action.
+// After the panel opens, a pointer picks an action (which only selects it), then a language (which runs it). Then
+// visitors can use it: pick actions and languages, pin it, drag it by the hand, close it with X or by clicking
+// elsewhere, and open it again with the keys. The rings are redrawn every frame with the app's geometry (qp.js), so
+// they stretch as the boxes grow, and the language ring rolls so the picked language sits beside the action.
 // The results are written here in advance; nothing is sent anywhere.
 const qp = stage.querySelector('.qp');
+const inBox = qp.querySelector('.box.in');
 const outBox = qp.querySelector('.box.out');
 const out = outBox.querySelector('span');
 const pointer = stage.querySelector('.stage-cursor');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const source = inBox.querySelector('span').textContent;
 const results = {
-  '🔤 Translate': { '简体中文': '每一个陌生的单词，都是一扇虚掩的小门。', '日本語': '知らない単語は、少し開いた小さな扉だ。' },
-  '🚀 Summarize': { '简体中文': '生词是通往新知的门。', '日本語': '知らない単語は、新しい世界への扉。' },
-  '💅 Polish': { '简体中文': '每个陌生的词，都是一扇半掩的小门。', '日本語': '見知らぬ言葉はどれも、そっと開いた小さな扉。' },
+  '🔤 Translate': {
+    '简体中文': '每一个陌生的单词，都是一扇虚掩的小门。有些门后什么也没有，有些却通向一整个你从不知道的房间。',
+    'English': source,
+    '日本語': '知らない単語は、どれも少しだけ開いた小さな扉だ。どこにも通じない扉もあれば、知らなかった部屋へと続く扉もある。',
+  },
+  '🚀 Summarize': {
+    '简体中文': '每个生词都可能为你打开一个新世界。',
+    'English': 'Every new word might open up something you never knew.',
+    '日本語': '新しい単語は、未知の世界への入口になりうる。',
+  },
+  '💅 Polish': {
+    '简体中文': '每个陌生的词，都是一扇半掩的门。有的门后空无一物，有的却通向一间你从未知晓的房间。',
+    'English': 'Every unfamiliar word is a door left slightly ajar. Some lead nowhere; others open onto a room you never knew was there.',
+    '日本語': '見知らぬ言葉はどれも、半ば開いた扉のようなもの。行き止まりの扉もあれば、思いもよらない部屋へと開く扉もある。',
+  },
 };
-const state = { output: 0, action: null, language: null, langOffset: null, pressed: null };
+const fresh = () => ({ output: 0, outputH: 40, action: null, language: null, langOffset: null, pressed: null });
+const state = { ...fresh(), pinned: false, inputH: 40 };
 let langLength = 1;
 const render = () => {
+  state.inputH = inBox.offsetHeight;
   const r = RiseeQP.drawPanel(state);
   langLength = r.langLength;
   qp.querySelector('.qp-rings').outerHTML = r.svg;
-  if (state.pressed) qp.querySelector(`.cap[data-label="${state.pressed}"]`)?.classList.add('pressed');
+  qp.style.height = r.height + 'px';
+  if (state.pressed) qp.querySelector(`.cap[data-label="${state.pressed}"], .cap[data-tool="${state.pressed}"]`)?.classList.add('pressed');
+  outBox.style.top = 84 + state.inputH + 7 + 'px';
+  outBox.style.height = state.outputH + 'px';
+  outBox.style.alignItems = 'flex-start';
   outBox.style.opacity = state.output;
   outBox.style.clipPath = `inset(0 0 ${((1 - state.output) * 100).toFixed(1)}% 0 round 20px)`;
 };
-// The language ring's start when it sits under the current action
+const measure = (text) => {          // the output box's height for this text
+  const keep = out.textContent, keepH = outBox.style.height;
+  outBox.style.height = ''; out.textContent = text;
+  const hh = outBox.offsetHeight;
+  out.textContent = keep; outBox.style.height = keepH;
+  return hh;
+};
+// The language ring's start when it sits by the current action
 const restingOffset = () => RiseeQP.drawPanel({ ...state, langOffset: null }).langOffset;
 let tween = 0;
 const animate = (to, ms, done) => {
   cancelAnimationFrame(tween);
-  const from = { output: state.output, langOffset: state.langOffset ?? restingOffset() };
+  const from = {};
+  for (const k of Object.keys(to)) from[k] = k === 'langOffset' ? (state.langOffset ?? restingOffset()) : state[k];
   if (to.langOffset != null) {   // roll the shorter way round
     let d = (to.langOffset - from.langOffset) % langLength;
     if (d > langLength / 2) d -= langLength; if (d < -langLength / 2) d += langLength;
@@ -52,37 +81,84 @@ const animate = (to, ms, done) => {
 let typing = 0;
 const typeOut = (text) => {
   clearInterval(typing);
-  out.lang = state.language === '日本語' ? 'ja' : 'zh';
+  out.lang = { '简体中文': 'zh', 'English': 'en', '日本語': 'ja' }[state.language];
   if (reduced()) { out.textContent = text; return; }
   let i = 0; out.textContent = '';
-  typing = setInterval(() => { out.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 40);
+  typing = setInterval(() => { out.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, Math.min(40, 1600 / text.length));
 };
-const pick = (kind, label) => {
-  if (kind === 'process') {        // choosing an action only selects it; the language ring rolls over to it
-    if (label === state.action) return;
-    const fromOffset = restingOffset();
-    state.action = label;
-    const target = restingOffset();
-    state.langOffset = fromOffset;
-    animate({ langOffset: target }, 450);
-    return;
-  }
-  // choosing a language runs the action; the ring rolls so that language sits beside the action
+// Roll the language ring after a change to the action or the language
+const roll = (change) => {
   const fromOffset = restingOffset();
-  state.language = label;
+  change();
   const to = { langOffset: restingOffset() };
   state.langOffset = fromOffset;
+  return to;
+};
+const pick = (kind, label) => {
+  if (kind === 'process') {        // choosing an action only selects it
+    if (label === state.action) return;
+    animate(roll(() => { state.action = label; }), 450);
+    return;
+  }
+  const to = roll(() => { state.language = label; });   // choosing a language runs the action
   if (!state.action) { animate(to, 450); return; }
   const text = results[state.action][label];
-  if (state.output < 1) { out.textContent = ''; to.output = 1; }
+  clearInterval(typing); out.textContent = '';
+  to.output = 1; to.outputH = measure(text);
   animate(to, 450, () => typeOut(text));
 };
-const press = (label) => { state.pressed = label; render(); setTimeout(() => { state.pressed = null; render(); }, 140); };
+const press = (name) => { state.pressed = name; render(); setTimeout(() => { state.pressed = null; render(); }, 140); };
+
+// Closing and opening again
+const isOpen = () => !qp.classList.contains('closed');
+const close = () => { stopPointer(); clearInterval(typing); qp.classList.add('closed'); };
+const open = () => {
+  cancelAnimationFrame(tween); clearInterval(typing); out.textContent = '';
+  Object.assign(state, fresh());
+  render();
+  qp.classList.remove('closed');
+  if (!reduced()) qp.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+};
+const keycaps = [...stage.querySelectorAll('.keys kbd')];
+const pressKeys = () => keycaps.forEach((k, i) => k.animate(
+  [{}, { transform: 'translateY(2px)', background: '#EDEDEA', borderBottomWidth: '1px' }, {}],
+  { duration: 250, delay: i * 120 }));
+stage.querySelector('.keys').addEventListener('click', (e) => { e.stopPropagation(); stopPointer(); pressKeys(); setTimeout(open, 450); });
+addEventListener('keydown', (e) => {   // the real shortcut, ⇧⌥Space, while the demo is on screen
+  if (e.code !== 'Space' || !e.shiftKey || !e.altKey) return;
+  const r = stage.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  e.preventDefault(); stopPointer(); pressKeys(); setTimeout(open, 450);
+});
+stage.addEventListener('click', (e) => {   // a click anywhere else closes it, unless it is pinned
+  if (!isOpen() || state.pinned || e.composedPath().includes(qp)) return;   // (the capsule clicked may be redrawn by now)
+  close();
+});
+
+// The capsules: actions, languages, pin, drag, close
 qp.addEventListener('click', (e) => {
   const cap = e.target.closest('.cap');
   if (!cap) return;
-  stopPointer(); pick(cap.dataset.pick, cap.dataset.label);
+  stopPointer();
+  if (cap.dataset.pick) { press(cap.dataset.label); pick(cap.dataset.pick, cap.dataset.label); }
+  else if (cap.dataset.tool === 'pin') { state.pinned = !state.pinned; render(); }
+  else if (cap.dataset.tool === 'close') close();
 });
+qp.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('[data-tool="drag"]')) return;
+  e.preventDefault(); stopPointer();
+  const s = parseFloat(getComputedStyle(stage).getPropertyValue('--s')) || 1;
+  const x = qp.offsetLeft, y = qp.offsetTop, px = e.clientX, py = e.clientY;
+  qp.classList.add('dragging');
+  const move = (m) => {
+    qp.style.left = Math.min(1136 - 300, Math.max(-200, x + (m.clientX - px) / s)) + 'px';
+    qp.style.top = Math.min(740 - 160, Math.max(-60, y + (m.clientY - py) / s)) + 'px';
+  };
+  const up = () => { qp.classList.remove('dragging'); removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+});
+
+// The guided run
 let timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 const capPoint = (label) => {           // the capsule's centre, in stage pixels
@@ -93,7 +169,9 @@ const moveTo = (label, ms) => { const p = capPoint(label); pointer.style.transit
 function stopPointer() { timers.forEach(clearTimeout); timers = []; pointer.style.opacity = 0; }
 const reset = () => {
   stopPointer(); clearInterval(typing); cancelAnimationFrame(tween); out.textContent = '';
-  Object.assign(state, { output: 0, action: null, language: null, langOffset: null, pressed: null });
+  Object.assign(state, fresh(), { pinned: false });
+  qp.style.left = qp.style.top = '';
+  qp.classList.remove('closed');
   render();
 };
 const click = (kind, label) => { press(label); pick(kind, label); };
@@ -107,9 +185,11 @@ const tour = () => {
   later(3350, () => click('process', '🔤 Translate'));
   later(4100, () => moveTo('简体中文', 700));
   later(4950, () => click('language', '简体中文'));
-  later(7000, () => moveTo('日本語', 700));
-  later(7850, () => click('language', '日本語'));
-  later(9900, () => { pointer.style.opacity = 0; });
+  later(7900, () => moveTo('🚀 Summarize', 700));
+  later(8750, () => click('process', '🚀 Summarize'));
+  later(9500, () => moveTo('English', 700));
+  later(10350, () => click('language', 'English'));
+  later(12300, () => { pointer.style.opacity = 0; });
 };
 const play = () => { reset(); stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play'); tour(); };
 render();

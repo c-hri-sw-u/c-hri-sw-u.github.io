@@ -36,10 +36,8 @@ const QI = { windowWidth: 546, frameWidth: 376, paddingY: 84, processInset: 23, 
   capsuleGap: 5, pinGap: 10, toolGap: 24, instructionAfterToolsGap: 108, startLead: 8, capsuleHeight: 24,
   capsulePaddingX: 12, capsuleBoardHeight: 34, chainWidth: 8, fusionRadius: 10, outputGap: 7, minBoxHeight: 40 };
 const x0 = (QI.windowWidth - QI.frameWidth) / 2, y0 = QI.paddingY, FW = QI.frameWidth;
-const inputH = QI.minBoxHeight, outputH = QI.minBoxHeight;
-// The window is as tall as the panel with its output box; h is the panel's height now (it grows when a result comes).
-const H = QI.paddingY * 2 + inputH + QI.outputGap + outputH;
-let h = inputH;
+// The boxes grow with their text; h is the panel's height now (it grows when a result comes), H the window's.
+let h = QI.minBoxHeight, H = 0;
 const f = (n) => +n.toFixed(2);
 
 // Approximate SF Pro widths (12 pt medium) so capsules are as long as in the app.
@@ -120,8 +118,11 @@ const dy = (size) => f(size * 0.705 / 2 + 1);   // see PathText.draw below
 
 // One frame of the panel. output: how far the output box has opened (0 to 1). action, language: the picked ones.
 // langOffset: where the language ring starts, to roll it between two anchors; by default it sits under the action.
-function drawPanel({ output = 0, action = null, language = null, langOffset = null } = {}) {
+// inputH, outputH: the boxes' heights. pinned: the pin is on.
+function drawPanel({ output = 0, action = null, language = null, langOffset = null, pinned = false,
+  inputH = QI.minBoxHeight, outputH = QI.minBoxHeight } = {}) {
   h = inputH + (QI.outputGap + outputH) * output;
+  H = QI.paddingY * 2 + h;
   const P = makeRing(QI.processInset), LR = makeRing(QI.languageInset), B = makeRing(QI.boardInset);
 
   const cap = (spec) => {
@@ -153,7 +154,7 @@ function drawPanel({ output = 0, action = null, language = null, langOffset = nu
   }
   // RingLayout.layoutLanguages, anchored on the active action
   // The pinned languages, the pages of the others, and the globe that opens the language settings
-  const languages = [{ label: '简体中文' }, { label: '日本語' }, { symbol: 'left', page: true }, { label: '1/22', home: true }, { symbol: 'right', page: true }, { symbol: 'globe' }]
+  const languages = [{ label: '简体中文' }, { label: 'English' }, { label: '日本語' }, { symbol: 'left', page: true }, { label: '1/22', home: true }, { symbol: 'right', page: true }, { symbol: 'globe' }]
     .map((c, i) => ({ id: 'l' + i, ...c, kind: 'language', board: 'languages' }));
   const anchorAction = laid.find((c) => c.label === action) || laid[0];
   const anchorPoint = P.point(anchorAction.start + anchorAction.len / 2);
@@ -207,12 +208,13 @@ function drawPanel({ output = 0, action = null, language = null, langOffset = nu
   const drawCapsule = (ring, rid, c, all) => {
     const same = all.filter((o) => o.board && o.board === c.board);
     const before = same.some((o) => o.start < c.start), after = same.some((o) => o.start > c.start);
-    const on = !!c.label && (c.kind === 'process' ? c.label === action : c.kind === 'language' && c.label === language);
+    const on = c.id === 'pin' ? pinned : !!c.label && (c.kind === 'process' ? c.label === action : c.kind === 'language' && c.label === language);
     const fill = c.kind === 'instruction' ? C.instructionBg : on ? C.capsuleActive : C.capsuleDefault;
     const tc = c.kind === 'instruction' ? C.instructionText : on ? C.textActive : C.textDefault;
     if (before || after) out.push(`<path d="${ring.fused(c.start, c.len, before, after)}" fill="${C.capsuleDefault}"/>`);
-    const pick = (c.kind === 'process' || c.kind === 'language') && c.label && !c.home && !c.symbol ? ` data-pick="${c.kind}" data-label="${c.label}"` : '';
-    if (pick) out.push(`<g class="cap${on ? ' on' : ''}"${pick}>`);
+    const pick = (c.kind === 'process' || c.kind === 'language') && c.label && !c.home && !c.symbol ? ` data-pick="${c.kind}" data-label="${c.label}"`
+      : ['pin', 'drag', 'close'].includes(c.id) ? ` data-tool="${c.id}"` : '';
+    if (pick) out.push(`<g class="cap${pick.includes('data-tool') ? ' tool' : ''}${on ? ' on' : ''}"${pick}>`);
     out.push(`<path class="cap-fill" d="${ring.fused(c.start, c.len, false, false)}" fill="${fill}" filter="url(#qp-glow)"/>`);
     const mid = c.start + c.len / 2;
     if (c.home) {
@@ -236,7 +238,7 @@ function drawPanel({ output = 0, action = null, language = null, langOffset = nu
   for (const c of laid) drawCapsule(P, 'qp-pr', c, laid);
   for (const c of laidL) drawCapsule(LR, 'qp-lr', c, laidL);
   out.push('</svg>');
-  return { svg: out.join('\n'), langOffset: startOffset, langLength: LR.L };
+  return { svg: out.join('\n'), langOffset: startOffset, langLength: LR.L, height: H };
 }
 
 return { drawPanel };
