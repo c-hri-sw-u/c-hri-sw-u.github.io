@@ -5,62 +5,110 @@ const resize = () => stage.style.setProperty('--s', fit.clientWidth / 1136);
 new ResizeObserver(resize).observe(fit);
 resize();
 
-// After the panel opens, a pointer picks an action (which only selects it), then a language (which runs it);
-// then visitors can click them too.
+// After the panel opens, a pointer picks an action (which only selects it), then a language (which runs it); then
+// visitors can click them too. The rings are redrawn every frame with the app's geometry (qp.js), so when the output
+// box opens they stretch with the panel, and the language ring rolls to sit beside the chosen action.
 // The results are written here in advance; nothing is sent anywhere.
 const qp = stage.querySelector('.qp');
-const out = qp.querySelector('.box.out span');
+const outBox = qp.querySelector('.box.out');
+const out = outBox.querySelector('span');
 const pointer = stage.querySelector('.stage-cursor');
-const caps = [...qp.querySelectorAll('.cap')];
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const results = {
   '🔤 Translate': { '简体中文': '每一个陌生的单词，都是一扇虚掩的小门。', '日本語': '知らない単語は、少し開いた小さな扉だ。' },
   '🚀 Summarize': { '简体中文': '生词是通往新知的门。', '日本語': '知らない単語は、新しい世界への扉。' },
   '💅 Polish': { '简体中文': '每个陌生的词，都是一扇半掩的小门。', '日本語': '見知らぬ言葉はどれも、そっと開いた小さな扉。' },
 };
-let action = null, language = '简体中文', typing = 0, timers = [];
-const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+const state = { output: 0, action: null, language: null, langOffset: null, pressed: null };
+let langLength = 1;
+const render = () => {
+  const r = RiseeQP.drawPanel(state);
+  langLength = r.langLength;
+  qp.querySelector('.qp-rings').outerHTML = r.svg;
+  if (state.pressed) qp.querySelector(`.cap[data-label="${state.pressed}"]`)?.classList.add('pressed');
+  outBox.style.opacity = state.output;
+  outBox.style.clipPath = `inset(0 0 ${((1 - state.output) * 100).toFixed(1)}% 0 round 20px)`;
+};
+// The language ring's start when it sits under the current action
+const restingOffset = () => RiseeQP.drawPanel({ ...state, langOffset: null }).langOffset;
+let tween = 0;
+const animate = (to, ms, done) => {
+  cancelAnimationFrame(tween);
+  const from = { output: state.output, langOffset: state.langOffset ?? restingOffset() };
+  if (to.langOffset != null) {   // roll the shorter way round
+    let d = (to.langOffset - from.langOffset) % langLength;
+    if (d > langLength / 2) d -= langLength; if (d < -langLength / 2) d += langLength;
+    to = { ...to, langOffset: from.langOffset + d };
+  }
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = reduced() ? 1 : Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    for (const key of Object.keys(to)) state[key] = from[key] + (to[key] - from[key]) * e;
+    render();
+    if (k < 1) tween = requestAnimationFrame(step); else { state.langOffset = null; render(); done?.(); }
+  };
+  tween = requestAnimationFrame(step);
+};
+let typing = 0;
 const typeOut = (text) => {
   clearInterval(typing);
-  out.lang = language === '日本語' ? 'ja' : 'zh';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { out.textContent = text; return; }
+  out.lang = state.language === '日本語' ? 'ja' : 'zh';
+  if (reduced()) { out.textContent = text; return; }
   let i = 0; out.textContent = '';
   typing = setInterval(() => { out.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 40);
 };
-const pick = (cap) => {
-  const kind = cap.dataset.pick, label = cap.dataset.label;
-  for (const c of caps) if (c.dataset.pick === kind) c.classList.toggle('on', c === cap);
-  if (kind === 'process') { action = label; return; }       // choosing an action only selects it
-  language = label; qp.classList.add('lang-picked');         // choosing a language runs it
-  if (action) typeOut(results[action][language]);
+const pick = (kind, label) => {
+  if (kind === 'process') {        // choosing an action only selects it; the language ring rolls over to it
+    if (label === state.action) return;
+    const fromOffset = restingOffset();
+    state.action = label;
+    const target = restingOffset();
+    state.langOffset = fromOffset;
+    animate({ langOffset: target }, 450);
+    return;
+  }
+  state.language = label;          // choosing a language runs the action
+  if (!state.action) { render(); return; }
+  const text = results[state.action][label];
+  if (state.output < 1) { out.textContent = ''; animate({ output: 1 }, 320, () => typeOut(text)); }
+  else { render(); typeOut(text); }
 };
-const press = (cap) => { cap.classList.add('pressed'); setTimeout(() => cap.classList.remove('pressed'), 140); };
-for (const cap of caps) cap.addEventListener('click', () => { stopPointer(); pick(cap); });
+const press = (label) => { state.pressed = label; render(); setTimeout(() => { state.pressed = null; render(); }, 140); };
+qp.addEventListener('click', (e) => {
+  const cap = e.target.closest('.cap');
+  if (!cap) return;
+  stopPointer(); pick(cap.dataset.pick, cap.dataset.label);
+});
+let timers = [];
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 const capPoint = (label) => {           // the capsule's centre, in stage pixels
-  const cap = caps.find((c) => c.dataset.label === label), b = cap.getBBox();
-  return { cap, x: qp.offsetLeft + b.x + b.width / 2, y: qp.offsetTop + b.y + b.height / 2 };
+  const b = qp.querySelector(`.cap[data-label="${label}"]`).getBBox();
+  return { x: qp.offsetLeft + b.x + b.width / 2, y: qp.offsetTop + b.y + b.height / 2 };
 };
-const moveTo = (p, ms) => { pointer.style.transitionDuration = `.25s, ${ms}ms`; pointer.style.transform = `translate(${p.x - 5}px, ${p.y - 3}px)`; };
+const moveTo = (label, ms) => { const p = capPoint(label); pointer.style.transitionDuration = `.25s, ${ms}ms`; pointer.style.transform = `translate(${p.x - 5}px, ${p.y - 3}px)`; };
 function stopPointer() { timers.forEach(clearTimeout); timers = []; pointer.style.opacity = 0; }
 const reset = () => {
-  stopPointer(); clearInterval(typing); out.textContent = '';
-  action = null; language = '简体中文'; qp.classList.remove('lang-picked');
-  for (const c of caps) c.classList.remove('on');
+  stopPointer(); clearInterval(typing); cancelAnimationFrame(tween); out.textContent = '';
+  Object.assign(state, { output: 0, action: null, language: null, langOffset: null, pressed: null });
+  render();
 };
+const click = (kind, label) => { press(label); pick(kind, label); };
 const tour = () => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pick(capPoint('🔤 Translate').cap); pick(capPoint('简体中文').cap); return; }
-  const a = capPoint('🔤 Translate'), z = capPoint('简体中文'), l = capPoint('日本語');
+  if (reduced()) { pick('process', '🔤 Translate'); pick('language', '简体中文'); return; }
+  const a = capPoint('🔤 Translate');
   pointer.style.transition = 'none';
   pointer.style.transform = `translate(${a.x + 140}px, ${a.y - 90}px)`;
   void pointer.offsetWidth; pointer.style.transition = '';
-  later(2500, () => { pointer.style.opacity = 1; moveTo(a, 700); });
-  later(3350, () => { press(a.cap); pick(a.cap); });
-  later(4100, () => moveTo(z, 700));
-  later(4950, () => { press(z.cap); pick(z.cap); });
-  later(7000, () => moveTo(l, 700));
-  later(7850, () => { press(l.cap); pick(l.cap); });
+  later(2500, () => { pointer.style.opacity = 1; moveTo('🔤 Translate', 700); });
+  later(3350, () => click('process', '🔤 Translate'));
+  later(4100, () => moveTo('简体中文', 700));
+  later(4950, () => click('language', '简体中文'));
+  later(7000, () => moveTo('日本語', 700));
+  later(7850, () => click('language', '日本語'));
   later(9900, () => { pointer.style.opacity = 0; });
 };
 const play = () => { reset(); stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play'); tour(); };
+render();
 new IntersectionObserver((entries, observer) => {
   if (entries.some((e) => e.isIntersecting)) { play(); observer.disconnect(); }
 }, { threshold: 0.4 }).observe(stage);

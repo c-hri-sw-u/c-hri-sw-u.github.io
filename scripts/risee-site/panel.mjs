@@ -7,8 +7,9 @@ const QI = { windowWidth: 546, frameWidth: 376, paddingY: 84, processInset: 23, 
   capsulePaddingX: 12, capsuleBoardHeight: 34, chainWidth: 8, fusionRadius: 10, outputGap: 7, minBoxHeight: 40 };
 const x0 = (QI.windowWidth - QI.frameWidth) / 2, y0 = QI.paddingY, FW = QI.frameWidth;
 const inputH = QI.minBoxHeight, outputH = QI.minBoxHeight;
-const h = inputH + QI.outputGap + outputH;
-const H = QI.paddingY * 2 + h;
+// The window is as tall as the panel with its output box; h is the panel's height now (it grows when a result comes).
+const H = QI.paddingY * 2 + inputH + QI.outputGap + outputH;
+let h = inputH;
 const f = (n) => +n.toFixed(2);
 
 // Approximate SF Pro widths (12 pt medium) so capsules are as long as in the app.
@@ -83,140 +84,133 @@ function makeRing(d) {
   return { path, L, point, wrap, closest, fused, subpath, r };
 }
 
-const P = makeRing(QI.processInset), LR = makeRing(QI.languageInset), B = makeRing(QI.boardInset);
+const dy = (size) => f(size * 0.705 / 2 + 1);   // see PathText.draw below
 
-const cap = (spec) => {
-  if (spec.symbol && !spec.label) return spec.page ? 36 : 16 + 2 * 12;
-  if (spec.home) return 16 + textWidth(spec.label) + 24;
-  return Math.max((spec.symbol ? 16 : 0) + textWidth(spec.label, spec.kind === 'instruction' ? 10 : 12) + 24, 24);
-};
-const specs = [
-  // The first page of actions (QuickInputState.processPageSize = 3), then its page controls
-  ...['🔤 Translate', '🚀 Summarize', '💅 Polish'].map((label, i) => ({ id: 'p' + i, label, kind: 'process' })),
-  { id: 'pp', symbol: 'left', page: true, kind: 'process' }, { id: 'ph', label: '1/2', home: true, kind: 'process' }, { id: 'pn', symbol: 'right', page: true, kind: 'process' },
-  { id: 'edit', symbol: 'wand', kind: 'tool' }, { id: 'pin', symbol: 'pin', kind: 'tool' },
-  { id: 'drag', symbol: 'hand', kind: 'tool' }, { id: 'close', symbol: 'xmark', kind: 'tool' },
-  { id: 'ins', label: 'Return ⏎: Run  |  ⌥ + Arrows: Navigate |  Esc: Close / Go Back', kind: 'instruction' },
-];
-// RingLayout.layoutProcesses
-const laid = []; let cursor = 0, prevTool = false;
-const straightV = Math.max(0, h - 2 * P.r);
-for (const s of specs) {
-  const len = cap(s), isTool = s.kind === 'tool';
-  let eff = cursor, gap = QI.capsuleGap;
-  if (isTool) { if (!prevTool && cursor > 0) gap = QI.pinGap; else if (prevTool) gap = QI.toolGap; if (cursor > 0) eff = cursor - QI.capsuleGap; }
-  if (s.kind === 'instruction' && prevTool && cursor > 0) { gap = Math.round(QI.instructionAfterToolsGap + straightV); eff = cursor - QI.capsuleGap; }
-  const start = QI.startLead + gap + eff;
-  if (start + len > P.L - QI.capsuleHeight - 0.5) break;
-  // CapsuleKind.board: the edit wand sits on the actions strip; pin, drag and close have their own
-  laid.push({ ...s, start, len, board: s.kind === 'process' || s.id === 'edit' ? 'actions' : s.kind === 'tool' ? 'tools' : null });
-  cursor += len + QI.capsuleGap; prevTool = isTool;
-}
-// RingLayout.layoutLanguages, anchored on the active action
-// The pinned languages, the pages of the others, and the globe that opens the language settings
-const languages = [{ label: '简体中文' }, { label: '日本語' }, { symbol: 'left', page: true }, { label: '1/22', home: true }, { symbol: 'right', page: true }, { symbol: 'globe' }]
-  .map((c, i) => ({ id: 'l' + i, ...c, kind: 'language', board: 'languages' }));
-const anchorAction = laid[0];
-const anchorPoint = P.point(anchorAction.start + anchorAction.len / 2);
-const align = LR.closest(anchorPoint);
-const lens = languages.map(cap);
-const anchorCenter = QI.startLead + QI.capsuleGap + lens[0] / 2;
-const startOffset = LR.wrap(align - anchorCenter);
-const laidL = []; let lc = 0;
-for (let i = 0; i < languages.length; i++) {
-  const start = startOffset + QI.startLead + QI.capsuleGap + lc;
-  if (start + lens[i] > startOffset + LR.L - QI.capsuleHeight - 0.5) break;
-  laidL.push({ ...languages[i], start, len: lens[i] }); lc += lens[i] + QI.capsuleGap;
-}
+// One frame of the panel. output: how far the output box has opened (0 to 1). action, language: the picked ones.
+// langOffset: where the language ring starts, to roll it between two anchors; by default it sits under the action.
+export function drawPanel({ output = 0, action = null, language = null, langOffset = null } = {}) {
+  h = inputH + (QI.outputGap + outputH) * output;
+  const P = makeRing(QI.processInset), LR = makeRing(QI.languageInset), B = makeRing(QI.boardInset);
 
-const C = { capsuleActive: '#1A1A1A', capsuleDefault: '#FFFFFF', textActive: '#FFFFFF', textDefault: '#333333',
-  boardBg: 'rgba(220,220,220,0.2)', markerActive: '#1A1A1A', instructionBg: 'rgba(220,220,220,0.95)', instructionText: '#555555' };
-const active = new Set();   // page.js plays the clicks: an action, then a language
-const span = (g) => { if (!g.length) return null; const a = g[0], z = g[g.length - 1]; const s = a.start + 12; return [s, z.start + z.len - 12 - s]; };
-
-const out = [];
-out.push(`<svg class="qp-rings" width="${QI.windowWidth}" height="${H}" viewBox="0 0 ${QI.windowWidth} ${H}" aria-hidden="true">`);
-out.push(`<defs><filter id="qp-board" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="rgb(80,80,80)" flood-opacity="0.2"/></filter>`
-  + `<filter id="qp-glow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#000" flood-opacity="0.08"/></filter>`
-  + `<path id="qp-pr" d="${P.path}"/><path id="qp-lr" d="${LR.path}"/></defs>`);
-// The app blurs what is behind its boards. Browsers can't clip that blur to these shapes reliably (Safari draws a
-// rectangle), so the page paints a frosted fill in the boards' exact shapes instead.
-const FROST = 'rgba(238,238,236,0.9)';
-out.push(`<path d="${B.path}" fill="${FROST}"/>`);
-for (const [ring, g] of [[P, laid.filter((c) => c.board === 'actions')], [P, laid.filter((c) => c.board === 'tools')], [LR, laidL]]) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${FROST}" stroke-width="${QI.capsuleBoardHeight}" stroke-linecap="round" stroke-linejoin="round"/>`); }
-out.push(`<path class="qp-board" d="${B.path}" fill="${C.boardBg}" filter="url(#qp-board)"/>`);
-const groups = [[P, laid.filter((c) => c.board === 'actions')], [P, laid.filter((c) => c.board === 'tools')], [LR, laidL]];
-for (const [ring, g] of groups) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${C.boardBg}" stroke-width="${QI.capsuleBoardHeight}" stroke-linecap="round" stroke-linejoin="round" filter="url(#qp-board)"/>`); }
-for (const [ring, g] of groups) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${C.capsuleDefault}" stroke-width="${QI.chainWidth}" stroke-linecap="round"/>`); }
-
-// The little triangles where each ring starts (RingMarker)
-const marker = (ring, s, color, cls = '') => {
-  const p = ring.point(s), a = p.ang + Math.PI;
-  const pts = [[4, 0], [-2, 3.5], [-2, -3.5]].map(([x, y]) => [p.x + x * Math.cos(a) - y * Math.sin(a), p.y + x * Math.sin(a) + y * Math.cos(a)]);
-  out.push(`<path${cls ? ` class="${cls}"` : ''} d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${color}" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`);
-};
-marker(P, 0, C.markerActive);
-marker(LR, startOffset, '#BBBBBB', 'lang-marker');
-
-// SF Symbols at 11 pt semibold in the app; Lucide icons at 13 px here
-const ICON = 14;
-const glyph = (name, x, y, color, deg = 0) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(deg)}) scale(${f(ICON / 24)}) translate(-12 -12)" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${lucide[name]}</g>`;
-// PathText.draw: the baseline sits capHeight / 2 + 1 below the ring, so the capitals are centred on it.
-// Set with dy instead of dominant-baseline, which Safari ignores on textPath. SF Pro's cap height is 0.705 em.
-const dy = (size) => f(size * 0.705 / 2 + 1);
-const isBottom = (ring, s) => { const p = ring.point(s); return Math.abs(Math.cos(p.ang)) >= Math.abs(Math.sin(p.ang)) && p.y > y0 + h / 2; };
-const drawCapsule = (ring, rid, c, all) => {
-  const same = all.filter((o) => o.board && o.board === c.board);
-  const before = same.some((o) => o.start < c.start), after = same.some((o) => o.start > c.start);
-  const on = active.has(c.id);
-  const fill = c.kind === 'instruction' ? C.instructionBg : on ? C.capsuleActive : C.capsuleDefault;
-  const tc = c.kind === 'instruction' ? C.instructionText : on ? C.textActive : C.textDefault;
-  if (before || after) out.push(`<path d="${ring.fused(c.start, c.len, before, after)}" fill="${C.capsuleDefault}"/>`);
-  const pick = (c.kind === 'process' || c.kind === 'language') && c.label && !c.home && !c.symbol ? ` data-pick="${c.kind}" data-label="${c.label}"` : '';
-  if (pick) out.push(`<g class="cap"${pick}>`);
-  out.push(`<path class="cap-fill" d="${ring.fused(c.start, c.len, false, false)}" fill="${fill}" filter="url(#qp-glow)"/>`);
-  const mid = c.start + c.len / 2;
-  if (c.home) {
-    const dir = 1, lw = textWidth(c.label), content = 16 + lw;
-    const at = mid + dir * (-content / 2 + 8 - 1.5), lc = mid + dir * (content / 2 - lw / 2);
-    const p = ring.point(at), deg = p.ang * 180 / Math.PI;
-    out.push(glyph('home', p.x, p.y, tc, deg));
-    out.push(`<text font-size="12" font-weight="500" fill="${tc}" dy="${dy(12)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(lc)}" text-anchor="middle">${c.label}</textPath></text>`);
-  } else if (c.symbol) {
-    const p = ring.point(mid);
-    out.push(glyph(c.symbol, p.x, p.y, tc));
-  } else if (c.kind === 'instruction' && isBottom(ring, mid)) {
-    const p = ring.point(mid);
-    out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="10" fill="${tc}" text-anchor="middle" dy="${dy(10)}">${c.label}</text>`);
-  } else {
-    const size = c.kind === 'instruction' ? 10 : 12, weight = c.kind === 'instruction' ? 400 : 500;
-    out.push(`<text class="cap-text" font-size="${size}" font-weight="${weight}" fill="${tc}" dy="${dy(size)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(mid)}" text-anchor="middle">${c.label}</textPath></text>`);
-  }
-  if (pick) out.push('</g>');
-};
-for (const c of laid) drawCapsule(P, 'qp-pr', c, laid);
-for (const c of laidL) drawCapsule(LR, 'qp-lr', c, laidL);
-out.push('</svg>');
-if (!process.argv[2]) console.log(out.join('\n'));
-// Backdrop blur behind the capsule boards (BoardBlur/RingBlur): divs clipped to each board's band.
-if (process.argv[2] === 'blur-divs') {
-  const band = (ring, s, len) => {
-    const w = QI.capsuleBoardHeight / 2, n = Math.max(2, Math.ceil(len / 2)), a = [], b = [];
-    for (let i = 0; i <= n; i++) { const p = ring.point(s + len * i / n); a.push([p.x - Math.sin(p.ang) * w, p.y + Math.cos(p.ang) * w]); b.push([p.x + Math.sin(p.ang) * w, p.y - Math.cos(p.ang) * w]); }
-    const cap = (p, ang, dir) => { const pts = []; for (let i = 1; i < 12; i++) { const t = ang + dir * Math.PI / 2 - dir * Math.PI * i / 12; pts.push([p.x + Math.cos(t) * w, p.y + Math.sin(t) * w]); } return pts; };
-    const pe = ring.point(s + len), ps = ring.point(s);
-    const pts = a.concat(cap(pe, pe.ang, 1), b.reverse(), cap(ps, ps.ang + Math.PI, 1));
-    return 'M' + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z';
+  const cap = (spec) => {
+    if (spec.symbol && !spec.label) return spec.page ? 36 : 16 + 2 * 12;
+    if (spec.home) return 16 + textWidth(spec.label) + 24;
+    return Math.max((spec.symbol ? 16 : 0) + textWidth(spec.label, spec.kind === 'instruction' ? 10 : 12) + 24, 24);
   };
-  const divs = [];
-  for (const [ring, g] of groups) { const sp = span(g); if (sp) divs.push(`<div class="qp-blur" style="clip-path: path('${band(ring, sp[0], sp[1])}')"></div>`); }
-  divs.push(`<div class="qp-blur" style="clip-path: path('${B.path}')"></div>`);
-  console.log(divs.join('\n'));
+  const specs = [
+    // The first page of actions (QuickInputState.processPageSize = 3), then its page controls
+    ...['🔤 Translate', '🚀 Summarize', '💅 Polish'].map((label, i) => ({ id: 'p' + i, label, kind: 'process' })),
+    { id: 'pp', symbol: 'left', page: true, kind: 'process' }, { id: 'ph', label: '1/2', home: true, kind: 'process' }, { id: 'pn', symbol: 'right', page: true, kind: 'process' },
+    { id: 'edit', symbol: 'wand', kind: 'tool' }, { id: 'pin', symbol: 'pin', kind: 'tool' },
+    { id: 'drag', symbol: 'hand', kind: 'tool' }, { id: 'close', symbol: 'xmark', kind: 'tool' },
+    { id: 'ins', label: 'Return ⏎: Run  |  ⌥ + Arrows: Navigate |  Esc: Close / Go Back', kind: 'instruction' },
+  ];
+  // RingLayout.layoutProcesses
+  const laid = []; let cursor = 0, prevTool = false;
+  const straightV = Math.max(0, h - 2 * P.r);
+  for (const s of specs) {
+    const len = cap(s), isTool = s.kind === 'tool';
+    let eff = cursor, gap = QI.capsuleGap;
+    if (isTool) { if (!prevTool && cursor > 0) gap = QI.pinGap; else if (prevTool) gap = QI.toolGap; if (cursor > 0) eff = cursor - QI.capsuleGap; }
+    if (s.kind === 'instruction' && prevTool && cursor > 0) { gap = Math.round(QI.instructionAfterToolsGap + straightV); eff = cursor - QI.capsuleGap; }
+    const start = QI.startLead + gap + eff;
+    if (start + len > P.L - QI.capsuleHeight - 0.5) break;
+    // CapsuleKind.board: the edit wand sits on the actions strip; pin, drag and close have their own
+    laid.push({ ...s, start, len, board: s.kind === 'process' || s.id === 'edit' ? 'actions' : s.kind === 'tool' ? 'tools' : null });
+    cursor += len + QI.capsuleGap; prevTool = isTool;
+  }
+  // RingLayout.layoutLanguages, anchored on the active action
+  // The pinned languages, the pages of the others, and the globe that opens the language settings
+  const languages = [{ label: '简体中文' }, { label: '日本語' }, { symbol: 'left', page: true }, { label: '1/22', home: true }, { symbol: 'right', page: true }, { symbol: 'globe' }]
+    .map((c, i) => ({ id: 'l' + i, ...c, kind: 'language', board: 'languages' }));
+  const anchorAction = laid.find((c) => c.label === action) || laid[0];
+  const anchorPoint = P.point(anchorAction.start + anchorAction.len / 2);
+  const align = LR.closest(anchorPoint);
+  const lens = languages.map(cap);
+  const anchorCenter = QI.startLead + QI.capsuleGap + lens[0] / 2;
+  const startOffset = langOffset ?? LR.wrap(align - anchorCenter);
+  const laidL = []; let lc = 0;
+  for (let i = 0; i < languages.length; i++) {
+    const start = startOffset + QI.startLead + QI.capsuleGap + lc;
+    if (start + lens[i] > startOffset + LR.L - QI.capsuleHeight - 0.5) break;
+    laidL.push({ ...languages[i], start, len: lens[i] }); lc += lens[i] + QI.capsuleGap;
+  }
+
+  const C = { capsuleActive: '#1A1A1A', capsuleDefault: '#FFFFFF', textActive: '#FFFFFF', textDefault: '#333333',
+    boardBg: 'rgba(220,220,220,0.2)', markerActive: '#1A1A1A', instructionBg: 'rgba(220,220,220,0.95)', instructionText: '#555555' };
+  const span = (g) => { if (!g.length) return null; const a = g[0], z = g[g.length - 1]; const s = a.start + 12; return [s, z.start + z.len - 12 - s]; };
+
+  const out = [];
+  out.push(`<svg class="qp-rings" width="${QI.windowWidth}" height="${H}" viewBox="0 0 ${QI.windowWidth} ${H}" aria-hidden="true">`);
+  out.push(`<defs><filter id="qp-board" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="rgb(80,80,80)" flood-opacity="0.2"/></filter>`
+    + `<filter id="qp-glow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#000" flood-opacity="0.08"/></filter>`
+    + `<path id="qp-pr" d="${P.path}"/><path id="qp-lr" d="${LR.path}"/></defs>`);
+  // The app blurs what is behind its boards. Browsers can't clip that blur to these shapes reliably (Safari draws a
+  // rectangle), so the page paints a frosted fill in the boards' exact shapes instead.
+  const FROST = 'rgba(238,238,236,0.9)';
+  out.push(`<path d="${B.path}" fill="${FROST}"/>`);
+  for (const [ring, g] of [[P, laid.filter((c) => c.board === 'actions')], [P, laid.filter((c) => c.board === 'tools')], [LR, laidL]]) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${FROST}" stroke-width="${QI.capsuleBoardHeight}" stroke-linecap="round" stroke-linejoin="round"/>`); }
+  out.push(`<path class="qp-board" d="${B.path}" fill="${C.boardBg}" filter="url(#qp-board)"/>`);
+  const groups = [[P, laid.filter((c) => c.board === 'actions')], [P, laid.filter((c) => c.board === 'tools')], [LR, laidL]];
+  for (const [ring, g] of groups) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${C.boardBg}" stroke-width="${QI.capsuleBoardHeight}" stroke-linecap="round" stroke-linejoin="round" filter="url(#qp-board)"/>`); }
+  for (const [ring, g] of groups) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${C.capsuleDefault}" stroke-width="${QI.chainWidth}" stroke-linecap="round"/>`); }
+
+  // The little triangles where each ring starts (RingMarker)
+  const marker = (ring, s, color, cls = '') => {
+    const p = ring.point(s), a = p.ang + Math.PI;
+    const pts = [[4, 0], [-2, 3.5], [-2, -3.5]].map(([x, y]) => [p.x + x * Math.cos(a) - y * Math.sin(a), p.y + x * Math.sin(a) + y * Math.cos(a)]);
+    out.push(`<path${cls ? ` class="${cls}"` : ''} d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${color}" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`);
+  };
+  marker(P, 0, C.markerActive);
+  marker(LR, startOffset, language ? C.markerActive : '#BBBBBB', 'lang-marker');
+
+  // SF Symbols at 11 pt semibold in the app; Lucide icons at 13 px here
+  const ICON = 14;
+  const glyph = (name, x, y, color, deg = 0) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(deg)}) scale(${f(ICON / 24)}) translate(-12 -12)" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${lucide[name]}</g>`;
+  // PathText.draw: the baseline sits capHeight / 2 + 1 below the ring, so the capitals are centred on it.
+  // Set with dy instead of dominant-baseline, which Safari ignores on textPath. SF Pro's cap height is 0.705 em.
+  const isBottom = (ring, s) => { const p = ring.point(s); return Math.abs(Math.cos(p.ang)) >= Math.abs(Math.sin(p.ang)) && p.y > y0 + h / 2; };
+  const drawCapsule = (ring, rid, c, all) => {
+    const same = all.filter((o) => o.board && o.board === c.board);
+    const before = same.some((o) => o.start < c.start), after = same.some((o) => o.start > c.start);
+    const on = !!c.label && (c.kind === 'process' ? c.label === action : c.kind === 'language' && c.label === language);
+    const fill = c.kind === 'instruction' ? C.instructionBg : on ? C.capsuleActive : C.capsuleDefault;
+    const tc = c.kind === 'instruction' ? C.instructionText : on ? C.textActive : C.textDefault;
+    if (before || after) out.push(`<path d="${ring.fused(c.start, c.len, before, after)}" fill="${C.capsuleDefault}"/>`);
+    const pick = (c.kind === 'process' || c.kind === 'language') && c.label && !c.home && !c.symbol ? ` data-pick="${c.kind}" data-label="${c.label}"` : '';
+    if (pick) out.push(`<g class="cap${on ? ' on' : ''}"${pick}>`);
+    out.push(`<path class="cap-fill" d="${ring.fused(c.start, c.len, false, false)}" fill="${fill}" filter="url(#qp-glow)"/>`);
+    const mid = c.start + c.len / 2;
+    if (c.home) {
+      const dir = 1, lw = textWidth(c.label), content = 16 + lw;
+      const at = mid + dir * (-content / 2 + 8 - 1.5), lc = mid + dir * (content / 2 - lw / 2);
+      const p = ring.point(at), deg = p.ang * 180 / Math.PI;
+      out.push(glyph('home', p.x, p.y, tc, deg));
+      out.push(`<text font-size="12" font-weight="500" fill="${tc}" dy="${dy(12)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(lc)}" text-anchor="middle">${c.label}</textPath></text>`);
+    } else if (c.symbol) {
+      const p = ring.point(mid);
+      out.push(glyph(c.symbol, p.x, p.y, tc));
+    } else if (c.kind === 'instruction' && isBottom(ring, mid)) {
+      const p = ring.point(mid);
+      out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="10" fill="${tc}" text-anchor="middle" dy="${dy(10)}">${c.label}</text>`);
+    } else {
+      const size = c.kind === 'instruction' ? 10 : 12, weight = c.kind === 'instruction' ? 400 : 500;
+      out.push(`<text class="cap-text" font-size="${size}" font-weight="${weight}" fill="${tc}" dy="${dy(size)}" text-anchor="middle"><textPath href="#${rid}" startOffset="${f(mid)}" text-anchor="middle">${c.label}</textPath></text>`);
+    }
+    if (pick) out.push('</g>');
+  };
+  for (const c of laid) drawCapsule(P, 'qp-pr', c, laid);
+  for (const c of laidL) drawCapsule(LR, 'qp-lr', c, laidL);
+  out.push('</svg>');
+  return { svg: out.join('\n'), langOffset: startOffset, langLength: LR.L };
 }
-console.error(JSON.stringify({ H, x0, y0, h, laid: laid.map((c) => [c.id, Math.round(c.start)]), langs: laidL.length }));
+
+// CLI
+const isCli = typeof process !== 'undefined' && process.argv?.[1]?.endsWith('panel.mjs');
+if (isCli && !process.argv[2]) console.log(drawPanel().svg);
 
 // A straight chain of capsules, for the Actions section: node panel.mjs chain
-if (process.argv[2] === 'chain') {
+if (isCli && process.argv[2] === 'chain') {
   const rows = [['🔤 Translate', '🚀 Summarize', '💅 Polish'], ['💡 Explain', '💬 Reply', '✉️ Email']];
   const W = 420, rowH = 52;
   const o = [`<svg class="chain" width="${W}" height="${rows.length * rowH}" viewBox="0 0 ${W} ${rows.length * rowH}" aria-hidden="true">`];
