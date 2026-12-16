@@ -9,7 +9,7 @@
 <script>
 {
   const [, first, ...rest] = location.pathname.split('/')
-  const site = ['JustJazz', 'Nightshift'].find((name) => name.toLowerCase() === first.toLowerCase())
+  const site = ['JustJazz', 'Nightshift', 'Risee'].find((name) => name.toLowerCase() === first.toLowerCase())
   // Written right already: then it is a page in there that is missing
   if (site && site !== first) location.replace(`/${site}/${rest.join('/')}${location.search}${location.hash}`)
 }

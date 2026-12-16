@@ -1,0 +1,234 @@
+// Draws Risee's quick panel as SVG, using the app's own geometry
+// (Sources/Risee/QuickInput/RingGeometry.swift, RingLayout.swift, RingViews.swift).
+// Usage: node panel.mjs > panel.svg
+const QI = { windowWidth: 546, frameWidth: 376, paddingY: 84, processInset: 23, languageInset: 57, boardInset: 6,
+  capsuleGap: 5, pinGap: 10, toolGap: 24, instructionAfterToolsGap: 108, startLead: 8, capsuleHeight: 24,
+  capsulePaddingX: 12, capsuleBoardHeight: 34, chainWidth: 8, fusionRadius: 10, outputGap: 7, minBoxHeight: 40 };
+const x0 = (QI.windowWidth - QI.frameWidth) / 2, y0 = QI.paddingY, FW = QI.frameWidth;
+const inputH = QI.minBoxHeight, outputH = QI.minBoxHeight;
+const h = inputH + QI.outputGap + outputH;
+const H = QI.paddingY * 2 + h;
+const f = (n) => +n.toFixed(2);
+
+// Approximate SF Pro widths (12 pt medium) so capsules are as long as in the app.
+function textWidth(t, size = 12) {
+  let w = 0;
+  for (const ch of t) {
+    const c = ch.codePointAt(0);
+    if (c >= 0x1F000 || (c >= 0x2600 && c < 0x2800)) w += size * 1.25;
+    else if (c > 0x2E80) w += size;
+    else if (/[MW]/.test(ch)) w += size * 0.82;
+    else if (/[A-Z]/.test(ch)) w += size * 0.66;
+    else if (/[ilj.:|'!,]/.test(ch)) w += size * 0.27;
+    else if (/[ frt]/.test(ch)) w += size * 0.36;
+    else if (/[mw]/.test(ch)) w += size * 0.84;
+    else w += size * 0.56;
+  }
+  return w;
+}
+
+function makeRing(d) {
+  const r = Math.min(24, h / 2), R = r + d, sV = Math.max(0, h - 2 * r), sH = Math.max(0, FW - 2 * r), arc = Math.PI * R / 2;
+  const pieces = [
+    ['l', [x0 - d, y0 + h / 2], [x0 - d, y0 + r], sV / 2],
+    ['a', [x0 + r, y0 + r], Math.PI, 1.5 * Math.PI, arc],
+    ['l', [x0 + r, y0 - d], [x0 + FW - r, y0 - d], sH],
+    ['a', [x0 + FW - r, y0 + r], 1.5 * Math.PI, 2 * Math.PI, arc],
+    ['l', [x0 + FW + d, y0 + r], [x0 + FW + d, y0 + h - r], sV],
+    ['a', [x0 + FW - r, y0 + h - r], 0, 0.5 * Math.PI, arc],
+    ['l', [x0 + FW - r, y0 + h + d], [x0 + r, y0 + h + d], sH],
+    ['a', [x0 + r, y0 + h - r], 0.5 * Math.PI, Math.PI, arc],
+    ['l', [x0 - d, y0 + h - r], [x0 - d, y0 + h / 2], sV / 2],
+  ];
+  const L = 2 * sV + 2 * sH + 4 * arc;
+  const wrap = (s) => { const m = s % L; return m < 0 ? m + L : m; };
+  const point = (s) => {
+    let rem = wrap(s);
+    for (let i = 0; i < pieces.length; i++) {
+      const p = pieces[i], len = p[0] === 'l' ? p[3] : p[4];
+      if (rem <= len || i === pieces.length - 1) {
+        const t = len > 0 ? Math.min(1, rem / len) : 0;
+        if (p[0] === 'l') { const [a, b] = [p[1], p[2]]; return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) }; }
+        const th = p[2] + (p[3] - p[2]) * t;
+        return { x: p[1][0] + R * Math.cos(th), y: p[1][1] + R * Math.sin(th), ang: th + Math.PI / 2 };
+      }
+      rem -= len;
+    }
+  };
+  const path = `M${f(x0 - d)} ${f(y0 + h / 2)} V${f(y0 + r)} A${f(R)} ${f(R)} 0 0 1 ${f(x0 + r)} ${f(y0 - d)} H${f(x0 + FW - r)} A${f(R)} ${f(R)} 0 0 1 ${f(x0 + FW + d)} ${f(y0 + r)} V${f(y0 + h - r)} A${f(R)} ${f(R)} 0 0 1 ${f(x0 + FW - r)} ${f(y0 + h + d)} H${f(x0 + r)} A${f(R)} ${f(R)} 0 0 1 ${f(x0 - d)} ${f(y0 + h - r)} Z`;
+  const closest = (q) => { let best = 0, bd = Infinity; for (let s = 0; s < L; s += 0.25) { const p = point(s); const dd = (p.x - q.x) ** 2 + (p.y - q.y) ** 2; if (dd < bd) { bd = dd; best = s; } } return best; };
+  // Port of RingGeometry.fusedCapsule: a capsule whose round ends flare into the chain.
+  const fused = (start, l, before, after) => {
+    const cap = QI.capsuleHeight / 2, neck = QI.chainWidth / 2, rr = QI.fusionRadius;
+    const reach = Math.sqrt((cap + rr) ** 2 - (neck + rr) ** 2);
+    const contact = cap * reach / (cap + rr);
+    const from = start + cap, to = start + Math.max(l - cap, cap);
+    const hw = (dd, joined) => joined && dd > contact ? neck + rr - Math.sqrt(Math.max(0, rr * rr - (reach - dd) ** 2)) : Math.sqrt(Math.max(0, cap * cap - dd * dd));
+    const b = before ? reach : cap, a = after ? reach : cap;
+    const samples = [];
+    for (let i = 0; i <= 20; i++) { const dd = b * Math.cos(i / 20 * Math.PI / 2); samples.push([from - dd, hw(dd, before)]); }
+    const n = Math.max(1, Math.floor((to - from) / 2));
+    for (let i = 1; i <= n; i++) samples.push([from + (to - from) * i / n, cap]);
+    for (let i = 1; i <= 20; i++) { const dd = a * Math.sin(i / 20 * Math.PI / 2); samples.push([to + dd, hw(dd, after)]); }
+    const edge = ([s, w], side) => { const p = point(s); return [p.x - Math.sin(p.ang) * w * side, p.y + Math.cos(p.ang) * w * side]; };
+    const pts = samples.map((s) => edge(s, 1)).concat(samples.slice().reverse().map((s) => edge(s, -1)));
+    return 'M' + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z';
+  };
+  const subpath = (start, len) => { // polyline along the ring
+    const pts = []; const n = Math.max(2, Math.ceil(len / 2));
+    for (let i = 0; i <= n; i++) { const p = point(start + len * i / n); pts.push(`${f(p.x)} ${f(p.y)}`); }
+    return 'M' + pts.join('L');
+  };
+  return { path, L, point, wrap, closest, fused, subpath, r };
+}
+
+const P = makeRing(QI.processInset), LR = makeRing(QI.languageInset), B = makeRing(QI.boardInset);
+
+const cap = (spec) => {
+  if (spec.symbol && !spec.label) return 16 + 2 * 12;
+  return Math.max((spec.symbol ? 16 : 0) + textWidth(spec.label, spec.kind === 'instruction' ? 10 : 12) + 24, 24);
+};
+const specs = [
+  ...['🔤 Translate', '🚀 Summarize', '💅 Polish', '💡 Explain', '💬 Reply', '✉️ Email'].map((label, i) => ({ id: 'p' + i, label, kind: 'process' })),
+  { id: 'edit', symbol: 'wand', kind: 'tool' }, { id: 'pin', symbol: 'pin', kind: 'tool' },
+  { id: 'drag', symbol: 'hand', kind: 'tool' }, { id: 'close', symbol: 'xmark', kind: 'tool' },
+  { id: 'ins', label: 'Return ⏎: Run  |  ⌥ + Arrows: Navigate |  Esc: Close / Go Back', kind: 'instruction' },
+];
+// RingLayout.layoutProcesses
+const laid = []; let cursor = 0, prevTool = false;
+const straightV = Math.max(0, h - 2 * P.r);
+for (const s of specs) {
+  const len = cap(s), isTool = s.kind === 'tool';
+  let eff = cursor, gap = QI.capsuleGap;
+  if (isTool) { if (!prevTool && cursor > 0) gap = QI.pinGap; else if (prevTool) gap = QI.toolGap; if (cursor > 0) eff = cursor - QI.capsuleGap; }
+  if (s.kind === 'instruction' && prevTool && cursor > 0) { gap = Math.round(QI.instructionAfterToolsGap + straightV); eff = cursor - QI.capsuleGap; }
+  const start = QI.startLead + gap + eff;
+  if (start + len > P.L - QI.capsuleHeight - 0.5) break;
+  laid.push({ ...s, start, len, board: s.kind === 'process' ? 'actions' : s.kind === 'tool' ? 'tools' : null });
+  cursor += len + QI.capsuleGap; prevTool = isTool;
+}
+// RingLayout.layoutLanguages, anchored on the active action
+const languages = ['中文', 'English', '日本語', 'Español', 'Français', 'Deutsch'].map((label, i) => ({ id: 'l' + i, label, kind: 'language', board: 'languages' }));
+const anchorAction = laid[0];
+const anchorPoint = P.point(anchorAction.start + anchorAction.len / 2);
+const align = LR.closest(anchorPoint);
+const lens = languages.map(cap);
+const anchorCenter = QI.startLead + QI.capsuleGap + lens[0] / 2;
+const startOffset = LR.wrap(align - anchorCenter);
+const laidL = []; let lc = 0;
+for (let i = 0; i < languages.length; i++) {
+  const start = startOffset + QI.startLead + QI.capsuleGap + lc;
+  if (start + lens[i] > startOffset + LR.L - QI.capsuleHeight - 0.5) break;
+  laidL.push({ ...languages[i], start, len: lens[i] }); lc += lens[i] + QI.capsuleGap;
+}
+
+const C = { capsuleActive: '#1A1A1A', capsuleDefault: '#FFFFFF', textActive: '#FFFFFF', textDefault: '#333333',
+  boardBg: 'rgba(220,220,220,0.2)', markerActive: '#1A1A1A', instructionBg: 'rgba(220,220,220,0.95)', instructionText: '#555555' };
+const active = new Set(['p0', 'l0']);
+const span = (g) => { if (!g.length) return null; const a = g[0], z = g[g.length - 1]; const s = a.start + 12; return [s, z.start + z.len - 12 - s]; };
+
+const out = [];
+out.push(`<svg class="qp-rings" width="${QI.windowWidth}" height="${H}" viewBox="0 0 ${QI.windowWidth} ${H}" aria-hidden="true">`);
+out.push(`<defs><filter id="qp-board" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="rgb(80,80,80)" flood-opacity="0.2"/></filter>`
+  + `<filter id="qp-glow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#000" flood-opacity="0.08"/></filter>`
+  + `<path id="qp-pr" d="${P.path}"/><path id="qp-lr" d="${LR.path}"/></defs>`);
+out.push(`<path class="qp-board" d="${B.path}" fill="${C.boardBg}" filter="url(#qp-board)"/>`);
+const groups = [[P, laid.filter((c) => c.board === 'actions')], [P, laid.filter((c) => c.board === 'tools')], [LR, laidL]];
+for (const [ring, g] of groups) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${C.boardBg}" stroke-width="${QI.capsuleBoardHeight}" stroke-linecap="round" stroke-linejoin="round" filter="url(#qp-board)"/>`); }
+for (const [ring, g] of groups) { const sp = span(g); if (sp) out.push(`<path d="${ring.subpath(sp[0], sp[1])}" fill="none" stroke="${C.capsuleDefault}" stroke-width="${QI.chainWidth}" stroke-linecap="round"/>`); }
+
+// The little triangles where each ring starts (RingMarker)
+const marker = (ring, s, color) => {
+  const p = ring.point(s), a = p.ang + Math.PI;
+  const pts = [[4, 0], [-2, 3.5], [-2, -3.5]].map(([x, y]) => [p.x + x * Math.cos(a) - y * Math.sin(a), p.y + x * Math.sin(a) + y * Math.cos(a)]);
+  out.push(`<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${color}" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`);
+};
+marker(P, 0, C.markerActive);
+marker(LR, startOffset, C.markerActive);
+
+const icons = {
+  wand: '<path d="M-5 5.5 3.5-3M1.6-6.2v2.2M5.2-2.6h2.2M4.6-5.6l1.4-1.4M-1.2-4.2l.8.8" />',
+  pin: '<path d="M-3-6.5h6M-2-6.5v4.2l-3 3h10l-3-3v-4.2M0 .7v6" />',
+  hand: '<path d="M-3.6 1.5v-5a1.1 1.1 0 0 1 2.2 0v-1.8a1.1 1.1 0 0 1 2.2 0v1.2a1.1 1.1 0 0 1 2.2 0v.8a1.1 1.1 0 0 1 2.2 0v5a4.4 4.4 0 0 1-4.4 4.4h-.6a4 4 0 0 1-3.3-1.8L-5.5 1a1.1 1.1 0 0 1 1.9-1.1z" />',
+  xmark: '<path d="M-3.8-3.8 3.8 3.8M3.8-3.8-3.8 3.8" />',
+};
+const isBottom = (ring, s) => { const p = ring.point(s); return Math.abs(Math.cos(p.ang)) >= Math.abs(Math.sin(p.ang)) && p.y > y0 + h / 2; };
+const drawCapsule = (ring, rid, c, all) => {
+  const same = all.filter((o) => o.board && o.board === c.board);
+  const before = same.some((o) => o.start < c.start), after = same.some((o) => o.start > c.start);
+  const on = active.has(c.id);
+  const fill = c.kind === 'instruction' ? C.instructionBg : on ? C.capsuleActive : C.capsuleDefault;
+  const tc = c.kind === 'instruction' ? C.instructionText : on ? C.textActive : C.textDefault;
+  if (before || after) out.push(`<path d="${ring.fused(c.start, c.len, before, after)}" fill="${C.capsuleDefault}"/>`);
+  out.push(`<path d="${ring.fused(c.start, c.len, false, false)}" fill="${fill}" filter="url(#qp-glow)"/>`);
+  const mid = c.start + c.len / 2;
+  if (c.symbol) {
+    const p = ring.point(mid);
+    out.push(`<g transform="translate(${f(p.x)} ${f(p.y)})" fill="none" stroke="${tc}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons[c.symbol]}</g>`);
+  } else if (c.kind === 'instruction' && isBottom(ring, mid)) {
+    const p = ring.point(mid);
+    out.push(`<text x="${f(p.x)}" y="${f(p.y)}" font-size="10" fill="${tc}" text-anchor="middle" dominant-baseline="central">${c.label}</text>`);
+  } else {
+    const size = c.kind === 'instruction' ? 10 : 12, weight = c.kind === 'instruction' ? 400 : 500;
+    out.push(`<text font-size="${size}" font-weight="${weight}" fill="${tc}" dominant-baseline="central"><textPath href="#${rid}" startOffset="${f(mid)}" text-anchor="middle">${c.label}</textPath></text>`);
+  }
+};
+for (const c of laid) drawCapsule(P, 'qp-pr', c, laid);
+for (const c of laidL) drawCapsule(LR, 'qp-lr', c, laidL);
+out.push('</svg>');
+if (!process.argv[2]) console.log(out.join('\n'));
+// Backdrop blur behind the capsule boards (BoardBlur/RingBlur): divs clipped to each board's band.
+if (process.argv[2] === 'blur') {
+  const band = (ring, s, len) => {
+    const w = QI.capsuleBoardHeight / 2, n = Math.max(2, Math.ceil(len / 2)), a = [], b = [];
+    for (let i = 0; i <= n; i++) { const p = ring.point(s + len * i / n); a.push([p.x - Math.sin(p.ang) * w, p.y + Math.cos(p.ang) * w]); b.push([p.x + Math.sin(p.ang) * w, p.y - Math.cos(p.ang) * w]); }
+    const cap = (p, ang, dir) => { const pts = []; for (let i = 1; i < 12; i++) { const t = ang + dir * Math.PI / 2 - dir * Math.PI * i / 12; pts.push([p.x + Math.cos(t) * w, p.y + Math.sin(t) * w]); } return pts; };
+    const pe = ring.point(s + len), ps = ring.point(s);
+    const pts = a.concat(cap(pe, pe.ang, 1), b.reverse(), cap(ps, ps.ang + Math.PI, 1));
+    return 'M' + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z';
+  };
+  const divs = [];
+  for (const [ring, g] of groups) { const sp = span(g); if (sp) divs.push(`<div class="qp-blur" style="clip-path: path('${band(ring, sp[0], sp[1])}')"></div>`); }
+  divs.push(`<div class="qp-blur" style="clip-path: path('${B.path}')"></div>`);
+  console.log(divs.join('\n'));
+}
+console.error(JSON.stringify({ H, x0, y0, h, laid: laid.map((c) => [c.id, Math.round(c.start)]), langs: laidL.length }));
+
+// A straight chain of capsules, for the Actions section: node panel.mjs chain
+if (process.argv[2] === 'chain') {
+  const rows = [['🔤 Translate', '🚀 Summarize', '💅 Polish'], ['💡 Explain', '💬 Reply', '✉️ Email']];
+  const W = 420, rowH = 52;
+  const o = [`<svg class="chain" width="${W}" height="${rows.length * rowH}" viewBox="0 0 ${W} ${rows.length * rowH}" aria-hidden="true">`];
+  rows.forEach((labels, ri) => {
+    const items = labels.map((label) => ({ label, len: Math.max(textWidth(label) + 24, 24) }));
+    const total = items.reduce((a, c) => a + c.len, 0) + QI.capsuleGap * (items.length - 1);
+    const y = ri * rowH + rowH / 2, sx = (W - total) / 2;
+    const point = (s) => ({ x: sx + s, y, ang: 0 });
+    const line = { point };
+    let s = 0;
+    items.forEach((c) => { c.start = s; s += c.len + QI.capsuleGap; });
+    const a = items[0].start + 12, z = items[items.length - 1].start + items[items.length - 1].len - 12;
+    o.push(`<line x1="${f(sx + a)}" y1="${y}" x2="${f(sx + z)}" y2="${y}" stroke="rgba(220,220,220,0.55)" stroke-width="34" stroke-linecap="round" filter="url(#qp-board)"/>`);
+    o.push(`<line x1="${f(sx + a)}" y1="${y}" x2="${f(sx + z)}" y2="${y}" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`);
+    const fusedLine = (start, l, before, after) => {
+      const cap = 12, neck = 4, rr = 10;
+      const reach = Math.sqrt((cap + rr) ** 2 - (neck + rr) ** 2), contact = cap * reach / (cap + rr);
+      const from = start + cap, to = start + Math.max(l - cap, cap);
+      const hw = (dd, j) => j && dd > contact ? neck + rr - Math.sqrt(Math.max(0, rr * rr - (reach - dd) ** 2)) : Math.sqrt(Math.max(0, cap * cap - dd * dd));
+      const b = before ? reach : cap, af = after ? reach : cap, smp = [];
+      for (let i = 0; i <= 20; i++) { const dd = b * Math.cos(i / 20 * Math.PI / 2); smp.push([from - dd, hw(dd, before)]); }
+      smp.push([to, cap]);
+      for (let i = 1; i <= 20; i++) { const dd = af * Math.sin(i / 20 * Math.PI / 2); smp.push([to + dd, hw(dd, after)]); }
+      const pts = smp.map(([s2, w]) => [sx + s2, y + w]).concat(smp.slice().reverse().map(([s2, w]) => [sx + s2, y - w]));
+      return 'M' + pts.map(([x, yy]) => `${f(x)} ${f(yy)}`).join('L') + 'Z';
+    };
+    items.forEach((c, i) => {
+      const on = ri === 0 && i === 0;
+      if (items.length > 1) o.push(`<path d="${fusedLine(c.start, c.len, i > 0, i < items.length - 1)}" fill="#fff"/>`);
+      o.push(`<path d="${fusedLine(c.start, c.len, false, false)}" fill="${on ? '#1A1A1A' : '#fff'}" filter="url(#qp-glow)"/>`);
+      o.push(`<text x="${f(sx + c.start + c.len / 2)}" y="${y}" font-size="12" font-weight="500" fill="${on ? '#fff' : '#333'}" text-anchor="middle" dominant-baseline="central">${c.label}</text>`);
+    });
+  });
+  o.push('</svg>');
+  console.log(o.join('\n'));
+}
