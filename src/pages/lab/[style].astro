@@ -160,7 +160,21 @@ const PT = (() => {
       /* Away from the cross the name steps back, but the ways to reach me stay, on every layer, the reel included */
       body:not([data-level='1']) .who > :not(.reach) { opacity: 0; transition: opacity .4s }
       body[data-level='3'] .who { z-index: 31 }
-      .reach { display: flex; gap: 14px; margin-top: 12px; transition: translate .45s cubic-bezier(.3,.7,.3,1) }
+      .reach { display: flex; align-items: center; gap: 14px; margin-top: 0; transition: translate .45s cubic-bezier(.3,.7,.3,1) }
+      /* Folded by default: the name, then straight to the links. The chevron opens the two lines between. */
+      .who > span { display: block; overflow: hidden; max-height: 0; opacity: 0; margin-bottom: 0;
+        transition: max-height .45s cubic-bezier(.3, .8, .3, 1), margin .45s cubic-bezier(.3, .8, .3, 1), opacity .3s }
+      .who.open > span { max-height: 6em; opacity: 1; margin-bottom: 12px }
+      .who.measuring > span { transition: none !important }
+      .more { background: none; border: 0; padding: 0; margin: 0 -4px 0 -2px; width: 18px; height: 18px; color: var(--dim); cursor: pointer; display: grid; place-items: center }
+      .more svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: rotate .35s cubic-bezier(.3, .8, .3, 1) }
+      .who.open .more svg { rotate: 180deg }
+      .more:hover, .more:focus-visible { color: var(--fg); outline: none }
+      .reach .tb { display: none }
+      /* It only opens where the introduction can show: on the cross, at rest. Elsewhere the chevron folds away and the links close up. */
+      .more { transition: width .35s cubic-bezier(.3, .8, .3, 1), margin .35s cubic-bezier(.3, .8, .3, 1), opacity .25s, visibility .35s, color .2s }
+      :is(body:not([data-level='1']), body.full, body.hot) .more { width: 0; margin-right: -14px; opacity: 0; visibility: hidden; pointer-events: none }
+      [data-style='b'] :is(body:not([data-level='1']), body.full, body.hot) .more { width: 0; margin-right: -12px }
       body:not([data-level='1']) .reach { translate: 0 calc(-1 * var(--up, 0px) + 4px) } /* and they rise into the name's place */
       body[data-level='1']:is(.hot, .full) .reach { translate: 0 calc(-1 * var(--skip, 0px)) } /* the introduction steps back: close up under the name */
       .reach a { color: var(--dim); text-decoration: none; transition: color .2s }
@@ -168,12 +182,16 @@ const PT = (() => {
       [data-style='a'] .reach { font-size: 13px }
       .reach .ic { display: none }
       /* B: three small drawings; hovering one tips it and writes its name underneath */
-      [data-style='b'] .reach { gap: 12px; margin-top: 10px; filter: url(#pencil) }
-      [data-style='b'] .reach a { position: relative; display: block; width: 30px; height: 30px }
+      [data-style='b'] .reach { gap: 12px; filter: url(#pencil) }
+      [data-style='b'] .who.open > span { margin-bottom: 10px }
+      [data-style='b'] .reach :is(a, .more) { position: relative; display: block; width: 30px; height: 30px; margin: 0 }
+      [data-style='b'] .more { color: var(--fg) }
+      [data-style='b'] .more svg { width: 100%; height: 100%; stroke-width: 1.4; padding: 5px; box-sizing: border-box }
+      [data-style='b'] .reach .tb { display: block }
       [data-style='b'] .reach .ic { display: block; width: 100%; height: 100%; transition: rotate .25s cubic-bezier(.3,.7,.4,1.4), scale .25s }
       [data-style='b'] .reach a:is(:hover, :focus-visible) .ic { rotate: -8deg; scale: 1.1 }
-      [data-style='b'] .reach .t { position: absolute; left: 50%; top: 100%; translate: -50% 2px; font: 700 18px/1 Caveat, cursive; color: var(--fg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s }
-      [data-style='b'] .reach a:is(:hover, :focus-visible) .t { opacity: 1; translate: -50% 5px }
+      [data-style='b'] .reach :is(.t, .tb) { position: absolute; left: 50%; top: 100%; translate: -50% 2px; font: 700 18px/1 Caveat, cursive; color: var(--fg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s }
+      [data-style='b'] .reach :is(a, .more):is(:hover, :focus-visible) :is(.t, .tb) { opacity: 1; translate: -50% 5px }
       .who > span { transition: opacity .35s }
       body.hot .who > span { opacity: 0 } /* exploring: the works come forward, the introduction steps back */
   
@@ -449,7 +467,7 @@ const PT = (() => {
         .node .thumb { width: 64px; left: 10px; top: -26px }
         :root { --mt: 11vh; --mb: 11vh; --mx: 3vw; --edge-top: 58px } /* equal, so the axes cross where the figure stands; Digital stays under the name */
         .node .nm { display: none }
-        .who { top: 16px; left: 18px; font-size: 13px } .who > span { display: none } .reach { margin-top: 6px; gap: 12px } [data-style='b'] .reach a { width: 26px; height: 26px }
+        .who { top: 16px; left: 18px; font-size: 13px } .who > span, .more { display: none !important } .reach { margin-top: 6px; gap: 12px } [data-style='b'] .reach a { width: 26px; height: 26px }
         .hint { display: none }
         .node.l .thumb { right: 10px }
         .slide img { max-width: 62vw }
@@ -510,8 +528,10 @@ const PT = (() => {
         </g></svg>
       </h1>
 
-    <span>Design engineer, founder of Lino.<br>Building things across software, hardware and space.</span>
+    <span id="about">Design engineer, founder of Lino.<br>Building things across software, hardware and space.</span>
     <nav class="reach" aria-label="Get in touch">
+      <!-- The introduction is folded away at first; this opens it (and folds it again). -->
+      <button class="more" id="more" aria-expanded="false" aria-controls="about" aria-label="About me"><span class="tb">About</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 6 C5.3 7.6 6.7 8.9 8 10.3 C9.4 8.9 10.7 7.6 12.4 6" /></svg></button>
       <!-- A says them in words; B draws them, in the line the trees and the book are drawn in -->
       <a href={links.resume} aria-label="Resume"><span class="t">Resume</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true">
         <path class="o" d="M7.2 3.6 C11 3.4 14.6 3.5 17.8 3.7 L22.6 8.6 C22.8 13.6 22.7 19 22.4 24.3 C17.4 24.6 12.2 24.5 7.4 24.4 C7.1 17.4 7 10.4 7.2 3.6 Z" />
@@ -797,6 +817,9 @@ const PT = (() => {
       reach.style.setProperty('--skip', Math.max(0, reach.offsetTop - (sigEl.offsetTop + sigEl.offsetHeight + 12)) + 'px');
     };
     raiseReach(); addEventListener('resize', raiseReach); document.fonts?.ready.then(raiseReach);
+    const whoEl = document.querySelector('.who'), more = document.getElementById('more');
+    more.addEventListener('click', () => { if (body.dataset.level !== '1' || isFull() || body.classList.contains('hot')) return; // dimmed: not here
+      more.setAttribute('aria-expanded', whoEl.classList.toggle('open')); setTimeout(raiseReach, 480); }); // once it has opened or folded
     // The hint says what the arrows do here.
     const keysHint = document.getElementById('keys');
     function hint() {
@@ -1044,6 +1067,8 @@ const PT = (() => {
       const rect = el => { const b = el.getBoundingClientRect(); return b.width ? [b.left - mr.left, b.top - mr.top, b.right - mr.left, b.bottom - mr.top] : null; };
       const shown = root.dataset.style, boxes = [], spots = [], sizes = new Map();
       let ex = 0, ey = 0;
+      const wasOpen = whoEl.classList.contains('open');
+      whoEl.classList.add('measuring', 'open'); // keep the woods clear of the introduction even when it is folded
       for (const st of ['a', 'b']) {
         root.dataset.style = st;
         const cs = getComputedStyle(root);
@@ -1061,6 +1086,7 @@ const PT = (() => {
         }
       }
       root.dataset.style = shown;
+      if (!wasOpen) whoEl.classList.remove('open'); void whoEl.offsetHeight; whoEl.classList.remove('measuring');
       const size = Math.max(13, Math.min(22, W * .016)); // a tree's height
       const R = Math.max(42, Math.min(105, Math.min(W, H) * .11)); // a forest's reach
       const trees = [];
