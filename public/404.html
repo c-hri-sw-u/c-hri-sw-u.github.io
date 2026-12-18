@@ -9,11 +9,12 @@
 <script>
 {
   const [, first, ...rest] = location.pathname.split('/')
-  // A short name can stand for a site whose repository is called something else
-  const alias = { bold: 'BOLD-website' }
-  const site = alias[first.toLowerCase()] || ['JustJazz', 'Nightshift', 'Risee', 'BOLD-website'].find((name) => name.toLowerCase() === first.toLowerCase())
+  // Sites with their own subdomain go there, however the name is written
+  const domain = { bold: 'bold.gochris.work', 'bold-website': 'bold.gochris.work', nightshift: 'nightshift.gochris.work' }[first.toLowerCase()]
+  if (domain) location.replace(`https://${domain}/${rest.join('/')}${location.search}${location.hash}`)
+  const site = ['JustJazz', 'Risee'].find((name) => name.toLowerCase() === first.toLowerCase())
   // Written right already: then it is a page in there that is missing
-  if (site && site !== first) location.replace(`/${site}/${rest.join('/')}${location.search}${location.hash}`)
+  if (!domain && site && site !== first) location.replace(`/${site}/${rest.join('/')}${location.search}${location.hash}`)
 }
 </script>
 <style>body{background:#000;color:#f1efe6;font:16px/1.6 system-ui;padding:24px}a{color:inherit}</style>
