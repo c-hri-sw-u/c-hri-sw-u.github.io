@@ -9,7 +9,9 @@
 <script>
 {
   const [, first, ...rest] = location.pathname.split('/')
-  const site = ['JustJazz', 'Nightshift', 'Risee'].find((name) => name.toLowerCase() === first.toLowerCase())
+  // A short name can stand for a site whose repository is called something else
+  const alias = { bold: 'BOLD-website' }
+  const site = alias[first.toLowerCase()] || ['JustJazz', 'Nightshift', 'Risee', 'BOLD-website'].find((name) => name.toLowerCase() === first.toLowerCase())
   // Written right already: then it is a page in there that is missing
   if (site && site !== first) location.replace(`/${site}/${rest.join('/')}${location.search}${location.hash}`)
 }
