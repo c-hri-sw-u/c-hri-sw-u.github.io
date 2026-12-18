@@ -5,6 +5,7 @@
 import { pages, type Media } from '../../../../data/work-pages';
 import RiseeOrbit from '../../../../components/lab/RiseeOrbit.astro';
 import RiseeScreen from '../../../../components/lab/RiseeScreen.astro';
+import RiseeIdea from '../../../../components/lab/RiseeIdea.astro';
 import RiseeActions from '../../../../components/lab/RiseeActions.astro';
 import RiseeRings from '../../../../components/lab/RiseeRings.astro';
 import RiseeEyes from '../../../../components/lab/RiseeEyes.astro';
@@ -28,34 +29,53 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" />
   <style is:inline>
-    :root { --col: 560px; --wide: 920px; --r: 20px }
+    :root { --col: 560px; --wide: 920px; --r: 20px; --m: 24px } /* --m: the window's margin, as on the map */
     [data-style='a'] { --bg: #000; --fg: #ededed; --dim: #8a8a8a; --card: #e9e8e4; --line: #262626; --chip: #161616 }
     [data-style='b'] { --bg: #fbfaf5; --fg: #1d1d1b; --dim: #8b8a84; --card: #efede6; --line: #dddbd2; --chip: #efede4 }
     * { box-sizing: border-box }
     html { background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased }
     body { margin: 0; font: 400 16px/1.6 Inter, system-ui, sans-serif }
     a { color: inherit }
-    main { padding: 28px 20px 120px }
+    main { padding: 28px var(--m) 120px }
     /* Back and the work's name, as the map draws back and where you are (lab/[style].astro: .back, .where) */
-    .back { position: fixed; top: 22px; left: 50%; translate: -50% 0; z-index: 5; display: grid; place-items: center; text-decoration: none; color: var(--fg); transition: transform .2s }
+    .back { position: fixed; top: var(--m); left: 50%; translate: -50% 0; z-index: 5; display: grid; place-items: center; text-decoration: none; color: var(--fg); transition: transform .2s }
     .back:hover { transform: scale(1.06) }
-    [data-style='a'] .back { width: 44px; height: 44px; border-radius: 99px; background: #1b1b1b; color: #f2f2f2 } [data-style='a'] .back svg { width: 18px }
+    [data-style='a'] .back { width: 44px; height: 44px; border-radius: 99px; background: #1b1b1b; color: #f2f2f2; transition: transform .2s, background-color .2s }
+    [data-style='a'] .back:hover, [data-style='a'] .back:focus-visible { background: #333; outline: none } /* A's solid buttons light up when pointed at, as on the map */
+    [data-style='a'] .links a { transition: background-color .2s } [data-style='a'] .links a:hover { background: #fff } [data-style='a'] .links a + a:hover { background: #262626 }
+    [data-style='a'] .back svg { width: 18px }
     [data-style='b'] .back { width: 44px; height: 44px; filter: url(#pencil) } [data-style='b'] .back svg { width: 26px }
-    /* change: the same button as on the map, same place, same look; it swaps the style and keeps the page */
-    .change { position: fixed; z-index: 5; top: 19px; right: 21px; padding: 8px 15px; border-radius: 99px; background: var(--chip); color: var(--dim); font: 15px/1 Inter, sans-serif; text-decoration: none; transition: color .2s }
-    .change:hover, .change:focus-visible { color: var(--fg); outline: none }
-    [data-style='b'] .change { background: none; font: 700 26px/1 Caveat, cursive; color: var(--fg); padding: 2px 6px; text-decoration: underline wavy 1px; text-underline-offset: 5px }
+    /* change: the same drawing as on the map, same place; it swaps the style and keeps the page */
+    .change { position: fixed; z-index: 5; top: calc(var(--m) + 7px); right: var(--m); /* level with back's middle */ width: 30px; height: 30px; display: block; color: var(--fg); outline: none }
+    .change .ic { display: block; width: 100%; height: 100%; overflow: visible; transition: scale .25s }
+    .change .ic :is(path) { stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round }
+    .change .o { fill: var(--bg) } .change .d { fill: var(--fg); stroke: none }
+    .change .spin { transform-box: fill-box; transform-origin: center } [data-style='a'] .change .spin { rotate: 180deg }
+    .change:is(:hover, :focus-visible) .ic { scale: 1.1 }
+    .change .t { position: absolute; top: 100%; right: -6px; translate: 0 2px; font: 700 18px/1 Caveat, cursive; color: var(--fg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s }
+    .change:is(:hover, :focus-visible) .t { opacity: 1; translate: 0 5px }
+    [data-style='a'] .change .ic { opacity: .6 } [data-style='a'] .change:is(:hover, :focus-visible) .ic { opacity: 1 }
+    [data-style='a'] .change .t { font: 12px/1 Inter, sans-serif; color: var(--dim) }
+    [data-style='b'] .change { filter: url(#pencil) }
     /* Scrolled, the top of the page blurs what passes under it, fading downward, and the title sits beside back */
-    .veil { position: fixed; inset: 0 0 auto 0; height: 92px; z-index: 4; pointer-events: none; opacity: var(--veil, 0);
+    .veil { position: fixed; inset: 0 0 auto 0; height: calc(var(--m) + 68px); z-index: 4; pointer-events: none; opacity: var(--veil, 0);
       background: linear-gradient(var(--bg) 20%, color-mix(in srgb, var(--bg) 0%, transparent));
       -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
       -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent) }
-    .mini { position: fixed; z-index: 5; top: 44px; left: calc(50% + 36px); translate: 0 calc(-50% + 4px); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(50% - 160px);
+    .mini { position: fixed; z-index: 5; top: calc(var(--m) + 22px); left: calc(50% + 36px); translate: 0 calc(-50% + 4px); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(50% - 160px);
       pointer-events: none; opacity: 0; transition: opacity .25s, translate .25s }
-    [data-style='a'] .mini { border-radius: 99px; padding: 11px 18px; font-size: 14px; line-height: 1; box-shadow: inset 0 0 0 1px #2c2c2c; color: #7a7a7a }
+    [data-style='a'] .mini { border-radius: 99px; padding: 11px 18px; font-size: 14px; line-height: 18px; box-shadow: inset 0 0 0 1px #2c2c2c; color: #7a7a7a }
     [data-style='b'] .mini { left: calc(50% + 40px); overflow: visible; padding: 4px 10px; font: 700 26px/1 Caveat, cursive; color: var(--fg); filter: url(#pencil) }
     [data-style='b'] .mini::after { content: ''; position: absolute; inset: -6px -12px; border: 1.6px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; transform: rotate(2deg) }
     .mini.on { opacity: 1; translate: 0 -50% }
+    /* A phone has no room beside back: the name goes under it, as on the map's reel (the same width) */
+    @media (max-width: 700px) {
+      :root { --m: 16px }
+      .mini { top: calc(var(--m) + 54px); left: 50%; translate: -50% 4px; max-width: calc(100% - 48px) } [data-style='b'] .mini { left: 50% }
+      .mini.on { translate: -50% 0 }
+      [data-style='a'] .mini { padding: 8px 14px; font-size: 13px } [data-style='b'] .mini { font-size: 22px } /* as the map's label on a phone */
+      .veil { height: calc(var(--m) + 104px) }
+    }
     header { text-align: center; margin: 72px auto 0 }
     header h1 { margin: 0; font-size: 16px; font-weight: 500 }
     header .years { color: var(--dim); font-size: 14px }
@@ -95,7 +115,10 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
   <p class="mini" aria-hidden="true">{p.title}</p>
   <a class="back" href={`/lab/${style}`} aria-label="Back to the map"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter></svg>
-  <a class="change" href={`/lab/${style === 'a' ? 'b' : 'a'}/works/${id}`} aria-label="Change the style">change</a>
+  <a class="change" href={`/lab/${style === 'a' ? 'b' : 'a'}/works/${id}`} aria-label="Change the style"><span class="t">change</span><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><g class="spin">
+    <path class="o" d="M14 4.6 C19.4 4.5 23.5 8.7 23.4 14.1 C23.3 19.5 19.2 23.5 13.9 23.4 C8.6 23.3 4.6 19.3 4.7 14 C4.8 8.6 8.7 4.7 14 4.6 Z" />
+    <path class="d" d="M14 5 C14.2 11 14.1 17.2 13.9 23.1 C8.8 23 5 19.2 5.1 14 C5.2 8.8 8.9 5.1 14 5 Z" />
+  </g></svg></a>
   <main>
     <header>
       <h1>{p.title}</h1>
@@ -112,6 +135,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       <section>
         <h2>{s.title}</h2>
         <div class="text">{s.text.map(t => <p>{t.split(/(\[[^\]]+\]\(work:[a-z0-9-]+\))/).map(bit => { const m = bit.match(/^\[([^\]]+)\]\(work:([a-z0-9-]+)\)$/); return m ? <a href={pages[m[2]] ? `/lab/${style}/works/${m[2]}` : `/works/${m[2]}`}>{m[1]}</a> : bit; })}</p>)}</div>
+        {s.figure === 'risee-idea' && <div class="context"><RiseeIdea /></div>}
         {s.figure === 'risee-actions' && <div class="context"><RiseeActions /></div>}
         {s.figure === 'risee-rings' && <div class="context"><RiseeRings /></div>}
         {s.figure === 'risee-match' && <div class="context"><RiseeMatch /></div>}
