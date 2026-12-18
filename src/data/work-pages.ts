@@ -2,7 +2,7 @@
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
 export type Media = { src: string; poster?: string; alt: string; caption?: string };
-export type PageSection = { title: string; text: string[]; media?: Media[]; figure?: 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' }; // figure: drawn in code, shown in place of media
+export type PageSection = { title: string; text: string[]; media?: Media[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -33,6 +33,7 @@ export const pages: Record<string, WorkPage> = {
           'English is not my first language, and the same jobs came back every day: make sense of this paragraph, say that sentence better, remember that new word. In 2024 I made a set of bots on Poe for them. Each one was a prompt I wrote once: one for reading English, one for writing it, one for learning new words, and more after those.',
           'Most translation apps still worked the old way. A language model could follow the sentence around a word. But each bot lived in its own chat, and what I learned was spread across all of them. I wanted my prompts on any text, wherever I met it, and one place that kept what I met.',
         ],
+        figure: 'risee-idea',
       },
       {
         title: 'Every tool is an action',

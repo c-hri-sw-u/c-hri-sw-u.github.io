@@ -1,0 +1,131 @@
+---
+// The idea, as it was before Risee, drawn loosely: one paragraph in the middle, the bots I made on Poe in a ring
+// around it (five, and a "…" for the ones after), like the rings of the opening picture (RiseeOrbit), but apart.
+// The trips are already worn in when you arrive: faint lines from the words to the bots, and each bot's count of
+// times I went there. Then, calmly, another day: a phrase lights up, lifts off, travels to its bot, the count ticks up,
+// and the line joins the others. Old lines fade as new ones come, so it never fills up; it only goes on.
+// It pauses off screen. With reduced motion it shows the worn lines and the counts, still.
+const DAYS: [string, string][] = [
+  ['Monday', 'The board has {0tabled the proposal} until spring. {1I want to ask if the meeting can move later.} It was pure {4serendipity}.'],
+  ['Tuesday', '{4お疲れ様です}。明日の打ち合わせ、{4差し支えなければ}午後にずらせますか。{4木漏れ日}がきれいだった。'],
+  ['Wednesday', '{3The whole thread, in three lines.} Let’s not {0boil the ocean} here. {2Can you make this sound less rude?} She left the door {4ajar}.'],
+  ['Thursday', '{4수고하셨습니다}. 회의는 {4다음 주로 미뤄졌어요}. 오늘은 {4눈치}라는 말을 배웠다.'],
+  ['Friday', '{1I am agree with you.} It’s {0not my cup of tea}. {3This report, the short version.} A {4threshold} worn smooth.'],
+];
+const BOTS = ['Read English', 'Write English', 'Say It Kindly', 'In Short', 'Translate', '…'];
+const COUNTS = [212, 168, 57, 39, 341];
+const para = (s: string) => s.replace(/\{(\d)([^}]*)\}/g, (_, b, t) => `<mark data-bot="${b}">${t}</mark>`);
+---
+<figure class="ridea" aria-label="Before Risee: a paragraph in the middle, some days in English, some in Japanese or Korean, and in a ring around it the bots I made on Poe, five and more. Worn lines run from the words to each bot, with a count of trips; every day another phrase is copied off to one of them.">
+  <svg class="ri-lines" aria-hidden="true"></svg>
+  <div class="ri-mid" aria-hidden="true">
+    <div class="ri-day">Monday</div>
+    <div class="ri-text">{DAYS.map(([, p], i) => <p data-day={i} set:html={para(p)} />)}</div>
+  </div>
+  <div class="ri-ring" aria-hidden="true">
+    {BOTS.map((b, i) => <span class={`ri-bot${i === BOTS.length - 1 ? ' more' : ''}${i === 0 ? ' up' : ''}`} data-bot={i} style={`--a:${-90 + i * 360 / BOTS.length}deg`}><span class="cap">{b}</span>{i < COUNTS.length && <b class="n">{COUNTS[i]}</b>}</span>)}
+  </div>
+  <svg class="ri-lines ri-fly" aria-hidden="true"></svg>
+  <script type="application/json" class="ri-days" set:html={JSON.stringify(DAYS.map(d => d[0]))} />
+</figure>
+
+<style is:inline>
+  .ridea { position: relative; margin: 0 auto; max-width: 820px; aspect-ratio: 820 / 470; --cap: #fff; --cap-t: #333; --cap-on: #1a1a1a; --cap-on-t: #fff; --sel: #B8D6FF; --rx: 41%; --ry: 40% }
+  [data-style='a'] .ridea { --cap: #1d1d1d; --cap-t: #bdbdbd; --cap-on: #f2f2f2; --cap-on-t: #0a0a0a; --sel: #27456e }
+  .ri-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+  .ri-lines path { fill: none; stroke: var(--fg); stroke-width: 1; stroke-linecap: round; transition: opacity 1.4s }
+  .ri-lines text { font: 400 15px Georgia, 'Times New Roman', serif; fill: var(--fg); dominant-baseline: central; text-anchor: middle }
+  .ri-mid { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 42%; text-align: center; isolation: isolate }
+  .ri-mid::before { content: ''; position: absolute; inset: -16px -24px; z-index: -1; background: radial-gradient(closest-side, var(--bg) 55%, transparent) }   /* the lines come out from under the words */
+  .ri-day { font: 500 11px Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; min-height: 1em; transition: opacity .4s }
+  .ri-day.turn { opacity: 0 }
+  .ri-text { display: grid }
+  .ri-text p { grid-area: 1 / 1; margin: 0; font: 400 clamp(15px, 2.1vw, 19px)/1.6 Georgia, 'Times New Roman', 'Hiragino Mincho ProN', AppleMyungjo, 'Nanum Myeongjo', serif; color: var(--fg); opacity: 0; filter: blur(5px); transition: opacity .6s, filter .6s }
+  .ri-text p.on { opacity: 1; filter: none }
+  .ri-text mark { color: inherit; background: linear-gradient(var(--sel), var(--sel)) no-repeat 0 0 / 0 100%; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-size .35s ease-out, opacity .5s }
+  .ri-text mark.sel { background-size: 100% 100% }
+  .ri-text mark.gone { opacity: .4 }
+  .ri-ring { position: absolute; inset: 0; pointer-events: none }
+  .ri-bot { position: absolute; left: calc(50% + var(--rx) * cos(var(--a))); top: calc(50% + var(--ry) * sin(var(--a))); translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 4px }
+  .ri-bot.up { flex-direction: column-reverse }
+  .ri-bot .cap { height: 26px; padding: 0 13px; border-radius: 13px; background: var(--cap); color: var(--cap-t); display: inline-flex; align-items: center; font: 500 12px Inter, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 0 2px rgba(0,0,0,.08); transition: background .3s, color .3s, transform .2s }
+  .ri-bot.hit .cap { background: var(--cap-on); color: var(--cap-on-t); transform: scale(1.06) }
+  .ri-bot.more .cap { padding: 0 10px; letter-spacing: .1em }
+  .ri-bot .n { font: 500 11px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--dim) }
+  @media (max-width: 600px) {
+    .ridea { aspect-ratio: auto; height: 520px; --rx: 33%; --ry: 42% }
+    .ri-mid { width: 58% }
+    .ri-bot .cap { height: 22px; padding: 0 9px; font-size: 11px }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.ridea'), svg = fig.querySelector('.ri-lines'), flyer = fig.querySelector('.ri-fly'), dayEl = fig.querySelector('.ri-day');
+    const NAMES = JSON.parse(fig.querySelector('.ri-days').textContent);
+    const paras = [...fig.querySelectorAll('.ri-text p')], bots = [...fig.querySelectorAll('.ri-bot')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const NS = 'http://www.w3.org/2000/svg', KEEP = 26, FAINT = .14;
+    let visible = false;
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)).then(async () => { while (!visible) await new Promise((r) => setTimeout(r, 200)); });
+    const rel = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), s = fig.getBoundingClientRect(); return [r.left - s.left + r.width * fx, r.top - s.top + r.height * fy]; };
+    const W = () => fig.clientWidth, H = () => fig.clientHeight;
+    // Where a line meets a bot: the edge of its capsule that faces the middle
+    const dock = (bot) => {
+      const cap = bot.querySelector('.cap'), [x, y] = rel(cap), r = cap.getBoundingClientRect(), dx = W() / 2 - x, dy = H() / 2 - y;
+      const k = Math.min(Math.abs((r.width / 2 + 4) / (dx || 1e-6)), Math.abs((r.height / 2 + 4) / (dy || 1e-6)));
+      return [x + dx * k, y + dy * k];
+    };
+    const arc = ([x0, y0], [x1, y1]) => {
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l, bend = (Math.random() - .5) * .5 * l;
+      return `M${x0.toFixed(1)} ${y0.toFixed(1)} Q${(mx + nx * bend).toFixed(1)} ${(my + ny * bend).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    };
+    const line = (d, op) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.style.opacity = op; svg.prepend(p); return p; };
+    const trim = () => [...svg.querySelectorAll('path')].slice(KEEP).forEach((p) => { p.style.opacity = '0'; setTimeout(() => p.remove(), 1500); });
+    const fit = () => [svg, flyer].forEach((v) => v.setAttribute('viewBox', `0 0 ${W()} ${H()}`));
+    // The trips already made: from somewhere in the paragraph to a bot, the first three most often, now and then "…"
+    const worn = () => {
+      const box = fig.querySelector('.ri-text').getBoundingClientRect(), s = fig.getBoundingClientRect(), WT = [5, 4, 2, 2, 6, 1];
+      for (let i = 0; i < KEEP; i++) {
+        let r = Math.random() * 20, b = 0; while (r > WT[b]) r -= WT[b++];
+        const from = [box.left - s.left + box.width * (.1 + Math.random() * .8), box.top - s.top + box.height * (.15 + Math.random() * .7)];
+        line(arc(from, dock(bots[b])), FAINT * (.5 + Math.random() * .7));
+      }
+    };
+    const fly = async (m) => {
+      const bot = bots[+m.dataset.bot];
+      m.classList.add('sel'); await wait(420);
+      const path = line(arc(rel(m), dock(bot)), .6), len = path.getTotalLength();
+      svg.append(path); path.style.strokeDasharray = `${len}`; path.style.strokeDashoffset = `${len}`;
+      const word = document.createElementNS(NS, 'text'); word.textContent = m.textContent.length > 24 ? m.textContent.slice(0, 22).trimEnd() + '…' : m.textContent; flyer.append(word);
+      m.classList.add('gone');
+      const ms = 800, t0 = performance.now();
+      await new Promise((ok) => { const step = (now) => {
+        const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, pt = path.getPointAtLength(len * e);
+        path.style.strokeDashoffset = `${len * (1 - e)}`; word.setAttribute('x', pt.x); word.setAttribute('y', pt.y - 12);
+        word.style.opacity = String(1 - Math.max(0, (e - .65) / .35)); word.setAttribute('font-size', String(15 - 4 * e));
+        k < 1 ? requestAnimationFrame(step) : ok(); }; requestAnimationFrame(step); });
+      word.remove(); path.style.strokeDasharray = ''; svg.prepend(path); path.style.opacity = String(FAINT * 1.2);   // the trip joins the others
+      const n = bot.querySelector('.n'); if (n) n.textContent = +n.textContent + 1;
+      bot.classList.add('hit'); setTimeout(() => bot.classList.remove('hit'), 450);
+      trim(); await wait(380);
+    };
+    fit(); worn(); addEventListener('resize', () => { fit(); svg.replaceChildren(); worn(); });
+    paras[0].classList.add('on');
+    if (reduced) return;
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    (async () => {
+      for (let d = 0; ; d = (d + 1) % paras.length) {
+        while (!visible) await new Promise((r) => setTimeout(r, 300));
+        if (!paras[d].classList.contains('on')) {
+          dayEl.classList.add('turn'); paras.forEach((p) => p.classList.remove('on')); await wait(400);
+          dayEl.textContent = NAMES[d]; dayEl.classList.remove('turn');
+          paras[d].querySelectorAll('mark').forEach((m) => m.classList.remove('sel', 'gone')); paras[d].classList.add('on');
+        }
+        await wait(500);
+        for (const m of paras[d].querySelectorAll('mark')) await fly(m);
+        await wait(800);
+      }
+    })();
+  })();
+</script>
