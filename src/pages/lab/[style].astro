@@ -185,6 +185,7 @@ const PT = (() => {
       /* Away from the cross the name steps back, but the ways to reach me stay, on every layer, the reel included */
       body:not([data-level='1']) .who > :not(.reach) { opacity: 0; transition: opacity .4s }
       body[data-level='3'] .who { z-index: 31 }
+      .who { pointer-events: none } .who :is(a, button) { pointer-events: auto } /* the block itself catches nothing: on a phone it lies over the back button */
       .reach { display: flex; align-items: center; gap: 14px; margin-top: 0; transition: translate .45s cubic-bezier(.3,.7,.3,1) }
       /* Folded by default: the name, then straight to the links. The chevron opens the two lines between. */
       .who > span { display: block; overflow: hidden; max-height: 0; opacity: 0; margin-bottom: 0;
