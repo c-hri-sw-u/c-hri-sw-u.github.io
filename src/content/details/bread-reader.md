@@ -73,5 +73,5 @@ colophon:
   - { k: "Course", v: "Waste Machines, Advanced Synthesis Options Studio, Carnegie Mellon University, with Daragh Byrne" }
   - { k: "Year", v: "Fall 2024" }
   - { k: "Video", v: "Watch the demo", href: "https://youtu.be/qmIV9mdoruA" }
-next: space-self-log
+next: justjazz
 ---

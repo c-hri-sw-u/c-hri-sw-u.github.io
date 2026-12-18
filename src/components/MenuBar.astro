@@ -1,0 +1,53 @@
+---
+// The top of a Mac's screen, behind Nightshift's opener: an outline that fades out downwards, and the menu bar the
+// notch sits in, as wide as the window allows. The decks are a film in front of it (deck.mp4, by
+// scripts/record-nightshift.mjs), on the page's own paper, which blending takes away.
+// --pt is one of the Mac's points: the film shows the 778 x 286 points of the open decks with 30 to spare at the sides
+// and below. The bar and its words are measured in it, so the two always fit. Icons from the demo's menu bar.
+---
+<div class="mac-top" aria-hidden="true">
+  <div class="mac-bar">
+    <span class="menus"><b>Spotify</b><i>File</i><i>Edit</i><i>View</i><i>Window</i><i>Help</i></span>
+    <span class="status">
+      <svg viewBox="0 0 18 18"><path fill="currentColor" fill-rule="evenodd" d="M.5 9a6.8 6.8 0 1 0 13.6 0a6.8 6.8 0 1 0 -13.6 0M2.4 9a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0M3.1 9a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0M5.9 9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0"/><path d="M15.3 5.4Q17 9 15.3 12.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 26 13" style="height:.9em"><rect x=".5" y=".5" width="22" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2" y="2" width="15.5" height="9" rx="2.4" fill="currentColor"/><path d="M24 4.4v4.2a2.3 2.3 0 0 0 0-4.2Z" fill="currentColor" fill-opacity=".5"/></svg>
+      <svg viewBox="0 0 18 13" style="height:.9em" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1.22 5.02A11 11 0 0 1 16.78 5.02M4.12 7.92A6.9 6.9 0 0 1 13.88 7.92"/><path d="M9 12.8L6.45 10.25A3.6 3.6 0 0 1 11.55 10.25Z" fill="currentColor" stroke="none"/></svg>
+      <i class="clock">Wed 1:07 AM</i>
+    </span>
+  </div>
+</div>
+
+<script>
+  // While the decks in the film are open. Recorded again, the film needs these two seconds measured again.
+  const OPENS = 1.4, CLOSED = 11.4;
+  const top = document.querySelector<HTMLElement>('.mac-top'), film = top?.parentElement?.querySelector('video');
+  if (top && film) {
+    const look = () => top.classList.toggle('covered', film.currentTime > OPENS && film.currentTime < CLOSED);
+    const follow = () => { look(); if (!film.paused) requestAnimationFrame(follow); };
+    film.addEventListener('play', follow);
+    film.addEventListener('seeked', look);
+    follow();
+  }
+</script>
+
+<style is:global>
+  figure.menubar { --pt: min(1.25px, (100vw - 12px) / 838, min(var(--max, 46svh), 46svh) / 316);
+    --w: min(100vw - clamp(12px, 4vw, 48px), 1680px); width: var(--w); margin-inline: calc((100% - var(--w)) / 2); grid-template-columns: minmax(0, 1fr); align-items: start }
+  .gate figure.menubar > video { width: calc(838 * var(--pt)); max-width: none; max-height: none; height: auto; mix-blend-mode: darken }
+  .gate figure.menubar > .mac-top { position: relative; width: 100%; height: calc(316 * var(--pt)); max-height: none }
+  .mac-top::before { content: ""; position: absolute; inset: 0; border: 1px solid #b9b6ae; border-bottom: 0; border-radius: calc(14 * var(--pt)) calc(14 * var(--pt)) 0 0;
+    -webkit-mask: linear-gradient(#000 15%, transparent); mask: linear-gradient(#000 15%, transparent) }
+  .mac-bar { display: flex; justify-content: space-between; height: calc(34 * var(--pt)); padding: 0 calc(18 * var(--pt)); border-radius: calc(14 * var(--pt)) calc(14 * var(--pt)) 0 0;
+    background: #e7e5df; color: #131314; font: 400 max(9px, 14 * var(--pt)) / calc(34 * var(--pt)) -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif }
+  /* Each side keeps to the room beside the open decks; what does not fit wraps out of sight. */
+  .mac-bar > span { display: flex; flex-wrap: wrap; gap: 0 1.4em; max-width: calc(50% - 400 * var(--pt)); height: 100%; overflow: hidden; white-space: nowrap }
+  .mac-bar b { font-weight: 600 } .mac-bar i { font-style: normal }
+  .mac-bar .status { flex-wrap: nowrap; justify-content: flex-end; gap: 0 .95em }
+  .mac-bar svg { height: 1.4em; width: auto; align-self: center }
+  @media (max-width: 1599px) { .mac-bar .clock { display: none } }
+  /* No room beside them: the decks cover the menus when they open, as on a Mac. Blended, the words would show through. */
+  @media (max-width: 1200px) {
+    .mac-bar > span { max-width: calc(50% - 130 * var(--pt)); transition: opacity .12s }
+    .mac-top.covered .mac-bar > span { opacity: 0 }
+  }
+</style>

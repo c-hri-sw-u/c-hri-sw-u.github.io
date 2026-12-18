@@ -1,0 +1,56 @@
+---
+// One sentence, four actions: the same selection run through Translate, Summarize, Polish and Explain, each tile
+// showing the action and language picked (as the app's capsules), the result, and the first line of the prompt it
+// came from. The prompts are the app's defaults (Action.defaults in Sources/Risee/Core/Models.swift); the results are
+// the Risee site's (public/Risee/page.js), and Explain's is written here to follow its prompt. A still: the panel itself is shown moving above, this lays four runs side by side.
+// Light on the paper page, the app's dark palette on the ink page.
+const SRC = 'Every unfamiliar word is a small door left ajar. Some lead nowhere. Others open onto a whole room you did not know was there.';
+type Run = { icon: string; action: string; lang: string; prompt: string; out: string[]; zh?: boolean };
+const runs: Run[] = [
+  { icon: '🔤', action: 'Translate', lang: '简体中文', zh: true,
+    prompt: 'You are a professional translator. Translate the Content into the Target Language.',
+    out: ['每一个陌生的单词，都是一扇虚掩的小门。有些门后什么也没有，有些却通向一整个你从不知道的房间。'] },
+  { icon: '🚀', action: 'Summarize', lang: 'English',
+    prompt: 'Summarize the Content in the Target Language. Start with a one-sentence takeaway.',
+    out: ['Every new word might open up something you never knew.'] },
+  { icon: '💅', action: 'Polish', lang: 'English',
+    prompt: 'Edit the Content so it reads clearly and naturally in the Target Language.',
+    out: ['Every unfamiliar word is a door left slightly ajar. Some lead nowhere; others open onto a room you never knew was there.'] },
+  { icon: '💡', action: 'Explain', lang: '简体中文', zh: true,
+    prompt: 'Explain the Content to a language learner. Write the explanation in the Target Language.',
+    out: ['每个陌生的词都是一扇虚掩的小门。', '• ajar：（门窗）半开着、没关严。', '• open onto：（门）通向某个空间。', '• a whole room：比喻一整片你没见过的东西。'] },
+];
+---
+<figure class="racts" aria-label="One selected sentence run through four actions: Translate into Chinese, Summarize and Polish in English, and Explain in Chinese, each with the prompt it came from">
+  <p class="ra-src"><mark>{SRC}</mark></p>
+  <div class="ra-grid">
+    {runs.map(r => (
+      <div class="ra-tile">
+        <div class="ra-caps"><span class="ra-cap">{r.icon} {r.action}</span><span class="ra-cap">{r.lang}</span></div>
+        <div class="ra-out" lang={r.zh ? 'zh' : 'en'}>{r.out.map(l => <p>{l}</p>)}</div>
+        <p class="ra-prompt">{r.prompt}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style is:inline>
+  .racts { margin: 0 auto; padding: 36px; border-radius: 8px; background: #E7E6E3; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter, 'PingFang SC', system-ui, sans-serif; color: #1A1A1A; -webkit-font-smoothing: antialiased }
+  .ra-src { margin: 0 auto 28px; max-width: 34em; text-align: center; font: 17px/1.7 Georgia, 'Times New Roman', serif; color: #2A2A2A }
+  .ra-src mark { color: inherit; background: #B4D5FE; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+  .ra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+  .ra-tile { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; border-radius: 24px; background: rgba(255,255,255,.933); border: 1px solid rgba(200,200,200,.2); box-shadow: 0 0 10px #fff }
+  .ra-caps { display: flex; gap: 5px }
+  .ra-cap { height: 24px; padding: 0 12px; border-radius: 12px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; background: #1A1A1A; color: #fff; white-space: nowrap }
+  .ra-out { flex: 1; font-size: 13px; line-height: 18px }
+  .ra-out p { margin: 0 }
+  .ra-out p + p { margin-top: 4px }
+  .ra-prompt { margin: 0; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.07); font: 11px/1.45 ui-monospace, 'SF Mono', Menlo, monospace; color: #888 }
+  [data-style='a'] .racts { background: #161616; color: #F0F0F0 }
+  [data-style='a'] .ra-src { color: #DDD }
+  [data-style='a'] .ra-src mark { background: #3F638B }
+  [data-style='a'] .ra-tile { background: rgba(26,26,26,.933); border-color: rgba(255,255,255,.06); box-shadow: 0 0 10px #1A1A1A }
+  [data-style='a'] .ra-cap { background: #CCCCCC; color: #1A1A1A }
+  [data-style='a'] .ra-prompt { border-top-color: rgba(255,255,255,.08); color: #777 }
+  @media (max-width: 600px) { .racts { padding: 20px 14px } .ra-grid { grid-template-columns: 1fr } .ra-src { font-size: 15px; margin-bottom: 20px } }
+</style>

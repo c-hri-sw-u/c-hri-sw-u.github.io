@@ -1,0 +1,247 @@
+---
+// See which words match, to try, the way the app does it (SelectionBubble.swift): the selected sentence and its
+// result in the panel's two boxes. Select words on either side and a bubble comes up over them: the magnifier
+// (Highlight), read aloud, and the bookmark. Press the magnifier and, after a moment, the matching part lights up on
+// the other side and the magnifier turns yellow; press it again and the marks go. Selecting the same words again
+// brings back what was on. Actions in one row and languages in another, picked on their own, as on the panel: nine runs.
+// In the app a language model finds the match; here the pairs are written in advance, the same ones the Risee site
+// uses (public/Risee/page.js: each result cut into chunks, each tied to the parts of the selection it comes from).
+// Until someone selects, it shows the steps itself on a few pairs, with a drawn selection, never the page's own.
+// It pauses off screen, and does not show itself with reduced motion.
+type Chunk = string | [string, number];
+const SRC: Chunk[] = [['Every unfamiliar word', 0], ' ', ['is', 1], ' ', ['a small door', 2], ' ', ['left ajar.', 3], ' ', ['Some lead', 4], ' ', ['nowhere.', 5], ' ', ['Others open onto', 6], ' ', ['a whole room', 7], ' ', ['you did not know was there.', 8]];
+// As in the app, one row of actions and one of languages, each picked on its own: nine runs, all from the site.
+const ACTIONS = [{ icon: '🔤', name: 'Translate' }, { icon: '🚀', name: 'Summarize' }, { icon: '💅', name: 'Polish' }];
+const LANGS = [{ name: '简体中文', lang: 'zh' }, { name: 'English', lang: 'en' }, { name: '日本語', lang: 'ja' }];
+const OUT: Chunk[][][] = [[[["每一个陌生的单词", 0], "，", ["都是", 1], ["一扇", 2], ["虚掩的", 3], ["小门", 2], "。", ["有些门后", 4], ["什么也没有", 5], "，", ["有些却通向", 6], ["一整个", 7], ["你从不知道的", 8], ["房间", 7], "。"], [["Every unfamiliar word", 0], " ", ["is", 1], " ", ["a small door", 2], " ", ["left ajar.", 3], " ", ["Some lead", 4], " ", ["nowhere.", 5], " ", ["Others open onto", 6], " ", ["a whole room", 7], " ", ["you did not know was there.", 8]], [["知らない単語は", 0], "、どれも", ["少しだけ開いた", 3], ["小さな扉", 2], ["だ", 1], "。", ["どこにも通じない", 5], ["扉もあれば", 4], "、", ["知らなかった", 8], ["部屋へと", 7], ["続く扉もある", 6], "。"]], [[["每个生词", 0], ["都可能为你打开", 6], ["一个新世界", 7], "。"], [["Every new word", 0], " ", ["might open up", 6], " ", ["something", 7], " ", ["you never knew", 8], "."], [["新しい単語は", 0], "、", ["未知の", 8], ["世界への", 7], ["入口になりうる", 6], "。"]], [[["每个陌生的词", 0], "，", ["都是", 1], ["一扇", 2], ["半掩的", 3], ["门", 2], "。", ["有的门后", 4], ["空无一物", 5], "，", ["有的却通向", 6], ["一间", 7], ["你从未知晓的", 8], ["房间", 7], "。"], [["Every unfamiliar word", 0], " ", ["is", 1], " ", ["a door", 2], " ", ["left slightly ajar", 3], ". ", ["Some lead", 4], " ", ["nowhere", 5], "; ", ["others open onto", 6], " ", ["a room", 7], " ", ["you never knew was there", 8], "."], [["見知らぬ言葉は", 0], "どれも、", ["半ば開いた", 3], ["扉", 2], ["のようなもの", 1], "。", ["行き止まりの", 5], ["扉もあれば", 4], "、", ["思いもよらない", 8], ["部屋へと", 7], ["開く扉もある", 6], "。"]]];
+// Blank, blurred capsules past each end: the rings go on, as in the app, beyond what this shows
+const ghosts = (ws: number[]) => ws.map((w, i) => `<span class="ghost g${i}" style="width:${w}px" aria-hidden="true"></span>`).join('');
+const L_LEFT = ghosts([74, 92, 66].reverse()).replace(/g(\d)/g, (_, i) => 'g' + (2 - +i)), L_RIGHT = ghosts([70, 88, 64]);
+const A_LEFT = ghosts([96, 78, 104].reverse()).replace(/g(\d)/g, (_, i) => 'g' + (2 - +i)), A_RIGHT = ghosts([86, 108, 80]);
+const tools = '<svg viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+const chunks = (cs: Chunk[]) => cs.map(c => typeof c === 'string' ? c : `<span class="ch" data-id="${c[1]}">${c[0]}</span>`).join('');
+// SF Symbols sparkle.magnifyingglass, speaker.wave.2, bookmark, drawn in Lucide's line
+const MAG = '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/><path d="M10.5 7.6v5.8M7.6 10.5h5.8"/></svg>';
+const SAY = '<svg viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></svg>';
+const MARK = '<svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+---
+<figure class="rmatch" aria-label="An English sentence and its result after an action. Selecting words on either side brings up a bubble; its magnifier lights up the matching words on the other side. Pick an action and a language, as on the panel.">
+  <div class="rm-pick">
+    <div class="rm-row langs" role="radiogroup" aria-label="Language">
+      <Fragment set:html={L_LEFT} />
+      {LANGS.map((l, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-l={i}>{l.name}</button>)}
+      <Fragment set:html={L_RIGHT} />
+    </div>
+    <div class="rm-row acts" role="radiogroup" aria-label="Action">
+      <Fragment set:html={A_LEFT} />
+      {ACTIONS.map((a, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-a={i}>{a.icon} {a.name}</button>)}
+      <Fragment set:html={A_RIGHT} />
+    </div>
+  </div>
+  <div class="rm-panel">
+    <div class="rm-box in" lang="en"><span class="txt" set:html={chunks(SRC)} /><b aria-hidden="true" set:html={tools} /></div>
+    {OUT.map((row, a) => row.map((cs, l) => <div class="rm-box out" data-a={a} data-l={l} hidden={a + l !== 0} lang={LANGS[l].lang}><span class="txt" set:html={chunks(cs)} /><b aria-hidden="true" set:html={tools} /></div>))}
+    <div class="rm-bubble" hidden>
+      <button type="button" class="hl" title="Highlight the matching part" aria-label="Highlight the matching part"><span class="ic" set:html={MAG} /><span class="spin" aria-hidden="true"></span></button>
+      <button type="button" class="say" title="Read aloud" aria-label="Read aloud" set:html={SAY} />
+      <button type="button" class="save" title="Add to History" aria-label="Add to History" set:html={MARK} />
+      <i></i>
+    </div>
+  </div>
+  <p class="rm-hint">Select words on either side, then press the magnifier.</p>
+</figure>
+
+<style is:inline>
+  .rmatch { margin: 0 auto; padding: 32px 36px 22px; border-radius: 8px; background: #E7E6E3; display: flex; flex-direction: column; align-items: center; gap: 18px; row-gap: 18px;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter, 'PingFang SC', system-ui, sans-serif; color: #1A1A1A; -webkit-font-smoothing: antialiased;
+    --bub: #1A1A1A; --bub-t: #fff; --on: #FFCC00; --mark: rgba(255,204,0,.5); --sel: #B4D5FE }
+  [data-style='a'] .rmatch { --bub: #CCCCCC; --bub-t: #1A1A1A; --on: rgb(158,102,0); --mark: rgba(255,204,0,.38); --sel: #3F638B } /* TextTint and the dark palette */
+  .rm-pick { position: relative; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 14px; overflow: hidden; padding: 3px 0;
+    mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent) } /* room for the bubble over the first line */
+  /* Both rows slide so the picked action and language meet, one over the other, as the two rings roll in the app */
+  .rm-row { position: relative; display: flex; gap: 5px; width: max-content; transition: translate .45s cubic-bezier(.3, .8, .3, 1) }
+  .rm-row button { height: 24px; padding: 0 12px; border: 0; border-radius: 12px; display: inline-flex; align-items: center; font-family: inherit; font-size: 12px; font-weight: 500; white-space: nowrap; background: #fff; color: #333; cursor: pointer; transition: background .15s, color .15s }
+  .rm-row button[aria-checked='true'] { background: #1A1A1A; color: #fff }
+  .rm-row button:not([aria-checked='true']):hover { background: #F0F0F0 }
+  .rm-row button:focus-visible { outline: 2px solid #1A1A1A; outline-offset: 2px }
+  .rm-row .ghost { flex: none; height: 24px; border-radius: 12px; background: #fff; pointer-events: none }
+  .rm-row .g0 { opacity: .7; filter: blur(1.5px) } .rm-row .g1 { opacity: .45; filter: blur(3px) } .rm-row .g2 { opacity: .25; filter: blur(4.5px) }
+  .rm-panel { position: relative; width: min(100%, 440px); display: flex; flex-direction: column; gap: 7px }
+  .rm-box { position: relative; min-height: 40px; padding: 10px 64px 10px 16px; box-sizing: border-box; border-radius: 24px; background: rgba(255,255,255,.933); border: 1px solid rgba(200,200,200,.2); box-shadow: 0 0 10px #fff; font-size: 14px; line-height: 21px }
+  .rm-box[hidden] { display: none }
+  .rm-box .txt { cursor: text; user-select: text; -webkit-user-select: text }
+  .rm-box .txt::selection, .rm-box .txt *::selection { background: var(--sel) }
+  .rm-box b { position: absolute; right: 10px; top: 8px; display: flex; color: #888 }
+  .rm-box b svg { width: 24px; height: 24px; padding: 5px; box-sizing: border-box; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .rm-box .ch { border-radius: 2px; transition: background .2s }
+  .rm-box .ch.on { background: var(--mark) }
+  .rm-box .ch.fsel { background: var(--sel) } /* the drawn selection of the self-showing steps */
+  /* The bubble, as SelectionBubble draws it: a capsule in the active colour with a small pointer */
+  .rm-bubble { z-index: 2; position: absolute; display: flex; align-items: center; height: 28px; padding: 0 4px; border-radius: 14px; background: var(--bub); color: var(--bub-t); box-shadow: 0 1px 8px rgba(0,0,0,.25) }
+  .rm-bubble[hidden] { display: none }
+  .rm-bubble button { position: relative; width: 28px; height: 22px; padding: 0; border: 0; border-radius: 11px; background: none; color: inherit; cursor: pointer; display: grid; place-items: center }
+  .rm-bubble button:hover, .rm-bubble button.press { background: color-mix(in srgb, var(--bub-t) 18%, transparent) }
+  .rm-bubble button.on { color: var(--on) }
+  .rm-bubble svg { width: 14px; height: 14px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+  .rm-bubble .save.on svg { fill: currentColor }
+  .rm-bubble .spin { display: none; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: rm-spin .7s linear infinite }
+  .rm-bubble .hl.loading .ic { display: none } .rm-bubble .hl.loading .spin { display: block }
+  @keyframes rm-spin { to { rotate: 360deg } }
+  .rm-bubble i { position: absolute; left: var(--px, 50%); bottom: -5px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top: 5px solid var(--bub) }
+  .rm-bubble.below i { bottom: auto; top: -5px; border-top: 0; border-bottom: 5px solid var(--bub) }
+  .rm-hint { margin: 0; font-size: 12px; color: #8A8A86; text-align: center }
+  [data-style='a'] .rmatch { background: #161616; color: #F0F0F0 }
+  [data-style='a'] .rm-row button { background: #1A1A1A; color: #BBB; box-shadow: 0 0 0 1px rgba(255,255,255,.06) }
+  [data-style='a'] .rm-row button[aria-checked='true'] { background: #CCCCCC; color: #1A1A1A }
+  [data-style='a'] .rm-row button:not([aria-checked='true']):hover { background: #2A2A2A }
+  [data-style='a'] .rm-row button:focus-visible { outline-color: #CCC }
+  [data-style='a'] .rm-row .ghost { background: #2A2A2A }
+  [data-style='a'] .rm-box { background: rgba(26,26,26,.933); border-color: rgba(255,255,255,.06); box-shadow: 0 0 10px #1A1A1A; color: #F0F0F0 }
+  [data-style='a'] .rm-box b { color: #777 }
+  [data-style='a'] .rm-hint { color: #777 }
+  @media (max-width: 600px) { .rmatch { padding: 22px 14px 16px } .rm-pick { mask-image: linear-gradient(90deg, transparent, #000 4px, #000 calc(100% - 4px), transparent) } .rm-box { font-size: 13px; line-height: 19px; padding-right: 58px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.rmatch');
+    const langBtns = [...fig.querySelectorAll('.rm-row.langs button')], actBtns = [...fig.querySelectorAll('.rm-row.acts button')];
+    const outs = [...fig.querySelectorAll('.rm-box.out')];
+    const panel = fig.querySelector('.rm-panel'), inBox = fig.querySelector('.rm-box.in'), bubble = fig.querySelector('.rm-bubble');
+    const hlBtn = bubble.querySelector('.hl'), sayBtn = bubble.querySelector('.say'), saveBtn = bubble.querySelector('.save');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let act = 0, lng = 0, sel = null, loading = 0;
+    const outBox = () => outs.find(o => +o.dataset.a === act && +o.dataset.l === lng);
+    const memory = new Map();   // what was on for a selection: { hl, saved }
+    const boxOf = (side) => side === 'in' ? inBox : outBox();
+    const txt = (side) => boxOf(side).querySelector('.txt');
+    // The chunk ids a stretch of text overlaps, from character offsets in the box's text
+    const idsIn = (side, s, e) => {
+      const ids = new Set(); let at = 0;
+      for (const n of txt(side).childNodes) {
+        const len = n.textContent.length;
+        if (n.nodeType === 1 && n.classList.contains('ch') && at < e && at + len > s) ids.add(+n.dataset.id);
+        at += len;
+      }
+      return ids;
+    };
+    const paint = (side, ids) => txt(side).querySelectorAll('.ch').forEach(c => c.classList.toggle('on', !!ids && ids.has(+c.dataset.id)));
+    const clearMarks = () => { paint('in', null); paint('out', null); };
+    const place = (rect, side) => {
+      bubble.hidden = false;
+      const p = panel.getBoundingClientRect(), w = bubble.offsetWidth;
+      const mid = (rect.left + rect.right) / 2 - p.left;
+      const below = side === 'out' && rect.top - 35 < inBox.getBoundingClientRect().bottom;   // never over the other box
+      const left = Math.min(Math.max(0, mid - w / 2), p.width - w);
+      bubble.classList.toggle('below', below);
+      bubble.style.left = left + 'px';
+      bubble.style.top = (below ? rect.bottom - p.top + 7 : rect.top - p.top - 35) + 'px';
+      bubble.style.setProperty('--px', Math.min(Math.max(14, mid - left), w - 14) + 'px');
+    };
+    const hide = () => { clearTimeout(loading); bubble.hidden = true; sel = null; hlBtn.classList.remove('on', 'loading'); clearMarks(); };
+    const open = (side, s, e, rect, text) => {
+      const key = `${act}|${lng}|${side}|${s}|${e}`, mem = memory.get(key) || {};
+      sel = { side, s, e, ids: idsIn(side, s, e), key, text };
+      clearTimeout(loading); hlBtn.classList.remove('loading');
+      paint(side === 'in' ? 'out' : 'in', mem.hl ? sel.ids : null);
+      hlBtn.classList.toggle('on', !!mem.hl);
+      saveBtn.classList.toggle('on', !!mem.saved);
+      place(rect, side);
+    };
+    // Press the magnifier: a moment of looking, then the match (or, pressed again, no match)
+    const toggleMatch = () => {
+      if (!sel || hlBtn.classList.contains('loading')) return;
+      const mem = memory.get(sel.key) || {}, other = sel.side === 'in' ? 'out' : 'in';
+      if (mem.hl) { mem.hl = false; memory.set(sel.key, mem); paint(other, null); hlBtn.classList.remove('on'); return; }
+      hlBtn.classList.add('loading');
+      const s = sel;
+      loading = setTimeout(() => {
+        if (sel !== s) return;
+        hlBtn.classList.remove('loading');
+        mem.hl = s.ids.size > 0; memory.set(s.key, mem);
+        paint(other, mem.hl ? s.ids : null); hlBtn.classList.toggle('on', mem.hl);
+      }, reduced ? 0 : 550);
+    };
+    bubble.addEventListener('mousedown', (e) => e.preventDefault());   // keep the selection
+    hlBtn.addEventListener('click', () => { stopTour(); toggleMatch(); });
+    saveBtn.addEventListener('click', () => { if (!sel) return; stopTour(); const mem = memory.get(sel.key) || {}; mem.saved = !mem.saved; memory.set(sel.key, mem); saveBtn.classList.toggle('on', mem.saved); });
+    sayBtn.addEventListener('click', () => {
+      if (!sel || !window.speechSynthesis) return; stopTour();
+      const u = new SpeechSynthesisUtterance(sel.text); u.lang = boxOf(sel.side).lang === 'zh' ? 'zh-CN' : 'en-US';
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    });
+    // A real selection inside one box opens the bubble; anything else closes it
+    const offset = (span, node, off) => { const r = document.createRange(); r.setStart(span, 0); r.setEnd(node, off); return r.toString().length; };
+    const read = () => {
+      const s = getSelection();
+      if (!s.rangeCount || s.isCollapsed) { if (sel && !touring) hide(); return; }
+      const r = s.getRangeAt(0);
+      const side = ['in', 'out'].find(sd => txt(sd).contains(r.startContainer) && txt(sd).contains(r.endContainer));
+      if (!side) { if (sel && !touring) hide(); return; }
+      const a = offset(txt(side), r.startContainer, r.startOffset), b = offset(txt(side), r.endContainer, r.endOffset);
+      if (b <= a) return;
+      stopTour();
+      const rects = r.getClientRects(), first = rects[0], last = rects[rects.length - 1];
+      open(side, a, b, side === 'out' && first.top - 35 < inBox.getBoundingClientRect().bottom ? last : first, r.toString());
+    };
+    let pending = 0;
+    document.addEventListener('selectionchange', () => { clearTimeout(pending); pending = setTimeout(read, 180); });
+    const pick = (a, l) => {
+      hide(); getSelection().removeAllRanges();
+      act = a; lng = l; step = 0;
+      actBtns.forEach((b, n) => b.setAttribute('aria-checked', String(n === a)));
+      langBtns.forEach((b, n) => b.setAttribute('aria-checked', String(n === l)));
+      const box = outBox(); outs.forEach(o => { o.hidden = o !== box; });
+      align();
+    };
+    // The pair meets in the middle, or as near it as keeps both rows inside the frame
+    const align = () => {
+      const W = fig.querySelector('.rm-pick').clientWidth, pad = W < 500 ? 4 : 24;   // clear of the faded edges
+      // c: the picked one's centre from the row's start; s, w: where its real capsules start and how wide they are
+      const rows = [[actBtns, act], [langBtns, lng]].map(([bs, i]) => { const f = bs[0], l = bs[bs.length - 1];
+        return { el: f.parentElement, c: bs[i].offsetLeft + bs[i].offsetWidth / 2, s: f.offsetLeft, w: l.offsetLeft + l.offsetWidth - f.offsetLeft }; });
+      const lo = Math.max(...rows.map(r => r.c - r.s + pad)), hi = Math.min(...rows.map(r => W - pad - r.w + r.c - r.s));
+      const X = lo <= hi ? Math.min(Math.max(W / 2, lo), hi) : (lo + hi) / 2;
+      rows.forEach(r => { r.el.style.translate = `${X - r.c}px 0`; });
+    };
+    new ResizeObserver(align).observe(fig);
+    actBtns.forEach((b, i) => b.addEventListener('click', () => { stopTour(); pick(i, lng); }));
+    langBtns.forEach((b, i) => b.addEventListener('click', () => { stopTour(); pick(act, i); }));
+
+    // The steps shown by themselves until someone selects: a drawn selection on a phrase, the bubble, the magnifier
+    // pressed, the match, then on to the next phrase. It never touches the page's own selection.
+    let touring = false, tourTimer = 0, resumeAt = 0, visible = false, step = 0;
+    function stopTour() {
+      resumeAt = performance.now() + 12000;
+      if (!touring) return;
+      touring = false; clearTimeout(tourTimer);
+      fig.querySelectorAll('.fsel').forEach(c => c.classList.remove('fsel'));
+      hlBtn.classList.remove('press'); hide();
+    }
+    const wait = (ms) => new Promise(r => { tourTimer = setTimeout(r, ms); });
+    const tourOnce = async () => {
+      touring = true;
+      // a couple of phrases whose match is worth seeing, among those this result has
+      const has = new Set([...txt('out').querySelectorAll('.ch')].map(c => +c.dataset.id));
+      const tour = [3, 7, 8, 6, 0].filter(i => has.has(i)).slice(0, 2);
+      const id = tour[step++ % tour.length];
+      const chunk = txt('in').querySelector(`.ch[data-id="${id}"]`);
+      chunk.classList.add('fsel');
+      const all = [...txt('in').childNodes]; let s = 0; for (const n of all) { if (n === chunk) break; s += n.textContent.length; }
+      open('in', s, s + chunk.textContent.length, chunk.getClientRects()[0], chunk.textContent);
+      await wait(900); if (!touring) return;
+      hlBtn.classList.add('press'); await wait(160); hlBtn.classList.remove('press'); if (!touring) return;
+      toggleMatch();
+      await wait(2600); if (!touring) return;
+      memory.delete(sel?.key); chunk.classList.remove('fsel'); hide();
+      await wait(700); touring = false;
+    };
+    if (reduced) return;
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .5 }).observe(fig);
+    setInterval(() => {
+      if (touring || !visible || performance.now() < resumeAt || (sel && !touring)) return;
+      tourOnce();
+    }, 500);
+    fig.addEventListener('pointerdown', (e) => { if (!bubble.contains(e.target)) stopTour(); });
+  })();
+</script>

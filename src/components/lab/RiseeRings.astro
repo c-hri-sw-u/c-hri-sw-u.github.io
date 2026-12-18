@@ -1,0 +1,188 @@
+---
+// The two rings, to drive. Risee's quick panel, drawn by the Risee site's own RiseeQP.drawPanel (public/Risee/qp.js, the
+// app's ring geometry), around one selected sentence. Actions ride the inner ring, languages the outer. It answers the
+// keys the app answers (QuickInputState.handle): ⌥← and ⌥→ step along the ring that is open, Return picks the action
+// and hands over to the language ring, Return again runs, Esc steps back. A click does the same in one go. The keys
+// are also drawn below, to press with a pointer or a finger, and they light up whichever way they are pressed.
+// Here the arrows step through the first page's three actions only, and the results are the Risee site's nine.
+// Until someone touches it, it drives itself through a few runs; it pauses off screen, and keeps still with reduced
+// motion. On the ink page (lab A) the panel takes the app's dark palette (QIPalette.dark).
+const SRC = 'Every unfamiliar word is a small door left ajar. Some lead nowhere. Others open onto a whole room you did not know was there.';
+const OUT: string[][] = [["每一个陌生的单词，都是一扇虚掩的小门。有些门后什么也没有，有些却通向一整个你从不知道的房间。", "Every unfamiliar word is a small door left ajar. Some lead nowhere. Others open onto a whole room you did not know was there.", "知らない単語は、どれも少しだけ開いた小さな扉だ。どこにも通じない扉もあれば、知らなかった部屋へと続く扉もある。"], ["每个生词都可能为你打开一个新世界。", "Every new word might open up something you never knew.", "新しい単語は、未知の世界への入口になりうる。"], ["每个陌生的词，都是一扇半掩的门。有的门后空无一物，有的却通向一间你从未知晓的房间。", "Every unfamiliar word is a door left slightly ajar. Some lead nowhere; others open onto a room you never knew was there.", "見知らぬ言葉はどれも、半ば開いた扉のようなもの。行き止まりの扉もあれば、思いもよらない部屋へと開く扉もある。"]]; // [action][language]: Translate, Summarize, Polish × 简体中文, English, 日本語
+const speaker = '<svg viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
+const copy = '<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+---
+<figure class="rrings" tabindex="0" aria-label="Risee's quick panel around a selected sentence: actions on the inner ring, languages on the outer. Use Option with the left and right arrows to move, Return to pick and run, Escape to go back, or click a capsule.">
+  <div class="rr-fit">
+    <div class="rr-qp">
+      <svg class="qp-rings"></svg>
+      <div class="box in"><span>{SRC}</span><b aria-hidden="true" set:html={speaker + copy} /></div>
+      <div class="box out"><span></span><b aria-hidden="true" set:html={speaker + copy} /></div>
+    </div>
+  </div>
+  <div class="rr-keys">
+    <kbd class="opt" aria-hidden="true">⌥</kbd>
+    <button type="button" data-k="left" aria-label="Option Left">←</button>
+    <button type="button" data-k="right" aria-label="Option Right">→</button>
+    <button type="button" data-k="enter" class="wide" aria-label="Return">Return ⏎</button>
+    <button type="button" data-k="esc" class="wide" aria-label="Escape">Esc</button>
+  </div>
+  <p class="rr-hint"><span class="fine">Click the panel and use the keys, or press them here.</span><span class="coarse">Tap the keys, or the capsules.</span></p>
+  <script is:inline type="application/json" set:html={JSON.stringify(OUT)} />
+</figure>
+
+<style is:inline>
+  .rrings { margin: 0 auto; padding: 8px 0 22px; border-radius: 8px; background: #E7E6E3; display: flex; flex-direction: column; align-items: center; gap: 4px; outline: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter, 'PingFang SC', system-ui, sans-serif; color: #1A1A1A; -webkit-font-smoothing: antialiased }
+  .rrings:focus-visible { box-shadow: 0 0 0 1px rgba(0,0,0,.18) inset }
+  .rr-fit { position: relative; width: 546px; height: 300px; max-width: 100% }
+  .rr-qp { position: absolute; left: 0; top: 0; width: 546px; height: 260px; transform-origin: 0 0 }
+  .rr-qp .qp-rings { position: absolute; inset: 0; overflow: visible }
+  .rr-qp .box { position: absolute; left: 85px; width: 376px; min-height: 40px; border-radius: 24px; background: rgba(255,255,255,.933); border: 1px solid rgba(200,200,200,.2); box-shadow: 0 0 10px #fff; display: flex; align-items: flex-start; padding: 10px 64px 10px 16px; font-size: 13px; line-height: 18px; color: #1A1A1A; box-sizing: border-box; margin: 0 }
+  .rr-qp .box.in { top: 84px }
+  .rr-qp .box b { position: absolute; right: 10px; top: 8px; display: flex; color: #888 }
+  .rr-qp .box b svg { width: 24px; height: 24px; padding: 5px; box-sizing: border-box; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .rr-qp .box.out .dim { color: #999 }
+  /* QIPalette: active, selected (the keys' place, and the pointer's) */
+  .rr-qp .cap[data-pick] { cursor: pointer }
+  .rr-qp .cap.sel .cap-fill, .rr-qp .cap[data-pick]:not(.on):hover .cap-fill { fill: #BBBBBB } .rr-qp .cap.sel .cap-text, .rr-qp .cap[data-pick]:not(.on):hover .cap-text { fill: #1A1A1A }
+  .rr-qp .cap.on .cap-fill { fill: #1A1A1A } .rr-qp .cap.on .cap-text { fill: #fff }
+  /* the panel's window keeps room below the box for a long ring; most of the time it is empty */
+  .rr-keys { margin-top: -44px; position: relative; display: flex; gap: 6px; font: 500 13px -apple-system, system-ui, sans-serif }
+  .rr-keys kbd, .rr-keys button { min-width: 36px; height: 36px; padding: 0 10px; box-sizing: border-box; display: grid; place-items: center; border: 0; border-radius: 8px; background: #fff; color: #333; font: inherit; cursor: pointer;
+    box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.08); transition: translate .08s, box-shadow .08s, background .12s; -webkit-tap-highlight-color: transparent }
+  .rr-keys kbd { cursor: default }
+  .rr-keys .wide { min-width: 76px }
+  .rr-keys .down { translate: 0 1.5px; background: #F0F0EE; box-shadow: 0 0 0 rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.08) }
+  .rr-hint .coarse { display: none } @media (pointer: coarse) { .rr-hint .fine { display: none } .rr-hint .coarse { display: inline } }
+  .rr-hint { margin: 10px 0 0; font-size: 12px; color: #8A8A86; text-align: center; padding: 0 16px }
+  [data-style='a'] .rrings { background: #161616; color: #F0F0F0 }
+  [data-style='a'] .rrings:focus-visible { box-shadow: 0 0 0 1px rgba(255,255,255,.16) inset }
+  [data-style='a'] .rr-qp .box { background: rgba(26,26,26,.933); border-color: rgba(30,30,30,.2); box-shadow: 0 0 10px #1A1A1A; color: #F0F0F0 }
+  [data-style='a'] .rr-qp .box b { color: #777 } [data-style='a'] .rr-qp .box.out .dim { color: #777 }
+  [data-style='a'] .rr-qp .cap.sel .cap-fill, [data-style='a'] .rr-qp .cap[data-pick]:not(.on):hover .cap-fill { fill: #666666 } [data-style='a'] .rr-qp .cap.sel .cap-text, [data-style='a'] .rr-qp .cap[data-pick]:not(.on):hover .cap-text { fill: #fff }
+  [data-style='a'] .rr-qp .cap.on .cap-fill { fill: #CCCCCC } [data-style='a'] .rr-qp .cap.on .cap-text { fill: #1A1A1A }
+  [data-style='a'] .rr-keys kbd, [data-style='a'] .rr-keys button { background: #2C2C2C; color: #DDD; box-shadow: 0 1px 0 rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3) }
+  [data-style='a'] .rr-keys .down { background: #3A3A3A }
+  [data-style='a'] .rr-hint { color: #777 }
+</style>
+
+<script is:inline src="/Risee/qp.js"></script>
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.rrings');
+    const OUT = JSON.parse(fig.querySelector('script[type="application/json"]').textContent);
+    const ACTS = ['🔤 Translate', '🚀 Summarize', '💅 Polish'], LANGS = ['简体中文', 'English', '日本語'];
+    const qp = fig.querySelector('.rr-qp'), fitBox = fig.querySelector('.rr-fit');
+    const inBox = qp.querySelector('.box.in'), outBox = qp.querySelector('.box.out'), outSpan = outBox.querySelector('span');
+    const dark = document.documentElement.dataset.style === 'a';
+    const DARK = { '#1A1A1A': '#CCCCCC', '#FFFFFF': '#1A1A1A', '#333333': '#BBBBBB', '#BBBBBB': '#444444', '#555555': '#888888',
+      'rgba(220,220,220,0.2)': 'rgba(60,60,60,0.2)', 'rgba(220,220,220,0.95)': 'rgba(44,44,44,0.95)',
+      'rgba(238,238,236,0.9)': 'rgba(34,34,34,0.9)', 'rgb(80,80,80)': 'rgb(200,200,200)' };
+    const recolor = svg => svg.replace(/#[0-9A-Fa-f]{6}\b|rgba?\([^)]*\)/g, c => DARK[c] ?? c);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ROLL = reduced ? 1 : 450, OPEN = reduced ? 1 : 300, TYPE = reduced ? 1 : 900, WAIT = reduced ? 0 : 500;
+    const ease = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
+
+    // What the keys have done: the layer that is open, where the keys sit on it, what is picked and what has run
+    const s = { layer: 'act', selA: 0, actA: null, selL: 0, ran: null };
+    // What is on screen, eased toward it
+    let off = null, offFrom = 0, offTo = 0, offT = 0, langLen = 1, open = 0, openTo = 0, openT = 0, typeT = 0, text = '', outH = 40;
+    const draw = (st) => window.RiseeQP.drawPanel({ inputH: inBox.offsetHeight, outputH: outH, ids: 'rr', ...st });
+    const target = () => draw({ action: s.actA != null ? ACTS[s.actA] : null, language: s.ran ? LANGS[s.ran[1]] : null });
+    const retarget = (now) => {
+      const t = target(); langLen = t.langLength;
+      offFrom = off ?? t.langOffset; offTo = t.langOffset; offT = now;
+      let d = (offTo - offFrom) % langLen; if (d > langLen / 2) d -= langLen; if (d < -langLen / 2) d += langLen; offTo = offFrom + d;
+    };
+    const setOut = (now) => {
+      const want = s.ran ? 1 : 0;
+      if (s.ran) {
+        const t = OUT[s.ran[0]][s.ran[1]];
+        if (t !== text) { text = t; outSpan.textContent = t; outBox.style.height = ''; outH = Math.max(40, outBox.offsetHeight); outSpan.textContent = ''; typeT = now + (open > .5 ? 0 : OPEN) + WAIT; outBox.lang = ['zh', 'en', 'ja'][s.ran[1]]; }
+      }
+      if (want !== openTo) { openTo = want; openT = now; if (!want) text = ''; }
+    };
+    const render = (now) => {
+      const k = ease((now - offT) / ROLL), cur = offFrom + (offTo - offFrom) * k; off = cur;
+      const ko = ease((now - openT) / OPEN); open = openTo ? Math.max(open, ko) : Math.min(open, 1 - ko);
+      const r = draw({ action: s.actA != null ? ACTS[s.actA] : null, language: s.ran ? LANGS[s.ran[1]] : null, langOffset: cur, output: open });
+      qp.querySelector('.qp-rings').outerHTML = dark ? recolor(r.svg) : r.svg;
+      qp.style.height = r.height + 'px';
+      // The keys' place: grey on the action, or on the language once the action is picked
+      const mark = s.layer === 'act' ? ACTS[s.selA] : LANGS[s.selL];
+      qp.querySelectorAll('.cap[data-pick]').forEach(c => c.classList.toggle('sel', c.dataset.label === mark && !c.classList.contains('on')));
+      outBox.style.top = 84 + inBox.offsetHeight + 7 + 'px';
+      outBox.style.height = outH + 'px';
+      outBox.style.opacity = open;
+      outBox.style.clipPath = `inset(0 0 ${((1 - open) * 100).toFixed(1)}% 0 round 24px)`;
+      if (text) {
+        const n = now < typeT ? 0 : Math.round(text.length * Math.min(1, (now - typeT) / TYPE));
+        if (n === 0) { if (outSpan.dataset.n !== 'p') { outSpan.innerHTML = '<span class="dim">Processing...</span>'; outSpan.dataset.n = 'p'; } }
+        else if (outSpan.dataset.n !== String(n)) { outSpan.textContent = text.slice(0, n); outSpan.dataset.n = n; }
+      }
+      fitScale();
+    };
+    const fitScale = () => {
+      const sc = Math.min(1, fitBox.clientWidth / 546);
+      qp.style.transform = `scale(${sc})`;
+      fitBox.style.height = (parseFloat(qp.style.height) || 260) * sc + 'px';
+    };
+
+    // The keys, as QuickInputState.handle takes them
+    const press = (key) => {
+      const now = performance.now();
+      if (key === 'left' || key === 'right') {
+        const d = key === 'left' ? -1 : 1;
+        if (s.layer === 'act') s.selA = (s.selA + d + 3) % 3; else s.selL = (s.selL + d + 3) % 3;
+      } else if (key === 'enter') {
+        if (s.layer === 'act') { s.actA = s.selA; s.layer = 'lang'; s.selL = 0; s.ran = null; retarget(now); }
+        else { s.ran = [s.actA, s.selL]; retarget(now); }
+      } else if (key === 'esc') {
+        if (s.ran) s.ran = null;
+        else if (s.layer === 'lang') { s.layer = 'act'; s.actA = null; retarget(now); }
+      }
+      setOut(now);
+      if (key === 'esc' && !s.ran) { /* nothing more */ }
+      const b = fig.querySelector(`.rr-keys [data-k="${key}"]`), opt = fig.querySelector('.rr-keys .opt');
+      [b, (key === 'left' || key === 'right') && opt].forEach(el => { if (!el) return; el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 160); });
+    };
+    // A click picks in one go: an action opens its languages, a language runs
+    qp.addEventListener('click', (e) => {
+      const c = e.target.closest('.cap[data-pick]'); if (!c) return; stop();
+      const now = performance.now(), label = c.dataset.label;
+      if (c.dataset.pick === 'process') { s.selA = ACTS.indexOf(label); s.actA = s.selA; s.layer = 'lang'; s.selL = 0; s.ran = null; }
+      else { if (s.actA == null) { s.actA = s.selA; } s.layer = 'lang'; s.selL = LANGS.indexOf(label); s.ran = [s.actA, s.selL]; }
+      retarget(now); setOut(now);
+    });
+    const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', Enter: 'enter', Escape: 'esc' };
+    fig.addEventListener('keydown', (e) => { const k = KEYS[e.key]; if (!k || e.target.closest('button')) return; e.preventDefault(); stop(); press(k); });
+    fig.querySelectorAll('.rr-keys button').forEach(b => b.addEventListener('click', () => { stop(); press(b.dataset.k); }));
+    fig.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) fig.focus({ preventScroll: true }); });
+
+    // Until someone touches it, it drives itself
+    const DEMO = [['right', 700], ['enter', 900], ['right', 700], ['enter', 3200], ['esc', 700], ['esc', 900],
+      ['right', 700], ['enter', 900], ['right', 600], ['right', 700], ['enter', 3200], ['esc', 700], ['esc', 900],
+      ['left', 600], ['left', 700], ['enter', 900], ['enter', 3200], ['esc', 700], ['esc', 1400]];
+    let step = 0, demoAt = 0, idleUntil = 0, visible = false;
+    function stop() { idleUntil = performance.now() + 15000; step = 0; }
+    const tick = (now) => {
+      if (visible) {
+        if (!reduced && now > idleUntil && now >= demoAt) {
+          if (step === 0) { Object.assign(s, { layer: 'act', selA: 0, actA: null, selL: 0, ran: null }); retarget(now); setOut(now); }
+          const [k, wait] = DEMO[step]; press(k); demoAt = now + wait; step = (step + 1) % DEMO.length;
+        }
+        render(now);
+      }
+      requestAnimationFrame(tick);
+    };
+    const go = () => {
+      const now = performance.now(); retarget(now); off = offTo; render(now);
+      new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) demoAt = Math.max(demoAt, performance.now() + 800); }, { threshold: .4 }).observe(fig);
+      new ResizeObserver(fitScale).observe(fitBox);
+      requestAnimationFrame(tick);
+    };
+    const ready = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(go);
+    if (window.RiseeQP) ready(); else window.addEventListener('load', ready);
+  })();
+</script>

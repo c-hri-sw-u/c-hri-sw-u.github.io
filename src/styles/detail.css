@@ -118,7 +118,10 @@ figure img, figure video {
 .site-foot b { font-weight: 500 }
 .site-foot span { color: var(--paper-dim); transition: color .2s }
 .site a:hover .site-foot span { color: var(--paper-fg) }
-figure.cutout img { border-radius: 0; box-shadow: none }
+figure.cutout :is(img, video) { border-radius: 0; box-shadow: none }
+/* A film on the page's own ground: a browser may show its ground a shade off, and blending hides the edge. */
+[data-tone="paper"] :is(figure.cutout, figure.loose):has(video) { mix-blend-mode: darken }
+[data-tone="ink"] figure.cutout:has(video) { mix-blend-mode: lighten }
 figure[style*='--w'] img { width: min(100%, var(--w)) }
 figure.fade img { opacity: 0; transition: opacity .9s ease }
 figure.fade img.on { opacity: 1 }

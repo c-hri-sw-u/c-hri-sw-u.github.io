@@ -1,0 +1,151 @@
+---
+// Risee's opening picture, drawn in code: the idea of the app with nothing else around it. A selected phrase sits
+// in the middle; actions ride the inner orbit and languages the outer one, each drifting its own way. Now and then
+// an action and a language reach the top together, turn dark as if picked, and the phrase becomes their result.
+// The rings are built like the app's (RingGeometry, ported in public/Risee/qp.js): a white chain along each ring,
+// and capsules whose round ends flare into the chain; white, dark when picked, the label
+// running along the ring. Only the rings are round here: a concept, not a screenshot. Colours come from the page (--fg, --bg) so it sits in both lab styles.
+---
+<figure class="orbit" aria-label="A selected phrase in the middle of two rings of capsules, actions inside and languages outside; an action and a language meet at the top and the phrase turns into their result">
+  <svg viewBox="0 0 640 500" aria-hidden="true">
+    <defs>
+      <filter id="orbit-glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="720" height="580"><feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#000" flood-opacity=".08" /></filter>
+    </defs>
+    <g class="ring" data-ring="0"></g>
+    <g class="ring" data-ring="1"></g>
+  </svg>
+  <div class="word"><span class="src"><mark>a small door left ajar</mark></span><span class="res"></span></div>
+</figure>
+
+<style is:inline>
+  .orbit { position: relative; margin: 0 auto; max-width: 760px; aspect-ratio: 640 / 500 }
+  .orbit svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .orbit .chain { fill: none; stroke: var(--cap, #fff); stroke-width: 4 }
+  .orbit .flare { fill: var(--cap, #fff) }
+  .orbit .cap { stroke: var(--cap, #fff); stroke-width: 24; stroke-linecap: round; fill: none; transition: stroke .35s }
+  .orbit .lab { font: 500 12px Inter, system-ui, sans-serif; fill: var(--cap-t, #333); dominant-baseline: central; text-anchor: middle; transition: fill .35s }
+  .orbit .on .cap { stroke: var(--cap-on, #1a1a1a) }
+  .orbit .on .lab { fill: var(--cap-on-t, #fff) }
+  [data-style='a'] .orbit { --cap: #1d1d1d; --cap-t: #bdbdbd; --cap-on: #f2f2f2; --cap-on-t: #0a0a0a }
+  .orbit .word { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 46%; text-align: center; font: 400 clamp(17px, 2.6vw, 24px)/1.3 Georgia, 'Times New Roman', serif; color: var(--fg) }
+  .orbit .word > span { display: block; transition: opacity .45s, filter .45s }
+  .orbit .word .res { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; filter: blur(6px) }
+  .orbit.show .word .src { opacity: 0; filter: blur(6px) }
+  .orbit.show .word .res { opacity: 1; filter: none }
+  .orbit mark { background: var(--sel, #b8d6ff); color: inherit; padding: 0 .08em; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+  [data-style='a'] .orbit mark { --sel: #27456e }
+  /* On a phone the picture keeps a readable size and lets its outer ring run past the screen's sides. */
+  @media (max-width: 600px) { .orbit { width: 560px; max-width: none; left: 50%; translate: -50% 0 } .orbit .word { font-size: 20px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.orbit');
+    const svg = fig.querySelector('svg'), res = fig.querySelector('.res');
+    const NS = 'http://www.w3.org/2000/svg', C = [320, 250];
+    const RINGS = [
+      { r: 150, speed: 0.055, items: ['Translate', 'Summarize', 'Polish', 'Explain', 'Reply', 'Email'] }, // the app's default actions (Action.defaults)
+      { r: 200, speed: -0.034, items: ['English', '简体中文', '日本語', 'Français', 'Español', 'Deutsch', '한국어', 'Italiano'] },
+    ];
+    // What the phrase becomes for each pair that meets at the top.
+    const PAIRS = [
+      ['Translate', '简体中文', '一扇虚掩的小门'],
+      ['Explain', 'English', 'a small chance that might lead somewhere'],
+      ['Translate', '日本語', '少し開いたままの小さな扉'],
+      ['Polish', 'English', 'a door left slightly open'],
+      ['Translate', 'Français', 'une petite porte entrouverte'],
+      ['Reply', 'English', 'Then let’s see what’s behind it.'],
+    ];
+    const measure = document.createElement('canvas').getContext('2d');
+    measure.font = '500 12px Inter, system-ui, sans-serif';
+    const TOP = -Math.PI / 2;
+    // Each ring: its capsules evenly round the circle, each as an arc (a round-capped stroke) with its label on the arc.
+    const rings = RINGS.map((R, k) => {
+      const g = svg.querySelector(`[data-ring="${k}"]`);
+      // The chain goes all the way round, as the rings here hold nothing else. The app's frosted board under it is left out.
+      const circle = (cls, filter) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', cls); c.setAttribute('cx', C[0]); c.setAttribute('cy', C[1]); c.setAttribute('r', R.r); if (filter) c.setAttribute('filter', filter); g.append(c); };
+      circle('chain');
+      const caps = R.items.map((label, i) => {
+        const el = document.createElementNS(NS, 'g');
+        const flare = document.createElementNS(NS, 'path'); flare.setAttribute('class', 'flare');
+        const cap = document.createElementNS(NS, 'path'); cap.setAttribute('class', 'cap'); cap.setAttribute('filter', 'url(#orbit-glow)');
+        const guide = document.createElementNS(NS, 'path'); guide.id = `orbit-${k}-${i}`; guide.setAttribute('fill', 'none');
+        const text = document.createElementNS(NS, 'text'); text.setAttribute('class', 'lab');
+        const tp = document.createElementNS(NS, 'textPath'); tp.setAttribute('href', `#${guide.id}`); tp.setAttribute('startOffset', '50%'); tp.textContent = label;
+        text.append(tp); el.append(cap, guide, text); g.append(flare, el);
+        const len = measure.measureText(label).width + 6; // the straight part of the capsule; the round ends add the rest
+        return { label, el, flare, cap, guide, base: (i / R.items.length) * 2 * Math.PI, half: len / 2 / R.r };
+      });
+      return { ...R, caps, angle: 0 };
+    });
+    // Every capsule's flare is drawn before any capsule, so a flare never covers its neighbour.
+    for (const ring of rings) { const g = svg.querySelector(`[data-ring="${rings.indexOf(ring)}"]`); for (const c of ring.caps) g.insertBefore(c.flare, ring.caps[0].el); }
+    // RingGeometry.fusedCapsule, on a circle: the capsule's outline, its round ends widening into the chain on both
+    // sides. Distances run along the ring; the half width is laid off along the radius.
+    const CAP = 12, NECK = 2, RR = 10; // NECK is half the chain (4px here; the app draws 8)
+    const REACH = Math.sqrt((CAP + RR) ** 2 - (NECK + RR) ** 2), CONTACT = CAP * REACH / (CAP + RR);
+    const hw = d => d > CONTACT ? NECK + RR - Math.sqrt(Math.max(0, RR * RR - (REACH - d) ** 2)) : Math.sqrt(Math.max(0, CAP * CAP - d * d));
+    const fused = (r, a0, a1) => {
+      const from = a0 * r, to = a1 * r, sm = [];
+      for (let i = 0; i <= 16; i++) { const d = REACH * Math.cos(i / 16 * Math.PI / 2); sm.push([from - d, hw(d)]); }
+      const n = Math.max(1, Math.ceil((to - from) / 3));
+      for (let i = 1; i < n; i++) sm.push([from + (to - from) * i / n, CAP]);
+      for (let i = 0; i <= 16; i++) { const d = REACH * Math.sin(i / 16 * Math.PI / 2); sm.push([to + d, hw(d)]); }
+      const at = ([s, w], side) => { const a = s / r, q = r + w * side; return `${(C[0] + q * Math.cos(a)).toFixed(2)} ${(C[1] + q * Math.sin(a)).toFixed(2)}`; };
+      return 'M' + sm.map(x => at(x, 1)).concat(sm.slice().reverse().map(x => at(x, -1))).join('L') + 'Z';
+    };
+    const pt = (r, a) => `${(C[0] + r * Math.cos(a)).toFixed(2)} ${(C[1] + r * Math.sin(a)).toFixed(2)}`;
+    const draw = () => {
+      for (const ring of rings) for (const c of ring.caps) {
+        const a = c.base + ring.angle, a0 = a - c.half, a1 = a + c.half;
+        const lower = Math.sin(a) > 0.05; // on the lower half the label runs the other way, so it never reads upside down
+        const d = lower ? `M ${pt(ring.r, a1)} A ${ring.r} ${ring.r} 0 0 0 ${pt(ring.r, a0)}` : `M ${pt(ring.r, a0)} A ${ring.r} ${ring.r} 0 0 1 ${pt(ring.r, a1)}`;
+        c.cap.setAttribute('d', d); c.guide.setAttribute('d', d); c.flare.setAttribute('d', fused(ring.r, a0, a1));
+      }
+    };
+    // Where a ring must turn so that one of its capsules sits at the top, going on the way it drifts.
+    const seekAngle = (ring, label) => {
+      const c = ring.caps.find(x => x.label === label);
+      let t = TOP - c.base;
+      const dir = Math.sign(ring.speed), tau = 2 * Math.PI;
+      while (dir > 0 ? t < ring.angle + 0.6 : t > ring.angle - 0.6) t += dir * tau;
+      while (dir > 0 ? t - ring.angle > tau + 0.6 : ring.angle - t > tau + 0.6) t -= dir * tau;
+      return t;
+    };
+    const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let phase = 'drift', since = 0, pairIx = 0, from = [], to = [], last = 0, visible = true;
+    const pick = on => {
+      const [act, lang, out] = PAIRS[pairIx];
+      rings[0].caps.forEach(c => c.el.classList.toggle('on', on && c.label === act));
+      rings[1].caps.forEach(c => c.el.classList.toggle('on', on && c.label === lang));
+      if (on) res.textContent = out;
+      fig.classList.toggle('show', on);
+    };
+    const DRIFT = 2600, SEEK = 1800, HOLD = 2800;
+    const step = now => {
+      const dt = Math.min(50, now - (last || now)); last = now;
+      if (visible) {
+        since += dt;
+        if (phase === 'drift') {
+          for (const r of rings) r.angle += r.speed * dt / 1000;
+          if (since > DRIFT) { phase = 'seek'; since = 0; const [a, l] = PAIRS[pairIx]; from = rings.map(r => r.angle); to = [seekAngle(rings[0], a), seekAngle(rings[1], l)]; }
+        } else if (phase === 'seek') {
+          const t = Math.min(1, since / SEEK);
+          rings.forEach((r, i) => { r.angle = from[i] + (to[i] - from[i]) * ease(t); });
+          if (t === 1) { phase = 'hold'; since = 0; pick(true); }
+        } else if (phase === 'hold' && since > HOLD) {
+          pick(false); phase = 'drift'; since = 0; pairIx = (pairIx + 1) % PAIRS.length;
+        }
+        draw();
+      }
+      requestAnimationFrame(step);
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      rings[0].angle = seekAngle(rings[0], PAIRS[0][0]); rings[1].angle = seekAngle(rings[1], PAIRS[0][1]); draw(); pick(true);
+      return;
+    }
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(fig);
+    draw();
+    requestAnimationFrame(step);
+  })();
+</script>

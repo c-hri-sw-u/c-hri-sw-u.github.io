@@ -13,7 +13,8 @@ export interface Cell {
   what: string;
   how: string;
   lead?: boolean;
-  phone?: 'first' | 'hide'; // on phones: right after the lead, or left out (see home.css)
+  wide?: 'three' | 'always'; // two columns wide: only where the grid has three, or in two columns as well
+  phone?: 'first'; // on phones: right after the lead (see home.css)
   mapMoment?: number; // which moment the map's preview shows; the first if unset
   moments: Moment[];
 }
@@ -30,18 +31,22 @@ export const selected: Cell[] = [
   { id: 'space-self-log', name: 'Witness', what: 'A personal agent that can see', how: 'Agent memory + egocentric vision',
     mapMoment: 1, // the floor plan; the map shows only it
     moments: [img('witness-device', true), img('witness-plan', true)] },
+  { id: 'justjazz', wide: 'three', name: 'JustJazz', what: 'A jazz band you can sit in with', how: 'Web · design + code',
+    moments: [{ src: '/media/works/justjazz/talk.mp4', kind: 'video' }] }, // shared with its detail page
   { id: 'piko', name: 'Piko', what: 'Wearable companion', how: 'Hardware + CV + LLM',
     moments: [img('piko-parts')] },
   { id: 'banana-exoskeleton', name: 'Banana Exoskeleton', what: 'Fits any banana', how: 'Computational design',
     moments: [img('banana-shell')] },
+  { id: 'nightshift', wide: 'always', name: 'Nightshift', what: 'DJ decks in your Mac’s notch', how: 'Mac app · design + code',
+    moments: [{ src: '/media/works/nightshift/night.mp4', kind: 'video' }] }, // shared with its detail page
   { id: 'bread-reader', name: 'Bread Reader', what: 'Toaster that reads poems', how: 'Hardware hack',
     moments: [img('bread-cover')] },
   // The two websites close the grid, each opening the site itself; their videos scroll the site top to bottom
-  // (scripts/record-site.mjs). Wide, they leave the last row one short. On phones, two columns under a full-width
-  // lead need an even count, so only lino.one stays, moved up beside Lino.
+  // (scripts/record-site.mjs). The count fills every row: in three columns the 2x2 lead,
+  // two wide cells and seven squares; in two, a full-width lead, one wide cell and eight squares. On phones lino.one moves up beside Lino.
   { id: 'lino-site', phone: 'first', name: 'lino.one', what: 'The Lino website', how: 'UI design + code',
     moments: [{ src: '/media/works/lino-app/site.mp4', kind: 'video' }] },
-  { id: 'boulesis-site', phone: 'hide', name: 'boulesis.one', what: 'The Boulesis website', how: 'UI design + code',
+  { id: 'boulesis-site', name: 'boulesis.one', what: 'The Boulesis website', how: 'UI design + code',
     moments: [{ src: '/media/works/boulesis-site/site.mp4', kind: 'video' }] },
 ];
 

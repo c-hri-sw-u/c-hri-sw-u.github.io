@@ -67,7 +67,7 @@ const walkFrames = ['default', ...Array.from({ length: 9 }, (_, i) => String(i +
       {gi === 1 && <div class="concepts-head"><h2>Concepts</h2><p>Designed, not built</p></div>}
       <section class={cls} aria-label={label}>
         {cells.map(c => (
-          <article class:list={['card', { lead: c.lead, [`phone-${c.phone}`]: c.phone }]} data-id={c.id}>
+          <article class:list={['card', { lead: c.lead, [`phone-${c.phone}`]: c.phone, [`wide-${c.wide}`]: c.wide }]} data-id={c.id}>
             {hrefOf(c.id)
               ? <a class="cover" href={hrefOf(c.id)} target={hrefOf(c.id)!.startsWith('http') ? '_blank' : undefined} rel="noopener" aria-label={`${c.name}: ${c.what}`}></a>
               : <div class="cover" style="cursor:default"></div>}
@@ -119,7 +119,7 @@ const walkFrames = ['default', ...Array.from({ length: 9 }, (_, i) => String(i +
     <Fragment set:html={glyph({ shape: 'circle', fill: 'black', dashed: false, skewed: false })} /><span>Solid fill: finished project</span>
     <Fragment set:html={glyph({ shape: 'circle', fill: 'white', dashed: true, skewed: false })} /><span>Dashed: unfinished</span>
     <Fragment set:html={glyph({ shape: 'square', fill: 'black', dashed: false, skewed: true })} /><span>Skewed: less serious, weirder</span>
-    <span></span><span class="dim">A undergraduate, B gap year, C–D graduate, E Lino. Up is digital, down is physical; left is reality, right is vision.</span>
+    <span></span><span class="dim">A undergraduate, B gap year, C–D graduate, E now. Up is digital, down is physical; left is reality, right is vision.</span>
   </div>
 </details>
 

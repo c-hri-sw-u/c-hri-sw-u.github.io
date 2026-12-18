@@ -1,0 +1,94 @@
+// The new long work pages, one scroll each, after humansize's: an intro and a hero, the idea, a few sections (one design
+// decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
+// that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
+export type Media = { src: string; poster?: string; alt: string; caption?: string };
+export type PageSection = { title: string; text: string[]; media?: Media[]; figure?: 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' }; // figure: drawn in code, shown in place of media
+// In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
+export type WorkPage = {
+  title: string;
+  years: string;
+  intro: string;
+  hero: Media;
+  // Pictures drawn in code that open the page, in order, in place of the hero: the concept, then the product in use.
+  opening?: ('risee-orbit' | 'risee-screen')[];
+  sections: PageSection[];
+  tryIt?: { text: string[]; code?: string; links: { label: string; url: string }[] };
+  info: [string, string, string?][]; // label, value, link
+};
+
+const R = '/media/works/risee';
+const clip = (name: string, alt: string, caption?: string): Media => ({ src: `${R}/site/${name}.mp4`, poster: `${R}/site/${name}-poster.jpg`, alt, caption });
+
+export const pages: Record<string, WorkPage> = {
+  risee: {
+    title: 'Risee',
+    years: '2025 – now',
+    intro: 'A menu bar app for the text you select. Select words anywhere on your Mac, press ⇧⌥Space, and your tools ring around them. What you look up stays beside you, so you meet it again.',
+    opening: ['risee-orbit', 'risee-screen'],
+    hero: clip('hero', 'A sentence selected in an article; the quick panel opens beside it with its rings of actions and languages, and translates it'),
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'English is not my first language, and the same jobs came back every day: make sense of this paragraph, say that sentence better, remember that new word. In 2024 I made a set of bots on Poe for them. Each one was a prompt I wrote once: one for reading English, one for writing it, one for learning new words, and more after those.',
+          'Most translation apps still worked the old way. A language model could follow the sentence around a word. But each bot lived in its own chat, and what I learned was spread across all of them. I wanted my prompts on any text, wherever I met it, and one place that kept what I met.',
+        ],
+      },
+      {
+        title: 'Every tool is an action',
+        text: [
+          'An action is a short prompt that tells Risee what to do with your text. Translate, summarize, polish, explain, draft a reply, turn notes into an email. To add your own, you write what it should do in one sentence.',
+          'Translating is only one of them. Every result shows the prompt it came from, and runs on the model you choose.',
+        ],
+        figure: 'risee-actions',
+      },
+      {
+        title: 'Two rings around your words',
+        text: [
+          'Select text in any app and press ⇧⌥Space. The quick panel opens at your cursor with the text already in it, and the choices sit around it: actions on the inner ring, languages on the outer. Your eyes stay on the words while you choose.',
+          'The keys walk both rings the same way. ⌥ and the arrows step along the actions, Return picks one and hands over to the languages, Return again runs it, and Esc steps back. With the mouse, it is one click on each ring.',
+          'The rings follow the box, so they wrap one word or a whole paragraph alike: the panel takes the shape of what you selected.',
+        ],
+        figure: 'risee-rings',
+      },
+      {
+        title: 'See which words match',
+        text: [
+          'Select any part of the original or of the result, and the matching part lights up on the other side. In a translation you see which words became which. After a summary or a polish you see where each part came from, and exactly what changed.',
+          'A language model finds the match, so it works for every action, even where the words do not line up one to one. One click keeps the pair, with a bookmark.',
+        ],
+        figure: 'risee-match',
+      },
+      {
+        title: 'The eyes',
+        text: [
+          'The eye panel floats on your screen with your latest words and phrases. Your own language is blurred, so you read the new one first and try to remember, then hover to check.',
+          'Drop it near a side and it folds into a pair of eyes. Point at them and your words open again; move away and they fold back. Review happens on the way, by meeting the words again.',
+        ],
+        figure: 'risee-eyes',
+      },
+      {
+        title: 'Less, each time',
+        text: [
+          'I have built Risee four times. An Electron prototype in March 2025. A Swift app that summer. Electron again in January 2026, to try the rings. And Swift again in December 2026: smaller, native, living in the menu bar. Rebuilding with AI had become easy, and I gave up on other platforms.',
+          'Each time, something went. The Swift app sent review cards on a schedule, and an early version wrote me a story every day from the words I had just learned. Using them showed me that people needed a handy tool and a light touch, not one more thing to do. The story went on to become [Lifeo](work:lifeo).',
+          'The Electron version had accounts and a server. The new one has neither. The code is public, you bring your own key and choose your model, and your history stays on your Mac.',
+        ],
+        figure: 'risee-versions',
+      },
+    ],
+    tryIt: {
+      text: ['Risee is free. Download it from the site, or install it with Homebrew. It needs a Mac with Apple silicon, macOS 14 or later, and your own API key.'],
+      code: 'brew install --cask c-hri-sw-u/risee/risee',
+      links: [{ label: 'Download', url: '/Risee/' }, { label: 'Source', url: 'https://github.com/c-hri-sw-u/Risee' }],
+    },
+    info: [
+      ['Role', 'Design and development, solo'],
+      ['Years', 'Spring 2025 – now'],
+      ['Platform', 'macOS 14 or later, Apple silicon'],
+      ['Status', 'Released in December 2026; updates itself'],
+      ['Code', 'Source-available', 'https://github.com/c-hri-sw-u/Risee'],
+      ['Site', 'gochris.work/Risee', '/Risee/'],
+    ],
+  },
+};

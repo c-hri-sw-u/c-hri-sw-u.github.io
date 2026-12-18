@@ -55,7 +55,7 @@ const render = () => {
   outBox.style.height = state.outputH + 'px';
   outBox.style.alignItems = 'flex-start';
   outBox.style.opacity = state.output;
-  outBox.style.clipPath = `inset(0 0 ${((1 - state.output) * 100).toFixed(1)}% 0 round 20px)`;
+  outBox.style.clipPath = `inset(0 0 ${((1 - state.output) * 100).toFixed(1)}% 0 round 24px)`;
 };
 const measure = (text) => {          // the output box's height for this text
   const keep = out.textContent, keepH = outBox.style.height;
@@ -422,6 +422,7 @@ if (screen) {
     const s = reset ? 1 : 0.12 + 0.88 * panelOn;         // folds into the eyes at the edge (a reset only fades in)
     panel.style.transform = `translateX(${px}px) scale(${s})`;
     panel.style.opacity = panelOn;
+    panel.firstElementChild.classList.toggle('rside', px >= W / 2);   // EyeController: isLeftSide = minX < midX
     tab.style.opacity = tabOn;
     cursor.style.transform = `translate(${cx - 4}px, ${cy - 3}px)`;
     cursor.classList.toggle('grabbing', grabbing);

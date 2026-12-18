@@ -1,0 +1,189 @@
+---
+// The eye panel, to handle. Drawn by the Risee site's own eyePanel (scripts/risee-site/eye.mjs, after EyeView.swift), at
+// its real size, on a plain desktop. Your own language is blurred: point at a card to check it, or click the eyes to
+// show them all. Drag it by its eyes or the hand; dropped within 80 points of a side (EyePlacement.snapDistance) it
+// docks there and folds into a pair of eyes, 40 by 48. Point at the eyes and it opens; move away and it folds back.
+// Until someone touches it, a pointer shows this once in a while; it pauses off screen and keeps still with reduced
+// motion. On the ink page (lab A) the desktop is dark and the panel takes its dark colours, as the site's .eye.dark.
+import { eyePanel } from '../../../scripts/risee-site/eye.mjs';
+const panel = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/Risee/img/');
+---
+<figure class="reye" aria-label="Risee's eye panel on a desktop, with three words and their meanings blurred. Point at a meaning to check it, or click the eyes to show all. Drag the panel by its eyes to either side of the screen and it folds into a pair of eyes; point at them and it opens again.">
+  <div class="re-desk">
+    <div class="re-bar" aria-hidden="true"><span></span><b>Risee</b><i></i><i></i><i></i></div>
+    <div class="re-win" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="re-zone l" aria-hidden="true"></div><div class="re-zone r" aria-hidden="true"></div>
+    <div class="re-panel" set:html={panel} />
+    <div class="re-tab" aria-hidden="true"><img src="/Risee/img/eyes_closed.png" alt="" width="24" height="24" /></div>
+    <span class="re-cursor" aria-hidden="true"><svg class="arrow" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" /></svg><svg class="grab" viewBox="0 0 24 24"><g fill="#fff" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11.5V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"/><path d="M14 10V8a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 9.9V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5"/><path d="M6 14a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0"/></g><g fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11.5V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"/><path d="M14 10V8a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 9.9V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5"/><path d="M6 14a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0"/></g></svg></span>
+  </div>
+  <p class="re-hint"><span class="fine">Point at a blurred meaning, click the eyes, or drag the panel to a side.</span><span class="coarse">Touch a blurred meaning, tap the eyes, or drag the panel to a side.</span></p>
+</figure>
+
+<style is:inline>
+  .reye { margin: 0 auto; display: flex; flex-direction: column; gap: 14px; --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter, 'PingFang SC', system-ui, sans-serif; font-family: var(--sans); -webkit-font-smoothing: antialiased }
+  .re-desk { position: relative; height: 380px; border-radius: 8px; overflow: hidden; background: radial-gradient(120% 90% at 20% 10%, #E9E4DA 0%, #D9D3C8 45%, #C9C3B8 100%); touch-action: pan-y; user-select: none; -webkit-user-select: none }
+  .re-bar { position: absolute; inset: 0 0 auto 0; height: 24px; background: rgba(255,255,255,.45); display: flex; align-items: center; gap: 12px; padding: 0 12px; font-size: 12px; color: #1A1A1A }
+  .re-bar span { width: 10px; height: 10px; border-radius: 3px; background: #1A1A1A } .re-bar i { width: 34px; height: 6px; border-radius: 3px; background: rgba(0,0,0,.16) }
+  .re-win { position: absolute; left: 6%; top: 52px; width: 52%; bottom: -12px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 16px 40px rgba(0,0,0,.12); padding: 52px 8% 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px }
+  .re-win i { height: 8px; border-radius: 4px; background: #ECEBE8 } .re-win i:nth-child(1) { width: 70%; height: 14px; margin-bottom: 10px; background: #E2E1DD } .re-win i:nth-child(4) { width: 85% } .re-win i:nth-child(6) { width: 60% }
+  .re-zone { position: absolute; top: 24px; bottom: 0; width: 80px; opacity: 0; transition: opacity .15s; pointer-events: none }
+  .re-zone.l { left: 0; background: linear-gradient(90deg, rgba(0,0,0,.08), transparent) } .re-zone.r { right: 0; background: linear-gradient(270deg, rgba(0,0,0,.08), transparent) }
+  .re-zone.hot { opacity: 1 }
+  .re-panel { z-index: 1; position: absolute; left: 0; top: 0; width: 216px; transition: transform .18s ease, opacity .18s ease; transform-origin: 22px 24px }
+  .re-panel.dragging { transition: none }
+  .re-panel.folded { transform: scale(.12); opacity: 0; pointer-events: none }
+  .re-panel.right { transform-origin: calc(100% - 20px) 24px } .re-panel.left { transform-origin: 20px 24px }
+  .re-panel.fade { transition: opacity .4s ease; opacity: 0 }
+  .re-tab { z-index: 1; position: absolute; width: 40px; height: 48px; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .18s; cursor: default }
+  .re-tab.on { opacity: 1; pointer-events: auto }
+  .re-cursor { z-index: 3; position: absolute; left: 0; top: 0; width: 20px; height: 20px; opacity: 0; pointer-events: none; transition: opacity .3s }
+  .re-cursor.on { opacity: 1 }
+  .re-cursor svg { position: absolute; inset: 0; width: 20px; height: 20px } .re-cursor .grab, .re-cursor.grabbing .arrow { display: none } .re-cursor.grabbing .grab { display: block }
+  .re-hint { margin: 0; font-size: 12px; color: #8A8A86; text-align: center } .re-hint .coarse { display: none }
+  @media (pointer: coarse) { .re-hint .fine { display: none } .re-hint .coarse { display: inline } }
+  /* The site's eye panel (public/Risee/style.css), kept to this figure */
+  .reye .eye { width: 200px; padding: 4px 8px; font-family: var(--sans); text-align: left; --border: rgba(156,163,175,.45); --card: #1A1A1A; --cardText: #F0F0F0; --index: #9CA3AF; --act: #262626; --act2: #969696; --actText: #E5E7EB; --pill: rgba(26,26,26,.933); --pillText: #fff; --pillBorder: rgba(30,30,30,.2); --hover: #666; --veil: rgba(255,255,255,.1) }
+  [data-style='a'] .reye .eye { --border: rgba(156,163,175,.5); --card: #fff; --cardText: #000; --index: #6B7280; --act: #fff; --act2: #CBCBCB; --actText: #1F2937; --pill: rgba(255,255,255,.933); --pillText: #1A1A1A; --pillBorder: rgba(200,200,200,.2); --hover: #D1D5DB; --veil: rgba(255,255,255,.2) }
+  .reye .eye-box { border: 1px dashed var(--border); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 4px }
+  .reye .tb { display: flex; align-items: center; gap: 4px } .reye .tb .sp { flex: 1 }
+  .reye .eye-toggle { width: 24px; height: 20px; padding: 0 4px 0 0; border: 0; background: none; cursor: grab; display: flex; touch-action: none }
+  .reye .eye-toggle img { width: 20px; height: 20px; transition: transform .1s; pointer-events: none } .reye .eye-toggle.pressed img { transform: scale(.85) }
+  .reye .eye-toggle .opened, .reye .eye.revealed .eye-toggle .closed { display: none } .reye .eye.revealed .eye-toggle .opened { display: block }
+  .reye .pill { display: inline-flex; align-items: center; gap: 2px; height: 19px; border-radius: 999px; background: var(--pill); color: var(--pillText); border: 1px solid var(--pillBorder); box-shadow: 0 1px 1px rgba(0,0,0,.05); font-size: 12px; font-weight: 500; white-space: nowrap }
+  .reye .pl { display: inline-flex; align-items: center; gap: 4px } .reye .pl svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+  .reye .pb { display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: inherit; padding: 0; border-radius: 999px }
+  .reye .pb.s { width: 18px; height: 17px } .reye .pb.s svg { width: 10px; height: 10px; stroke-width: 3.6 }
+  .reye .pb.l { width: 24px; height: 17px; cursor: default } .reye .pb.l svg { width: 12px; height: 12px; stroke-width: 2.4 }
+  .reye .pb.l[aria-label='Move'] { cursor: grab; touch-action: none } .reye .pb.l[aria-label='Move']:hover { background: var(--hover) }
+  .reye .pb svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round }
+  .reye .entry { display: flex; flex-direction: column } .reye .row { display: flex; align-items: flex-start }
+  .reye .card { display: inline-flex; gap: 4px; padding: 4px 6px; border-radius: 4px; background: var(--card); color: var(--cardText); box-shadow: 0 1px 1px rgba(0,0,0,.05); font-size: 12px; font-weight: 500; line-height: 16px; position: relative; overflow: hidden }
+  .reye .card i { font-style: normal; font-size: 8px; color: var(--index); padding-top: 1px; line-height: 10px }
+  .reye .card.native span { filter: blur(3px); transition: filter .2s }
+  .reye .card.native::after { content: ""; position: absolute; inset: 0; background: var(--veil); transition: opacity .2s; pointer-events: none }
+  .reye .card.native:hover span, .reye .card.native.peek span, .reye .eye.revealed .card.native span { filter: none }
+  .reye .card.native:hover::after, .reye .card.native.peek::after, .reye .eye.revealed .card.native::after { opacity: 0 }
+  .reye .ai { width: 24px; height: 24px; flex: none; border-radius: 4px; background: var(--act); color: var(--actText); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 1px rgba(0,0,0,.05) }
+  .reye .ai.two { background: var(--act2) }
+  /* On the right half of the screen the entries hang from the right, their icons read right to left (EyeView.row) */
+  .reye .eye.rside .entry { align-items: flex-end } .reye .eye.rside .ai:not(.two) svg { transform: scaleX(-1) } .reye .ai svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+  /* Dark */
+  [data-style='a'] .re-desk { background: radial-gradient(120% 90% at 20% 10%, #3A3936 0%, #262523 50%, #181817 100%) }
+  [data-style='a'] .re-bar { background: rgba(0,0,0,.3); color: #EEE } [data-style='a'] .re-bar span { background: #EEE } [data-style='a'] .re-bar i { background: rgba(255,255,255,.18) }
+  [data-style='a'] .re-win { background: #1E1E1E; box-shadow: 0 0 0 .5px rgba(255,255,255,.14), 0 16px 40px rgba(0,0,0,.5) }
+  [data-style='a'] .re-win i { background: #2A2A2A } [data-style='a'] .re-win i:nth-child(1) { background: #333 }
+  [data-style='a'] .re-zone.l { background: linear-gradient(90deg, rgba(255,255,255,.08), transparent) } [data-style='a'] .re-zone.r { background: linear-gradient(270deg, rgba(255,255,255,.08), transparent) }
+  [data-style='a'] .re-tab img { filter: invert(1) } /* folded on the dark desk; open, the panel's own eyes keep their colours */
+  [data-style='a'] .re-hint { color: #777 }
+  @media (max-width: 600px) { .re-win { width: 70% } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.reye');
+    const desk = fig.querySelector('.re-desk'), panel = fig.querySelector('.re-panel'), eye = panel.querySelector('.eye');
+    const tab = fig.querySelector('.re-tab'), cursor = fig.querySelector('.re-cursor'), zones = fig.querySelectorAll('.re-zone');
+    const toggle = panel.querySelector('.eye-toggle'), move = panel.querySelector('.pb[aria-label="Move"]');
+    const SNAP = 80, PW = 216, TOP = 24;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The panel's state: where its top-left is (its remembered place), the side it is docked to, and whether it is open
+    const s = { x: 0, y: 56, edge: null, open: false };
+    const W = () => desk.clientWidth, H = () => desk.clientHeight;
+    const home = () => ({ x: Math.round(Math.min(W() - PW - 12, Math.max(W() * .48, W() * .56 - PW / 2))), y: 56 });
+    const place = () => {
+      const x = s.edge === 'left' ? 0 : s.edge === 'right' ? W() - PW : Math.min(Math.max(0, s.x), W() - PW);
+      const y = Math.min(Math.max(TOP, s.y), H() - 60);
+      panel.style.left = x + 'px'; panel.style.top = y + 'px';
+      eye.classList.toggle('rside', x >= W() / 2);   // EyeController: isLeftSide = frame.minX < screen midX
+      panel.classList.toggle('left', s.edge === 'left'); panel.classList.toggle('right', s.edge === 'right');
+      const folded = !!s.edge && !s.open;
+      panel.classList.toggle('folded', folded);
+      tab.classList.toggle('on', folded);
+      tab.style.top = y + 'px'; tab.style.left = s.edge === 'left' ? '0px' : (W() - 40) + 'px';
+    };
+    const edgeFor = (x) => x < SNAP ? 'left' : W() - (x + PW) < SNAP ? 'right' : null;
+
+    // Dragging by the eyes or the hand; a press on the eyes that does not move is a click, and toggles the blur
+    let drag = null;
+    const down = (e) => {
+      if (e.button) return; stop();
+      const r = desk.getBoundingClientRect();
+      drag = { id: e.pointerId, dx: e.clientX - r.left - parseFloat(panel.style.left), dy: e.clientY - r.top - parseFloat(panel.style.top), moved: false, sx: e.clientX, sy: e.clientY, onEyes: e.currentTarget === toggle };
+      e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault();
+      if (drag.onEyes) toggle.classList.add('pressed');
+    };
+    const moveTo = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
+      const r = desk.getBoundingClientRect();
+      if (!drag.moved) { drag.moved = true; s.edge = null; s.open = true; panel.classList.add('dragging'); toggle.classList.remove('pressed'); }
+      s.x = e.clientX - r.left - drag.dx; s.y = e.clientY - r.top - drag.dy; place();
+      const ed = edgeFor(Math.min(Math.max(0, s.x), W() - PW));
+      zones[0].classList.toggle('hot', ed === 'left'); zones[1].classList.toggle('hot', ed === 'right');
+    };
+    const up = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      toggle.classList.remove('pressed'); panel.classList.remove('dragging'); zones.forEach(z => z.classList.remove('hot'));
+      if (drag.moved) { s.x = Math.min(Math.max(0, s.x), W() - PW); s.edge = edgeFor(s.x); s.open = !!s.edge && e.pointerType !== 'mouse' ? false : !!s.edge; place(); if (s.edge && e.pointerType === 'mouse') armFold(); }
+      else if (drag.onEyes) eye.classList.toggle('revealed');
+      drag = null;
+    };
+    [toggle, move].forEach(h => { h.addEventListener('pointerdown', down); h.addEventListener('pointermove', moveTo); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
+    // Docked: the eyes open it, leaving folds it (after a moment, as the app waits for the mouse to settle)
+    let foldT = 0;
+    const armFold = () => { clearTimeout(foldT); foldT = setTimeout(() => { if (s.edge && !drag && !panel.matches(':hover')) { s.open = false; place(); } }, 350); };
+    tab.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { stop(); clearTimeout(foldT); s.open = true; place(); } });
+    tab.addEventListener('click', () => { stop(); s.open = true; place(); });
+    panel.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && s.edge && !drag) armFold(); });
+    panel.addEventListener('pointerenter', () => clearTimeout(foldT));
+    desk.addEventListener('pointerdown', (e) => { if (!panel.contains(e.target) && e.target !== tab && !tab.contains(e.target)) { stop(); if (s.edge && s.open) { s.open = false; place(); } } });
+    panel.addEventListener('pointerover', () => stop());
+
+    // Until someone touches it, a pointer shows it: drag to the side, it folds, point at the eyes, check a word, move away
+    let idleUntil = 0, visible = false, running = false, run = 0;
+    function stop() { idleUntil = performance.now() + 15000; if (running) { run++; running = false; cursor.classList.remove('on', 'grabbing'); fig.querySelectorAll('.peek').forEach(c => c.classList.remove('peek')); } }
+    const sleep = (ms, r) => new Promise((ok, no) => setTimeout(() => r === run ? ok() : no(), ms));
+    let cx = 0, cy = 0;
+    const cur = (x, y) => { cx = x; cy = y; cursor.style.transform = `translate(${x - 4}px, ${y - 3}px)`; };
+    const glide = (x, y, ms, r, also) => new Promise((ok, no) => {
+      const x0 = cx, y0 = cy, t0 = performance.now();
+      const f = (now) => {
+        if (r !== run) return no();
+        const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        cur(x0 + (x - x0) * e, y0 + (y - y0) * e); also && also(e);
+        k < 1 ? requestAnimationFrame(f) : ok();
+      };
+      requestAnimationFrame(f);
+    });
+    const show = async () => {
+      const r = ++run; running = true;
+      try {
+        const h = home(); Object.assign(s, { x: h.x, y: h.y, edge: null, open: false }); place();
+        cur(W() * .3, H() * .8); cursor.classList.add('on'); await sleep(300, r);
+        const ex = s.x + 22, ey = s.y + 18;
+        await glide(ex, ey, 900, r); cursor.classList.add('grabbing'); await sleep(250, r);
+        const fromX = s.x, toX = W() - PW;
+        panel.classList.add('dragging');
+        await glide(toX + 22, ey, 1100, r, (e) => { s.x = fromX + (toX - fromX) * e; place(); zones[1].classList.toggle('hot', e > .55); });
+        panel.classList.remove('dragging'); zones[1].classList.remove('hot');
+        cursor.classList.remove('grabbing'); s.edge = 'right'; s.open = false; place(); await sleep(700, r);
+        await glide(W() * .45, H() * .55, 900, r); await sleep(700, r);
+        await glide(W() - 20, s.y + 24, 1000, r); s.open = true; place(); await sleep(700, r);
+        const card = panel.querySelector('.card.native'), cr = card.getBoundingClientRect(), dr = desk.getBoundingClientRect();
+        await glide(cr.left - dr.left + 30, cr.top - dr.top + 10, 700, r); card.classList.add('peek'); await sleep(1500, r); card.classList.remove('peek');
+        await glide(W() * .4, H() * .75, 900, r); s.open = false; place(); await sleep(1400, r);
+        cursor.classList.remove('on'); panel.classList.add('fade'); await sleep(450, r);
+        const h2 = home(); Object.assign(s, { x: h2.x, y: h2.y, edge: null, open: false }); place();
+        requestAnimationFrame(() => panel.classList.remove('fade'));
+        await sleep(2600, r);
+      } catch { return; }
+      running = false;
+    };
+    const h = home(); s.x = h.x; place();
+    new ResizeObserver(place).observe(desk);
+    if (reduced) return;
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) idleUntil = Math.max(idleUntil, performance.now() + 1200); }, { threshold: .5 }).observe(fig);
+    setInterval(() => { if (visible && !running && !drag && performance.now() > idleUntil) show(); }, 400);
+  })();
+</script>

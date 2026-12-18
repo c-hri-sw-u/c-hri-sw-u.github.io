@@ -42,6 +42,7 @@ const details = defineCollection({
     openerNote: z.string().optional(), // poem: a quiet line under it, saying who wrote it; selection / context / wheel / dock: an italic line under it
     openerMedia: z.string().optional(), // a loop above the opening lines: an mp4, or an animated image with a transparent ground
     openerAlt: z.string().optional(),
+    openerBehind: z.enum(['menubar']).optional(), // drawn by the page behind openerMedia: a Mac's menu bar, as wide as the window (Nightshift)
     scenes: z.array(z.object({
       lead: z.string().optional(),                                   // a quieter line above a big one
     line: z.string().optional(),

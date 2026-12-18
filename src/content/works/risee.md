@@ -3,7 +3,7 @@ title: "Risee — LLM on Selected Text"
 listTitle: "Risee"
 subtitle: "Select any text, and the tools orbit it"
 type: "Desktop App | Design + Development | macOS native, then Electron | LLM Tool"
-date: "2025 Summer – 2026 Winter"
+date: "2025 Spring – Present"
 stage: "D"
 order: 4
 seq: 17

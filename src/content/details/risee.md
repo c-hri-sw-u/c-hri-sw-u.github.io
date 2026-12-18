@@ -58,8 +58,8 @@ scenes:
     tone: ink
 colophon:
   - { k: "Role", v: "Design and development, solo" }
-  - { k: "Years", v: "Summer 2025 – January 2026" }
+  - { k: "Years", v: "Spring 2025 – present" }
   - { k: "Platform", v: "macOS" }
-  - { k: "Status", v: "A personal tool, never released" }
+  - { k: "Status", v: "Released, December 2026; install with Homebrew" }
 next: lifeo
 ---

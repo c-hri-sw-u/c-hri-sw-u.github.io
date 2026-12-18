@@ -15,6 +15,7 @@ import ContextOpener from '../../components/ContextOpener.astro';
 import WheelOpener from '../../components/WheelOpener.astro';
 import DockOpener from '../../components/DockOpener.astro';
 import LogOpener from '../../components/LogOpener.astro';
+import MenuBar from '../../components/MenuBar.astro';
 import Capture from '../../components/Capture.astro';
 import Tiers from '../../components/Tiers.astro';
 
@@ -27,7 +28,7 @@ export async function getStaticPaths() {
 const { id } = Astro.params;
 const detail = (await getEntry('details', id))!;
 const work = (await getEntry('works', id))!;
-const { opener, openerStyle, openerNote, openerMedia, openerAlt, scenes, colophon, next } = detail.data;
+const { opener, openerStyle, openerNote, openerMedia, openerAlt, openerBehind, scenes, colophon, next } = detail.data;
 // Drawings that take the place of media: the scene is not text-only, and it gets the wide stack.
 const FIGURES = ['reasons', 'bananas', 'fit', 'sizes', 'capture', 'tiers'];
 const isSign = (t: string) => t === '×' || t === '=';
@@ -41,7 +42,7 @@ const hrefOf = (wid: string, legacy?: string) => detailIds.has(wid) ? `/works/${
 const works = (await getCollection('works')).sort((a, b) =>
   b.data.stage.localeCompare(a.data.stage) || a.data.order - b.data.order || a.data.seq - b.data.seq);
 const stages = [...new Set(works.map(w => w.data.stage))].map(s => ({ s, items: works.filter(w => w.data.stage === s) }));
-const STAGE_NAME: Record<string, string> = { E: 'Lino', D: 'Graduate, year two', C: 'Graduate, year one', B: 'Gap year', A: 'Undergraduate' };
+const STAGE_NAME: Record<string, string> = { E: 'Now', D: 'Graduate, year two', C: 'Graduate, year one', B: 'Gap year', A: 'Undergraduate' };
 
 const nextWork = next ? await getEntry('works', next) : undefined;
 // The work's code (stage letter + order), written inside its glyph as on the homepage badges.
@@ -74,7 +75,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="stack">
       <p class="kicker r"><span class="glyph badge" set:html={glyph(work.data.icon, codeOf(work))} />{name}</p>
       {openerMedia && openerStyle !== 'log' && (
-        <figure class="r loose">
+        <figure class:list={['r loose', openerBehind]}>
+          {openerBehind === 'menubar' && <MenuBar />}
           {isVideo(openerMedia)
             ? <video src={openerMedia} poster={openerMedia.replace('.mp4', '-poster.jpg')} muted loop playsinline autoplay preload="auto" aria-label={openerAlt}></video>
             : <img src={openerMedia} alt={openerAlt ?? ''} decoding="async" />}
