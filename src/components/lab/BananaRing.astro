@@ -1,0 +1,106 @@
+---
+// Bend, not hinge: one joint of The Ring, close up, as the project's slide drew it (5.png: rest state, down constrain,
+// up constrain, then simplify). Two units joined by a thin bridge: the joint bends until the blocks' corners meet below
+// (the down limit) or above (the up limit), and no further. Beside it, the same joint simplified as the optimizer saw
+// it: two edges and a point, and the angle θ between them, live.
+// Drawn as a diagram in the slide's proportions: the limits follow from the gap between the blocks.
+---
+<figure class="bnring" aria-label="Two units of the ring joined by a thin bridge, close up. The joint bends down until the lower corners of the blocks meet, back to rest, then up until the upper corners meet. Beside it, the same joint as two edges and a point, with the angle between them.">
+  <svg class="br-draw" viewBox="-20 -130 860 270" aria-hidden="true">
+    <g transform="translate(200 0)">
+      <polygon class="br-block br-a" /><polygon class="br-block br-b" />
+      <path class="br-bridge" /><path class="br-bridge br-core" />
+      <circle class="br-hit br-hit-dn" r="7" /><circle class="br-hit br-hit-up" r="7" />
+    </g>
+    <text class="br-state" x="200" y="118"></text>
+    <g class="br-arrow"><line x1="400" y1="0" x2="470" y2="0" /><path d="M462 -6 L471 0 L462 6" /><text x="435" y="-14">simplify</text></g>
+    <g transform="translate(650 0)">
+      <polyline class="br-edges" />
+      <circle class="br-dot br-d0" r="6" /><circle class="br-dot" r="7" cx="0" cy="0" /><circle class="br-dot br-d2" r="6" />
+      <path class="br-arc" />
+      <text class="br-theta" x="0"></text>
+    </g>
+  </svg>
+  <figcaption class="br-say"></figcaption>
+</figure>
+
+<style is:inline>
+  .bnring { margin: 0 auto; max-width: 860px; --ring: #ff7a2f }
+  [data-style='b'] .bnring { --ring: #e0601c }
+  .bnring .br-draw { display: block; width: 100%; height: auto; overflow: visible }
+  .bnring .br-block { fill: var(--chip); stroke: var(--fg); stroke-width: 2.2; stroke-linejoin: round }
+  .bnring .br-bridge { fill: none; stroke: var(--fg); stroke-width: 12.4; stroke-linecap: butt } .bnring .br-core { stroke: var(--chip); stroke-width: 8 }
+  .bnring .br-hit { fill: var(--ring); opacity: 0; transition: opacity .15s }
+  .bnring .br-state { font: 500 16px Inter, system-ui, sans-serif; fill: var(--dim); text-anchor: middle }
+  .bnring .br-arrow line, .bnring .br-arrow path { fill: none; stroke: var(--dim); stroke-width: 1.6 }
+  .bnring .br-arrow text { font: 600 14px Inter, system-ui, sans-serif; fill: var(--dim); text-anchor: middle }
+  .bnring .br-edges { fill: none; stroke: var(--ring); stroke-width: 3; stroke-linejoin: round }
+  .bnring .br-dot { fill: var(--ring) }
+  .bnring .br-arc { fill: none; stroke: var(--fg); stroke-width: 1.4 }
+  .bnring .br-theta { font: 500 16px ui-monospace, Menlo, monospace; fill: var(--fg); text-anchor: middle }
+  .bnring .br-say { min-height: 2.8em; max-width: 560px; margin: 14px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }
+  @media (max-width: 640px) { .bnring .br-state, .bnring .br-theta { font-size: 26px } .bnring .br-arrow text { font-size: 22px } .bnring .br-say { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.bnring'), $ = s => fig.querySelector(s);
+    // One unit: a block W wide, H tall. The joint's pivot is mid-height, between two blocks a gap G apart; each block
+    // has a slot SD deep cut into its joint face, around the bridge (the slide's H shape).
+    const W = 120, H = 110, G = 18, SLOT = 34, SD = 36;
+    // Each block turns about the pivot by half the bend; a pair of corners meets when tan(half bend) = G / H
+    const LIM = 2 * Math.atan(G / H);
+    const blockPts = side => {
+      const x0 = side * G / 2, x1 = side * (G / 2 + W), sy = SLOT / 2;
+      // symmetric, as printed: the same slot at the outer end, where the next unit would join
+      return [[x0, -H / 2], [x1, -H / 2], [x1, -sy], [x1 - side * SD, -sy], [x1 - side * SD, sy], [x1, sy], [x1, H / 2], [x0, H / 2],
+        [x0, sy], [x0 + side * SD, sy], [x0 + side * SD, -sy], [x0, -sy]];
+    };
+    const tf = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
+    const f1 = v => v.toFixed(1), pts = a => a.map(p => p.map(f1).join(',')).join(' ');
+    const put = (e, p) => { e.setAttribute('cx', f1(p[0])); e.setAttribute('cy', f1(p[1])); };
+    // b > 0: both ends rise, the upper corners close (up); b < 0: the ends drop, the lower corners close (down)
+    const draw = (b, label, say) => {
+      const aL = b / 2, aR = -b / 2;
+      $('.br-a').setAttribute('points', pts(blockPts(-1).map(p => tf(p, aL))));
+      $('.br-b').setAttribute('points', pts(blockPts(1).map(p => tf(p, aR))));
+      const s0 = tf([-G / 2 - SD, 0], aL), s1 = tf([G / 2 + SD, 0], aR);
+      // half a bridge out of each outer slot, cut off: the ring goes on past the frame
+      const stub = (side, a) => { const p = tf([side * (G / 2 + W - SD), 0], a), q = tf([side * (G / 2 + W + G / 2), 0], a); return ` M${f1(p[0])} ${f1(p[1])} L${f1(q[0])} ${f1(q[1])}`; };
+      const stubs = stub(-1, aL) + stub(1, aR);
+      fig.querySelectorAll('.br-bridge').forEach(e => e.setAttribute('d', `M${f1(s0[0])} ${f1(s0[1])} Q0 0 ${f1(s1[0])} ${f1(s1[1])}` + stubs));
+      put($('.br-hit-up'), tf([-G / 2, -H / 2], aL)); put($('.br-hit-dn'), tf([-G / 2, H / 2], aL));
+      $('.br-hit-up').style.opacity = b > LIM * .97 ? 1 : 0; $('.br-hit-dn').style.opacity = b < -LIM * .97 ? 1 : 0;
+      // simplified: the blocks' middles and the pivot
+      const E = 140, c0 = tf([-E, 0], aL), c2 = tf([E, 0], aR);
+      $('.br-edges').setAttribute('points', pts([c0, [0, 0], c2]));
+      put($('.br-d0'), c0); put($('.br-d2'), c2);
+      // θ, the angle between the two edges, on the upper side
+      const r = 34, u0 = tf([-r, 0], aL), u2 = tf([r, 0], aR), th = Math.PI - b;
+      $('.br-arc').setAttribute('d', `M${f1(u0[0])} ${f1(u0[1])} A${r} ${r} 0 ${th > Math.PI ? 1 : 0} 1 ${f1(u2[0])} ${f1(u2[1])}`);
+      const t = $('.br-theta'); t.setAttribute('y', -52); t.textContent = `θ = ${Math.round(th * 180 / Math.PI)}°`;
+      $('.br-state').textContent = label;
+      if ($('.br-say').textContent !== say) $('.br-say').textContent = say;
+    };
+    const SAY_REST = 'Two units of the ring, joined by a thin bridge. To the optimizer, the joint is just a point and an angle θ.';
+    const SAY_DN = 'Bent down, the lower corners of the blocks meet, and it can bend no further: the down limit.';
+    const SAY_UP = 'Bent up, the upper corners meet: the up limit. In between, only the bridge flexes; there is no hinge.';
+    // [from, to, ms, label, say]: rest, down to the limit, rest, up to the limit, each limit held a moment
+    const SEG = [[0, 0, 1100, 'rest state', SAY_REST], [0, -1, 1100, '', SAY_DN], [-1, -1, 1400, 'down limit', SAY_DN], [-1, 0, 1000, '', SAY_DN],
+      [0, 0, 900, 'rest state', SAY_REST], [0, 1, 1100, '', SAY_UP], [1, 1, 1400, 'up limit', SAY_UP], [1, 0, 1000, '', SAY_UP]];
+    const TOTAL = SEG.reduce((s, x) => s + x[2], 0);
+    const ease = v => v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
+    let t = 0, last = null, visible = !!fig.closest('.fs, .zoomer');
+    const at = () => { let u = t % TOTAL; for (const [a, b, d, lab, say] of SEG) { if (u < d) return draw((a + (b - a) * ease(u / d)) * LIM, lab, say); u -= d; } };
+    at();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(-LIM, 'down limit', SAY_DN); return; }
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .2 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;
+      t += dt; at();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>

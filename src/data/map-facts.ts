@@ -222,13 +222,48 @@ export const facts: Record<string, Facts> = {
     ask: ['Was a physical model made?'],
   },
   'banana-exoskeleton': {
-    origin: { kind: 'course', why: 'Its maker\'s bananas kept going soft at the bottom of a backpack, and banana cases fit few bananas; the course had just taught compliant mechanisms. Computational Methods for Interactive Systems, Carnegie Mellon, spring 2025, two people.' },
-    made: 'A 3D-printed case (PLA) with a compliant mechanism, designed parametrically from a dataset of 1,400 banana shapes.',
-    handed: 'Three printed cases for the three most common banana shapes, and the design pipeline.',
-    met: 'Held in the hand, carried in a bag.',
-    need: 'Banana cases were already sold and fit few bananas. A small, real problem.',
-    means: 'Everything existed: photo libraries, YOLO, Grasshopper, a 3D printer.',
-    state: 'Printed and working.',
+    // From the old page, every original image, the code (github.com/c-hri-sw-u/BananaBrain, private, April 2025)
+    // and Chris's answers, December 19, 2026. The details (cluster sizes, the energy) live in the outline below.
+    origin: { kind: 'course', why: 'Computational Methods for Interactive Systems, Carnegie Mellon University, taught by Alexandra Ion, spring 2025; with Xinyi Luo, who aligned the banana outlines. Its maker\'s bananas kept going soft in a backpack, and banana cases come in one shape; after learning compliant mechanisms, its maker set out, half as a joke, to make cases that fit any banana.' },
+    made: 'A 3D-printed case (PLA) of ribs on a compliant spine that bends to the banana, and the code behind its shape: a dataset of 1,382 banana outlines from stock photos, clustered into six shapes, and an optimizer that bends a ring to fit each chosen shape. Modelled in Rhino and Grasshopper.',
+    handed: 'A presentation and the code; a full-size case and three scaled-down cases, one for each of three clusters.',
+    met: 'Held in the hand: opened, a banana put in, closed. Never carried in daily use.',
+    need: 'Banana cases were sold in one shape and fit few bananas. No one asked for a case shaped from data; the project was mostly a joke built on a real nuisance.',
+    means: 'In 2025, YOLO, OpenCV, K-Means, Grasshopper and desktop 3D printers were at hand. No dataset of banana shapes existed, so one was built. Printing time was short.',
+    state: 'A finished course project: printed cases, one shown holding a real banana. Not produced or sold; the code is private.',
+    page: {
+      // A physical work: real photos and video where they are good, figures drawn in code where they explain best.
+      // The code (BananaBrain) has the real outlines (overlapping_objs/, selected_objs_10/), features and the optimizer: figures can use them.
+      intro: 'A 3D-printed case that bends to fit the banana inside. Banana cases come in one shape; bananas do not. For a course at Carnegie Mellon in spring 2025, I collected 1,382 banana shapes, sorted them into six kinds, and bent a compliant ring to fit three of them.',
+      hero: 'photo: the orange case around a real banana (0.png, cropped to a 3:4 portrait, media/works/banana-exoskeleton/hero.webp)',
+      idea: 'My bananas kept going soft at the bottom of my backpack. Banana cases exist, but each one is a single plastic curve, and a banana that fits it is rare enough to post about: a Reddit post did, and the top reply said the case sets unrealistic standards for bananas. The course had just taught compliant mechanisms, parts that move by bending instead of hinges. So, half as a joke, the question was: can one case, or a few, fit any banana? The name says the rest: an exoskeleton for a banana.',
+      ideaMedia: 'the photo from the Reddit post (reddit.webp): a banana that fits its case. The post\'s title and subreddit are not known, so the caption names neither',
+      sections: [
+        { title: 'Bend, not hinge',
+          did: 'I printed and tested seven compliant mechanisms from the 3D-printing community, then chose The Ring by BØDEX: a circle of identical units that squeezes into new shapes. Each unit can bend in and out only so far. I reduced the ring to points and edges, with the angle θ at each point as the thing that changes.',
+          why: 'The four needs, from the original: it must bend far enough for many bananas; its shape must be something an optimizer can change; its parameters must be easy to compute; and it should break into simple, identical units.',
+          media: 'photo: The Ring by BØDEX, round, then squeezed by hand (ring.mp4: the two photos, round and squeezed, taking turns). The seven mechanisms photo (3.png) was left out at Chris\'s word: too plain' },
+        { title: 'A dataset of bananas',
+          did: 'No dataset of banana shapes existed, so I built one: photos of single bananas from alamy, iStock and Google Images, cut out with YOLO and edge detection, 1,382 left after duplicates. For each: the outline, back and belly, stem and tip, the centreline and the widest diameter; then turned the same way and scaled so the widest diameter is 100.',
+          why: 'A banana curves mostly in one plane, so a 3D fit becomes a 2D one: an outline is enough.',
+          media: 'code (BananaSteps): one real banana (banana_raw_00126) through the steps under tabs: cut out, outline, back and belly, centreline, widest, levelled; only at the last step, aligned, do 120 others come in and overlap it, moved by the project\'s real alignment (each cluster laid on one middle)' },
+        { title: 'Six shapes, three cases',
+          did: 'Three numbers describe each banana: how much the centreline curves, where it curves most, and how long it is for its width. K-Means split them into six clusters: short and straight, short and curved, long and straight, long and slightly curved, long and curved in the middle, and four odd ones. Xinyi aligned the outlines in each cluster so they overlap, and I took three that differ most: short and straight (272 bananas), long and slightly curved (38), long and curved in the middle (209). The largest cluster, short and curved (442), was not one of them.',
+          why: 'One case cannot fit every banana, but a few unlike each other can cover the range.',
+          media: 'code (BananaShapes): six tiles, one per cluster, its aligned outlines laid over each other, its name and count; the more bananas, the darker. No feature means (all are scaled to one width, and mismeasured ones skew them), no mark for the three with cases' },
+        { title: 'Fitting the ring',
+          did: 'The ring starts as a circle of 24 points around ten of a cluster\'s outlines. Each step moves every point downhill on an energy: stay close to the outlines, and much closer to never cutting into a banana; pull the edges tight, like a rubber band, and keep the ring smooth; push every angle to 90° or more and every edge to between 35 and 85 units (penalties, not hard rules: cluster 3 ends with one corner at 81°). A step that would make the ring cross itself is shortened.',
+          why: 'The limits are the mechanism\'s: a unit can only bend so far, and the edges stay near one length, so whatever shape the ring ends in can still be printed as the same chain of units.',
+          media: 'code (BananaFit): a real run of Optimization.py, unchanged, on each cluster\'s ten outlines, replayed: the start circle fades as the ring closes in, then the final angles (on a phone, the six sharpest); the clusters as tabs below' },
+        { title: 'From outline to case',
+          did: 'In Grasshopper the outline becomes a case, fully parametric: ribs grow in two rows from a spine along the back, and the spine on the belly slides, so the case opens, takes the banana and bends with it. I printed one case at full size, in orange, and it holds a real banana; the three cluster cases were printed smaller, because the course ran out of printing time.',
+          why: 'A case that only matched one outline would be the plastic case again. The ribs and the sliding spine let each case bend a little further, to the bananas around its cluster.',
+          media: 'code (BananaCase), a part, not the whole: a stretch of the fitted ring\'s back as lines and angles, then a block per edge joined by thin flexures, then tilted into 3D with rigid rib arcs above and below (from Write-up.pdf, test1.stl, bnn1.stl and 2d_to_3d.gh in the course folder); then the fit video (fit.mp4)' },
+      ],
+      // Process, after Info: the ring, the ring bent to an outline, the case (to-3d-joined.webp, the white gaps cut out);
+      // then the three scaled-down cases (cases.webp)
+      info: [['Role', 'Idea, data collection, computer vision, clustering, shape optimization, parametric 3D design, 3D printing'], ['Team', 'Yixi (Chris) Wu, Xinyi Luo (outline alignment)'], ['Course', 'Computational Methods for Interactive Systems, Carnegie Mellon University'], ['Instructor', 'Alexandra Ion'], ['Year', 'Spring 2025'], ['Tools', 'Python, OpenCV, YOLO, K-Means, Rhino, Grasshopper, FDM printing in PLA'], ['Status', 'Course project; printed prototypes']],
+    },
   },
   'hill-making': {
     origin: { why: 'A piled stone hill in a park near home was its maker\'s favourite place as a child; old garden owners used such hills to let out their feelings.' },

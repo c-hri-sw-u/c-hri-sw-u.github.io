@@ -29,6 +29,11 @@ import JustJazzForm from '../../../../components/lab/JustJazzForm.astro';
 import JustJazzIterate from '../../../../components/lab/JustJazzIterate.astro';
 import JustJazzDetails from '../../../../components/lab/JustJazzDetails.astro';
 import JustJazzModel from '../../../../components/lab/JustJazzModel.astro';
+import BananaFit from '../../../../components/lab/BananaFit.astro';
+import BananaSteps from '../../../../components/lab/BananaSteps.astro';
+import BananaShapes from '../../../../components/lab/BananaShapes.astro';
+import BananaCase from '../../../../components/lab/BananaCase.astro';
+import BananaRing from '../../../../components/lab/BananaRing.astro';
 
 export function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
@@ -211,6 +216,11 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'justjazz-details' && <JustJazzDetails text={s.text} />}
         {s.figure === 'justjazz-model' && <div class="context"><JustJazzModel /></div>}
         {s.figure === 'bread-decode' && <div class="context"><BreadDecode /></div>}
+        {s.figure === 'banana-fit' && <div class="context"><BananaFit /></div>}
+        {s.figure === 'banana-steps' && <div class="context"><BananaSteps /></div>}
+        {s.figure === 'banana-shapes' && <div class="context"><BananaShapes /></div>}
+        {s.figure === 'banana-case' && <div class="context"><BananaCase /></div>}
+        {s.figure === 'banana-ring' && <div class="context"><BananaRing /></div>}
         {s.figure === 'bread-slices' && <div class="context"><BreadSlices /></div>}
         {s.figure === 'bread-scanner' && <div class="context"><BreadScanner /></div>}
         {s.figure === 'bread-poem' && <div class="context"><BreadPoem /></div>}

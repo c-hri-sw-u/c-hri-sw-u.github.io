@@ -2,7 +2,7 @@
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
 export type Media = { src: string; poster?: string; alt: string; caption?: string };
-export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' }; // figure: drawn in code, shown in place of media
+export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -26,9 +26,82 @@ export type WorkPage = {
 };
 
 const R = '/media/works/risee';
+const B = '/media/works/banana-exoskeleton';
 const clip = (name: string, alt: string, caption?: string): Media => ({ src: `${R}/site/${name}.mp4`, poster: `${R}/site/${name}-poster.jpg`, alt, caption });
 
 export const pages: Record<string, WorkPage> = {
+  // Draft: the figures are being made one by one (outline in map-facts.ts, 'banana-exoskeleton'). Text from the outline.
+  'banana-exoskeleton': {
+    title: 'Banana Exoskeleton',
+    years: 'Spring 2025',
+    intro: 'A 3D-printed case that bends to fit the banana inside. Banana cases come in one shape; bananas do not. For a course at Carnegie Mellon in spring 2025, I collected 1,382 banana shapes, sorted them into six kinds, and bent a compliant ring to fit three of them.',
+    hero: { src: `${B}/hero.webp`, alt: 'An orange 3D-printed case of ribs and spines wrapped around a ripe banana' },
+    reel: [`${B}/hero.webp@1`, `${B}/dataset.webp`, 'fig:banana-fit@.62', 'fig:banana-case@.66'], // in the order of the work: the case on a real banana; the dataset played fast (an animated webp, its blue ground cut away: the reel shows no video); the ring fitting short and straight bananas; from lines to ribs, three in one; the last two live
+    process: [
+      { media: [{ src: `${B}/to-3d-joined.webp`, alt: 'Three steps: the ring squeezed by hand, a chain of the same units bent to a banana outline, and the printed case held in a hand', caption: 'The ring, the ring bent to an outline, the case.' }] },
+      { media: [{ src: `${B}/cases.webp`, alt: 'Three white printed cases, ribs on a curved spine, each bent to a different banana shape', caption: 'The three scaled-down cases, one for each chosen cluster.' }] },
+    ],
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'My bananas kept going soft at the bottom of my backpack. Banana cases exist, but each one is a single plastic curve, and a banana that fits it is rare enough to post about: someone did, and the top reply said the case sets unrealistic standards for bananas.',
+          'The course had just taught compliant mechanisms, parts that move by bending instead of hinges. So, half as a joke, the question was: can one case, or a few, fit any banana? The name says the rest: an exoskeleton for a banana.',
+        ],
+        media: [{ src: `${B}/reddit.webp`, alt: 'A banana lying in a yellow plastic banana case that happens to fit it', caption: 'The photo from the Reddit post: a banana that fits its case.' }],
+      },
+      {
+        title: 'Bend, not hinge',
+        text: [
+          'I printed seven compliant mechanisms from the 3D-printing community and tried them by hand, then chose The Ring by BØDEX: a circle of identical units that squeezes into new shapes. Each unit can bend in and out only so far. I reduced the ring to points and edges, with the angle at each point as the thing that changes.',
+          'It had to bend far enough for many bananas, its shape had to be something an optimizer could change, its parameters easy to compute, and it should break into simple, identical units.',
+        ],
+        figure: 'banana-ring',
+        mediaAfter: 2, // the photo of the ring first, then the close-up of one joint under it
+        media: [
+          { src: `${B}/ring.mp4`, poster: `${B}/ring-poster.jpg`, alt: 'A printed ring of identical cells held in two hands, round, then squeezed into a new shape, and round again', caption: 'The Ring by BØDEX, round, then squeezed.' },
+        ],
+      },
+      {
+        title: 'A dataset of bananas',
+        text: [
+          'A banana grows down first, pulled by gravity, then each finger turns up toward the light, so it bends one way, in one plane. That made the problem smaller: a 3D fit becomes a 2D one, and an outline is enough.',
+          'No dataset of banana shapes existed, so I built one: photos of single bananas from alamy, iStock and Google Images, cut out with YOLO and edge detection, 1,382 left after duplicates. For each, the code finds the outline, the back and the belly, the centreline and the widest cross-section, then turns it to lie like the rest and scales it so the widest is 100.',
+        ],
+        figure: 'banana-steps',
+        mediaAfter: 2, // why it curves (a bunch on the plant) beside the dataset played fast, then the steps the code takes on one banana
+        media: [{ src: `${B}/bunch.webp`, alt: 'A bunch of green bananas still on the plant, every finger curving upward', caption: 'On the plant, every finger turns up. Photo: Forest and Kim Starr, CC BY 3.0.' }, { src: `${B}/dataset.webp`, alt: 'Cut-out bananas flicking past one after another, each a different shape', caption: 'The dataset, played fast.' }],
+      },
+      {
+        title: 'Six shapes, three cases',
+        text: [
+          'Three numbers describe each banana: how much the centreline curves, where it curves most, and how long it is for its width. K-Means split the bananas into six clusters: short and straight, short and curved, long and straight, long and slightly curved, long and curved in the middle, and four odd ones. Xinyi aligned the outlines in each cluster so they overlap, and I took the three that differ most for the cases.',
+          'One case cannot fit every banana, but a few unlike each other can cover the range.',
+        ],
+        figure: 'banana-shapes',
+      },
+      {
+        title: 'Fitting the ring',
+        text: [
+          'The ring starts as a circle of 24 points around ten of a cluster’s outlines. Each step moves every point downhill on an energy: stay close to the outlines, and never cut into a banana; pull the edges tight and keep the ring smooth; push every angle to 90° or more and every edge to between 35 and 85 units. These are penalties, not hard rules: on the long, slightly curved bananas one corner ends at 81°.',
+          'The limits are the mechanism’s: a unit can only bend so far, and the edges stay near one length, so whatever shape the ring ends in can still be printed as the same chain of units.',
+        ],
+        figure: 'banana-fit',
+      },
+      {
+        title: 'From outline to case',
+        text: [
+          'In Grasshopper the outline becomes a case, fully parametric: ribs grow in two rows from a spine along the back, and the spine on the belly slides, so the case opens, takes the banana and bends with it.',
+          'I printed one case at full size, in orange, and it holds a real banana. The three cluster cases were printed smaller, because the course ran out of printing time.',
+        ],
+        figure: 'banana-case',
+        media: [
+          { src: `${B}/fit.mp4`, poster: `${B}/fit-poster.jpg`, alt: 'Two hands open a white printed case, put a printed banana in and close it', caption: 'A scaled-down case, with a printed banana.' },
+        ],
+      },
+    ],
+    info: [['Role', 'Idea, data, computer vision, clustering, shape optimization, parametric 3D design, 3D printing'], ['Team', 'Yixi (Chris) Wu, Xinyi Luo (outline alignment)'], ['Course', 'Computational Methods for Interactive Systems, Carnegie Mellon University, with Alexandra Ion'], ['Year', 'Spring 2025'], ['Tools', 'Python, OpenCV, YOLO, K-Means, Rhino, Grasshopper, PLA printing']],
+  },
   // From the outline in map-facts.ts ('justjazz'); the figures are drawn in code, from JustJazz's own modules.
   'justjazz': {
     title: 'JustJazz',

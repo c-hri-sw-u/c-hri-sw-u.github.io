@@ -1,0 +1,132 @@
+---
+import fit from './banana/fit.json';
+// Fitting the ring: the project's own optimizer, played back. scripts/banana-fit-data.py ran BananaBrain/Optimization.py
+// (April 2025, unchanged) on the ten outlines it was run on for each of the three clusters that got a case, and kept the
+// 24-point ring at each of its 100 iterations. Nothing here is redrawn by hand: the outlines, the circle it starts as,
+// every step and the angles at the end are the run's.
+// It plays a cluster, holds on the fit with its angles, then goes on to the next. Under it, the three as tabs, as in
+// NightshiftTap: a line under the one playing fills till it switches; picking one plays it and stays on it.
+// The ring is orange, as the full-size case was printed; the bananas are thin lines, ten laid over each other.
+const CLUSTERS = [
+  { id: '0', name: 'Short and straight', n: 272 },
+  { id: '3', name: 'Long, slightly curved', n: 38 },
+  { id: '4', name: 'Long, curved in the middle', n: 209 },
+];
+// On the map's reel (reel): only the first, short and straight, cropped to it, with no tabs and no readout, again and again
+const { reel = false } = Astro.props;
+const z = fit['0'], all = [...z.outlines.flat(), ...z.rings[z.rings.length - 1]];
+const lo = [Math.min(...all.map(p => p[0])) - 60, Math.min(...all.map(p => p[1])) - 50], hi = [Math.max(...all.map(p => p[0])) + 60, Math.max(...all.map(p => p[1])) + 50];
+const VB = reel ? [lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1]].map(Math.round) : [-430, -330, 860, 660];
+---
+<figure class="bnfit" data-reel={reel ? "" : undefined} aria-label="Ten banana outlines of one shape, laid over each other. A ring of 24 points starts as a large circle around them and, step by step, closes in until it hugs them, every angle at 90 degrees or more. Then the same for two other shapes.">
+  <div class="bf-shot" style={`aspect-ratio: ${VB[2]} / ${VB[3]}`}><svg class="bf-stage" viewBox={VB.join(' ')} aria-hidden="true">
+    <g class="bf-flip">
+      <polygon class="bf-start" />
+      <g class="bf-outlines"></g>
+      <polygon class="bf-ring" />
+      <g class="bf-dots"></g>
+      <g class="bf-angs"></g>
+    </g>
+    <g class="bf-read">
+      <text class="bf-it" x="-410" y="-298"></text>
+      <text class="bf-en" x="-410" y="-276"></text>
+    </g>
+  </svg></div>
+  <div class="bf-tabs" role="group" aria-label="Banana shape">
+    {CLUSTERS.map((c, i) => <button type="button" class:list={{ on: i === 0 }} data-c={c.id}>{c.name}<span>{c.n}</span><i></i></button>)}
+  </div>
+  <script type="application/json" class="bf-data" set:html={JSON.stringify(fit)}></script>
+</figure>
+
+<style is:inline>
+  .bnfit { margin: 0 auto; --ring: #ff7a2f; --nana: var(--fg) }
+  [data-style='b'] .bnfit { --ring: #e0601c }
+  /* the tabs are NightshiftTap's: the one shown on a chip, a line under it filling till it switches */
+  .bnfit .bf-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 10px }
+  .bnfit .bf-tabs button { position: relative; overflow: hidden; padding: 5px 12px 6px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
+  .bnfit .bf-tabs button.on { background: var(--chip); color: var(--fg) }
+  .bnfit .bf-tabs span { margin-left: 6px; font: 500 11px ui-monospace, Menlo, monospace; opacity: .6 }
+  .bnfit .bf-tabs i { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(0) }
+  .bnfit .bf-shot { position: relative; max-width: 760px; margin: 0 auto }
+  .bnfit[data-reel] .bf-tabs, .bnfit[data-reel] .bf-read { display: none }
+  .bnfit[data-reel] .bf-shot { max-width: none }
+  .bnfit .bf-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .bnfit .bf-start { fill: none; stroke: var(--dim); stroke-width: 1.5; stroke-dasharray: 4 6 }
+  .bnfit .bf-outlines polygon { fill: none; stroke: var(--nana); stroke-width: 1.2; opacity: .32; stroke-linejoin: round }
+  .bnfit .bf-ring { fill: none; stroke: var(--ring); stroke-width: 3.5; stroke-linejoin: round }
+  .bnfit .bf-dots circle { fill: var(--ring) }
+  .bnfit .bf-angs text { font: 500 13px ui-monospace, Menlo, monospace; fill: var(--dim); text-anchor: middle; dominant-baseline: middle; transition: opacity .35s }
+  .bnfit .bf-read text { font: 500 15px ui-monospace, Menlo, monospace; fill: var(--dim) }
+  .bnfit .bf-read .bf-it { fill: var(--fg) }
+  @media (max-width: 640px) { .bnfit .bf-tabs button { font-size: 12px; padding: 4px 10px 5px } .bnfit .bf-read text { font-size: 22px } .bnfit .bf-angs text { font-size: 28px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.bnfit'), $ = s => fig.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+    const D = JSON.parse($('.bf-data').textContent), ORDER = fig.hasAttribute('data-reel') ? ['0'] : ['0', '3', '4'], tabs = [...fig.querySelectorAll('.bf-tabs button')];
+    const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent && parent.appendChild(e); return e; };
+    const pts = a => a.map(p => p.join(',')).join(' ');
+    const N = 100;
+    // Iterations a second; the first ones move the most, so the clock runs slower there and faster later
+    const IT_AT = u => N * (1 - Math.pow(1 - u, 1.8));
+    const RUN = 4200, HOLD = 2600, LEN = RUN + HOLD;
+    let ci = 0, t = 0, auto = true, visible = !!fig.closest('.fs, .zoomer'), last = null, dots = [], angs = [];
+
+    const setCluster = i => {
+      ci = i; const c = D[ORDER[ci]];
+      tabs.forEach((b, j) => { b.classList.toggle('on', j === ci); b.setAttribute('aria-pressed', j === ci); });
+      $('.bf-start').setAttribute('points', pts(c.rings[0]));
+      const og = $('.bf-outlines'); og.innerHTML = '';
+      c.outlines.forEach(o => el('polygon', { points: pts(o) }, og));
+      const dg = $('.bf-dots'); dg.innerHTML = ''; dots = c.rings[0].map(() => el('circle', { r: 5 }, dg));
+      const ag = $('.bf-angs'); ag.innerHTML = '';
+      // The angles at the end, each just outside its corner, along the corner's own outward bisector (not away from the
+      // middle, which on the belly points into the bananas). Drawn with y down, as BananaSteps above, so the bananas lie
+      // the same way in both (the project's plots had y up). On a phone, where all 24 would crowd, only the six
+      // sharpest, the ones the angle limit is about
+      const R = c.rings[N], M = R.length, small = innerWidth < 640;
+      const area = R.reduce((s, p, j) => { const q = R[(j + 1) % M]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), sg = area > 0 ? 1 : -1;
+      const keep = new Set(c.angles.map((a, k) => [a, k]).sort((x, y) => x[0] - y[0]).slice(0, small ? 6 : M).map(x => x[1]));
+      angs = R.map((p, k) => {
+        const a = R[(k + M - 1) % M], b = R[(k + 1) % M];
+        const nrm = (u, v) => { const L = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; return [sg * (v[1] - u[1]) / L, -sg * (v[0] - u[0]) / L]; };
+        const n1 = nrm(a, p), n2 = nrm(p, b); let nx = n1[0] + n2[0], ny = n1[1] + n2[1]; const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
+        const off = small ? 40 : 30;
+        const tx = el('text', { transform: `translate(${p[0] + nx * off} ${p[1] + ny * off})` }, ag); tx.textContent = `${Math.round(c.angles[k])}°`;
+        if (!keep.has(k)) tx.style.display = 'none'; return tx; });
+    };
+
+    const draw = () => {
+      const c = D[ORDER[ci]], u = Math.min(1, t / RUN), f = IT_AT(u), i0 = Math.floor(f), i1 = Math.min(N, i0 + 1), k = f - i0;
+      const R = c.rings[i0].map((p, j) => [p[0] + (c.rings[i1][j][0] - p[0]) * k, p[1] + (c.rings[i1][j][1] - p[1]) * k]);
+      $('.bf-ring').setAttribute('points', pts(R));
+      // The circle it started as fades while the ring leaves it, gone by the time the ring has closed in
+      $('.bf-start').style.opacity = .55 * Math.max(0, 1 - u / .45);
+      R.forEach((p, j) => { dots[j].setAttribute('cx', p[0]); dots[j].setAttribute('cy', p[1]); });
+      const done = t >= RUN;
+      angs.forEach(a => a.style.opacity = done ? 1 : 0);
+      $('.bf-it').textContent = `iteration ${Math.round(f)} / ${N}`;
+      $('.bf-en').textContent = `energy ${Math.round(c.energy[Math.round(f)]).toLocaleString('en-US')}`;
+      tabs.forEach((b, j) => { b.querySelector('i').style.transform = `scaleX(${auto && j === ci ? Math.min(1, t / LEN).toFixed(3) : 0})`; });
+    };
+
+    // Picking one plays it from the start and stays on it; picking it again plays it again
+    tabs.forEach((b, j) => b.addEventListener('click', () => { auto = false; setCluster(j); t = 0; draw(); }));
+
+    setCluster(0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { auto = false; t = RUN; draw(); return; }
+    // Opens a third of the way in, so the ring is already moving
+    t = RUN * .12; draw();
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;
+      t += dt;
+      if (t >= LEN) { if (auto) { t = 0; setCluster((ci + 1) % ORDER.length); } else { t = LEN; } }
+      draw();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>

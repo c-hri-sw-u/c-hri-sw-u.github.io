@@ -13,12 +13,15 @@ import RiseeQuick from '../../components/lab/RiseeQuick.astro';
 import NightshiftScreen from '../../components/lab/NightshiftScreen.astro';
 import NightshiftTouch from '../../components/lab/NightshiftTouch.astro';
 import BreadDecode from '../../components/lab/BreadDecode.astro';
+import BananaCaseReel from '../../components/lab/BananaCaseReel.astro';
+import BananaFitReel from '../../components/lab/BananaFitReel.astro';
+import BananaShapes from '../../components/lab/BananaShapes.astro';
 import JustJazzStageReel from '../../components/lab/JustJazzStageReel.astro';
 import JustJazzWindowReel from '../../components/lab/JustJazzWindowReel.astro';
 import JustJazzAngelReel from '../../components/lab/JustJazzAngelReel.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel } as const;
+const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 
@@ -435,6 +438,11 @@ const PT = (() => {
       [data-style='a'] :is(.slide, .zoomer) img.ic { filter: drop-shadow(0 10px 24px rgba(0,0,0,.7)) }
       .back .x { display: none } body.zoom .back .x { display: block } body.zoom .back .r { display: none }
       /* The pictures keep to a safe zone: 16px clear of the back button and its label above, the arrows at the sides,
+      /* Banana Exoskeleton's figures are line drawings on the page's own ground: no card in B either */
+      [data-style='b'] .slide .fs:is([data-fig='banana-case'], [data-fig='banana-fit'], [data-fig='banana-shapes']):not(.fig *), [data-style='b'] .zoomer > .fig:is([data-fig='banana-case'], [data-fig='banana-fit'], [data-fig='banana-shapes']) { box-shadow: none; border-radius: 0; overflow: visible }
+      [data-style='b'] .fig:is([data-fig='banana-case'], [data-fig='banana-fit'], [data-fig='banana-shapes']) { background: none }
+      /* the dataset clip has its blue cut away: in B the bananas lie on the page itself, no card */
+      [data-style='b'] :is(.slide, .zoomer) img[src$='banana-exoskeleton/dataset.webp']:not(.fig *) { box-shadow: none; border-radius: 0; background: none }
          and the caption below (its top is measured: --cap, set from script). The pictures are laid out in it. */
       .zone { position: absolute; inset: calc(var(--m) + 60px) var(--zx) var(--cap, 200px) }
       [data-style='a'] .zone { --zx: calc(var(--m) + 60px) } /* arrows 44 wide */

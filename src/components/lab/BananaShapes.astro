@@ -1,0 +1,66 @@
+---
+import shapes from './banana/shapes.json';
+// Six shapes, three cases: the six clusters K-Means found in the dataset, side by side. Each tile lays its bananas'
+// outlines over each other as the alignment left them (up to 40 of them; cluster 5, the four odd ones, was never
+// aligned, so it is drawn standardized), names it as the project's code did (banana_classification/
+// cluster_descriptions.txt, translated) and gives its size. The features' means are left out: all bananas are scaled
+// to the same width, and a few mismeasured ones throw the means off (length 15 for 'long, slightly curved').
+// The more bananas a cluster has, the darker its tile: each outline's ink is set by the cluster's size (each tile draws
+// at most 40, so the count, not the number of lines, decides). From scripts/banana-shapes-data.py.
+// The outlines draw in one after another, counting up, then hold; then again.
+const NAMES = ['Short and straight', 'Short and curved', 'Long and straight', 'Long, slightly curved', 'Long, curved in the middle', 'Odd ones'];
+const MAX = Math.max(...shapes.map(c => c.n));
+const d = (pts: number[][]) => 'M' + pts.map(p => p.join(' ')).join('L') + 'Z';
+---
+<figure class="bnshapes" aria-label="Six tiles, one for each cluster of banana shapes, each showing its bananas' outlines laid over each other. Short and straight, 272 bananas; short and curved, 442; long and straight, 245; long and slightly curved, 38; long and curved in the middle, 209; and 4 odd ones.">
+  <div class="bh-grid">
+    {shapes.map(c => (
+      <div class="bh-tile" style={`--ink: ${(.05 + .4 * c.n / MAX).toFixed(3)}`}>
+        <svg class="bh-draw" viewBox="-290 -150 580 300" aria-hidden="true">
+          {c.outlines.map(o => <path d={d(o)} />)}
+        </svg>
+        <p class="bh-name">{NAMES[c.cluster]}</p>
+        <p class="bh-n"><span class="bh-count" data-n={c.n}>{c.n}</span> {c.n === 1 ? 'banana' : 'bananas'}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style is:inline>
+  .bnshapes { margin: 0 auto; max-width: 880px; --ring: #ff7a2f }
+  [data-style='b'] .bnshapes { --ring: #e0601c }
+  .bnshapes .bh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 20px }
+  .bnshapes .bh-draw { display: block; width: 100%; height: auto; overflow: visible }
+  .bnshapes .bh-draw path { fill: none; stroke: var(--fg); stroke-width: 1.4; stroke-linejoin: round; opacity: 0; transition: opacity .25s }
+  .bnshapes .bh-draw path.in { opacity: var(--ink) }
+  .bnshapes .bh-tile p { margin: 0; text-align: center }
+  .bnshapes .bh-name { margin-top: 8px !important; font: 600 14px Inter, system-ui, sans-serif; color: var(--fg) }
+  .bnshapes .bh-n { margin-top: 2px !important; font: 500 13px Inter, system-ui, sans-serif; color: var(--dim) }
+  @media (max-width: 640px) { .bnshapes .bh-grid { grid-template-columns: repeat(2, 1fr); gap: 22px 12px } .bnshapes .bh-name { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.bnshapes');
+    const tiles = [...fig.querySelectorAll('.bh-tile')].map(t => ({ paths: [...t.querySelectorAll('.bh-draw path')], count: t.querySelector('.bh-count') }));
+    // One run: every tile draws its outlines in over the same time, its count rising to its size; then a hold
+    const RUN = 2600, HOLD = 3200, LEN = RUN + HOLD;
+    let t = 0, last = null, visible = !!fig.closest('.fs, .zoomer');
+    const draw = () => {
+      const u = Math.min(1, t / RUN), e = 1 - Math.pow(1 - u, 2);
+      tiles.forEach(T => { const k = Math.round(e * T.paths.length); T.paths.forEach((p, i) => p.classList.toggle('in', i < k));
+        T.count.textContent = Math.round(e * +T.count.dataset.n); });
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = RUN; draw(); return; }
+    t = RUN * .35; draw();
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;
+      t += dt; if (t >= LEN) t = 0;
+      draw();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>

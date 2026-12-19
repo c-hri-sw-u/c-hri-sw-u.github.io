@@ -1,0 +1,171 @@
+---
+import steps from './banana/steps.json';
+// A dataset of bananas: what the code does to one photo, step by step, so it can be laid over all the others.
+// From scripts/banana-steps-data.py, which ran the project's own geometry code (BananaBrain/banana_cluster_6.py,
+// unchanged) on one of the collected bananas: the cut-out, its 300-point outline, back and belly, the centreline, the
+// widest cross-section, then the turn and scale that stand it like every other banana with its widest diameter at 100.
+// At the last step other collected bananas appear, as the same code left them, and all of them are aligned: each turned and shifted
+// to overlap the rest of its cluster, as the project's alignment step left them (overlapping_objs/).
+// The banana's own lines are in ink; what the code measures (centreline, widest) in the ring's orange, as in BananaFit.
+// Tabs under it, as in BananaFit and NightshiftTap: the line under the step playing fills; picking one stays on it.
+const STEPS = ['Cut out', 'Outline', 'Back and belly', 'Centreline', 'Widest', 'Levelled', 'Aligned'];
+const img = `/media/works/banana-exoskeleton/steps-${steps.name}.webp`;
+const [W, H] = steps.size, [cx, cy] = steps.fit.from;
+const d = (pts: number[][], close = false) => 'M' + pts.map(p => p.join(' ')).join('L') + (close ? 'Z' : '');
+---
+<figure class="bnsteps" aria-label="One banana photo, cut out. The code traces its outline, splits it into back and belly, finds the centreline and the widest cross-section, then turns it level and scales it so the widest is 100. Behind it, other bananas treated the same way.">
+  <div class="bs-shot"><svg class="bs-stage" viewBox={`${cx - 340} ${cy - 330} 680 660`} aria-hidden="true">
+    <g class="bs-others">{steps.others.map(o => <path d={d(o.pts, true)} />)}</g>
+    <g class="bs-align"><g class="bs-body">
+      <image class="bs-photo" href={img} x="0" y="0" width={W} height={H} />
+      <path class="bs-outline" d={d(steps.outline, true)} pathLength="1" />
+      <path class="bs-back" d={d(steps.back)} pathLength="1" />
+      <path class="bs-belly" d={d(steps.belly)} pathLength="1" />
+      <path class="bs-centre" d={d(steps.centerline)} pathLength="1" />
+      <path class="bs-widest" d={d(steps.widest.slice(1))} pathLength="1" />
+      <line class="bs-axis" pathLength="1" />
+    </g></g>
+    <line class="bs-level" />
+    <g class="bs-labels">
+      <text class="bs-l bs-lback">back</text><text class="bs-l bs-lbelly">belly</text>
+      <text class="bs-l bs-lwide"></text><text class="bs-l bs-laxis">PCA axis</text>
+    </g>
+  </svg></div>
+  <div class="bs-tabs" role="group" aria-label="Step">
+    {STEPS.map((s, i) => <button type="button" class:list={{ on: i === 0 }}>{s}<i></i></button>)}
+  </div>
+  <figcaption class="bs-say"></figcaption>
+  <script type="application/json" class="bs-data" set:html={JSON.stringify({ outline: steps.outline, back: steps.back, belly: steps.belly, centerline: steps.centerline, widest: steps.widest, diameter: steps.diameter, fit: steps.fit, align: steps.align, others: steps.others.map(o => ({ ...o.align, cluster: o.cluster })) })}></script>
+</figure>
+
+<style is:inline>
+  .bnsteps { margin: 0 auto; --ring: #ff7a2f }
+  [data-style='b'] .bnsteps { --ring: #e0601c }
+  .bnsteps .bs-shot { position: relative; aspect-ratio: 680 / 660; max-width: 560px; margin: 0 auto }
+  .bnsteps .bs-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .bnsteps path { fill: none; stroke-linejoin: round; stroke-linecap: round }
+  .bnsteps .bs-others path { stroke: var(--fg); stroke-width: .8; opacity: .18 }
+  .bnsteps .bs-outline { stroke: var(--fg); stroke-width: 2.2; stroke-dasharray: 1 }
+  .bnsteps :is(.bs-back, .bs-belly) { stroke-width: 3; stroke-dasharray: 1 }
+  .bnsteps .bs-back { stroke: var(--fg) } .bnsteps .bs-belly { stroke: var(--dim) }
+  .bnsteps :is(.bs-centre, .bs-widest) { stroke: var(--ring); stroke-width: 3; stroke-dasharray: 1 }
+  .bnsteps .bs-l { font: 500 15px Inter, system-ui, sans-serif; fill: var(--dim); text-anchor: middle; dominant-baseline: middle; transition: opacity .3s }
+  .bnsteps .bs-axis { stroke: var(--ring); stroke-width: 2; stroke-dasharray: 1 }
+  .bnsteps .bs-level { stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 5 6 }
+  .bnsteps .bs-laxis { fill: var(--ring); font-family: ui-monospace, Menlo, monospace; font-size: 13px; text-anchor: start }
+  .bnsteps .bs-lwide { fill: var(--ring); font-family: ui-monospace, Menlo, monospace; font-size: 14px }
+  .bnsteps .bs-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 10px }
+  .bnsteps .bs-tabs button { position: relative; overflow: hidden; padding: 5px 12px 6px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
+  .bnsteps .bs-tabs button.on { background: var(--chip); color: var(--fg) }
+  .bnsteps .bs-tabs i { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(0) }
+  .bnsteps .bs-say { min-height: 2.8em; max-width: 520px; margin: 18px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; transition: opacity .25s }
+  @media (max-width: 640px) { .bnsteps .bs-tabs button { font-size: 12px; padding: 4px 9px 5px } .bnsteps .bs-l { font-size: 22px } .bnsteps .bs-lwide { font-size: 20px } .bnsteps .bs-laxis { font-size: 19px } .bnsteps .bs-say { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.bnsteps'), $ = s => fig.querySelector(s);
+    const D = JSON.parse($('.bs-data').textContent), tabs = [...fig.querySelectorAll('.bs-tabs button')];
+    const SAY = [
+      'A photo of a single banana, cut out of its background.',
+      'Its outline, as 300 points.',
+      'The outline split in two: the back, the outer curve, and the belly, the inner one.',
+      'The centreline, from the stem to the tip.',
+      'The widest cross-section, square to the centreline.',
+      'The main direction of its centreline (PCA) is turned level, stem on the left and belly up, as for every other banana; then it is scaled so its widest is 100.',
+      `The same for all ${(1382).toLocaleString('en-US')}, laid over each other: each turned and shifted until it overlaps the bananas of its shape as closely as it can.`,
+    ];
+    // How long each step plays (ms); the last holds longer
+    const LEN = [1700, 1700, 1700, 1700, 1500, 4200, 4400];
+    const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    const clamp = x => Math.max(0, Math.min(1, x));
+    const [cx, cy] = D.fit.from, mid = a => a[Math.floor(a.length / 2)];
+    const C = mid(D.centerline);
+    // A label beside a line's middle, pushed away from the centreline
+    // (a third of the way along, clear of the widest cross-section in the middle)
+    const beside = (pts, gap) => { const p = pts[Math.floor(pts.length * .3)], dx = p[0] - C[0], dy = p[1] - C[1], l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * gap, p[1] + dy / l * gap]; };
+    // The centreline's main direction, by PCA, as the code finds it: through its mean, a little past its ends
+    const AX = (() => { const c = D.centerline, n = c.length, mx = c.reduce((s, p) => s + p[0], 0) / n, my = c.reduce((s, p) => s + p[1], 0) / n;
+      let xx = 0, yy = 0, xy = 0; c.forEach(p => { const dx = p[0] - mx, dy = p[1] - my; xx += dx * dx; yy += dy * dy; xy += dx * dy; });
+      const th = Math.atan2(2 * xy, xx - yy) / 2, u = [Math.cos(th), Math.sin(th)];
+      const pr = c.map(p => (p[0] - mx) * u[0] + (p[1] - my) * u[1]), lo = Math.min(...pr) * 1.25, hi = Math.max(...pr) * 1.25;
+      const A = [[mx + u[0] * lo, my + u[1] * lo], [mx + u[0] * hi, my + u[1] * hi]]; return A[0][1] < A[1][1] ? [A[1], A[0]] : A; })();
+    // the axis' far end drawn at the top before the turn; the level line through the turn's centre
+    { const l = $('.bs-axis'); l.setAttribute('x1', AX[0][0]); l.setAttribute('y1', AX[0][1]); l.setAttribute('x2', AX[1][0]); l.setAttribute('y2', AX[1][1]);
+      // where the axis lands once turned and scaled: its middle, turned about the centre
+      const A = D.fit.angle * Math.PI / 180, mx = (AX[0][0] + AX[1][0]) / 2 - cx, my = (AX[0][1] + AX[1][1]) / 2 - cy, ly = cy + (mx * Math.sin(A) + my * Math.cos(A)) * D.fit.scale;
+      const v = $('.bs-level'); v.setAttribute('x1', cx - 300); v.setAttribute('x2', cx + 300); v.setAttribute('y1', ly); v.setAttribute('y2', ly); }
+    const lb = beside(D.back, 34), ly = beside(D.belly, 34), W = D.widest;
+    const set = (sel, at) => { const e = $(sel); for (const k in at) e.setAttribute(k, at[k]); return e; };
+    set('.bs-lback', { x: lb[0], y: lb[1] }); set('.bs-lbelly', { x: ly[0], y: ly[1] });
+    // The diameter's number sits past its outer end
+    const wx = W[1][0] + (W[1][0] - W[2][0]) * .25, wy = W[1][1] + (W[1][1] - W[2][1]) * .25;
+
+    let si = 0, t = 0, auto = true, visible = !!fig.closest('.fs, .zoomer'), last = null;
+    const draw = () => {
+      // p[k]: how far along step k is, 0 to 1 (1 once past it)
+      const p = LEN.map((L, k) => k < si ? 1 : k > si ? 0 : clamp(t / L));
+      const show = (sel, v) => { $(sel).style.strokeDashoffset = 1 - ease(v); };
+      $('.bs-photo').style.opacity = 1 - .72 * ease(p[1]) - .28 * ease(p[5]);
+      // Levelled, it is an outline again, like the others; the widest stays, now 100
+      const back = ease(clamp(p[5] * 3));
+      show('.bs-outline', p[1]); $('.bs-outline').style.opacity = 1 - ease(clamp(p[2] * 2)) + back;
+      show('.bs-back', p[2]); show('.bs-belly', clamp(p[2] * 1.3 - .3));
+      $('.bs-back').style.opacity = $('.bs-belly').style.opacity = $('.bs-centre').style.opacity = 1 - back;
+      show('.bs-centre', p[3]); show('.bs-widest', p[4]);
+      const lab = clamp(p[2] * 3) * (1 - clamp(p[5] * 4));
+      $('.bs-lback').style.opacity = $('.bs-lbelly').style.opacity = lab;
+      // The turn and the scale, about its middle; the diameter's number goes with it, upright
+      // First the centreline's main direction (PCA) and a level line; then the turn that lays the one on the other
+      const ax = ease(clamp(p[5] / .25));
+      $('.bs-axis').style.strokeDashoffset = 1 - ax; $('.bs-axis').style.opacity = 1 - clamp(p[6] * 4);
+      $('.bs-level').style.opacity = clamp((p[5] - .15) / .15) * (1 - clamp(p[6] * 4));
+      const k = ease(clamp((p[5] - .3) / .5)), a = D.fit.angle * k * Math.PI / 180, sc = 1 + (D.fit.scale - 1) * k;
+      $('.bs-body').setAttribute('transform', `translate(${cx} ${cy}) rotate(${D.fit.angle * k}) scale(${sc}) translate(${-cx} ${-cy})`);
+      const lw = $('.bs-lwide'), ux = (wx - cx) * sc, uy = (wy - cy) * sc;
+      lw.setAttribute('x', cx + ux * Math.cos(a) - uy * Math.sin(a)); lw.setAttribute('y', cy + ux * Math.sin(a) + uy * Math.cos(a));
+      lw.textContent = k > .98 ? '100' : String(Math.round(D.diameter * sc)); lw.style.opacity = clamp(p[4] * 3 - 1.5);
+      // The others only come in at the last step: first centred on this one, then aligned
+      $('.bs-others').style.opacity = ease(clamp(p[6] / .3));
+      // Aligned: each turned about its middle and moved to where the alignment put it
+      // Levelled, each is centred on this one (where a banana lies does not matter yet); aligned, turned and moved to fit
+      const q = ease(clamp((p[6] - .3) / .7)), [sx, sy] = D.fit.from, al = (A, sel) => sel.setAttribute('transform', `translate(${sx + (A.to[0] - sx) * q} ${sy + (A.to[1] - sy) * q}) rotate(${A.angle * q}) scale(${1 + (A.scale - 1) * q}) translate(${-A.from[0]} ${-A.from[1]})`);
+      others.forEach((e, j) => al(D.others[j], e)); al(D.align, $('.bs-align'));
+      $('.bs-lwide').style.opacity = clamp(p[4] * 3 - 1.5) * (1 - clamp(p[6] * 4));
+      // The axis label at the axis' far end, turned with it but kept upright
+      { const ux = (AX[1][0] - cx) * sc, uy = (AX[1][1] - cy) * sc, la = $('.bs-laxis');
+        la.setAttribute('x', cx + ux * Math.cos(a) - uy * Math.sin(a) + 8); la.setAttribute('y', cy + ux * Math.sin(a) + uy * Math.cos(a) - 14);
+        la.style.opacity = clamp((p[5] - .1) / .15) * (1 - clamp(p[6] * 4)); }
+      $('.bs-widest').style.opacity = 1 - clamp(p[6] * 4);
+      tabs.forEach((b, j) => { b.classList.toggle('on', j === si); b.querySelector('i').style.transform = `scaleX(${auto && j === si ? clamp(t / LEN[j]).toFixed(3) : 0})`; });
+    };
+    // The others start as the code left them, standardized (turned and scaled the same way), not yet aligned
+    const others = [...fig.querySelectorAll('.bs-others path')];
+    // The alignment put each cluster in a place of its own; laid over each other here, each cluster's middle at this
+    // banana's middle, so all of them overlap
+    { const mid = {}; D.others.forEach(A => { (mid[A.cluster] ||= []).push(A.to); });
+      const home = D.align.to, at = c => { const m = mid[c]; return [m.reduce((s, v) => s + v[0], 0) / m.length, m.reduce((s, v) => s + v[1], 0) / m.length]; };
+      const c4 = at(4); D.others.forEach(A => { const m = at(A.cluster); A.to = [A.to[0] - m[0] + c4[0], A.to[1] - m[1] + c4[1]]; });
+      // then the whole pile, this banana with it, back to where it started, the middle of the drawing
+      const sh = [D.fit.from[0] - c4[0], D.fit.from[1] - c4[1]];
+      D.others.forEach(A => { A.to = [A.to[0] + sh[0], A.to[1] + sh[1]]; }); D.align.to = [home[0] + sh[0], home[1] + sh[1]]; }
+
+    const say = $('.bs-say'); let said = -1;
+    const sayNow = () => { if (said === si) return; said = si; say.style.opacity = 0; setTimeout(() => { say.textContent = SAY[si]; say.style.opacity = 1; }, 150); };
+    const go = i => { si = i; t = 0; sayNow(); draw(); };
+    tabs.forEach((b, j) => b.addEventListener('click', () => { auto = false; go(j); }));
+
+    go(0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { auto = false; si = 4; t = LEN[4]; sayNow(); draw(); return; }
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;
+      t += dt;
+      if (t >= LEN[si]) { if (auto) go((si + 1) % LEN.length); else t = LEN[si]; }
+      draw();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>

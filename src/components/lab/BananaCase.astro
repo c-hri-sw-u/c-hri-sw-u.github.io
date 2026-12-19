@@ -1,0 +1,145 @@
+---
+import fit from './banana/fit.json';
+// From outline to case: how the fitted ring becomes the printed case, on a short stretch of it (a part, not the whole).
+// The stretch is the back of cluster 4's ring as the optimizer left it (fit.json, the same run as BananaFit).
+// As the project built it (Write-up.pdf, the printed test1.stl and bnn1.stl, 2d_to_3d.gh): the polygon's edges go into
+// Grasshopper as lines; each edge becomes one block, and neighbouring blocks meet at a thin notched flexure, so the
+// corner's angle is the chain's angle at rest. On the case, rigid half-arc ribs grow from the back's blocks in two rows,
+// one above the chain and one below, around the banana (one per block here; the print has about that many).
+// Three steps under tabs, as BananaSteps: the lines and angles, the blocks, the ribs (the view tilts into 3D).
+const c = fit['4'];
+const R = c.rings[c.rings.length - 1];
+const FROM = 3, TO = 10;
+const pts = R.slice(FROM, TO + 1);
+const ang = c.angles.slice(FROM + 1, TO);
+const cen = [R.reduce((s, p) => s + p[0], 0) / R.length, R.reduce((s, p) => s + p[1], 0) / R.length];
+const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+const vb = [Math.min(...xs) - 40, Math.min(...ys) - 130, Math.max(...xs) - Math.min(...xs) + 80, Math.max(...ys) - Math.min(...ys) + 175];
+const TABS = ['Lines and angles', 'Blocks', 'Ribs'];
+// On the map's reel (reel): the three in one, one after another with nothing fading (the lines and angles stay as the
+// blocks and ribs come), then a hold, then again; no tabs, no caption
+const { reel = false } = Astro.props;
+const SAY = [
+  'The back of a fitted ring: straight edges, and an angle at each corner.',
+  'Each edge becomes one printed block. Two blocks meet at a thin flexure, which holds the corner’s angle at rest and bends a little either way.',
+  'In 3D, rigid half-arc ribs grow from the blocks, one row above and one below, around the banana. The belly’s chain is left free, so the case opens and bends.',
+];
+---
+<figure class="bncase" data-reel={reel ? "" : undefined} aria-label="A short stretch of the fitted ring, in three steps: its straight edges with the angle at each corner; each edge turned into a block, the blocks joined by thin flexures; then, tilted into 3D, rigid half-arc ribs growing from each block, above and below.">
+  <script type="application/json" class="bc-data" set:html={JSON.stringify({ pts, ang, cen, ring: R, say: SAY })} />
+  <div class="bc-shot">
+    <svg class="bc-draw" viewBox={vb.join(' ')} aria-hidden="true">
+      <polygon class="bc-ring" />
+      <g class="bc-low"></g>
+      <g class="bc-blocks"></g>
+      <polyline class="bc-line" pathLength="1" />
+      <g class="bc-dots"></g>
+      <g class="bc-high"></g>
+      <g class="bc-ang"></g>
+    </svg>
+  </div>
+  <div class="bc-tabs" role="group" aria-label="Step">
+    {TABS.map(t => <button type="button">{t}<i></i></button>)}
+  </div>
+  <figcaption class="bc-say"></figcaption>
+</figure>
+
+<style is:inline>
+  .bncase { margin: 0 auto; --ring: #ff7a2f }
+  [data-style='b'] .bncase { --ring: #e0601c }
+  .bncase .bc-shot { max-width: 720px; margin: 0 auto }
+  .bncase .bc-draw { display: block; width: 100%; height: auto; overflow: hidden }
+  .bncase .bc-ring { fill: none; stroke: var(--fg); stroke-width: 1.2; opacity: .14; stroke-dasharray: 4 4 }
+  .bncase .bc-line { fill: none; stroke: var(--ring); stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 1; }
+  .bncase .bc-dots circle { fill: var(--ring) }
+  .bncase .bc-blocks polygon { fill: var(--ring); fill-opacity: .2; stroke: var(--ring); stroke-width: 1.6; stroke-linejoin: round }
+  .bncase .bc-blocks line { stroke: var(--ring); stroke-width: 3.2 }
+  .bncase .bc-high path, .bncase .bc-low path { fill: none; stroke: var(--ring); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round }
+  .bncase .bc-low path { opacity: .3 }
+  .bncase .bc-ang text { font: 500 10px ui-monospace, Menlo, monospace; fill: var(--dim); text-anchor: middle; dominant-baseline: middle }
+  .bncase[data-reel] .bc-tabs, .bncase[data-reel] .bc-say { display: none }
+  .bncase[data-reel] .bc-shot { max-width: none }
+  .bncase .bc-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 10px }
+  .bncase .bc-tabs button { position: relative; overflow: hidden; padding: 5px 12px 6px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
+  .bncase .bc-tabs button.on { background: var(--chip); color: var(--fg) }
+  .bncase .bc-tabs i { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(0) }
+  .bncase .bc-say { min-height: 2.8em; max-width: 520px; margin: 18px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; transition: opacity .25s }
+  @media (max-width: 640px) { .bncase .bc-tabs button { font-size: 12px; padding: 4px 9px 5px } .bncase .bc-say { font-size: 13px } .bncase .bc-ang text { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.bncase'), $ = s => fig.querySelector(s);
+    const D = JSON.parse($('.bc-data').textContent), tabs = [...fig.querySelectorAll('.bc-tabs button')];
+    const NS = 'http://www.w3.org/2000/svg', el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+    const clamp = v => Math.max(0, Math.min(1, v)), ease = v => v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
+    const LEN = [2600, 2800, 4200], REEL = fig.hasAttribute('data-reel'), HOLD = 3000, ALL = LEN.reduce((a, b) => a + b, 0);
+    const P = D.pts, N = P.length - 1, [cx, cy] = D.cen;
+    // Each edge: its ends, its direction and the normal into the banana
+    const E = []; for (let i = 0; i < N; i++) {
+      const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let n = [-u[1], u[0]]; if ((cx - m[0]) * n[0] + (cy - m[1]) * n[1] < 0) n = [-n[0], -n[1]];
+      E.push({ a, b, u, n, m, L });
+    }
+    const H = 9, GAP = 3.5, RIB = 50, Y0 = P.reduce((s, p) => s + p[1], 0) / P.length;
+    // Seen from above, then tilted about the stretch's middle: a point in the ring's plane at height z
+    let tilt = 0; const pr = (x, y, z = 0) => [x, Y0 + (y - Y0) * Math.cos(tilt) - z * Math.sin(tilt)];
+    const pl = a => a.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+    const line = $('.bc-line'), ring = $('.bc-ring');
+    const dots = P.map(() => el('circle', { r: 3.2 }, $('.bc-dots')));
+    const blocks = E.map(() => el('polygon', {}, $('.bc-blocks'))), bridges = P.slice(1, -1).map(() => el('line', {}, $('.bc-blocks')));
+    const high = E.map(() => el('path', {}, $('.bc-high'))), low = E.map(() => el('path', {}, $('.bc-low')));
+    // The angles, each just outside its corner
+    const angs = D.ang.map((v, k) => { const p = P[k + 1], dx = p[0] - cx, dy = p[1] - cy, d = Math.hypot(dx, dy);
+      const t = el('text', { x: p[0] + dx / d * 18, y: p[1] + dy / d * 18 }, $('.bc-ang')); t.textContent = `${Math.round(v)}°`; return t; });
+
+    let si = 0, t = 0, auto = true, visible = !!fig.closest('.fs, .zoomer'), last = null;
+    const draw = () => {
+      let acc = 0; const p = REEL ? LEN.map(L => { const v = clamp((t - acc) / L); acc += L; return v; }) : LEN.map((L, k) => k < si ? 1 : k > si ? 0 : clamp(t / L));
+      const keep = REEL ? 0 : 1;
+      tilt = ease(clamp((p[2] - .05) / .45)) * 50 * Math.PI / 180;
+      ring.setAttribute('points', pl(D.ring.map(q => pr(q[0], q[1]))));
+      line.setAttribute('points', pl(P.map(q => pr(q[0], q[1]))));
+      line.style.strokeDashoffset = 1 - ease(clamp(p[0] / .6));
+      const bw = ease(clamp(p[1] / .55));
+      line.style.opacity = 1 - .75 * bw * keep;
+      dots.forEach((d, i) => { const q = pr(P[i][0], P[i][1]); d.setAttribute('cx', q[0]); d.setAttribute('cy', q[1]); d.style.opacity = clamp(p[0] * 3 - (i / N) * 1.6) * (1 - bw * keep); });
+      angs.forEach(a => { a.style.opacity = clamp((p[0] - .55) / .3) * (1 - clamp(p[2] * 4) * keep); });
+      // Blocks: each edge, cut back a little at each inner corner, grown to its width
+      E.forEach((e, i) => {
+        const s0 = i ? GAP : 0, s1 = i < N - 1 ? GAP : 0, h = H * bw;
+        const A = [e.a[0] + e.u[0] * s0, e.a[1] + e.u[1] * s0], B = [e.b[0] - e.u[0] * s1, e.b[1] - e.u[1] * s1];
+        blocks[i].setAttribute('points', pl([[A[0] + e.n[0] * h, A[1] + e.n[1] * h], [B[0] + e.n[0] * h, B[1] + e.n[1] * h], [B[0] - e.n[0] * h, B[1] - e.n[1] * h], [A[0] - e.n[0] * h, A[1] - e.n[1] * h]].map(q => pr(q[0], q[1]))));
+        blocks[i].style.opacity = bw;
+      });
+      bridges.forEach((b, k) => { const e0 = E[k], e1 = E[k + 1], A = pr(e0.b[0] - e0.u[0] * GAP, e0.b[1] - e0.u[1] * GAP), B = pr(e1.a[0] + e1.u[0] * GAP, e1.a[1] + e1.u[1] * GAP);
+        b.setAttribute('x1', A[0]); b.setAttribute('y1', A[1]); b.setAttribute('x2', B[0]); b.setAttribute('y2', B[1]); b.style.opacity = clamp(bw * 2 - 1); });
+      // Ribs: arcs from each block's middle, over the banana and below it, each stopping short of the belly (where the
+      // belly's free chain is), so the two rows do not close into a ring
+      const g = ease(clamp((p[2] - .4) / .55));
+      E.forEach((e, i) => { const gi = clamp(g * 1.6 - i / N * .6); [[high[i], 1], [low[i], -1]].forEach(([el2, s]) => {
+        if (gi <= 0) { el2.setAttribute('d', ''); return; }
+        const q = []; for (let j = 0; j <= 24; j++) { const a = Math.PI * .78 * gi * j / 24, r = RIB * (1 - Math.cos(a)), z = s * RIB * Math.sin(a);
+          q.push(pr(e.m[0] + e.n[0] * r, e.m[1] + e.n[1] * r, z)); }
+        el2.setAttribute('d', 'M' + q.map(v => v.map(w => w.toFixed(1)).join(' ')).join('L')); }); });
+      tabs.forEach((b, j) => { b.classList.toggle('on', j === si); b.querySelector('i').style.transform = `scaleX(${auto && j === si ? clamp(t / LEN[j]).toFixed(3) : 0})`; });
+    };
+    const say = $('.bc-say'); let said = -1;
+    const sayNow = () => { if (said === si) return; said = si; say.style.opacity = 0; setTimeout(() => { say.textContent = D.say[si]; say.style.opacity = 1; }, 150); };
+    const go = i => { si = i; t = 0; sayNow(); draw(); };
+    tabs.forEach((b, j) => b.addEventListener('click', () => { auto = false; go(j); }));
+    go(0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { auto = false; si = 2; t = REEL ? ALL : LEN[2]; sayNow(); draw(); return; }
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;
+      t += dt;
+      if (REEL) { if (t >= ALL + HOLD) t = 0; }
+      else if (t >= LEN[si]) { if (auto) go((si + 1) % LEN.length); else t = LEN[si]; }
+      draw();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>
