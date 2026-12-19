@@ -1,0 +1,122 @@
+---
+// One tap to talk, two for quiet: the koala itself (koala.webp, the real puppet cut out), small, with what each tap
+// does, under two tabs as BananaCase's. Tap once: caught scrolling, it shakes; a tap, five seconds to give the excuse,
+// and the verdict. Tap twice: quiet mode; caught again, it stays still and a note goes to the phone; one tap there
+// shares news, and good news gets a clap. From the final report's interaction system and demo scenarios (a group
+// project, let through; cat reels, turned down; quiet mode; good news). The words are examples, not recordings.
+// The puppet can only move whole here (a shake, a nod, a hop); its real four moves are in the recording below.
+// The tabs run by themselves, one after the other; a tap on the head, once or twice, plays that one.
+---
+<figure class="pktaps" aria-label="Piko the koala, small. Tapped once on the head after being caught scrolling, it listens for five seconds, hears an excuse, and accepts it with a nod or rejects it with a shake. Tapped twice, it goes quiet: caught again, it stays still and a note goes to the phone; one tap then shares good news, and it hops.">
+  <div class="pt-stage">
+    <div class="pt-k">
+      <div class="pt-sound"></div>
+      <div class="pt-koala">
+        <img src="/media/works/piko/koala.webp" alt="" draggable="false" />
+        <button class="pt-head" type="button" aria-label="Tap Piko's head"></button>
+        <i class="pt-ring"></i><i class="pt-ring"></i>
+      </div>
+    </div>
+    <div class="pt-side">
+      <div class="pt-bubble"></div>
+      <div class="pt-verdict"></div>
+      <div class="pt-note"><b>Piko<em>now</em></b><span>Back to it, or a proper break?</span></div>
+    </div>
+  </div>
+  <div class="pt-tabs" role="group" aria-label="Taps"><button type="button">Tap once<i></i></button><button type="button">Tap twice<i></i></button></div>
+  <figcaption class="pt-say"></figcaption>
+</figure>
+
+<style is:inline>
+  .pktaps { margin: 0 auto; max-width: 560px; --mv: #4a78f0 }
+  [data-style='b'] .pktaps { --mv: #2f5bd3 }
+  .pktaps .pt-stage { position: relative; height: 210px; display: flex; align-items: flex-end; justify-content: center; gap: 22px; font: 500 14px Inter, system-ui, sans-serif; color: var(--fg); user-select: none }
+  .pktaps .pt-k { position: relative; flex: none }
+  .pktaps .pt-koala { position: relative; width: 118px; transform-origin: 50% 100% }
+  .pktaps .pt-koala img { display: block; width: 100%; height: auto; pointer-events: none }
+  .pktaps .pt-head { position: absolute; left: 10%; top: -4%; width: 80%; height: 50%; border: 0; background: none; cursor: pointer; border-radius: 50% }
+  .pktaps .pt-ring { position: absolute; left: 50%; top: 10%; width: 44px; height: 44px; margin-left: -22px; border: 1.5px solid var(--mv); border-radius: 50%; opacity: 0; pointer-events: none }
+  .pktaps .pt-ring.on { animation: pt-ring .6s ease-out }
+  @keyframes pt-ring { from { opacity: .9; transform: scale(.4) } to { opacity: 0; transform: scale(1.5) } }
+  .pktaps .pt-koala.shake { animation: pt-shake .5s ease-in-out 2 }
+  .pktaps .pt-koala.nod { animation: pt-nod .7s ease-in-out }
+  .pktaps .pt-koala.hop { animation: pt-hop .4s ease-in-out 3 }
+  @keyframes pt-shake { 0%, 100% { transform: rotate(0) } 20% { transform: rotate(-6deg) } 40% { transform: rotate(6deg) } 60% { transform: rotate(-4deg) } 80% { transform: rotate(3deg) } }
+  @keyframes pt-nod { 0%, 100% { transform: rotate(0) } 40% { transform: rotate(-3deg) translateY(3%) } }
+  @keyframes pt-hop { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8%) } }
+  .pktaps .pt-side { position: relative; width: 230px; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px }
+  .pktaps .pt-sound { position: absolute; left: 50%; bottom: 100%; margin-bottom: 8px; transform: translateX(-50%); white-space: nowrap; font: 500 12px ui-monospace, Menlo, monospace; color: var(--mv) }
+  .pktaps .pt-verdict { min-height: 2.6em; font: 400 13px/1.3 Inter, system-ui, sans-serif; color: var(--dim) }
+  .pktaps .pt-verdict b { color: var(--mv); font-weight: 600 }
+  .pktaps .pt-bubble { align-self: flex-start; max-width: 100%; padding: 8px 11px; border-radius: 12px 12px 12px 2px; background: var(--chip); font-size: 13px; line-height: 1.35; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s }
+  .pktaps .pt-bubble.on { opacity: 1; transform: none }
+  .pktaps .pt-note { position: absolute; left: 0; right: 0; top: 50%; margin-top: -26px; padding: 8px 11px; border-radius: 12px; background: var(--chip); font-size: 12px; line-height: 1.3; opacity: 0; transform: translateY(-10px); transition: opacity .3s, transform .3s }
+  .pktaps .pt-note b { display: block; color: var(--mv); font-weight: 600 }
+  .pktaps .pt-note::before { content: 'on your phone'; position: absolute; left: 2px; bottom: 100%; margin-bottom: 5px; font: 500 11px ui-monospace, Menlo, monospace; color: var(--dim) }
+  .pktaps .pt-note em { float: right; font-style: normal; color: var(--dim); font-weight: 400 }
+  .pktaps .pt-note.on { opacity: 1; transform: none }
+  .pktaps .pt-tabs { display: flex; justify-content: center; gap: 4px; margin-top: 14px }
+  .pktaps .pt-tabs button { position: relative; overflow: hidden; padding: 5px 12px 6px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
+  .pktaps .pt-tabs button.on { background: var(--chip); color: var(--fg) }
+  .pktaps .pt-tabs i { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(0) }
+  .pktaps .pt-say { min-height: 2.8em; max-width: 520px; margin: 12px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }
+  @media (max-width: 640px) {
+    .pktaps .pt-stage { height: 180px; gap: 14px } .pktaps .pt-koala { width: 96px } .pktaps .pt-side { width: 190px }
+    .pktaps .pt-bubble, .pktaps .pt-verdict { font-size: 12px } .pktaps .pt-tabs button { font-size: 12px; padding: 4px 9px 5px } .pktaps .pt-say { font-size: 13px }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.pktaps'), $ = s => fig.querySelector(s);
+    const koala = $('.pt-koala'), sound = $('.pt-sound'), bubble = $('.pt-bubble'), verdict = $('.pt-verdict'), note = $('.pt-note'), say = $('.pt-say');
+    const tabs = [...fig.querySelectorAll('.pt-tabs button')];
+    let timers = [], auto = true, started = false, start = 0, raf = null;
+    const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const move = cls => { koala.classList.remove('shake', 'nod', 'hop'); void koala.offsetWidth; if (cls) koala.classList.add(cls); };
+    const ring = n => fig.querySelectorAll('.pt-ring').forEach((r, i) => { r.classList.remove('on'); if (i < n) setTimeout(() => { void r.offsetWidth; r.classList.add('on'); }, i * 170); });
+    const clean = () => { sound.textContent = ''; bubble.classList.remove('on'); verdict.innerHTML = ''; note.classList.remove('on'); move(null); };
+    // five seconds of listening, drawn faster, then what was said
+    const listen = then => { for (let n = 5; n >= 1; n--) later((5 - n) * 380, () => { sound.textContent = 'listening ' + n; }); later(5 * 380, () => { sound.textContent = ''; then(); }); };
+    const sad = text => { clean(); sound.textContent = '♪ sad sound'; move('shake'); say.textContent = text; };
+    const hear = text => { bubble.textContent = text; bubble.classList.add('on'); };
+    // each tab: [ms, step] on its own clock, and its length
+    const ONCE = [
+      [0, () => sad('Caught scrolling: it shakes, makes a sad sound, and waits.')],
+      [1700, () => { sound.textContent = ''; ring(1); say.textContent = 'One tap: five seconds to give your excuse.'; listen(() => hear('I’m talking with my group about our project.')); }],
+      [4400, () => { verdict.innerHTML = '<b>Accepted.</b> A shy nod, and thirty seconds of peace.'; move('nod'); say.textContent = 'Gemini judges the excuse.'; }],
+      [7000, () => sad('Caught again.')],
+      [8400, () => { sound.textContent = ''; ring(1); listen(() => hear('Just one more cat video.')); }],
+      [11100, () => { verdict.innerHTML = '<b>Not accepted.</b> It shakes again, angrier.'; move('shake'); say.textContent = 'Gemini judges the excuse.'; }],
+    ], ONCE_LEN = 13800;
+    const TWICE = [
+      [0, () => { clean(); ring(2); say.textContent = 'Two taps: quiet mode, for when there are people around.'; }],
+      [1700, () => { note.classList.add('on'); say.textContent = 'Caught scrolling: it stays still, and only sends a note to the phone.'; }],
+      [4600, () => { note.classList.remove('on'); ring(1); say.textContent = 'In quiet mode, one tap shares news.'; listen(() => hear('My exams are over!')); }],
+      [7300, () => { verdict.innerHTML = '<b>Good news.</b> Happy clapping.'; move('hop'); }],
+    ], TWICE_LEN = 10000;
+    const play = i => {
+      timers.forEach(clearTimeout); timers = []; clean();
+      tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.querySelector('i').style.transform = 'scaleX(0)'; });
+      const [steps, len] = i ? [TWICE, TWICE_LEN] : [ONCE, ONCE_LEN];
+      steps.forEach(([ms, fn]) => later(ms, fn));
+      later(len, () => play(auto ? (i + 1) % 2 : i));
+      start = performance.now();
+      cancelAnimationFrame(raf);
+      const bar = () => { const u = Math.min(1, (performance.now() - start) / len); tabs[i].querySelector('i').style.transform = `scaleX(${u})`; if (u < 1) raf = requestAnimationFrame(bar); };
+      bar();
+    };
+    tabs.forEach((b, i) => b.addEventListener('click', () => { auto = false; started = true; play(i); }));
+    // a tap on the head itself: one, or two within 300 ms
+    let tapT = null;
+    $('.pt-head').addEventListener('click', () => {
+      auto = false; started = true;
+      if (tapT) { clearTimeout(tapT); tapT = null; play(1); }
+      else tapT = setTimeout(() => { tapT = null; play(0); }, 300);
+    });
+    tabs[0].classList.add('on'); say.textContent = 'Tap its head: once to talk, twice for quiet.';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const go = () => { if (!started) { started = true; play(0); } };
+    if (fig.closest('.fs, .zoomer')) go(); else new IntersectionObserver(e => { if (e[0].isIntersecting) go(); }, { threshold: .3 }).observe(fig);
+  })();
+</script>

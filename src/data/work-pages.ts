@@ -1,8 +1,8 @@
 // The new long work pages, one scroll each, after humansize's: an intro and a hero, the idea, a few sections (one design
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
-export type Media = { src: string; poster?: string; alt: string; caption?: string; phone?: boolean; small?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame; small: this one picture at the text's width
-export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
+export type Media = { src: string; poster?: string; alt: string; caption?: string; phone?: boolean; bare?: boolean; small?: boolean; tiny?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame; bare: no card behind, square corners (a picture with see-through gaps); small: this one picture at the text's width; tiny: this one picture smaller still, about half the text's width
+export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; mediaNarrow?: boolean; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'piko-arms' | 'piko-taps' | 'piko-system' | 'witness-rooms' | 'witness-memory' | 'witness-capture' | 'witness-tiers' | 'witness-profile' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -17,7 +17,7 @@ export type WorkPage = {
   intro: string;
   hero: Media;
   // Pictures drawn in code that open the page, in order, in place of the hero: the concept, then the product in use.
-  opening?: ('bold-devices' | 'bold-wall' | 'risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage')[];
+  opening?: ('witness-log' | 'bold-devices' | 'bold-wall' | 'risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage')[];
   sections: PageSection[];
   tryIt?: { text: string[]; code?: string; links: { label: string; url: string }[] };
   info: [string, string, string?][]; // label, value, link
@@ -456,6 +456,167 @@ export const pages: Record<string, WorkPage> = {
     reel: ['fig:bold-devices@1', '/media/works/bold/look/stones.png@.6', 'icon@.42'], // the home screen on an iPhone and an iPhone Duo; the look, other grey holds with marker (the site's hero stones, not the home screen's); the icon
     info: [['Role', 'Design and development, solo'], ['Years', 'December 2026 – now'], ['Platform', 'iPhone, iOS 18 or later; foldables too'], ['Status', 'In progress; not yet installable'], ['Made with', 'SwiftUI, three.js, Node, Python'], ['Code', 'Private'], ['Site', 'bold.gochris.work', 'https://bold.gochris.work']],
   },
+  // Draft: real recordings and photos first; figures in code to come, asked about before drawing (outline in map-facts.ts, 'piko').
+  'piko': {
+    title: 'Piko',
+    reel: ['/media/works/piko/apart.webp@1', '/media/works/piko/caught-reel.webp@.8', '/media/works/piko/happy-reel.webp@.5'], // the puppet beside its skeleton; caught scrolling, worn; happy clapping (both animated webps: the reel shows no video)
+    years: 'Spring 2025',
+    intro: 'Piko is a koala that sits on your chest and notices when you start doomscrolling. It wiggles, makes a small sad sound, and waits for your excuse. A team prototype for a course at Carnegie Mellon in spring 2025; I led the team of four and built its body.',
+    hero: { src: '/media/works/piko/apart.webp', alt: 'Piko laid out on a wooden table: the koala hand puppet, a power bank, and the white printed skeleton with its camera, computers and cables', caption: 'The puppet, the power bank, and the skeleton that goes inside.' },
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'Three things were in the air that year. Wearable devices had been imagined for decades, yet the Apple Watch had looked almost the same for ten years. AI companions were the craze, and most were played with for a week, then left on a shelf. Labubu was everywhere, but it does not know who you are.',
+          'Put together: a companion worn on the body is closer to you and with you all day. It senses more, so it can help with more and read the moment better. A wearable device, an AI companion and a fashion item, in one.',
+        ],
+        mediaNarrow: true, // two tall sketches: at the text's width
+        media: [
+          { src: '/media/works/piko/concept-1.webp', alt: 'A found photo of a person in profile, with a shaggy orange creature scribbled on the shoulder', caption: 'Early sketches: a creature on the shoulder.' },
+          { src: '/media/works/piko/concept-2.webp', alt: 'A found photo of a person taking a mirror selfie, with a black furry creature scribbled on the chest' },
+        ],
+      },
+      {
+        title: 'It catches you doomscrolling',
+        text: [
+          'A camera under its chin looks down at your hands. When a hand stays near a phone for two or three seconds, Piko shakes and makes a sad sound.',
+          'Tap its head and give your excuse in five seconds; Gemini judges it, strictly or not. A good reason gets a shy nod and thirty seconds of peace; a bad one, more anger. Three sad answers in a row, and it sends a kind note instead.',
+          'Screen-time limits and notifications are easy to wave away. A creature you wear answers with feelings, not numbers, and it does not judge.',
+        ],
+        mediaNarrow: true, // one square photo: at the text's width
+        media: [
+          { src: '/media/works/piko/fan-1.webp', alt: 'Looking down at Piko on a chest: the koala\'s face, and the small camera under its chin', caption: 'The camera sits under its chin.' },
+        ],
+      },
+      {
+        title: 'One tap to talk, two for quiet',
+        text: [
+          'It works on a desk or on you. One tap: talk to it. Two taps: quiet mode, where it still notices, but only sends a note to your phone. One tap there shares your news, and it claps if the news is good.',
+          'Among people, a koala shaking on your chest is too much. Quiet mode keeps it useful without making a scene.',
+        ],
+        figure: 'piko-taps',
+        mediaNarrow: true, // one square photo: at the text's width, not the wide one
+        media: [
+          { src: '/media/works/piko/fan-6.webp', alt: 'Side view of Piko hanging on a black cord on a student\'s chest', caption: 'Worn on a cord, like a necklace.' },
+        ],
+      },
+      {
+        title: 'Four moods, four sounds',
+        text: [
+          'I designed its moods and its behaviors: a curious tilt of the head, happy clapping, a shy greeting, an angry shake, each with its own sound, played low. My teammates scripted them into each moment.',
+          'It has no face that moves and, most of the time, no words. The head, the arms and a sound have to say everything.',
+        ],
+        media: [
+          { src: '/media/works/piko/mood-1.mp4', poster: '/media/works/piko/mood-1-poster.jpg', alt: 'Piko on a desk, tilting its head, curious', caption: 'Curious.' },
+          { src: '/media/works/piko/mood-2.mp4', poster: '/media/works/piko/mood-2-poster.jpg', alt: 'Piko on a desk, clapping its arms, happy', caption: 'Happy.' },
+          { src: '/media/works/piko/mood-3.mp4', poster: '/media/works/piko/mood-3-poster.jpg', alt: 'Piko on a desk, turning its head and waving, shy', caption: 'Shy.' },
+          { src: '/media/works/piko/mood-4.mp4', poster: '/media/works/piko/mood-4-poster.jpg', alt: 'Piko on a desk, shaking its head and arms, angry', caption: 'Angry.' },
+          { src: '/media/works/piko/caught.mp4', poster: '/media/works/piko/caught-poster.jpg', alt: 'A student scrolls a phone with Piko worn on the chest; the koala wiggles, and the phone goes down', caption: 'Caught scrolling.' },
+        ],
+        mediaRows: [4, 1],
+      },
+      {
+        title: 'A skeleton inside a puppet',
+        text: [
+          'I chose a koala because it is cute, and a hand puppet because the hand already has a way in: no holes to cut.',
+          'I designed and 3D-printed the skeleton inside, every part over and over: fitting the koala and the electronics, joining the parts, holding the gears so they turn and mesh, opening it easily for repairs, strong but light, and printed in a direction that does not snap.',
+          'It had to move its head and arms, hold two small computers, and survive being worn and opened every day.',
+        ],
+        figure: 'piko-arms',
+        mediaAfter: 2, // the skeleton and its parts, after the paragraph on designing it; the arms after
+        media: [
+          { src: '/media/works/piko/skeleton.webp', alt: 'The assembled skeleton, rendered on black: the head on top, the arms on their track, the frame for the computers below', caption: 'The skeleton.' },
+          { src: '/media/works/piko/parts.webp', alt: 'Rendered parts on black: generations of printed pieces laid out, and the skeleton pulled apart', caption: 'Its printed parts, and the skeleton apart.' },
+        ],
+      },
+      {
+        title: 'Two tiny computers',
+        text: [
+          'One Raspberry Pi Zero hears, sees and talks to Gemini; the other moves the head and arms, because sound and servos clashed on one board. The camera\'s frames go to a laptop to find the phone, since the Pi was too slow.',
+          'The limits of a semester show: cloud calls add delay, the camera is always on, and free conversation was cut for time.',
+        ],
+        figure: 'piko-system',
+        media: [{ src: '/media/works/piko/dataset.webp', alt: 'A grid of dark photos of a hand holding a phone, seen from above, each phone boxed', bare: true, caption: 'What the laptop learned from: hands holding phones, seen from where Piko sits, each phone boxed.' }],
+      },
+    ],
+    info: [['Role', 'Team lead: concept, hardware, skeleton design and printing, servos and taps, moods and behaviors'], ['Team', 'Ashveen Banga, Leo Liu, Narayan Ashanahalli'], ['Course', 'Building User-Focused Sensing Systems, Carnegie Mellon University'], ['Instructors', 'Mayank Goel, Yuvraj Agarwal'], ['Year', 'Spring 2025'], ['Video', 'youtu.be/TZLEKZw-F2s', 'https://youtu.be/TZLEKZw-F2s']],
+    process: [
+      { narrow: true, media: [{ src: '/media/works/piko/fitting.webp', alt: 'A hand holds a small camera board under the koala puppet\'s chin, on a desk with a battery case and a laptop', caption: 'Fitting the camera under its chin.' }] },
+      { media: [
+        { src: '/media/works/piko/fan-3.webp', alt: 'A student laughs at a desk, holding up Piko over a phone' },
+        { src: '/media/works/piko/fan-4.webp', alt: 'A student takes a selfie with Piko' },
+        { src: '/media/works/piko/fan-5.webp', alt: 'A student dances with arms raised, Piko on the chest' },
+      ] },
+    ],
+  },  'space-self-log': {
+    title: 'Witness',
+    reel: ['fig:witness-log@1', '/media/works/space-self-log/device-side.webp@.6', 'fig:witness-rooms@.8'], // a day of its log replayed; the iPhone on its mount; the rooms of the study, by count and by activity
+    years: 'Spring 2026',
+    intro: 'Witness lets a personal AI agent see the physical world. An iPhone on my chest took frames through the day, and the agent learned my habits from them, rightly and wrongly. My master\'s thesis at Carnegie Mellon, spring 2026, built and lived with alone.',
+    hero: { src: '/media/works/space-self-log/frame.webp', alt: 'A blurred frame from the chest camera' },
+    opening: ['witness-log'],
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'In early 2026, personal agents like OpenClaw took off. They ran on your own computer and came to know you bit by bit as you chatted with them, yet all they knew of you was your digital life: what you typed, your inbox, your calendar, your files. Nothing I typed said that my coffee goes cold once I start working.',
+          'OpenClaw kept what it knew about you in plain markdown files, and read them before it acted. By then, vision models could turn a photo into a few sentences. So anything that could write a note could teach it: sight could be added without rebuilding the agent.',
+        ],
+        figure: 'witness-memory',
+      },
+      {
+        title: 'An iPhone on my chest',
+        text: [
+          'An off-the-shelf iPhone 13 on a neck mount, running a capture app I wrote in Swift. I wore it on my head first. It saw what I looked at, but I never forgot it was there. On my chest it saw a little less, and I stopped noticing it.',
+        ],
+        mediaNarrow: true,
+        media: [
+          { src: '/media/works/space-self-log/device-side.webp', alt: 'The iPhone on a grey neck mount, from the side', caption: 'The iPhone on its neck mount.', tiny: true },
+        ],
+      },
+      {
+        title: 'It looks again when something changes',
+        text: [
+          'Motion and sound tell the camera when to pay attention. At a still desk it takes a frame every twelve seconds; when I stand up or someone speaks, every two, then it eases back. Of each scene it keeps only the sharp, different frames.',
+        ],
+        figure: 'witness-capture',
+      },
+      {
+        title: 'Thousands of frames become one page',
+        text: [
+          'A vision model writes a note for each scene. Through the day the notes are folded into insights, and every so often the insights are summarized, on their own, into a profile of me. The agent reads them at the start of every chat, searches them when I ask, and on a schedule speaks first.',
+          'I lived with it for three weeks: one to tune it, two to simply wear it. It kept 157 hours of frames, March 22 to April 30, 2026.',
+        ],
+        figure: 'witness-tiers',
+      },
+      {
+        title: 'Where my life happens',
+        text: [
+          'Mapped on the plan of my apartment: mostly the desk, then the kitchen; the dining table and the living room sat nearly empty. Trained as an architect, I had never had this map: a home as it is lived in, not as it was drawn.',
+        ],
+        figure: 'witness-rooms',
+      },
+      {
+        title: 'What living with it taught me',
+        text: [
+          'It noticed things I had never put into words. My drink follows my work: espresso when I switch to design, tea while I read logs. I set a cup by the keyboard, then forget it until I stop. Late at night: desk, kitchen, a snack, a drink, back to the desk.',
+          'One afternoon I was gone for hours. When I came back, it asked if I had been climbing. I had not said a word; it put together the gap in its record, the rhythm of my weeks and the climbing questions I had once asked it. It was right.',
+          'Another day it messaged me that I was cleaning the refrigerator coils. I was only reorganizing my fridge. Summarized again and again, the misread moment became a habit of mine in its profile, with a count, and nothing in the profile led back to the frame it came from.',
+          'Treat what it sees as a guess, until it sees it again or I confirm it. Let every line of the profile lead back to the frames behind it, so a wrong one can be found and undone. No one reviews 157 hours of frames: correction has to come by talking. When it speaks first, it has to remember what it already said. And off should be obvious; I took it off for video calls, since the people around me never agreed to be seen.',
+          'Seeing was the easy part. The hard part is deciding which moments matter to you.',
+        ],
+        figure: 'witness-profile',
+        mediaAfter: 3, // the profile right after the misread, before the lessons
+      },
+    ],
+    info: [['Role', 'Research, system design and engineering, solo'], ['Thesis', 'Master of Advanced Architectural Design, Carnegie Mellon University'], ['Advisors', 'Jeremy Ficca, Paul Pangaro'], ['Year', 'Spring 2026'], ['Method', 'Research through design: a week of calibration, then two weeks of autoethnography'], ['Built with', 'Swift (iOS capture app), Python (server and monitors), OpenClaw, vision models via OpenRouter'], ['Video', 'https://www.youtube.com/watch?v=NEK2SAGsXAc']],
+    process: [
+      { narrow: true, media: [{ src: '/media/works/space-self-log/device-front.webp', alt: 'The iPhone on the neck mount from the front, the capture app open', caption: 'The capture app, running on the iPhone.', tiny: true }] },
+      { media: [{ src: '/media/works/space-self-log/capture-monitor.webp', alt: 'The capture monitor: the phone camera streamed live with motion and sound levels and the capture decisions', caption: 'The capture monitor, built to watch and tune what the phone takes.' }] },
+      { media: [{ src: '/media/works/space-self-log/server-monitor.webp', alt: 'The server monitor: incoming frames, the notes written from them, and the memory as it grows', caption: 'The server monitor: frames come in, notes go out, the memory grows.' }] },
+    ],
+  },
+
   'bread-reader': {
     title: 'Bread Reader',
     years: 'Fall 2024',

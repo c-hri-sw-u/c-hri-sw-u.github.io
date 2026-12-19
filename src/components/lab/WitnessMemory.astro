@@ -1,0 +1,73 @@
+---
+// The idea, drawn, still: OpenClaw's memory is a folder of markdown it reads before it acts. Chat fills some of it; Witness
+// adds three more, written by what the iPhone sees (the paths as SpaceSelfLog's server writes them, under memory/).
+// The sample lines are real: an entry from April 24, 2026, and a line of the profile as it stood on April 30.
+const rows = [
+  { y: 74, name: 'SOUL.md', note: 'who it is', d: 0 },
+  { y: 104, name: 'USER.md', note: 'who you are', d: 0, from: 'chat' },
+  { y: 134, name: 'MEMORY.md', note: 'what it keeps', d: 0, from: 'chat' },
+  { y: 164, name: 'memory/', note: '', d: 0 },
+  { y: 194, name: '2026-04-24.md', note: 'the day, from chat', d: 1, from: 'chat' },
+  { y: 224, name: 'physical-logs/', note: 'every scene, as it happens', d: 1, from: 'eye', k: 0 },
+  { y: 254, name: 'physical-insights/', note: 'the day, folded as it goes', d: 1, from: 'eye', k: 1 },
+  { y: 284, name: 'physical-pattern.md', note: 'a profile, across days', d: 1, from: 'eye', k: 2 },
+];
+const TX = 330;
+const wire = (r, from) => {
+  const sy = from === 'chat' ? 120 : 254, ex = TX - 14 + r.d * 22;
+  return `M200 ${sy} C${(200 + ex) / 2} ${sy} ${(200 + ex) / 2} ${r.y - 5} ${ex} ${r.y - 5}`;
+};
+---
+<figure class="wmem">
+  <svg class="wm-draw" viewBox="0 -50 860 370" role="img" aria-label="The agent's memory folder: SOUL.md, USER.md, MEMORY.md and a daily file, filled from the digital side; and three more, physical logs, insights and a profile, written from what the iPhone sees. The agent reads all of it before it acts.">
+    <g class="ic claw" transform={`translate(${TX - 6},-44) scale(2.1)`} aria-hidden="true"><path d="M5 19 L2.2 22" /><path d="M5 19 C2.6 15 4 9.6 9 7.6 C12 6.4 13.8 6.2 15.6 4.8 C17.6 3.4 20.2 2.8 22.2 3.6 C20.8 4.8 18.6 6.4 16.6 8.6 C15.8 9.5 15.4 10.3 15.4 11 C17 11.2 19.4 10.8 21.6 9.4 C20.8 13 17.8 16 13.8 17.6 C10.8 18.8 7.4 19.6 5 19 Z" /></g>
+    <text class="oc" x={TX + 52} y="-8">OpenClaw</text>
+    <text class="root" x={TX} y="40">~/.openclaw/workspace/</text>
+    {rows.map((r) => r.from && <path class:list={['w', r.from]} data-from={r.from} data-k={r.k ?? ''} d={wire(r, r.from)} />)}
+    <g class="who chat"><rect x="60" y="98" width="140" height="44" rx="22" /><g class="ic" transform="translate(80,113)"><path d="M2 1.5 h10 a2 2 0 0 1 2 2 v5 a2 2 0 0 1 -2 2 h-6 l-3.2 2.8 v-2.8 h-0.8 a2 2 0 0 1 -2 -2 v-5 a2 2 0 0 1 2 -2 z" /></g><text x="140" y="125">Digital</text></g>
+    <g class="who eye"><rect x="60" y="232" width="140" height="44" rx="22" /><g class="ic" transform="translate(80,244)"><rect x="1" y="0.5" width="11" height="19" rx="2.2" /><circle cx="6.5" cy="4.2" r="1.3" /></g><text x="140" y="259">Physical</text></g>
+    {rows.map((r) => (
+      <g class:list={['row', { new: r.from === 'eye' }]} data-from={r.from ?? ''} data-k={r.k ?? ''}>
+        <rect x={TX - 10 + r.d * 22} y={r.y - 19} width={430 - r.d * 22} height="28" rx="6" />
+        <text class="fn" x={TX + r.d * 22} y={r.y}>{r.name}</text>
+        <text class="nt" x={TX + 200} y={r.y}>{r.note}</text>
+      </g>
+    ))}
+    <path class="br" d="M780 56 H792 V292 H780" />
+    <text class="brt" x="804" y="166">read</text><text class="brt" x="804" y="184">before</text><text class="brt" x="804" y="202">it acts</text>
+  </svg>
+  <figcaption>The agent's memory was a folder of text. Chat filled some of it; what the iPhone saw wrote three more.</figcaption>
+</figure>
+
+<style is:inline>
+  .wmem { margin: 0 auto; max-width: 860px; --mv: #e8673f; font-family: Inter, system-ui, sans-serif }
+  [data-style='b'] .wmem { --mv: #c9471f }
+  .wmem .wm-draw { display: block; width: 100%; height: auto; overflow: visible }
+  .wmem .claw path { fill: none; stroke: var(--fg); stroke-width: .7; stroke-linecap: round; stroke-linejoin: round }
+  .wmem .oc { font-size: 16px; font-weight: 500; fill: var(--fg) }
+  .wmem .root { font: 14px ui-monospace, Menlo, monospace; fill: var(--dim) }
+  .wmem .row rect { fill: var(--fg); fill-opacity: 0; transition: fill .4s, fill-opacity .4s }
+  .wmem .row .fn { font: 14px ui-monospace, Menlo, monospace; fill: var(--fg); transition: fill .4s }
+  .wmem .row .nt { font-size: 13px; fill: var(--dim) }
+  .wmem .row.new .fn { fill: var(--mv) }
+  .wmem .who rect { fill: color-mix(in srgb, var(--fg) 6%, var(--bg)); stroke: var(--fg); stroke-opacity: .35; transition: stroke .4s, stroke-opacity .4s }
+  .wmem .who .ic :is(path, rect, circle) { fill: none; stroke: var(--fg); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round }
+  .wmem .who.eye .ic :is(rect, circle) { stroke: var(--mv) }
+  .wmem .who text { font-size: 14px; text-anchor: middle; fill: var(--fg) }
+  .wmem .who.eye rect { stroke: var(--mv); stroke-opacity: 1 }
+  .wmem .row.new rect { fill: var(--mv); fill-opacity: .08 }
+  .wmem .w { fill: none; stroke: var(--fg); stroke-opacity: .4; stroke-width: 1.3; transition: stroke-opacity .4s }
+  .wmem .w.eye { stroke: var(--mv); stroke-opacity: .75 }
+  .wmem .br { fill: none; stroke: var(--fg); stroke-opacity: .5; stroke-width: 1.3; transition: stroke-opacity .4s }
+  .wmem .brt { font-size: 13px; fill: var(--dim); transition: fill .4s }
+  .wmem figcaption { margin-top: 10px }
+  @media (max-width: 700px) {
+    .wmem .row .nt { display: none }
+    /* on a phone the drawing keeps a readable size and scrolls sideways */
+    .wmem { overflow-x: auto; scrollbar-width: none }
+    .wmem .wm-draw { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent) }
+    .wmem .wm-draw { width: 640px; max-width: none }
+    .wmem figcaption { position: sticky; left: 0; width: calc(100vw - 32px) }
+  }
+</style>
+

@@ -1,0 +1,127 @@
+---
+// Two tiny computers: the system, redrawn in lines from the team's diagram. Pi A has the speaker, the mic, the button
+// and the camera; it streams the camera to a laptop, which finds the phone and the hand and answers over MQTT. A tap
+// sends what was said to Gemini in the cloud; two taps send a note to the phone through Pushover. Pi A tells Pi B
+// over HTTP how to move, and Pi B drives the servos of the head and arms. One phone: the one being scrolled is the
+// one the note reaches. Addresses and file names left out. Three tabs, as PikoTaps': each lights its path.
+---
+<figure class="pksys" aria-label="Piko's system in lines. Pi A, with the speaker, mic, button and camera, streams the camera to a laptop that finds the phone and the hand and answers. One tap sends speech to Gemini in the cloud; two taps send a note to the phone. Pi A tells Pi B how to move, and Pi B drives the servos.">
+  <svg class="ps-draw" viewBox="40 0 874 372" aria-hidden="true"></svg>
+  <div class="ps-tabs" role="group" aria-label="Paths"><button type="button">Caught<i></i></button><button type="button">Tap once<i></i></button><button type="button">Tap twice<i></i></button></div>
+  <figcaption class="ps-say"></figcaption>
+</figure>
+
+<style is:inline>
+  .pksys { margin: 0 auto; max-width: 820px; --mv: #4a78f0 }
+  [data-style='b'] .pksys { --mv: #2f5bd3 }
+  .pksys .ps-draw { display: block; width: 100%; height: auto; overflow: visible; font-family: Inter, system-ui, sans-serif }
+  .pksys .n { fill: none; stroke: var(--fg); stroke-opacity: .55; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; transition: stroke .3s, stroke-opacity .3s }
+  .pksys .n .f { fill: var(--fg); fill-opacity: .55; stroke: none }
+  /* a light fill, as in PikoArms: the still parts in a tint of the text colour, the lit ones in a tint of the blue */
+  .pksys .n :is(rect, ellipse, circle:not(.f), .c) { fill: color-mix(in srgb, var(--fg) 7%, var(--bg)); transition: fill .3s }
+  .pksys .n.on :is(rect, ellipse, circle:not(.f), .c) { fill: color-mix(in srgb, var(--mv) 16%, var(--bg)) }
+  .pksys .n.on { stroke: var(--mv); stroke-opacity: 1 }
+  .pksys .n.on .f { fill: var(--mv); fill-opacity: 1 }
+  .pksys .w { fill: none; stroke: var(--fg); stroke-opacity: .25; stroke-width: 1.2; stroke-linejoin: round; transition: stroke .3s, stroke-opacity .3s }
+  .pksys .w.on { stroke: var(--mv); stroke-opacity: .9 }
+  .pksys .grp { fill: none; stroke: var(--fg); stroke-opacity: .3; stroke-width: 1; stroke-dasharray: 4 4 }
+  .pksys .cone { fill: var(--mv); fill-opacity: .12; stroke: none }
+  .pksys .lb { font-size: 13px; font-weight: 500; fill: var(--fg) }
+  .pksys .sm { font-size: 11px; fill: var(--dim); fill-opacity: .9 }
+  .pksys .pr { font: 500 10px ui-monospace, Menlo, monospace; fill: var(--dim) }
+  .pksys .dot { fill: var(--mv) }
+  .pksys .ps-tabs { display: flex; justify-content: center; gap: 4px; margin-top: 14px }
+  .pksys .ps-tabs button { position: relative; overflow: hidden; padding: 5px 12px 6px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
+  .pksys .ps-tabs button.on { background: var(--chip); color: var(--fg) }
+  .pksys .ps-tabs i { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(0) }
+  .pksys .ps-say { min-height: 2.8em; max-width: 540px; margin: 12px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }
+  @media (max-width: 640px) { .pksys .ps-tabs button { font-size: 12px; padding: 4px 9px 5px } .pksys .ps-say { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.pksys'), svg = fig.querySelector('.ps-draw'), say = fig.querySelector('.ps-say');
+    const tabs = [...fig.querySelectorAll('.ps-tabs button')];
+    // a Pi Zero, as lines: the board, its row of pins, the chip
+    // a Pi Zero, as lines: the board, its row of pins, the chip; w wide
+    const board = (x, y, w) => `<rect x="${x - w / 2}" y="${y - 34}" width="${w}" height="68" rx="6"/>` +
+      Array.from({ length: Math.floor((w - 36) / 7) }, (_, i) => `<circle class="f" cx="${x - w / 2 + 18 + i * 7}" cy="${y - 24}" r="1.4"/>`).join('') +
+      `<rect x="${x - 13}" y="${y - 8}" width="26" height="26" rx="2"/><circle cx="${x - w / 2 + 10}" cy="${y + 24}" r="3"/><circle cx="${x + w / 2 - 10}" cy="${y + 24}" r="3"/>`;
+    // laid out on one line: laptop, Pi A, Pi B; Gemini above Pi A; what Pi A holds in a row under it; the phone the camera
+    // watches beside them; the servos under Pi B. Every wire runs straight or turns once, at right angles.
+    const NODES = {
+      piA: [board(430, 160, 230), [333, 170, 'Pi A', null, 'start']],
+      piB: [board(780, 160, 230), [683, 170, 'Pi B', null, 'start']],
+      laptop: [`<path class="c" d="M72 134h84v52h-84z"/><path class="c" d="M60 196h108l-8 9h-92z"/>`, [114, 226, 'Laptop']],
+      cloud: [`<path class="c" d="M398 40a16 16 0 0 1 22-24a22 22 0 0 1 40 6a14 14 0 0 1 4 28h-62a10 10 0 0 1 -4-10z"/>`, [433, 42, 'Gemini']],
+      camera: [`<rect x="337" y="282" width="36" height="26" rx="4"/><circle cx="355" cy="295" r="7"/><path d="M348 282l3-5h8l3 5"/>`, [355, 330, 'Camera']],
+      mic: [`<rect x="409" y="278" width="12" height="20" rx="6"/><path d="M403 292a12 12 0 0 0 24 0M415 304v6"/>`, [415, 330, 'Mic']],
+      speaker: [`<path class="c" d="M461 290h8l10-9v28l-10-9h-8z"/><path d="M485 288a10 10 0 0 1 0 14M490 283a17 17 0 0 1 0 24"/>`, [475, 330, 'Speaker']],
+      button: [`<path class="c" d="M529 288v-11h12v11z"/><path class="c" d="M519 290v8a16 5 0 0 0 32 0v-8z"/><ellipse cx="535" cy="290" rx="16" ry="5"/>`, [535, 330, 'Button']],
+      phone: [`<rect x="190" y="268" width="32" height="62" rx="6"/><path d="M202 274h8"/>`, [206, 350, 'Your phone']],
+      note: [`<rect x="178" y="242" width="56" height="16" rx="5"/><path d="M185 250h22"/>`, null],
+      servo: [`<rect x="713" y="282" width="44" height="26" rx="3"/><circle cx="725" cy="295" r="5"/><path d="M725 290v-14h26"/>`, [735, 330, 'Servos']],
+    };
+    // wires: [from, to, path, label, at, anchor]
+    const WIRES = {
+      stream: ['piA', 'laptop', 'M315 150H156', 'camera feed', [230, 143]],
+      found: ['laptop', 'piA', 'M156 170H315', 'phone + hand', [230, 163]],
+      ask: ['piA', 'cloud', 'M415 126V50', 'what you said', [408, 96, 'end']],
+      back: ['cloud', 'piA', 'M445 50V126', 'the verdict', [452, 96, 'start']],
+      move: ['piA', 'piB', 'M545 160H665', 'how to move', [605, 152]],
+      drive: ['piB', 'servo', 'M780 194V276', null],
+      cam: ['camera', 'piA', 'M340 276V194', null],
+      hear: ['mic', 'piA', 'M400 276V194', null],
+      speak: ['piA', 'speaker', 'M460 194V276', null],
+      tap: ['button', 'piA', 'M520 276V194', null],
+      push: ['piA', 'note', 'M315 184H206V242', 'a note', [260, 206]],
+    };
+    let h = `<path class="cone" d="M322 292L226 280L226 318L322 300Z"/>`;
+    // everything inside Piko, in one dashed box: both Pis, what Pi A holds, the servos; the laptop, Gemini and the phone stay out
+    h += `<rect class="grp" x="296" y="112" width="612" height="234" rx="14"/><text class="pr" x="302" y="360">inside Piko</text>`;
+    for (const [w, [, , d, lb, at]] of Object.entries(WIRES)) {
+      h += `<path class="w" data-w="${w}" d="${d}"/>`;
+      if (lb) h += `<text class="pr" x="${at[0]}" y="${at[1]}" text-anchor="${at[2] || 'middle'}">${lb}</text>`;
+    }
+    for (let [n, [g, t]] of Object.entries(NODES)) {
+      const dx = { camera: -15, mic: -15, speaker: -15, button: -15, servo: 45, cloud: -3 }[n] || 0;
+      h += `<g class="n" data-n="${n}" transform="translate(${dx} 0)">${g}</g>`;
+      if (t) t = [t[0] + dx, ...t.slice(1)];
+      if (t) h += `<text class="lb" x="${t[0]}" y="${t[1]}" text-anchor="${t[4] || 'middle'}">${t[2]}</text>` + (t[3] ? `<text class="sm" x="${t[0]}" y="${t[1] + 14}" text-anchor="${t[4] || 'middle'}">${t[3]}</text>` : '');
+    }
+    h += `<circle class="dot" r="4" opacity="0"/>`;
+    svg.innerHTML = h;
+    const dot = svg.querySelector('.dot'), W = w => svg.querySelector(`[data-w="${w}"]`), N = n => svg.querySelector(`[data-n="${n}"]`);
+    // each tab: its wires in order, and what to say at each
+    const PATHS = [
+      [['cam', 'The camera under its chin sends what it sees to Pi A…'], ['stream', '…which streams it to the laptop, since a Pi is too slow to find the phone.'], ['found', 'The laptop finds a phone in a hand and tells Pi A.'], ['speak', 'Pi A plays the sad sound…'], ['move', '…and tells Pi B how to move.'], ['drive', 'Pi B shakes the head and arms.']],
+      [['tap', 'One tap on its head.'], ['hear', 'The mic hears your excuse.'], ['ask', 'Pi A sends it to Gemini…'], ['back', '…which judges it.'], ['speak', 'Piko answers with a sound…'], ['move', '…and a move.'], ['drive', 'A nod, or more anger.']],
+      [['tap', 'Two taps on its head: quiet mode.'], ['push', 'When it catches you now, Pi A only sends a note to your phone.']],
+    ];
+    const STEP = 1500;
+    let timers = [], raf = null, auto = true, started = false, t0 = 0;
+    const clear = () => { svg.querySelectorAll('.on').forEach(e => e.classList.remove('on')); dot.setAttribute('opacity', 0); };
+    const run = (w, then) => {
+      const p = W(w), L = p.getTotalLength(), [a, b] = WIRES[w], s = performance.now();
+      N(a).classList.add('on'); p.classList.add('on');
+      const f = () => { const u = Math.min(1, (performance.now() - s) / 900), pt = p.getPointAtLength(u * L); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); dot.setAttribute('opacity', 1); if (u < 1) raf = requestAnimationFrame(f); else { N(b).classList.add('on'); if (b === 'note') N('phone').classList.add('on'); then && then(); } };
+      cancelAnimationFrame(raf); f();
+    };
+    const play = i => {
+      timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); clear();
+      tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.querySelector('i').style.transform = 'scaleX(0)'; });
+      const steps = PATHS[i], len = steps.length * STEP + 1800;
+      if (i === 0) N('phone').classList.add('on');
+      steps.forEach(([w, text], k) => timers.push(setTimeout(() => { say.textContent = text; if (k === 0 && i === 0) N('phone').classList.add('on'); run(w); }, k * STEP)));
+      timers.push(setTimeout(() => play(auto ? (i + 1) % 3 : i), len));
+      t0 = performance.now();
+      const bar = () => { const u = Math.min(1, (performance.now() - t0) / len); tabs[i].querySelector('i').style.transform = `scaleX(${u})`; if (u < 1 && tabs[i].classList.contains('on')) requestAnimationFrame(bar); };
+      bar();
+    };
+    tabs.forEach((b, i) => b.addEventListener('click', () => { auto = false; started = true; play(i); }));
+    tabs[0].classList.add('on'); say.textContent = 'Three paths through the two computers.';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const go = () => { if (!started) { started = true; play(0); } };
+    if (fig.closest('.fs, .zoomer')) go(); else new IntersectionObserver(e => { if (e[0].isIntersecting) go(); }, { threshold: .3 }).observe(fig);
+  })();
+</script>

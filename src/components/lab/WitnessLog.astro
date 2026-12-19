@@ -1,0 +1,121 @@
+---
+// Hero for Witness: one real day (April 24, 2026) replayed from its log. Every mark on the line is an entry the
+// system wrote that day; seven are shown in turn: the frames it kept (blurred, as the system stored them), the
+// note the model wrote, and the room on the floor plan of the apartment. Text and frames read back from the
+// preview video the system rendered from its own log (SpaceSelfLog/visualization).
+const entries = [{"t": "10:35:18", "img": ["1035-0", "1035-1"], "room": "office", "a": "transitioned from walking to desk work", "l": "home office", "o": "laptop, mouse, phone on desk; bookshelf in background; framed photograph", "s": "alone", "n": "started stationary at desk after moving through space"}, {"t": "12:01:33", "img": ["1201-0", "1201-1"], "room": "office", "a": "terminal log analysis with handwriting support", "l": "home office", "o": "wireless mouse, primary display showing high-contrast terminal output, open notebook for handwritten notes", "s": "alone", "n": "hand remained near keyboard and mouse; handwritten annotation of terminal output in notebook"}, {"t": "14:44:40", "img": ["1444-w"], "room": "kitchen", "a": "retrieving drinks from refrigerator", "l": "home kitchen", "o": "refrigerator, shelf-stable drink cartons (one orange, one green), condiments, door handles", "s": "alone", "n": "opening the refrigerator; possible selection or reshelving of items"}, {"t": "14:59:15", "img": ["1459-0"], "room": "kitchen", "a": "finalizing water filter reassembly", "l": "home kitchen, under-sink filtration area", "o": "silicone filter hose held in gloved hand; black hose cap now reattached; clear glass vessel with filtered water", "s": "alone", "n": "transition from paused precision work to completion state"}, {"t": "15:16:14", "img": ["1516-0"], "room": "kitchen", "a": "inspecting kitchen cabinet hinge issue with screwdriver in hand", "l": "home kitchenette", "o": "wooden cabinet door, exposed hinge mechanism, flathead screwdriver", "s": "alone", "n": "held screwdriver suggests focus shift within DIY workflow"}, {"t": "20:53:51", "img": ["2053-0"], "room": "kitchen", "a": "interacting with the milk frother while preparing a hot beverage", "l": "home kitchen area", "o": "milk frother, cup, shelf of spices and condiments, wall-mounted dish rack", "s": "alone and silent", "n": "reached for the frother while the cup remained under the espresso stream"}, {"t": "23:47:35", "img": ["2347-0", "2347-1"], "room": null, "a": "mobile device interaction during technical work", "l": "airport gate lounge workspace", "o": "multi-laptop setup with IDE and logs, smartphone in hand, airline tote bag, coffee cup, snacks", "s": "alone", "n": "prolonged smartphone engagement while keeping the laptops as the main workspace"}];
+const mins = [635.3, 645.5, 645.7, 676.0, 680.9, 685.9, 686.0, 706.2, 713.0, 716.4, 719.8, 721.5, 723.5, 725.5, 728.4, 729.0, 729.1, 732.0, 732.4, 740.5, 745.2, 745.5, 746.1, 746.3, 750.5, 758.8, 763.2, 763.4, 765.2, 766.4, 767.8, 770.2, 771.6, 781.3, 791.7, 792.5, 792.7, 794.5, 884.7, 885.2, 885.3, 885.5, 885.8, 885.9, 886.0, 886.1, 886.4, 886.6, 886.9, 888.5, 888.9, 889.0, 889.0, 889.1, 889.5, 889.5, 889.7, 889.8, 890.2, 890.3, 890.4, 890.4, 890.9, 891.1, 891.7, 892.0, 892.3, 892.6, 892.7, 892.8, 892.8, 892.9, 893.5, 894.1, 894.4, 894.5, 894.7, 894.8, 894.8, 895.1, 895.4, 896.1, 896.1, 897.0, 897.2, 897.6, 897.8, 897.9, 898.6, 899.2, 899.5, 900.4, 900.9, 901.2, 901.6, 903.0, 903.2, 903.9, 904.0, 904.1, 904.3, 904.4, 904.5, 904.7, 905.1, 906.9, 907.0, 907.1, 907.9, 908.1, 908.3, 908.5, 909.1, 909.3, 909.9, 911.8, 913.9, 914.0, 914.4, 914.4, 915.1, 915.2, 915.2, 915.3, 915.4, 915.5, 915.5, 915.6, 915.7, 915.8, 916.1, 916.2, 916.2, 916.3, 916.4, 916.5, 916.5, 916.6, 916.7, 916.7, 916.8, 916.9, 917.0, 917.1, 917.2, 917.5, 917.6, 917.8, 918.0, 918.0, 918.1, 918.2, 918.3, 918.4, 918.5, 918.5, 918.6, 919.4, 919.5, 919.5, 919.8, 919.9, 919.9, 920.0, 920.5, 1253.7, 1253.8, 1254.0, 1254.2, 1254.7, 1255.5, 1256.1, 1256.3, 1256.9, 1257.1, 1258.1, 1259.4, 1259.8, 1260.7, 1261.2, 1262.0, 1262.3, 1262.4, 1262.8, 1264.5, 1264.7, 1265.0, 1265.5, 1265.8, 1265.9, 1266.0, 1266.3, 1266.5, 1266.5, 1266.8, 1266.9, 1268.1, 1268.3, 1268.5, 1268.7, 1269.3, 1269.5, 1270.6, 1270.9, 1271.1, 1271.3, 1273.7, 1273.8, 1273.9, 1274.3, 1274.6, 1276.5, 1276.7, 1276.8, 1279.7, 1279.8, 1280.0, 1280.2, 1281.5, 1281.7, 1282.2, 1288.6, 1288.7, 1288.8, 1288.8, 1289.0, 1289.0, 1289.1, 1289.2, 1289.2, 1289.3, 1289.6, 1289.7, 1289.8, 1289.9, 1290.1, 1290.2, 1290.2, 1412.1, 1412.5, 1416.3, 1416.5, 1417.5, 1418.5, 1418.7, 1425.9, 1427.6, 1427.7, 1428.1, 1428.2, 1428.2, 1428.3, 1428.4, 1429.0, 1429.6, 1429.7, 1429.8, 1430.0, 1430.1, 1430.8];
+---
+<figure class="wlog">
+  <div class="wl-day">
+    <span class="wl-date">April 24, 2026</span>
+    <div class="wl-track"><i class="cur"></i><svg class="wl-line" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="14" x2="1440" y2="14" class="ax"/>
+      {[0, 360, 720, 1080, 1440].map((m) => <line x1={m} x2={m} y1="9" y2="19" class="tk"/>)}
+      {mins.map((m) => <line x1={m} x2={m} y1="8" y2="20" class="mk"/>)}
+    </svg></div>
+    <div class="wl-hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+  </div>
+  <div class="wl-body">
+    <div class="wl-note">
+      <div class="wl-time"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.6"/></g></svg><span></span></div>
+      <dl>
+        <dt>activity</dt><dd data-k="a"></dd>
+        <dt>location</dt><dd data-k="l"></dd>
+        <dt>objects</dt><dd data-k="o"></dd>
+        <dt>social</dt><dd data-k="s"></dd>
+        <dt>notable</dt><dd data-k="n"></dd>
+      </dl>
+    </div>
+    <div class="wl-planbox"><div class="wl-home"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 7.6 8 2.6l5.8 5"/><path d="M3.8 6.4v7h8.4v-7"/><path d="M6.6 13.4V9.6h2.8v3.8"/></g></svg>home</div>
+    <svg class="wl-plan" viewBox="0 0 605 434" aria-hidden="true">
+      <g class="rooms"><Fragment set:html={`<g class="rm" data-r="office"><rect x="494.5" y="132" width="102" height="126"/><text x="546" y="195">Home office</text></g><g class="rm" data-r="kitchen"><rect x="229.5" y="7" width="128" height="129"/><text x="294" y="72">Kitchen</text></g>`} /></g>
+      <g class="walls"><Fragment set:html={`<path d="M420 7H365V60H358V7H229V60H222V7H7V358.5H64V427H222V197.5H236V204.5H229V236.5H325.5V204H318.5V198.5L317.963 199.344L301.5 188.867L285.037 199.344L283.963 197.656L300.463 187.156L301.5 188.785L302.537 187.156L318.5 197.314V197H332.5V243.5H300V247H293.5V249.415H261.411C261.632 261.487 266.827 268.883 273.258 273.278C279.821 277.764 287.707 279.147 293 279.098V279H300V339.5H306.5V346.5H306.003L306.503 346.506C306.421 353.1 308.13 362.991 313.753 371.218C319.236 379.24 328.462 385.714 343.503 385.989V346H346.5V339.5H350V330.5H391V309H398V342H391V337.5H357V427H391V423H398V427H598V265.998L398 265.517V269H391V265.5H390.991L391.009 258.5L413 258.553V255H420V258.569L598 258.998V59H452V63H445V59H420V148.5H445V144H452V155.5H420V213.502C426.74 213.419 436.845 215.161 445.282 220.928C453.572 226.594 460.214 236.125 460.49 251.503H460.5V254.503H419.5V251.503H459.489C459.214 236.462 452.74 227.236 444.718 221.753C436.491 216.13 426.6 214.421 420.006 214.503L420 214H413V48H420V48.4775L420.006 48C426.6 48.0824 436.491 46.3729 444.718 40.75C452.74 35.2669 459.214 26.0405 459.489 11H419.5V8H460.5V11H460.49C460.214 26.3783 453.572 35.909 445.282 41.5752C436.845 47.3421 426.74 49.0831 420 49V52H605V434H57V365.5H0V0H420V7ZM229 427H350V346.5H346.503V387H343.503V386.989C328.125 386.713 318.594 380.072 312.928 371.782C307.161 363.345 305.42 353.24 305.503 346.5H229V427ZM229 339.5H293V280.097C287.562 280.146 279.464 278.732 272.693 274.104C265.851 269.428 260.402 261.493 260.402 248.609H260.5V247H293V243.5H229V339.5Z"/><path d="M271.537 197.656L270.463 199.344L254 188.867L237.537 199.344L236.463 197.656L252.963 187.156L254 188.785L255.037 187.156L271.537 197.656Z"/><path d="M461.844 124.963L460.214 126L461.844 127.037L451.344 143.537L449.656 142.463L460.132 126L449.656 109.537L451.344 108.463L461.844 124.963Z"/><path d="M365 143H222V102H229V136H358V101.5H365V143Z"/><path d="M461.844 79.9629L460.214 81L461.844 82.0371L451.344 98.5371L449.656 97.4629L460.132 81L449.656 64.5371L451.344 63.4629L461.844 79.9629Z"/>`} /></g>
+      <text class="away" x="302" y="470">away from home</text>
+    </svg></div>
+  </div>
+  <div class="wl-kept"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.6" y="4.4" width="12.8" height="9" rx="1.8"/><circle cx="8" cy="8.9" r="2.4"/><path d="M5.6 4.4l1-1.6h2.8l1 1.6"/></g></svg>frames it kept</div>
+  <div class="wl-frames"></div>
+  <figcaption>One day replayed from the log. Each mark on the line is an entry it wrote; the frames are blurred as it kept them.</figcaption>
+</figure>
+
+<style is:inline>
+  .wlog { margin: 0 auto; max-width: 860px; --mv: #e8673f; font-family: Inter, system-ui, sans-serif }
+  [data-style='b'] .wlog { --mv: #c9471f }
+  .wlog .wl-day { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: center }
+  .wlog .wl-date { font-size: 13px; color: var(--dim); grid-row: 1; align-self: start; line-height: 28px } /* centred on the axis, 14px down the line */
+  .wlog .wl-line { width: 100%; height: 34px; display: block; overflow: visible }
+  .wlog .wl-line .ax { stroke: var(--fg); stroke-opacity: .25; stroke-width: 1; vector-effect: non-scaling-stroke }
+  .wlog .wl-line .tk { stroke: var(--fg); stroke-opacity: .35; vector-effect: non-scaling-stroke }
+  .wlog .wl-line .mk { stroke: var(--fg); stroke-opacity: .5; stroke-width: 1; vector-effect: non-scaling-stroke }
+  .wlog .wl-track { position: relative }
+  .wlog .wl-track .cur { position: absolute; top: 14px; left: 0; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--mv); transition: left .6s ease; z-index: 1 }
+  .wlog .wl-hours { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums }
+  .wlog .wl-body { display: grid; grid-template-columns: 1fr 300px; gap: 36px; margin-top: 26px; align-items: start }
+  .wlog .ic { width: 15px; height: 15px; flex: none }
+  .wlog .wl-home, .wlog .wl-kept { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); margin-bottom: 8px }
+  .wlog .wl-kept { margin: 26px 0 -16px }
+  .wlog .wl-time { display: flex; align-items: center; gap: 7px }
+  .wlog .wl-time { font-size: 15px; font-variant-numeric: tabular-nums; margin-bottom: 12px }
+  .wlog dl { display: grid; grid-template-columns: 72px 1fr; gap: 7px 14px; margin: 0; font-size: 14px; line-height: 1.45 }
+  .wlog dt { color: var(--dim) }
+  .wlog dd { margin: 0 }
+  .wlog dd[data-k='a'] { color: var(--mv) }
+  .wlog .wl-note { min-height: 236px; transition: opacity .35s }
+  .wlog.fade .wl-note, .wlog.fade .wl-frames { opacity: 0 }
+  .wlog .wl-plan { width: 100%; height: auto; overflow: visible }
+  .wlog .walls path { fill: var(--fg); fill-opacity: .4 }
+  .wlog .rm rect { fill: var(--mv); fill-opacity: 0; transition: fill-opacity .5s }
+  .wlog .rm text { font-size: 24px; text-anchor: middle; dominant-baseline: middle; fill: var(--mv); opacity: 0; transition: opacity .5s }
+  .wlog .rm.on rect { fill-opacity: .22 }
+  .wlog .rm.on text { opacity: 1 }
+  .wlog .away { font-size: 24px; text-anchor: middle; fill: var(--mv); opacity: 0; transition: opacity .5s }
+  .wlog.out .away { opacity: 1 }
+  .wlog.out .walls path { fill-opacity: .2 }
+  .wlog .wl-frames { display: flex; gap: 6px; margin-top: 26px; transition: opacity .35s; min-height: 60px }
+  .wlog .wl-frames img { flex: 0 1 25%; min-width: 0; aspect-ratio: 240 / 134; object-fit: cover; border-radius: 3px; display: block }
+  .wlog .wl-frames img.w { flex: 0 1 100%; aspect-ratio: auto; height: auto }
+  .wlog figcaption { margin-top: 18px }
+  @media (max-width: 700px) {
+    .wlog .wl-day { grid-template-columns: 1fr }
+    .wlog .wl-date { grid-row: auto; margin-bottom: 4px }
+    .wlog .wl-hours { grid-column: 1 }
+    .wlog .wl-body { grid-template-columns: 1fr; gap: 20px }
+    .wlog .wl-plan { max-width: 260px }
+    .wlog .wl-note { min-height: 300px }
+    .wlog dl { grid-template-columns: 62px 1fr; font-size: 13px }
+    .wlog .wl-frames img { flex-basis: 50% }
+  }
+</style>
+
+<script is:inline define:vars={{ entries }}>
+  (() => {
+    const fig = document.querySelector('figure.wlog');
+    if (!fig || fig.dataset.on) return; fig.dataset.on = '1';
+    const cur = fig.querySelector('.cur'), time = fig.querySelector('.wl-time'), frames = fig.querySelector('.wl-frames');
+    const dd = Object.fromEntries([...fig.querySelectorAll('dd')].map((d) => [d.dataset.k, d]));
+    const rooms = [...fig.querySelectorAll('.rm')];
+    let i = -1, timer = 0;
+    const show = (k) => {
+      i = k; const e = entries[k];
+      const [h, m, s] = e.t.split(':').map(Number);
+      cur.style.left = ((h * 60 + m + s / 60) / 1440 * 100) + '%';
+      fig.classList.add('fade');
+      setTimeout(() => {
+        time.querySelector('span').textContent = e.t + ' EDT';
+        for (const key of ['a', 'l', 'o', 's', 'n']) dd[key].textContent = e[key];
+        frames.innerHTML = e.img.map((n) => `<img${n.endsWith('-w') ? ' class="w"' : ''} src="/media/works/space-self-log/log/${n}.webp" alt="">`).join('');
+        rooms.forEach((r) => r.classList.toggle('on', r.dataset.r === e.room));
+        fig.classList.toggle('out', !e.room);
+        fig.classList.remove('fade');
+      }, 350);
+    };
+    const loop = () => { show((i + 1) % entries.length); timer = setTimeout(loop, 5200); };
+    show(0);
+    const host = fig.closest('.figs, .fs, .zoomer');
+    if (host) { clearTimeout(timer); timer = setTimeout(loop, 5200); return; }
+    new IntersectionObserver((es) => {
+      for (const en of es) { clearTimeout(timer); if (en.isIntersecting) timer = setTimeout(loop, 3000); }
+    }, { threshold: 0.3 }).observe(fig);
+  })();
+</script>

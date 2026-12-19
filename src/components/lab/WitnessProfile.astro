@@ -1,0 +1,53 @@
+---
+// Right, and just as sure when wrong: an excerpt of the real profile, physical-pattern.md as it stood on April 30, 2026
+// (SpaceSelfLog/visualization/assets/physical-pattern.md), lines quoted as written, a few of its sections left out.
+// Two lines it got right; the third began as one misread moment (reorganizing the fridge, read as cleaning its coils)
+// and, summarized night after night, became a habit with a count, with no way back to the frame it came from.
+const lines = [
+  { h: 'Circadian & Focus Rhythm' },
+  { b: 'Late-night kitchen multispace navigation:', t: 'Workstation → kitchen → café → living space — observed 26 of 28 late sessions.' },
+  { h: 'Sensory & Sustenance Patterns' },
+  { b: 'Beverage rotation synced to workload:', t: 'Espresso (design/app pivot) → soda/orange cream (deep focus) → tea (log review) → latte (image browsing) — observed 40 of 44 late sessions.' },
+  { h: 'Active Craft & Engineering Rituals' },
+  { b: 'Precision maintenance escalation:', t: 'Refrigerator coil cleaning → mixing valve replacement → water-heater seasoning — observed 6 of 7 recent sessions.', wrong: true },
+];
+---
+<figure class="wprof">
+  <div class="wp-file">
+    <div class="wp-head">
+      <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8h6l3 3v9.4h-9z" /><path d="M9.5 1.8v3h3M5.8 8h4.4M5.8 10.4h4.4M5.8 12.8h2.8" /></svg>
+      <span>physical-pattern.md</span><em>the profile it wrote of me, April 30, 2026</em>
+    </div>
+    <div class="wp-body">
+      <p class="h1"># Behavioral Profile</p>
+      {lines.map((l) => l.h
+        ? <p class="h2">## {l.h}</p>
+        : <p class:list={['li', { wrong: l.wrong }]}>- <b>{l.b}</b> {l.t}{l.wrong && <span class="note">I was only reorganizing my fridge.</span>}</p>)}
+    </div>
+  </div>
+  <figcaption>Lines from the profile, as written. The last began as one misread moment, and became a habit with a count.</figcaption>
+</figure>
+
+<style is:inline>
+  .wprof { margin: 0 auto; max-width: 720px; --mv: #e8673f; font-family: Inter, system-ui, sans-serif }
+  [data-style='b'] .wprof { --mv: #c9471f }
+  .wprof .wp-file { border-radius: 12px; border: 1px solid color-mix(in srgb, var(--fg) 12%, var(--bg)); background: color-mix(in srgb, var(--fg) 4%, var(--bg)); overflow: hidden }
+  .wprof .wp-head { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 10%, var(--bg)); font: 13px ui-monospace, Menlo, monospace }
+  .wprof .wp-head em { margin-left: auto; font: 12px Inter, system-ui, sans-serif; font-style: normal; color: var(--dim) }
+  .wprof .ic { width: 16px; height: 16px; flex: none }
+  .wprof .ic path { fill: none; stroke: var(--fg); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round }
+  .wprof .wp-body { padding: 14px 18px 18px; font: 13px/1.6 ui-monospace, Menlo, monospace }
+  .wprof .wp-body p { margin: 0 }
+  .wprof .h1 { color: var(--fg); margin-bottom: 6px !important }
+  .wprof .h2 { color: var(--dim); margin-top: 12px !important }
+  .wprof .li { color: var(--dim); padding-left: 1.2em; text-indent: -1.2em }
+  .wprof .li b { color: var(--fg); font-weight: 600 }
+  .wprof .li.wrong { color: var(--fg); background: color-mix(in srgb, var(--mv) 9%, var(--bg)); margin: 4px -10px 0 !important; padding: 8px 10px 8px calc(10px + 1.2em); border-radius: 6px }
+  .wprof .li.wrong b { color: var(--mv) }
+  .wprof .note { display: block; text-indent: 0; margin-top: 8px; font: 13px Inter, system-ui, sans-serif; color: var(--mv) }
+  .wprof figcaption { margin-top: 14px }
+  @media (max-width: 700px) {
+    .wprof .wp-head em { display: none }
+    .wprof .wp-body { font-size: 12px }
+  }
+</style>

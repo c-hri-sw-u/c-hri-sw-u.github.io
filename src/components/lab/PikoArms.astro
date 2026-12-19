@@ -1,0 +1,113 @@
+---
+// A skeleton inside a puppet: how one servo claps both arms, simplified into lines from its maker's own model
+// (koala_print.blend: Gear, Gear.001, ring_ring, hand_arm_final), in its millimetres:
+// two 12-tooth gears, 17.5 mm to the tips, their axes 32 mm apart; on each, a rod that leaves near the axle, leans out
+// to 22 mm, then rises straight; above, a ring of two C-shaped bands (16 to 28 mm about each gear's axis, open toward
+// the middle) with a slot in each, 20 to 24 mm, from 15° to 150°; on each rod's top an arm that runs outward with a
+// bend: a standing plate, its end hanging lower as the hand. Gear, rod and arm turn as one about the gear's axis, so the rod slides along its slot.
+// Seen from the front and above. The swing's size is a guess: within the slot.
+---
+<figure class="pkarms" aria-label="Two meshing gears; from each, a rod leans out and rises through a curved slot in a C-shaped track above, an arm on its top ending in a hand. The gears turn opposite ways, the rods slide along their slots, and both arms swing forward together, then back.">
+  <svg class="pa-draw" viewBox="-120 -78 240 132" aria-hidden="true"></svg>
+  <figcaption class="pa-say">One servo turns one gear; the other turns the opposite way. Each gear’s rod slides along its slot in the track and carries an arm: both swing forward together, a clap.</figcaption>
+</figure>
+
+<style is:inline>
+  .pkarms { margin: 0 auto; max-width: 720px; --mv: #4a78f0 }
+  [data-style='b'] .pkarms { --mv: #2f5bd3 }
+  .pkarms .pa-draw { display: block; width: 100%; height: auto; overflow: visible }
+  .pkarms .still { fill: color-mix(in srgb, var(--fg) 7%, var(--bg)); stroke: var(--fg); stroke-opacity: .4; stroke-width: .5; stroke-linejoin: round }
+  .pkarms .slot { fill: var(--bg); stroke: var(--fg); stroke-opacity: .4; stroke-width: .5 }
+  .pkarms .mv { fill: var(--mv); fill-opacity: .2; stroke: var(--mv); stroke-width: .6; stroke-linejoin: round }
+  .pkarms .rod { fill: none; stroke: var(--mv); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+  .pkarms .arw { fill: none; stroke: var(--mv); stroke-width: .8; stroke-linecap: round; stroke-linejoin: round }
+  .pkarms .pa-say { max-width: 560px; margin: 14px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }
+  @media (max-width: 640px) { .pkarms .pa-say { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.pkarms'), svg = fig.querySelector('svg');
+    const NS = 'http://www.w3.org/2000/svg', D = Math.PI / 180;
+    // the model's millimetres, about the middle between the gears: X toward the front, Y to the side, Z up
+    const AXY = 16, RT = 17.5, RR = 13.5, TEETH = 12, ZG = -24;
+    const RIN = 16, ROUT = 28, S0 = 20, S1 = 24, SA0 = 15 * D, SA1 = 150 * D, ZR = 10;
+    const ROD = 22, ZK = -8;
+    // the arm, in plan, as the model has it at rest (rod at 135°), relative to the gear's axis
+    const ARM = [[-15.7, 15.5], [-11, 28], [-5, 36], [-1.5, 48], [0, 66]], ZA = 29, ZB = 23;
+    const HAND = 48, ZH0 = 10;
+    // looking down steeply from above the front: the plan nearly whole, the heights short; the front drawn lower
+    const EL = 58 * D, P = (x, y, z) => [y, x * Math.sin(EL) - z * Math.cos(EL)];
+    const f = v => v.toFixed(2);
+    const path = (pts, close = true) => 'M' + pts.map(p => f(p[0]) + ' ' + f(p[1])).join(' L') + (close ? ' Z' : '');
+    const el = (cls, parent) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('class', cls); parent.appendChild(e); return e; };
+    const layer = () => { const g = document.createElementNS(NS, 'g'); svg.appendChild(g); return g; };
+    // world point of a gear-local point (u, v) about the axis on side s (+1 left, -1 right), turned by a
+    const W = (s, u, v, a) => { const c = Math.cos(a), si = Math.sin(a), x = u * c - v * si, y = u * si + v * c; return [x, s * (AXY + y)]; };
+    const arc = (r, a0, a1, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [r * Math.cos(a), r * Math.sin(a)]; });
+    const lGear = layer(), lRodLo = layer(), lRing = layer(), lRodHi = layer(), lArm = layer();
+    // the still ring: on each side a C band about that gear's axis, open toward the middle, with its slot
+    for (const s of [1, -1]) {
+      const band = arc(ROUT, -30 * D, 180 * D).concat(arc(RIN, 180 * D, -30 * D));
+      const slot = arc(S1, SA0, SA1, 30).concat(arc(S0, SA1, SA0, 30));
+      const pl = (pts, z) => pts.map(([u, v]) => P(u, s * (AXY + v), z));
+      el('still', lRing).setAttribute('d', path(pl(band, ZR)));
+      el('slot', lRing).setAttribute('d', path(pl(slot, ZR)));
+    }
+    const parts = [1, -1].map(s => ({
+      s, g: el('mv', lGear), lo: el('rod', lRodLo), hi: el('rod', lRodHi),
+      a: el('mv', lArm),
+    }));
+    // the arm's outline in plan: the centreline offset by half its width each way
+    // the arm as one standing plate along its bent centreline, 6 mm tall; from HAND mm out, the hand, hanging lower
+    const hand = (() => { const i = ARM.findIndex(p => p[1] >= HAND), a = ARM[i - 1]; return [[a[0] + (ARM[i][0] - a[0]) * ((HAND - a[1]) / (ARM[i][1] - a[1])), HAND], ARM[ARM.length - 1]]; })();
+    const GEAR = []; for (let i = 0; i < TEETH; i++) for (const [da, r] of [[-.17, RR], [-.1, RT], [.1, RT], [.17, RR]]) { const t = i * 2 * Math.PI / TEETH + da; GEAR.push([r * Math.cos(t), r * Math.sin(t)]); }
+    // the mirror would put tooth on tooth where they meet: the right gear sits half a tooth on
+    const GEAR2 = GEAR.map(([u, v]) => { const t = Math.PI / TEETH, c = Math.cos(t), si = Math.sin(t); return [u * c - v * si, u * si + v * c]; });
+    const draw = a => {
+      for (const p of parts) {
+        // the mirror alone turns the right side the other way
+        const s = p.s, sa = a;
+        const toW = (pts, z) => pts.map(([u, v]) => { const w = W(s, u, v, sa); return P(w[0], w[1], z); });
+        p.g.setAttribute('d', path(toW(s > 0 ? GEAR : GEAR2, ZG)));
+        // the rod: from near the axle, leaning out to 22 mm, then straight up
+        const r0 = W(s, 0, 0, sa), ra = 135 * D, r1 = W(s, ROD * Math.cos(ra), ROD * Math.sin(ra), sa);
+        p.lo.setAttribute('d', path([P(r0[0], r0[1], ZG + 3), P(r1[0], r1[1], ZK), P(r1[0], r1[1], ZR)], false));
+        p.hi.setAttribute('d', path([P(r1[0], r1[1], ZR), P(r1[0], r1[1], ZA)], false));
+        const plate = ARM.map(([u, v]) => [u, v, ZA]).concat([[...hand[1], ZH0], [...hand[0], ZH0], [...hand[0], ZB]], ARM.filter(q => q[1] < HAND).reverse().map(([u, v]) => [u, v, ZB]));
+        p.a.setAttribute('d', path(plate.map(([u, v, z]) => { const w = W(s, u, v, sa); return P(w[0], w[1], z); })));
+      }
+    };
+    // the clap: the rods slide from 135° toward the front of their slots and back, twice, then a rest
+    const A1 = -80 * D;
+    const SEG = [[0, A1, 560], [A1, 0, 560], [0, A1, 560], [A1, 0, 560], [0, 0, 1300]];
+    const TOTAL = SEG.reduce((s, x) => s + x[2], 0);
+    const ease = v => v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
+    let t = 0, last = null, visible = !!fig.closest('.fs, .zoomer');
+    const at = () => { let u = t % TOTAL; for (const [x, y, d] of SEG) { if (u < d) return draw(x + (y - x) * ease(u / d)); u -= d; } };
+    // on each side, an arrow along the path of the hand's end, both ways: forward and back
+    const lArrow = layer();
+    for (const s of [1, -1]) {
+      const R = 71, pts = arc(R, 88 * D, 88 * D + A1 + 6 * D, 30).map(([u, v]) => { const w = W(s, u, v, 0); return P(w[0], w[1], ZH0); });
+      el('arw', lArrow).setAttribute('d', path(pts, false));
+      for (const [tip, from] of [[pts[0], pts[2]], [pts[pts.length - 1], pts[pts.length - 3]]]) {
+        const dx = tip[0] - from[0], dy = tip[1] - from[1], n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, L = 4, Wd = 2.6;
+        el('arw', lArrow).setAttribute('d', path([[tip[0] - ux * L - uy * Wd, tip[1] - uy * L + ux * Wd], tip, [tip[0] - ux * L + uy * Wd, tip[1] - uy * L - ux * Wd]], false));
+      }
+    }
+    // frame the whole swing
+    let bb = null;
+    for (const x of [0, A1 / 2, A1]) { draw(x); const r = svg.getBBox(); bb = bb ? [Math.min(bb[0], r.x), Math.min(bb[1], r.y), Math.max(bb[2], r.x + r.width), Math.max(bb[3], r.y + r.height)] : [r.x, r.y, r.x + r.width, r.y + r.height]; }
+    svg.setAttribute('viewBox', [bb[0] - 4, bb[1] - 4, bb[2] - bb[0] + 8, bb[3] - bb[1] + 8].map(v => v.toFixed(1)).join(' '));
+    at();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .2 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;
+      t += dt; at();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>

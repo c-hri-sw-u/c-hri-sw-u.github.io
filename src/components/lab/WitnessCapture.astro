@@ -1,0 +1,77 @@
+---
+// It looks again when something changes: three minutes, simulated with the capture app's own rule (FramePipeline.swift).
+// At rest it takes a frame every 12 s; when motion has lasted 6 s, or speech starts, it drops to every
+// 2 s while that lasts, then eases back one step per quiet frame, 2 → 3 → 6 → 9 → 12 s.
+// The intervals are the ones the page states (2 s and 12 s); the app's defaults were 3 s and 20 s, tuned live.
+---
+<figure class="wcap">
+  <svg class="wc-draw" viewBox="0 10 860 220" role="img" aria-label="Three minutes on a timeline. While still, a frame every 12 seconds. Standing up and walking, then someone speaking, each make the frames dense, every 2 seconds, then they thin out again.">
+    <text class="ln" x="114" y="63">moving</text>
+    <text class="ln" x="114" y="113">sound</text>
+    <text class="ln" x="114" y="167">frames</text>
+    <path class="sigl" d="M130.0,64 L319.3,64 L319.3,64.0 320.7,62.6 322.1,61.8 323.5,63.3 324.9,65.3 326.2,67.4 327.6,68.2 329.0,65.0 330.4,61.1 331.8,60.1 333.1,60.0 334.5,63.4 335.9,66.7 337.3,68.1 338.7,67.5 340.0,64.3 341.4,59.3 342.8,57.0 344.2,59.1 345.6,64.2 346.9,68.1 348.3,70.7 349.7,68.6 351.1,63.1 352.5,57.7 353.8,59.0 355.2,59.9 356.6,65.4 358.0,69.7 359.4,69.4 360.8,67.5 362.1,62.6 363.5,56.4 364.9,56.0 366.3,60.8 367.7,66.1 369.0,71.9 370.4,70.7 371.8,67.2 373.2,60.6 374.6,57.4 375.9,58.1 377.3,61.8 378.7,67.2 380.1,69.3 381.5,69.2 382.8,65.8 384.2,61.3 385.6,59.2 387.0,58.2 388.4,63.2 389.7,68.0 391.1,70.3 392.5,68.4 393.9,64.5 395.3,60.6 396.6,58.3 398.0,60.5 399.4,64.1 400.8,67.6 402.2,69.1 403.5,68.1 404.9,63.6 406.3,59.9 407.7,58.0 409.1,61.8 410.4,64.6 411.8,67.0 413.2,68.6 414.6,66.2 416.0,63.3 417.4,61.5 418.7,61.9 420.1,63.0 421.5,64.3 L421.9,64 L840.0,64"/><line class="base" x1="130" x2="840" y1="114" y2="114"/><line class="wv" x1="596.6" x2="596.6" y1="112.1" y2="115.9"/><line class="wv" x1="599.0" x2="599.0" y1="108.1" y2="119.9"/><line class="wv" x1="601.4" x2="601.4" y1="108.3" y2="119.7"/><line class="wv" x1="603.7" x2="603.7" y1="111.9" y2="116.1"/><line class="wv" x1="606.1" x2="606.1" y1="106.7" y2="121.3"/><line class="wv" x1="608.5" x2="608.5" y1="104.2" y2="123.8"/><line class="wv" x1="610.8" x2="610.8" y1="112.3" y2="115.7"/><line class="wv" x1="613.2" x2="613.2" y1="108.2" y2="119.8"/><line class="wv" x1="615.6" x2="615.6" y1="107.5" y2="120.5"/><line class="wv" x1="617.9" x2="617.9" y1="111.0" y2="117.0"/><line class="wv" x1="620.3" x2="620.3" y1="109.7" y2="118.3"/><line class="wv" x1="622.7" x2="622.7" y1="105.7" y2="122.3"/><line class="wv" x1="625.0" x2="625.0" y1="111.1" y2="116.9"/><line class="wv" x1="627.4" x2="627.4" y1="107.5" y2="120.5"/><line class="wv" x1="629.8" x2="629.8" y1="104.7" y2="123.3"/><line class="wv" x1="632.1" x2="632.1" y1="111.6" y2="116.4"/><line class="wv" x1="634.5" x2="634.5" y1="108.2" y2="119.8"/><line class="wv" x1="636.9" x2="636.9" y1="107.0" y2="121.0"/><line class="wv" x1="639.2" x2="639.2" y1="109.6" y2="118.4"/><line class="wv" x1="641.6" x2="641.6" y1="107.0" y2="121.0"/><line class="wv" x1="644.0" x2="644.0" y1="103.5" y2="124.5"/><line class="wv" x1="646.3" x2="646.3" y1="108.1" y2="119.9"/><line class="wv" x1="648.7" x2="648.7" y1="109.7" y2="118.3"/><line class="wv" x1="651.1" x2="651.1" y1="106.8" y2="121.2"/><line class="wv" x1="653.4" x2="653.4" y1="109.7" y2="118.3"/><line class="wv" x1="655.8" x2="655.8" y1="109.0" y2="119.0"/><line class="wv" x1="658.2" x2="658.2" y1="108.2" y2="119.8"/><line class="wv" x1="660.5" x2="660.5" y1="111.0" y2="117.0"/><line class="wv" x1="662.9" x2="662.9" y1="112.5" y2="115.5"/><line class="wv" x1="665.3" x2="665.3" y1="111.0" y2="117.0"/>
+    <line class="wait" x1="319.3" x2="343.0" y1="82" y2="82"/><text class="wt" x="331.15" y="94">6 s</text>
+    <g class="ic" transform="translate(308.6,26)"><circle cx="5" cy="2.2" r="2.2"/><path d="M5 5.5 L4 11 M4.6 7.4 L1.5 9.6 M4.6 7.4 L8 8.6 M4 11 L1.2 16 M4 11 L7.5 13.8 L8.5 16.4"/></g><text class="sl" x="326.6" y="36">I stand up and walk</text>
+    <g class="ic" transform="translate(580.9,76)"><path d="M2 3.5 h10 a2 2 0 0 1 2 2 v5 a2 2 0 0 1 -2 2 h-6 l-3.2 2.8 v-2.8 h-0.8 a2 2 0 0 1 -2 -2 v-5 a2 2 0 0 1 2 -2 z"/></g><text class="sl" x="600.9" y="86">someone speaks</text>
+    <g class="fs"><line class="f" data-t="0" data-g="12" x1="130.0" x2="130.0" y1="150" y2="176"/><line class="f" data-t="12" data-g="12" x1="177.3" x2="177.3" y1="150" y2="176"/><line class="f" data-t="24" data-g="12" x1="224.7" x2="224.7" y1="150" y2="176"/><line class="f" data-t="36" data-g="12" x1="272.0" x2="272.0" y1="150" y2="176"/><line class="f" data-t="48" data-g="6" x1="319.3" x2="319.3" y1="150" y2="176"/><line class="f" data-t="54" data-g="2" x1="343.0" x2="343.0" y1="150" y2="176"/><line class="f" data-t="56" data-g="2" x1="350.9" x2="350.9" y1="150" y2="176"/><line class="f" data-t="58" data-g="2" x1="358.8" x2="358.8" y1="150" y2="176"/><line class="f" data-t="60" data-g="2" x1="366.7" x2="366.7" y1="150" y2="176"/><line class="f" data-t="62" data-g="2" x1="374.6" x2="374.6" y1="150" y2="176"/><line class="f" data-t="64" data-g="2" x1="382.4" x2="382.4" y1="150" y2="176"/><line class="f" data-t="66" data-g="2" x1="390.3" x2="390.3" y1="150" y2="176"/><line class="f" data-t="68" data-g="2" x1="398.2" x2="398.2" y1="150" y2="176"/><line class="f" data-t="70" data-g="2" x1="406.1" x2="406.1" y1="150" y2="176"/><line class="f" data-t="72" data-g="2" x1="414.0" x2="414.0" y1="150" y2="176"/><line class="f" data-t="74" data-g="3" x1="421.9" x2="421.9" y1="150" y2="176"/><line class="f" data-t="77" data-g="6" x1="433.7" x2="433.7" y1="150" y2="176"/><line class="f" data-t="83" data-g="9" x1="457.4" x2="457.4" y1="150" y2="176"/><line class="f" data-t="92" data-g="12" x1="492.9" x2="492.9" y1="150" y2="176"/><line class="f" data-t="104" data-g="12" x1="540.2" x2="540.2" y1="150" y2="176"/><line class="f" data-t="116" data-g="2" x1="587.6" x2="587.6" y1="150" y2="176"/><line class="f" data-t="118" data-g="2" x1="595.4" x2="595.4" y1="150" y2="176"/><line class="f" data-t="120" data-g="2" x1="603.3" x2="603.3" y1="150" y2="176"/><line class="f" data-t="122" data-g="2" x1="611.2" x2="611.2" y1="150" y2="176"/><line class="f" data-t="124" data-g="2" x1="619.1" x2="619.1" y1="150" y2="176"/><line class="f" data-t="126" data-g="2" x1="627.0" x2="627.0" y1="150" y2="176"/><line class="f" data-t="128" data-g="2" x1="634.9" x2="634.9" y1="150" y2="176"/><line class="f" data-t="130" data-g="2" x1="642.8" x2="642.8" y1="150" y2="176"/><line class="f" data-t="132" data-g="2" x1="650.7" x2="650.7" y1="150" y2="176"/><line class="f" data-t="134" data-g="2" x1="658.6" x2="658.6" y1="150" y2="176"/><line class="f" data-t="136" data-g="3" x1="666.4" x2="666.4" y1="150" y2="176"/><line class="f" data-t="139" data-g="6" x1="678.3" x2="678.3" y1="150" y2="176"/><line class="f" data-t="145" data-g="9" x1="701.9" x2="701.9" y1="150" y2="176"/><line class="f" data-t="154" data-g="12" x1="737.4" x2="737.4" y1="150" y2="176"/><line class="f" data-t="166" data-g="12" x1="784.8" x2="784.8" y1="150" y2="176"/><line class="f" data-t="178" data-g="12" x1="832.1" x2="832.1" y1="150" y2="176"/></g>
+    <line class="ax" x1="130" x2="840" y1="196" y2="196"/><line class="tk" x1="130.0" x2="130.0" y1="196" y2="201"/><text class="tt" x="130.0" y="216">0:00</text><line class="tk" x1="248.3" x2="248.3" y1="196" y2="201"/><text class="tt" x="248.3" y="216">0:30</text><line class="tk" x1="366.7" x2="366.7" y1="196" y2="201"/><text class="tt" x="366.7" y="216">1:00</text><line class="tk" x1="485.0" x2="485.0" y1="196" y2="201"/><text class="tt" x="485.0" y="216">1:30</text><line class="tk" x1="603.3" x2="603.3" y1="196" y2="201"/><text class="tt" x="603.3" y="216">2:00</text><line class="tk" x1="721.7" x2="721.7" y1="196" y2="201"/><text class="tt" x="721.7" y="216">2:30</text><line class="tk" x1="840.0" x2="840.0" y1="196" y2="201"/><text class="tt" x="840.0" y="216">3:00</text>
+    <line class="ph" x1="130" x2="130" y1="20" y2="186"/>
+  </svg>
+  <p class="wc-now">every <b>12</b> s</p>
+  <figcaption>The camera's attention follows change: a frame every twelve seconds at rest, every two when I move or someone speaks.</figcaption>
+</figure>
+
+<style is:inline>
+  .wcap { margin: 0 auto; max-width: 860px; --mv: #e8673f; font-family: Inter, system-ui, sans-serif }
+  [data-style='b'] .wcap { --mv: #c9471f }
+  .wcap .wc-draw { display: block; width: 100%; height: auto; overflow: visible }
+  .wcap .ln { font-size: 13px; fill: var(--dim); text-anchor: end; dominant-baseline: middle }
+  .wcap .base { stroke: var(--fg); stroke-opacity: .35 }
+  .wcap .sigl { fill: none; stroke: var(--fg); stroke-opacity: .6; stroke-width: 1.2; stroke-linejoin: round }
+  .wcap .wv { stroke: var(--fg); stroke-opacity: .6; stroke-width: 1.6; stroke-linecap: round }
+  .wcap .ic :is(path, circle) { fill: none; stroke: var(--fg); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round }
+  .wcap .sig { fill: color-mix(in srgb, var(--fg) 9%, var(--bg)); stroke: var(--fg); stroke-opacity: .3 }
+  .wcap .sl { font-size: 12px; text-anchor: start; dominant-baseline: middle; fill: var(--fg) }
+  .wcap .wait { stroke: var(--fg); stroke-opacity: .5; stroke-dasharray: 2 3 }
+  .wcap .wt { font-size: 11px; fill: var(--dim); text-anchor: middle }
+  .wcap .f { stroke: var(--mv); stroke-width: 2; stroke-linecap: round; opacity: .15; transition: opacity .25s }
+  .wcap .f.on { opacity: 1 }
+  .wcap .ax { stroke: var(--fg); stroke-opacity: .3 }
+  .wcap .tk { stroke: var(--fg); stroke-opacity: .3 }
+  .wcap .tt { font-size: 11px; fill: var(--dim); text-anchor: middle; font-variant-numeric: tabular-nums }
+  .wcap .ph { stroke: var(--fg); stroke-opacity: .5; stroke-width: 1 }
+  .wcap .wc-now { margin: 8px 0 0; text-align: center; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums }
+  .wcap .wc-now b { color: var(--mv); font-weight: 500; display: inline-block; min-width: 1.3em }
+  .wcap figcaption { margin-top: 12px }
+  @media (max-width: 700px) {
+    /* on a phone the timeline keeps a readable size and scrolls sideways */
+    .wcap { overflow-x: auto; scrollbar-width: none }
+    .wcap .wc-draw { width: 640px }
+    .wcap > :not(.wc-draw) { position: sticky; left: 0; width: calc(100vw - 32px) }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.wcap');
+    if (!fig || fig.dataset.on) return; fig.dataset.on = '1';
+    const ph = fig.querySelector('.ph'), now = fig.querySelector('.wc-now b'), fs = [...fig.querySelectorAll('.f')];
+    const X0 = 130, X1 = 840, T = 180, RUN = 12000, REST = 2200;
+    let raf = 0, t0 = 0, playing = false;
+    const frame = (ts) => {
+      const u = Math.min(1, (ts - t0) / RUN), t = u * T, x = X0 + (X1 - X0) * u;
+      ph.setAttribute('x1', x); ph.setAttribute('x2', x);
+      let g = 12;
+      for (const f of fs) { const on = +f.dataset.t <= t; f.classList.toggle('on', on); if (on) g = +f.dataset.g; }
+      now.textContent = g;
+      // on a phone the timeline is wider than the screen: keep the playhead in view
+      if (fig.scrollWidth > fig.clientWidth + 4) fig.scrollLeft = Math.max(0, x / 860 * fig.scrollWidth - fig.clientWidth / 2);
+      if (u < 1) raf = requestAnimationFrame(frame);
+      else setTimeout(() => { if (playing) { t0 = performance.now(); raf = requestAnimationFrame(frame); } }, REST);
+    };
+    const play = () => { if (playing) return; playing = true; t0 = performance.now(); raf = requestAnimationFrame(frame); };
+    const stop = () => { playing = false; cancelAnimationFrame(raf); };
+    if (fig.closest('.fs, .zoomer')) { play(); return; }
+    new IntersectionObserver((es) => { for (const en of es) en.isIntersecting ? play() : stop(); }, { threshold: 0.35 }).observe(fig);
+  })();
+</script>

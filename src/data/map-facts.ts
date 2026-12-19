@@ -210,14 +210,60 @@ export const facts: Record<string, Facts> = {
     },
   },
   'space-self-log': {
-    origin: { kind: 'thesis', why: 'Its maker\'s personal agent knew the inbox, the calendar and the files, and had never seen the kitchen. A master\'s thesis, Carnegie Mellon, spring 2026.' },
-    made: 'Software that gives an existing personal agent (OpenClaw) sight, fed by an off-the-shelf iPhone worn on the chest. No hardware made.',
-    handed: 'A working system, and a thesis with a two-week autoethnographic study: 157 hours of footage.',
-    met: 'Worn on the body all day, at home and out; its notes read on a screen.',
-    need: 'In early 2026, personal agents knew only what users typed. Nobody asked for an agent that watches them all day; the work asks what it would learn, and get wrong.',
-    means: 'Vision-language models could describe a frame, and agent memory was plain text, so the two fit. Wearing a camera all day, and its privacy, were the hard conditions.',
-    state: 'Ran for two weeks on its maker. Not available to others.',
-    ask: ['Was the chest mount bought, or made?'],
+    // Sources: the thesis drafts and the defense script (~/Documents/#CMU/26Spring/thesis, script.pdf, May 2026), the
+    // repo (GitHub/SpaceSelfLog), and the current one-line-a-screen page (src/content/details/space-self-log.md).
+    // Also named SpaceSelfLog; Witness is its name now.
+    origin: { kind: 'thesis', why: 'Master\'s thesis, Master of Advanced Architectural Design, Carnegie Mellon, spring 2026, done alone. Personal agents like OpenClaw took off that year; they came to know you bit by bit as you chatted with them, but only your digital life: what you typed, the inbox, the calendar, the files. Its maker asked what such an agent would learn if it could see.' },
+    made: 'Software that gives an existing agent (OpenClaw) sight. An off-the-shelf iPhone 13 on a neck mount, worn on the chest, runs a capture app written in Swift: motion and sound decide when to take a frame. A server in Python has a vision model write a note per scene, folds the notes into a daily log, insights and a profile, all plain markdown the agent reads. The agent recalls on demand, and speaks first on a schedule. No hardware made.',
+    handed: 'A working system with monitor pages; a thesis and its defense; a three-week study (one of calibration, two of autoethnography): 157 hours of footage, March 22 to April 30, 2026. A photo wall, room heatmaps, a manga it drew of its maker\'s life.',
+    met: 'Worn all day, at home and out; its notes read in chat with the agent.',
+    need: 'Agents personalized from half a life. Nobody asked for an agent that watches them; the work asks what it would learn, and get wrong.',
+    means: 'In 2026 vision models could turn a frame into a few sentences, and OpenClaw\'s memory was plain text, so the two fit without changing the agent. Hard conditions: wearing a camera all day, the people around, and a model that finds meaning everywhere.',
+    state: 'Ran for weeks on its maker; a research prototype, not available to others. A video is on YouTube.',
+    // Answers (2026-12-19): the old materials are not good-looking enough; an academic work, so clean and clear is
+    // enough. Advisor and committee: Jeremy Ficca, Paul Pangaro. Code private: no new algorithm or framework, mostly a
+    // pipeline; some monitor pages were for recording the research. Real data to keep: the floor-plan heatmap; the
+    // manga is decoration. The preview video (visualization/preview_<day>.mp4: frames blurred in code, the plan with
+    // the room lit, the log entry) is fine, only a little dull.
+    ask: ['Of Jeremy Ficca and Paul Pangaro, who was the advisor, and who on the committee?'],
+    page: {
+      // Clean and clear, as an academic work: few colours, real data, no posters. Every figure states one principle.
+      // Every figure carries small line icons in one style (1.3 stroke, round joins, like the walker and the speech bubble
+      // of the capture figure): Chris, 2026-12-19.
+      intro: 'Witness lets a personal AI agent see the physical world. An iPhone on my chest took frames through the day, and the agent learned my habits from them, rightly and wrongly. My master\'s thesis at Carnegie Mellon, spring 2026, built and lived with alone.',
+      hero: 'Code: one real log entry replayed, cleaner than the preview video: the blurred frames of a moment, the note the model wrote (activity, place, objects, alone or not), and the floor plan with that room lit; a few entries of one day in turn, on a timeline. Principle: it saw what I saw, then decided what it meant.',
+      idea: 'Agents like OpenClaw came to know you bit by bit as you chatted with them, yet all they knew was your digital life. Their memory was plain markdown they read before acting, and vision models could now turn a frame into a few sentences. So sight could be added without changing the agent.',
+      ideaMedia: 'Code: the agent\'s files (SOUL.md, USER.md, MEMORY.md, memory/) with a new one written by what it sees. Principle: memory is text, so anything that writes text can teach it.',
+      sections: [
+        { title: 'An iPhone on my chest',
+          did: 'An off-the-shelf iPhone 13 on a neck mount, running a capture app I wrote in Swift. I wore it on my head first; on my chest it saw a little less, and I forgot it was there.',
+          why: 'If you notice the device, you do not live as usual.',
+          media: 'the device photos (device-side, device-front, cut out)' },
+        { title: 'It looks again when something changes',
+          did: 'Motion and sound decide when to take a frame: every twelve seconds at a still desk, every two when I stand or someone speaks, then easing back. Of each scene it keeps only the sharp, different frames.',
+          why: 'All day, every frame would be too much to send and to read.',
+          media: 'Code: motion and sound over time, and the frames taken, dense where they rise. Principle: attention follows change.' },
+        { title: 'Thousands of frames become one page',
+          did: 'A vision model writes a note for each scene; through the day notes fold into insights, and every so often into a profile. The agent reads them at the start of each chat, searches them when asked, and on a schedule speaks first.',
+          why: 'To compress is to understand: what matters, not everything.',
+          media: 'Code: the four tiers, frames to notes to insights to a profile, counts shrinking at each step; one real line followed up. Clean, not the old five-layer poster.' },
+        { title: 'Where my life happens',
+          did: 'Three weeks: 157 hours of footage, March 22 to April 30, 2026. Mapped on the plan of my apartment: mostly the desk, then the kitchen; the dining table and living room nearly empty.',
+          why: 'Trained as an architect, I had never had this map: a home as lived in, not as drawn.',
+          media: 'the floor-plan heatmap, redrawn cleanly from its data; the preview video as the real output' },
+        { title: 'Right, and just as sure when wrong',
+          did: 'It noticed what I never said: my drink follows my work, my coffee goes cold, a late-night loop to the kitchen. Once, back from hours away, it asked if I had been climbing; it was right. Another day it told me I was cleaning the refrigerator coils; I was reorganizing the fridge, and the mistake entered my profile with a count.',
+          why: 'Vision models mistake things, and are built to find meaning, so every moment gets one.',
+          media: 'Code: the two messages as they arrived, and the profile line the wrong one became' },
+        { title: 'What living with it taught me',
+          did: 'Treat what it sees as a guess; trace every belief to its frames; correct it by talking; remember what it said; make off obvious.',
+          why: 'Seeing was the easy part. The hard part is deciding which moments matter to you.',
+          media: 'none, or the manga at the end as an aside' },
+      ],
+      info: [['Role', 'Research, system design and engineering, solo'], ['Thesis', 'Master of Advanced Architectural Design, Carnegie Mellon University'], ['Advisors', 'Jeremy Ficca, Paul Pangaro'], ['Year', 'Spring 2026'], ['Method', 'Research through design: a week of calibration, two weeks of autoethnography'], ['Built with', 'Swift, Python, OpenClaw, vision models via OpenRouter'], ['Code', 'Private'], ['Video', 'https://www.youtube.com/watch?v=NEK2SAGsXAc']],
+      // Process: the device from the front, the capture monitor and the server monitor (built to watch and tune it).
+      // Out, as Chris asked (2026-12-19): the photo wall and the manga.
+    },
   },
   'rethinking-rabbit-r1': {
     origin: { kind: 'course', why: 'Its maker liked Rabbit R1 for its wheel and button, and saw AI used only as ask, then answer. History and Future of Interaction Design, Carnegie Mellon, fall 2024.' },
@@ -354,13 +400,46 @@ export const facts: Record<string, Facts> = {
     state: 'Installed in a real stone hill, where the demo video was filmed.',
   },
   'piko': {
-    origin: { kind: 'course', why: 'A team brief to build a sensing system around its users; the team chose a companion that stays on the body. Building User-Focused Sensing Systems, Carnegie Mellon, spring 2025.' },
-    made: 'A wearable companion robot: a koala hand puppet over a 3D-printed skeleton, two small computers, a camera and motors; it talks to Gemini.',
-    handed: 'A working team prototype.',
-    met: 'Worn on the body or set on a desk; tapped and touched.',
-    need: 'Phone overuse was a known problem. A companion that interrupts it with feelings is a proposal about companionship.',
-    means: 'Small boards, cameras and the Gemini API existed. Wearing it every day was untested.',
-    state: 'Working prototype, shown in class.',
+    origin: { kind: 'course', why: 'Building User-Focused Sensing Systems, Carnegie Mellon, spring 2025, taught by Mayank Goel and Yuvraj Agarwal: a semester project, a sensing system built around its users. A team of four, led by its maker, proposed a companion robot pet that blends a wearable, an AI companion and a fashion item; after Mirumi and Apple\'s ELEGNT.' },
+    made: 'A koala hand puppet over a 3D-printed skeleton, worn on the chest. Inside: two Raspberry Pi Zeros, a speaker, two servos for head and arms, a camera looking down at the phone, a button in the head. A YOLOv8 model on a laptop spots a hand on a phone; Gemini judges the excuse spoken after a tap.',
+    handed: 'A working team prototype; a demo video; a final report and a presentation (May 2025).',
+    met: 'At the final demo in class, worn by teammates and classmates; on the chest or on a desk.',
+    need: 'Doomscrolling: Gen Z spent about 6.6 hours a day on social media, and most knew it. Screen-time limits and notifications were easy to ignore. No wearable companion answered it.',
+    means: 'In 2025, Pi Zeros, small cameras, cheap servos and the Gemini API were at hand. The Pi was too slow for the detector, so video went to a laptop; one board could not drive sound and servos together. Free conversation was cut for time.',
+    state: 'Prototype working at the final demo in spring 2025. The prototype no longer exists; a demo video is on YouTube.',
+    // Answers (2026-12-19) are in the page outline: team lead; koala and puppet chosen by its maker; chest for lack of time.
+    page: {
+      // A physical prototype that no longer exists: the real recordings and photos carry it; figures in code only
+      // where they explain what a recording cannot (what the camera sees, how the taps work, what sits inside).
+      intro: 'Piko is a koala that sits on your chest and notices when you start doomscrolling. It wiggles, makes a small sad sound, and waits for your excuse. A team prototype for Building User-Focused Sensing Systems at Carnegie Mellon, spring 2025; I led the team of four and built its body.',
+      hero: 'caught.mp4, recorded with the prototype: it catches its wearer scrolling, and the phone goes down. Beside it, a classmate scrolling with Piko on the chest (fan-2), and the koala alone (koala.webp, cut out).',
+      idea: 'Three things were in the air that year. Wearable devices had been imagined since the 1980s, yet the Apple Watch had looked almost the same for ten years. AI companions were the craze, and most were played with for a week, then left on a shelf. Labubu was everywhere, but it does not know who you are. Put together: a companion worn on the body is closer, with you all day, and senses more, so it can help with more and read the moment better.',
+      ideaMedia: 'my concept sketches (concept-1, concept-2); the reasons diagram, the three overlapping into "a closer bond" (Reasons.astro, from scripts/gen-reasons.py), redrawn in the lab style',
+      sections: [
+        { title: 'It catches you doomscrolling',
+          did: 'A camera on its chest looks down at your hands. When a hand stays near a phone for two or three seconds, Piko shakes and makes a sad sound. Tap its head and give your excuse in five seconds; Gemini judges it, strictly or not. A good reason gets a shy nod and thirty seconds of peace; a bad one, more anger. Three sad answers in a row, and it sends a kind note instead.',
+          why: 'Screen-time limits and notifications are easy to wave away. A creature you wear answers with feelings, not numbers, and it does not judge.',
+          media: 'the real recording (caught.mp4) for the moment; a figure in code for what a recording cannot show: the camera\'s view from the chest, the phone and the hand found, the two-to-three-second count, then the excuse judged; with the photo from above, Piko on a chest, its camera under the chin (fan-1)' },
+        { title: 'One tap to talk, two for quiet',
+          did: 'It works on a desk or on you. One tap: talk to it. Two taps: quiet mode, where it still notices, but only sends a note to your phone; one tap there shares news, and it claps if the news is good.',
+          why: 'Among people, a koala shaking on your chest is too much. Quiet mode keeps it useful without making a scene.',
+          media: 'the interaction flow (flow.webp) redrawn as a figure: tap the koala\'s head once or twice and the state changes; the side view of it worn on its cord (fan-6)' },
+        { title: 'Four moods, four sounds',
+          did: 'I designed its moods and its behaviors: a curious tilt, happy clapping, a shy greeting, an angry shake, each with its own sound, played low. My teammates scripted them into each moment.',
+          why: 'It has no face that moves and no words most of the time; the head, the arms and a sound have to say everything.',
+          media: 'moods.mp4, the four moves recorded; a classmate dancing along as it waves its arms (fan-5)' },
+        { title: 'A skeleton inside a puppet',
+          did: 'I chose a koala because it is cute, and a hand puppet because the hand already has a way in: no holes to cut. I designed, modeled and 3D-printed the skeleton inside, through many rounds: fitting the koala and the electronics, joining the parts, holding the gears so they turn and mesh, opening it easily for repair, strong but light, printed in a direction that does not snap.',
+          why: 'It had to move its head and arms, hold two computers, and survive being worn and opened every day.',
+          media: 'inside.webp, the generations of printed parts and the assembled skeleton; perhaps an exploded view in code, only after asking how the parts really fit' },
+        { title: 'Two tiny computers',
+          did: 'One Raspberry Pi Zero hears, sees and talks to Gemini; the other moves the head and arms, because sound and servos clashed on one board. The camera\'s frames go to a laptop to find the phone, since the Pi was too slow.',
+          why: 'Honest limits of a semester: cloud calls add delay, the camera is always on, and free conversation was cut for time.',
+          media: 'system.mp4, or the system drawn in code' },
+      ],
+      info: [['Role', 'Team lead: concept, hardware, skeleton design and printing, servos and taps, moods and behaviors'], ['Team', 'Ashveen Banga, Leo Liu, Narayan Ashanahalli'], ['Course', 'Building User-Focused Sensing Systems, Carnegie Mellon University'], ['Instructors', 'Mayank Goel, Yuvraj Agarwal'], ['Year', 'Spring 2025'], ['Video', 'https://youtu.be/TZLEKZw-F2s']],
+      // After the info, a Process row: classmates trying it on (fan-3, fan-4), with the photos not used above.
+    },
   },
   'bread-reader': {
     origin: { kind: 'course', why: 'Waste Machines, an Advanced Synthesis Options Studio at Carnegie Mellon\'s School of Architecture, fall 2024, taught by Daragh Byrne: take discarded electronics apart, question planned obsolescence, make something new. Its maker proposed a pair, a toaster that takes hard drives and a NAS that reads bread. The laser parts meant for the reader could not be hacked; an old handheld scanner could. Only the reader was built, in the toaster.' },
