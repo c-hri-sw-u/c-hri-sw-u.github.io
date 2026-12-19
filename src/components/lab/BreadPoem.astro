@@ -96,12 +96,11 @@ const stanzas = POEM.map(st => st.map(line => {
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = T_END - 1; setPlay(false); show(); return; }
     show();
-    visible = !!fig.closest('.fs, .zoomer');
-    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
     const frame = now => {
       requestAnimationFrame(frame);
       const dt = last == null ? 0 : Math.min(100, now - last); last = now;
-      if (!visible || !playing) return;
+      if (!(visible || fig.closest('.fs, .zoomer')) || !playing) return;   // on the map's reel the check on being seen never fires: it runs there
       t += dt / 1000; if (t >= T_END) t = 0;
       show();
     };

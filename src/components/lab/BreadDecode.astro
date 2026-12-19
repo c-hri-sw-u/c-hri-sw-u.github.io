@@ -114,10 +114,11 @@ import data from './bread/decode-data.json';
           const i = r * COLS + c, ch = G[i], x = o.x + c * CS + CS / 2, y = o.y + r * CS + CS / 2;
           if (litP.has(i)) { ctx.globalAlpha = .18; ctx.fillStyle = col.fg; ctx.fillRect(x - CS / 2, y - CS / 2, CS, CS); }
           if (ch === ' ') continue;
-          if (ch === '/') { ctx.globalAlpha = .4; ctx.fillStyle = col.dim; ctx.font = '500 7px ui-monospace, Menlo, monospace'; ctx.fillText('///', x, y); continue; }
+          if (ch === '/') { ctx.globalAlpha = .5; ctx.fillStyle = col.dim; ctx.font = '500 7px ui-monospace, Menlo, monospace'; ctx.fillText('///', x, y); continue; }
           if (lit.has(i)) { ctx.globalAlpha = 1; ctx.fillStyle = col.fg; ctx.fillRect(x - CS / 2 + .5, y - CS / 2 + .5, CS - 1, CS - 1); ctx.fillStyle = col.bg; ctx.font = '700 10px ui-monospace, Menlo, monospace'; ctx.fillText(ch, x, y + .5); continue; }
           const edge = EDGE.has(i);
-          ctx.globalAlpha = edge ? .55 + .45 * e : .55 - .3 * e; ctx.fillStyle = edge ? col.fg : col.dim;
+          /* the inner letters step back, but stay readable as print */
+          ctx.globalAlpha = edge ? .6 + .4 * e : .6 - .15 * e; ctx.fillStyle = edge ? col.fg : col.dim;
           ctx.font = `${edge && e > .5 ? 700 : 500} 10px ui-monospace, Menlo, monospace`; ctx.fillText(ch, x, y + .5);
         }
         ctx.globalAlpha = 1;
@@ -139,7 +140,7 @@ import data from './bread/decode-data.json';
           for (let j = 0; j < w; j++) {
             const cx = tall ? x0 + (j >= 7 ? 290 : 0) : x0, cy = y0 + (tall ? j % 7 : j) * lh;
             const S = WORDS[j], set = '{' + S.set.split('').join(tall ? '' : ' ') + '}';
-            if (j >= shown) { ctx.globalAlpha = .18 * m; ctx.fillStyle = col.dim; ctx.fillText(set, cx, cy); continue; }
+            if (j >= shown) { ctx.globalAlpha = .4 * m; ctx.fillStyle = col.dim; ctx.fillText(set, cx, cy); continue; }
             const now = j === cur && t < T_END - .3;
             ctx.globalAlpha = now ? 1 : .8; ctx.fillStyle = now ? col.fg : col.dim; ctx.fillText(set, cx, cy);
             const sw = ctx.measureText(set + ' ').width; ctx.fillStyle = col.fg; ctx.globalAlpha = 1;
@@ -174,12 +175,11 @@ import data from './bread/decode-data.json';
     new ResizeObserver(size).observe(fig);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = T_END; setPlay(false); show(); return; }
     show();
-    if (fig.closest('.fs, .zoomer')) visible = true;
-    else new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
     const frame = now => {
       requestAnimationFrame(frame);
       const dt = last == null ? 0 : Math.min(100, now - last); last = now;
-      if (!visible || !playing) return;
+      if (!(visible || fig.closest('.fs, .zoomer')) || !playing) return;   // on the map's reel the check on being seen never fires: it runs there
       if (t < T_END) t = Math.min(T_END, t + dt / 1000);
       else if ((hold += dt) > 3000) { t = 0; hold = 0; }
       show();

@@ -228,12 +228,12 @@ const rows = data.grid.match(new RegExp(`.{${data.cols}}`, 'g'));
     build(); new ResizeObserver(() => { if ((fig.clientWidth < 640) !== tall) build(); }).observe(fig);
     setMode(0);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = DUR; draw(); return; }
-    let visible = !!fig.closest('.fs, .zoomer'), last = null;
-    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    let visible = false, last = null;
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
     const frame = now => {
       requestAnimationFrame(frame);
       const dt = last == null ? 0 : Math.min(100, now - last); last = now;
-      if (!visible) return;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;   // on the map's reel the check on being seen never fires: it runs there
       t += dt / 1000;
       if (t >= DUR) { setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]); return; }
       bars.forEach((b, i) => { b.style.transform = `scaleX(${MODES[i] === mode ? t / DUR : 0})`; });

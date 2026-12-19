@@ -12,9 +12,10 @@ import RiseeOrbit from '../../components/lab/RiseeOrbit.astro';
 import RiseeQuick from '../../components/lab/RiseeQuick.astro';
 import NightshiftScreen from '../../components/lab/NightshiftScreen.astro';
 import NightshiftTouch from '../../components/lab/NightshiftTouch.astro';
+import BreadDecode from '../../components/lab/BreadDecode.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch } as const;
+const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 
@@ -406,6 +407,7 @@ const PT = (() => {
       .fig :is(.rm-hint, .re-hint) { display: none } /* the hints are for the work page, where you can try it */
       .fig :is(.nsscreen figcaption, .nsscreen .lab-ctl, .nstouch .nt-try) { display: none } /* Nightshift's: its words and controls are the page's */
       .fig .nstouch :is(.nt-tile p, .nt-cap) { display: none } /* on the reel, the two pictures alone */
+      .fig .bdecode :is(figcaption, .lab-ctl) { display: none } /* Bread Reader's: the words and the play bar are the page's */
       .fig .orbit { width: auto; max-width: none; left: auto; translate: none } /* the orbit's phone size is for the page */
       .fig .orbit .cap { filter: none } /* its faint SVG glow draws wrong under a scaled parent */
       [data-style] .fig .ring { position: static; width: auto; height: auto; translate: none; rotate: none; border: 0; border-radius: 0; background: none; filter: none } /* the small map's ring is not the orbit's */
@@ -422,8 +424,11 @@ const PT = (() => {
       /* an app icon is its own shape: no frame or corner, a shadow that follows it */
       [data-style] :is(.slide, .zoomer) img.ic { border-radius: 0; box-shadow: none; overflow: visible; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,.22)) }
       /* in B the rings are drawn on the page itself, like the icon: no card under them */
-      [data-style='b'] .slide .fs[data-fig='risee-orbit'], [data-style='b'] .zoomer > .fig[data-fig='risee-orbit'] { box-shadow: none; border-radius: 0; overflow: visible }
+      [data-style='b'] .slide .fs[data-fig='risee-orbit']:not(.fig *), [data-style='b'] .zoomer > .fig[data-fig='risee-orbit'] { box-shadow: none; border-radius: 0; overflow: visible }
       [data-style='b'] .fig[data-fig='risee-orbit'] { background: none }
+      /* Bread Reader's data figure is drawn on no ground of its own either: in B, no card */
+      [data-style='b'] .slide .fs[data-fig='bread-decode']:not(.fig *), [data-style='b'] .zoomer > .fig[data-fig='bread-decode'] { box-shadow: none; border-radius: 0; overflow: visible }
+      [data-style='b'] .fig[data-fig='bread-decode'] { background: none }
       [data-style='a'] :is(.slide, .zoomer) img.ic { filter: drop-shadow(0 10px 24px rgba(0,0,0,.7)) }
       .back .x { display: none } body.zoom .back .x { display: block } body.zoom .back .r { display: none }
       /* The pictures keep to a safe zone: 16px clear of the back button and its label above, the arrows at the sides,
