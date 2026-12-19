@@ -45,6 +45,8 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     [data-style='a'] .links a { transition: background-color .2s } [data-style='a'] .links a:hover { background: #fff } [data-style='a'] .links a + a:hover { background: #262626 }
     [data-style='a'] .back svg { width: 18px }
     [data-style='b'] .back { width: 44px; height: 44px; filter: url(#pencil) } [data-style='b'] .back svg { width: 26px }
+    [data-style='b'] .back::after { content: ''; position: absolute; inset: -4px -6px; border: 1.6px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; opacity: 0; transform: rotate(-3deg) scale(.9); transition: opacity .2s, transform .3s; pointer-events: none } /* as on the map: a drawn ring when pointed at */
+    [data-style='b'] .back:is(:hover, :focus-visible)::after { opacity: 1; transform: rotate(-3deg) } [data-style='b'] .back:focus-visible { outline: none }
     /* change: the same drawing as on the map, same place; it swaps the style and keeps the page */
     .change { position: fixed; z-index: 5; top: calc(var(--m) + 7px); right: var(--m); /* level with back's middle */ width: 30px; height: 30px; display: block; color: var(--fg); outline: none }
     .change .ic { display: block; width: 100%; height: 100%; overflow: visible; transition: scale .25s }
