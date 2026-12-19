@@ -19,9 +19,10 @@ import BananaShapes from '../../components/lab/BananaShapes.astro';
 import JustJazzStageReel from '../../components/lab/JustJazzStageReel.astro';
 import JustJazzWindowReel from '../../components/lab/JustJazzWindowReel.astro';
 import JustJazzAngelReel from '../../components/lab/JustJazzAngelReel.astro';
+import BoldDevices from '../../components/lab/BoldDevices.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel } as const;
+const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 
@@ -109,7 +110,8 @@ const items = works.map(w => {
     h: x < 50 ? 'R' : 'V', // left is reality, right is vision
     glyph: glyph(sheet[w.id] ? glyphOf(sheet[w.id]) : (w.data.icon as Icon)), // the shape comes from the scores too; no code written in it, the marks are too small
     media: media.slice(0, 6),
-    thumb: media.find(m => !/^(fig|icon):/.test(m))?.split('@')[0] ?? w.data.preview, // the map's small picture is a still one
+    thumbTpl: np?.thumb?.includes('{style}') ? np.thumb : undefined, // a picture made in both styles changes with the page
+    thumb: np?.thumb?.replace('{style}', style) ?? media.find(m => !/^(fig|icon):/.test(m))?.split('@')[0] ?? w.data.preview, // the map's small picture is a still one
     href: newPages[w.id] ? `/lab/${style}/works/${w.id}` : d ? `/works/${w.id}` : (w.data.legacyUrl ?? '#'), // the new long page, where there is one
     open: OPEN[w.id],
   };
@@ -411,6 +413,11 @@ const PT = (() => {
       .figs { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none }
       .fig { --cap: initial; --fw: 920px; width: var(--fw); background: var(--bg); transform-origin: 0 0 } /* the reel's --cap (the caption's height) is not the orbit's capsule colour */
       .fig :is(.rm-hint, .re-hint) { display: none } /* the hints are for the work page, where you can try it */
+      [data-style='b'] .slide .fs[data-fig='bold-devices']:not(.fig *), [data-style='b'] .zoomer > .fig[data-fig='bold-devices'] { box-shadow: none; border-radius: 0; overflow: visible }
+      [data-style='b'] .fig[data-fig='bold-devices'] { background: none }
+      /* BOLD's others in B lie on the page with no shadow: the grey holds, the icon */
+      [data-style='b'] :is(.slide, .zoomer) img[src$='/bold/look/stones.png']:not(.fig *) { box-shadow: none; border-radius: 0; object-fit: contain }
+      /* (BOLD's icon: see below, with every work's) */
       .fig :is(.nsscreen figcaption, .nsscreen .lab-ctl, .nstouch .nt-try) { display: none } /* Nightshift's: its words and controls are the page's */
       .fig .nstouch :is(.nt-tile p, .nt-cap) { display: none } /* on the reel, the two pictures alone */
       .fig .bdecode :is(figcaption, .lab-ctl) { display: none } /* Bread Reader's: the words and the play bar are the page's */
@@ -436,6 +443,8 @@ const PT = (() => {
       [data-style='b'] .slide .fs[data-fig='bread-decode']:not(.fig *), [data-style='b'] .zoomer > .fig[data-fig='bread-decode'] { box-shadow: none; border-radius: 0; overflow: visible }
       [data-style='b'] .fig[data-fig='bread-decode'] { background: none }
       [data-style='a'] :is(.slide, .zoomer) img.ic { filter: drop-shadow(0 10px 24px rgba(0,0,0,.7)) }
+      /* in B an app icon lies on the paper with no shadow at all (the pictures' card shadow used to reach it too) */
+      [data-style='b'] :is(.slide, .zoomer) img.ic:not(.fig *) { filter: none; box-shadow: none }
       .back .x { display: none } body.zoom .back .x { display: block } body.zoom .back .r { display: none }
       /* The pictures keep to a safe zone: 16px clear of the back button and its label above, the arrows at the sides,
       /* Banana Exoskeleton's figures are line drawings on the page's own ground: no card in B either */
@@ -830,7 +839,7 @@ const PT = (() => {
     {items.map(it => (
       <a class:list={['node', { l: it.x < 50 }]} href={it.href} tabindex="-1" data-id={it.id} data-v={it.v} data-h={it.h} data-x={it.x} data-y={it.y} style={`left:${it.x}%;top:${it.y}%`}>
         <span class="g" set:html={it.glyph} />
-        <img class="thumb" src={it.thumb} alt="" loading="lazy" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`} />
+        <img class="thumb" src={it.thumb} data-tpl={it.thumbTpl} alt="" loading="lazy" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`} />
         <span class="nm">{it.name} <small>{it.year}</small></span>
       </a>
     ))}
@@ -1417,6 +1426,7 @@ const PT = (() => {
       document.title = document.title.replace(/Lab [AB]/, `Lab ${next.toUpperCase()}`);
       history.replaceState(history.state, '', location.pathname.replace(/^\/lab\/[ab]/, `/lab/${next}`)); // a reel keeps its work
       document.querySelectorAll('a[href^="/lab/"]').forEach(a => a.setAttribute('href', inStyle(a.getAttribute('href')))); // the works open in it too
+      document.querySelectorAll('img[data-tpl]').forEach(i => { i.src = i.dataset.tpl.replace('{style}', next); }); // a map picture made in both styles
       place(isFull() ? truePlaces() : cleared()); // the buttons' reach differs between styles
       raiseReach(); // the name's size differs too
       seatPlant();

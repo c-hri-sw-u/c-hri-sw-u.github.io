@@ -1,8 +1,8 @@
 // The new long work pages, one scroll each, after humansize's: an intro and a hero, the idea, a few sections (one design
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
-export type Media = { src: string; poster?: string; alt: string; caption?: string };
-export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' }; // figure: drawn in code, shown in place of media
+export type Media = { src: string; poster?: string; alt: string; caption?: string; phone?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame
+export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -11,12 +11,13 @@ export type WorkPage = {
   // picture's path becomes a or b. '…@1.2' sets a picture's size by hand (else its place in the list decides: the
   // cover 1, then .9, .82…; its shape does the rest).
   reel?: string[];
+  thumb?: string; // the map's small picture, when the reel's first still would not say what the work is ({style} as in the reel)
   icon?: string; // the app's own icon as it ships (on macOS: the rounded square with its margin), above the title
   years: string;
   intro: string;
   hero: Media;
   // Pictures drawn in code that open the page, in order, in place of the hero: the concept, then the product in use.
-  opening?: ('risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage')[];
+  opening?: ('bold-devices' | 'bold-wall' | 'risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage')[];
   sections: PageSection[];
   tryIt?: { text: string[]; code?: string; links: { label: string; url: string }[] };
   info: [string, string, string?][]; // label, value, link
@@ -368,6 +369,93 @@ export const pages: Record<string, WorkPage> = {
     ],
   },
   // Draft: the text, figures and photos are in; the reel is still to make (see 'bread-reader' in map-facts.ts).
+  // Draft: the whole page first, the figures to come (outline in map-facts.ts, 'bold'). Until then the sections show the
+  // app's own screenshots from its site (BOLD-website/img/shots), dark in A and light in B.
+  'bold': {
+    title: 'BOLD',
+    icon: '/media/works/bold/app-icon.png',
+    years: 'December 2026 – now',
+    intro: 'An iPhone app for boulderers, in progress. Recording a problem takes one photo at the wall; it comes back as a 3D wall, to keep after the gym resets it and to study the way a setter would.',
+    hero: { src: '/media/works/bold/duo.webp', alt: '' }, // unused: the opening replaces it
+    opening: ['bold-devices'],
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'I boulder and I am learning to set. The best lessons in setting are the problems on the wall, and each one lasts a few weeks before the gym resets it. What I kept was a photo in my camera roll: flat, from one side, with the angle of the wall gone, and the angle changes a route a great deal.',
+          'I wanted recording a problem to be easy enough to do for every one I climb, and what I keep to be the problem itself, in 3D, to study hold by hold.',
+        ],
+        figure: 'bold-shapes',
+      },
+      {
+        title: 'Marker over grey',
+        text: [
+          'I tried hand-drawn art, glass buttons and realistic photos, and side by side they did not belong together. Marker over grey did. What is real stays grey: the holds, the wall. What I add is marker: the route, the beta, a send.',
+        ],
+        figure: 'bold-look',
+      },
+      {
+        title: 'For climbing route collectors',
+        text: [
+          'After a send, I take one photo from the mat. The camera checks three things first: the whole route is in, the phone is upright, there is light. Then I tap one hold, and the phone finds every other hold of its colour, offline, in a few seconds.',
+          'Colour alone gets some of it wrong. Two holds that touch come out as one, a shadow splits one into three, chalk and mats pass for holds. So I fix it with a few strokes: paint across pieces to join them, draw a dashed loop to cut one out, erase what is not a hold. The outline does not need to be exact, only right in count, because each hold\'s shape comes from a library of hold shapes. I set the height and the angle, and a rough 3D route is there at once, without signal.',
+          'My first try, in summer 2025, used conventional computer vision: FastSAM to cut the photo into regions, k-means to group them by colour. It worked on one photo and broke on the next, with another phone, other light, another gym. I started again in December 2026 around an agent, because an agent can try another way, check it against the photo, and try again.',
+          'Once the phone has made the rough route, an agent on a server rebuilds it hold by hold. It redraws each outline from my picks, has a small model name the kind of hold, fits every shape of that kind by outline, shading, shadow and chalk, and asks for a photo from the side when it cannot tell. In my tests the small model named the right kind 19 times in 24 but the exact shape only 11, so it names the kind and a program picks the shape; a short list kept the right one 22 times in 24.',
+        ],
+        mediaAfter: 1, // the camera, after the paragraph that walks through it
+        figure: 'bold-fix', // the three fixes, drawn on the first wall's holds, after the paragraph about fixing
+        media: [
+          { src: '/media/works/bold/shots/camera-{style}.jpg', alt: 'The camera on a climbing wall, with three checks: the whole route in, the phone upright, enough light', phone: true },
+        ],
+      },
+      {
+        title: 'Record the routes, recall your sessions',
+        text: [
+          'Each route is a 3D wall at its real angle, the holds at their real size, the start and top taped in the grade\'s colour, as in the gym. It keeps the gym, the area, who set it, the colour and the day. I can turn it and look from the side, long after the wall is stripped.',
+          'Each visit is a session on the route\'s timeline, so I can see when I first tried it, how many times I came back, and the day it went.',
+        ],
+        media: [
+          { src: '/media/works/bold/shots/route3d-{style}.jpg', alt: 'A route as a 3D wall, its holds in colour, with its grade, gym and day below', phone: true },
+          { src: '/media/works/bold/shots/details-{style}.jpg', alt: 'The route details: grade, gym, area, setter, hold colour, wall colour, the day it was added and the day it was sent, 11 holds', phone: true },
+          { src: '/media/works/bold/shots/sessions-{style}.jpg', alt: 'The sessions as a timeline, newest on top: scanned, two sessions not yet, then sent on the third', phone: true },
+        ],
+      },
+      {
+        title: 'Read it like a setter',
+        text: [
+          'I tap a hold to see which shape it is, picked from the library, or choose another. Then I draw the beta on the wall. A pen stroke is dropped onto the real surface and stored in wall coordinates. An arrow holds on to two holds and arches off the wall, like the path of a move. A note pins to one point and always faces me.',
+          'A setter builds a problem from holds and the moves between them, so that is how I want to study one. Beta belongs on the holds; drawn over a photo, it no longer lines up once the view turns.',
+        ],
+        figure: 'bold-beta',
+      },
+      {
+        title: 'Climbing that adds up',
+        text: [
+          'Over the year the sends add up. Stats shows how often I really climb, which grades I climb most, and how far the next grade is.',
+          'Every send is worth showing, so the app makes each one a card to share.',
+        ],
+        mediaAfter: 1, // Stats under its paragraph, then the send and its card under the paragraph on sharing
+        mediaRows: [2, 2],
+        mediaLast: 1,
+        media: [
+          { src: '/media/works/bold/shots/year-{style}.jpg', alt: 'Stats: 88 routes this year, a mountain range with a peak a month, and a calendar with a shoe on each day climbed', phone: true },
+          { src: '/media/works/bold/shots/grades-{style}.jpg', alt: 'Stats: V6 hardest sent so far on a staircase of grades, and how many routes at each grade, mostly V2', phone: true },
+          { src: '/media/works/bold/shots/share-{style}.jpg', alt: 'The card to share, the route as a 3D wall, with its grade, gym and day', phone: true },
+          { src: '/media/works/bold/shots/share-photo-{style}.jpg', alt: 'The same card on the Photo tab: the route drawn in marker over its photo', phone: true },
+        ],
+      },
+      {
+        title: 'Ask your own AI about your climbing',
+        text: [
+          'BOLD keeps the context: every route in 3D, its holds and grades, the sessions and the notes. I connect it once to the assistant I already use, read only over MCP, and ask there. My climbing stays in BOLD; the thinking happens in the app I choose.',
+        ],
+        figure: 'bold-ai',
+      },
+    ],
+    thumb: '/media/works/bold/thumb-{style}.webp', // the home screen on the Duo in its frame, centred on a clear 4:3 so the map's crop leaves it whole (the stones alone do not say it is an app)
+    reel: ['fig:bold-devices@1', '/media/works/bold/look/stones.png@.6', 'icon@.42'], // the home screen on an iPhone and an iPhone Duo; the look, other grey holds with marker (the site's hero stones, not the home screen's); the icon
+    info: [['Role', 'Design and development, solo'], ['Years', 'December 2026 – now'], ['Platform', 'iPhone, iOS 18 or later; foldables too'], ['Status', 'In progress; not yet installable'], ['Made with', 'SwiftUI, three.js, Node, Python'], ['Code', 'Private'], ['Site', 'bold.gochris.work', 'https://bold.gochris.work']],
+  },
   'bread-reader': {
     title: 'Bread Reader',
     years: 'Fall 2024',

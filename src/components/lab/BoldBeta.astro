@@ -1,0 +1,35 @@
+---
+// Read it like a setter: beta kept on the wall, so it stays on its holds as the wall turns. The app's own 3D page with the first
+// wall's green route and beta on it (public/media/works/bold/app/beta.html): a pen loop round one hold, an arrow to the
+// next that arches off the wall, a pinned note. On screen it turns to the side once by itself. Under it the app's drawing
+// bar, so the reader can turn it, drag the note round its dot, and draw beta of their own in space on the wall.
+---
+<figure class="boldbeta" aria-label="A climbing wall in 3D with beta on it: a coral loop round one hold, a yellow arrow arching off the wall to another hold, and a note, Heel hook, then reach. When the wall turns, the beta stays on its holds. Drag to turn it; the bar below draws on the wall with a pen, arrows and notes.">
+  <div class="bb-shot">
+    <iframe data-src="/media/works/bold/app/beta.html" title="Beta on a route in BOLD, in 3D: drag to turn, or draw on it" loading="lazy"></iframe>
+  </div>
+  <figcaption>
+Drag to turn. Pick a pen to draw on the wall.
+  </figcaption>
+</figure>
+
+<style is:inline>
+  .boldbeta { margin: 0 auto; max-width: 760px }
+  .boldbeta .bb-shot { position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-radius: 8px }
+  .boldbeta iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block }
+  @media (max-width: 620px) { .boldbeta .bb-shot { aspect-ratio: 4 / 5 } }
+  .boldbeta figcaption { margin-top: 12px; text-align: center; font-size: 14px; opacity: .55 }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.boldbeta'), frame = fig.querySelector('iframe');
+    const dark = () => document.documentElement.dataset.style !== 'b';
+    frame.src = `${frame.dataset.src}?style=${dark() ? 'a' : 'b'}`;
+    new MutationObserver(() => { try { frame.contentWindow.bold?.theme(dark()); } catch {} })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
+    // Once it is on screen, it turns to the side by itself, once
+    const go = () => { try { frame.contentWindow.demo?.start(); } catch {} };
+    new IntersectionObserver((e) => { if (e[0].isIntersecting) { go(); setTimeout(go, 1500); } }, { threshold: 0.5 }).observe(fig);
+  })();
+</script>

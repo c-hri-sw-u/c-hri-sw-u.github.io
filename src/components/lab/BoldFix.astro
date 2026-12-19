@@ -1,0 +1,184 @@
+---
+// For climbing route collectors: where finding holds by colour goes wrong, and the stroke that puts each right.
+// The photo and the hold outlines are the first wall's (public/media/works/bold/app/first-wall.jpg and the green and
+// yellow route files, outlines traced in photo pixels). The mistakes are drawn on those real holds to show each case;
+// they are not a run of the app. Marks as the add-route screen draws them (GitHub/BOLD ios/BOLD/App AddPage.swift):
+// the photo in grey with picked holds in colour and a lime line round each, the cut loop dashed ink over white,
+// paint a wide half-clear lime stroke, erase a wide half-clear coral one.
+import green from '../../../public/media/works/bold/app/first-wall-green.json';
+import yellow from '../../../public/media/works/bold/app/first-wall-yellow.json';
+
+type Pt = number[];
+const G = green.photo.holds as Pt[][], Y = yellow.photo.holds as Pt[][];
+const f = (n: number) => n.toFixed(1);
+// A closed smooth curve through the outline's points (Catmull-Rom)
+function smooth(pts: Pt[]) {
+  const n = pts.length, at = (i: number) => pts[(i + n) % n];
+  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2);
+    d += `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`;
+  }
+  return d + 'Z';
+}
+const open = (pts: Pt[]) => 'M' + pts.map((p) => `${f(p[0])} ${f(p[1])}`).join('L');
+// The part of a polygon on one side of a line through p with normal nrm (Sutherland-Hodgman)
+function clip(poly: Pt[], p: Pt, nrm: Pt, keep: number) {
+  const s = (q: Pt) => ((q[0] - p[0]) * nrm[0] + (q[1] - p[1]) * nrm[1]) * keep, out: Pt[] = [];
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % poly.length], sa = s(a), sb = s(b);
+    if (sa >= 0) out.push(a);
+    if (sa * sb < 0) { const t = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+  });
+  return out;
+}
+const mid = (h: Pt[]) => [h.reduce((x, p) => x + p[0], 0) / h.length, h.reduce((y, p) => y + p[1], 0) / h.length];
+// The outline pushed out from its middle, for a loop drawn round it
+const grow = (h: Pt[], by: number) => { const c = mid(h); return h.map((p) => { const dx = p[0] - c[0], dy = p[1] - c[1], r = Math.hypot(dx, dy); return [p[0] + (dx / r) * by, p[1] + (dy / r) * by]; }); };
+// The long axis of a hold: the farthest pair of its points
+function axis(h: Pt[]) {
+  let best = [h[0], h[1]], far = 0;
+  for (const a of h) for (const b of h) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > far) { far = d; best = [a, b]; } }
+  return best;
+}
+const box = (hs: Pt[][], pad: number) => {
+  const xs = hs.flat().map((p) => p[0]), ys = hs.flat().map((p) => p[1]);
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad - y0, s = Math.max(w, h);
+  return [x0 - (s - w) / 2, y0 - (s - h) / 2, s, s]; // square, the holds in the middle
+};
+
+// 1. Two holds that touch (two long green blades that cross) are found as one; a loop round one cuts it out
+const touch = [G[2], G[1]], cutLoop = grow(G[2], 7);
+// Where they meet, colour runs on from one to the other: the points of each near the other, wrapped round
+function hull(pts: Pt[]) {
+  const q = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), x = (o: Pt, a: Pt, b: Pt) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo: Pt[] = [], hi: Pt[] = [];
+  for (const p of q) { while (lo.length > 1 && x(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of q.reverse()) { while (hi.length > 1 && x(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  return [...lo.slice(0, -1), ...hi.slice(0, -1)];
+}
+const near = (a: Pt[], b: Pt[], d: number) => a.filter((p) => b.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < d));
+const bridge = hull([...near(touch[0], touch[1], 26), ...near(touch[1], touch[0], 26)]);
+// 2. A shadow across one hold splits it in three; a stroke across the pieces joins them
+const long = Y[5], [ea, eb] = axis(long), ax = [eb[0] - ea[0], eb[1] - ea[1]], len = Math.hypot(ax[0], ax[1]), u = [ax[0] / len, ax[1] / len];
+const along = (t: number) => [ea[0] + ax[0] * t, ea[1] + ax[1] * t], GAP = 0.045;
+const pieces = [[0, 0.36], [0.36, 0.64], [0.64, 1]].map(([a, b], i) => {
+  let p = long; if (i > 0) p = clip(p, along(a + GAP), u, 1); if (i < 2) p = clip(p, along(b - GAP), u, -1); return p;
+});
+const paint = [along(0.1), along(0.5), along(0.9)];
+// 3. Something that is not a hold picked as well: here the gym's label under a green hold, green along its edge;
+// painting over it takes it away
+const hold = G[3], stray = [[535, 439], [548.5, 437.5], [549, 447.5], [536, 448.5]];
+const rub = [[531, 446], [541, 441], [553, 443]];
+
+// The fingertip at the end of the stroke: a soft pale print, as Nightshift's page draws one (NightshiftTouch.astro)
+// and the finger that left it, its tip just below and right of the print, reaching in from the lower right. Only a
+// short piece of it shows: it fades out behind the tip, just past the picture's edge.
+function finger(tip: Pt, view: number[]) {
+  const r = view[2] * 0.06, w = view[2] * 0.15, h = w / 2, nl = w * 0.6, a = (38 * Math.PI) / 180, dx = Math.sin(a), dy = Math.cos(a);
+  const fx = tip[0] + r * 1.7, fy = tip[1] + r * 1.7; // the fingertip, to the lower right of the print
+  const edge = Math.min((view[0] + view[2] - fx) / dx, (view[1] + view[3] - fy) / dy), L = Math.max(edge + view[2] * 0.07, w * 2.2);
+  const body = `M${f(-h)} ${f(L)}L${f(-h)} 0A${f(h)} ${f(h)} 0 0 1 ${f(h)} 0L${f(h)} ${f(L)}`;
+  const nail = `M${f(-nl / 2)} ${f(w * 0.55)}L${f(-nl / 2)} ${f(w * 0.05)}A${f(nl / 2)} ${f(nl / 2)} 0 0 1 ${f(nl / 2)} ${f(w * 0.05)}L${f(nl / 2)} ${f(w * 0.55)}Q0 ${f(w * 0.75)} ${f(-nl / 2)} ${f(w * 0.55)}Z`;
+  return { x: tip[0], y: tip[1], r, at: `translate(${f(fx)} ${f(fy)}) rotate(-38)`, body, nail, L, fade: Math.min(w * 1.1, L * 0.4) };
+}
+
+const PANELS = [
+  { id: 'cut', view: box(touch, 22), what: 'Two holds that touch, found as one', fix: 'Cut: a loop round one',
+    before: { found: [[...touch, bridge]], mark: { loop: cutLoop } }, after: { found: [[touch[0]], [touch[1]]] } },
+  { id: 'paint', view: box([long], 20), what: 'A shadow splits one hold into pieces', fix: 'Paint across the pieces',
+    before: { found: pieces.map((p) => [p]), mark: { paint } }, after: { found: [[long]] } },
+  { id: 'erase', view: box([stray], 34), what: 'Something that is not a hold', fix: 'Erase it',
+    before: { found: [[hold], [stray]], mark: { rub } }, after: { found: [[hold]] } },
+];
+for (const p of PANELS) {
+  const m = p.before.mark as { loop?: Pt[]; paint?: Pt[]; rub?: Pt[] }, line = m.loop ?? m.paint ?? m.rub!;
+  // a closed loop has no end in view: the finger sits on its right side, where the stroke closes
+  const tip = m.loop ? m.loop.reduce((a, b) => (b[0] > a[0] ? b : a)) : line[line.length - 1];
+  (p.before as { hand?: ReturnType<typeof finger> }).hand = finger(tip, p.view);
+}
+---
+<figure class="boldfix" aria-label="Three ways finding holds by colour goes wrong, on holds from a real wall photo, each fixed with one stroke. Two green holds that touch come out as one outline; a dashed loop round one cuts it out, leaving two. A yellow hold crossed by shadow comes out in three pieces; a stroke across them joins them into one. A patch that is not a hold is picked beside a green hold; painting over it takes it away.">
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+    <defs>
+      <filter id="bf-grey"><feColorMatrix type="saturate" values="0" /></filter>
+    </defs>
+  </svg>
+  <ol>
+    {PANELS.map((p) => (
+      <li>
+        <p><b>{p.what}</b><span>{p.fix}</span></p>
+        <div class="bf-pair">
+          {[p.before, p.after].map((s, k) => (
+            <div class="bf-pic">
+            <svg viewBox={p.view.map((n) => n.toFixed(1)).join(' ')} aria-hidden="true">
+              <defs>
+                {s.found.map((group, g) => (
+                  <>
+                    <clipPath id={`bf-${p.id}-${k}-${g}`}>{group.map((h) => <path d={smooth(h)} />)}</clipPath>
+                    <mask id={`bf-${p.id}-${k}-${g}-m`} maskUnits="userSpaceOnUse" x={p.view[0]} y={p.view[1]} width={p.view[2]} height={p.view[3]}>
+                      <rect x={p.view[0]} y={p.view[1]} width={p.view[2]} height={p.view[3]} fill="#fff" />
+                      {group.map((h) => <path d={smooth(h)} fill="#000" />)}
+                    </mask>
+                  </>
+                ))}
+              </defs>
+              <image href="/media/works/bold/app/first-wall.jpg" width="1024" height="768" filter="url(#bf-grey)" class="bf-photo" />
+              {s.found.map((group, g) => (
+                <>
+                  <image href="/media/works/bold/app/first-wall.jpg" width="1024" height="768" clip-path={`url(#bf-${p.id}-${k}-${g})`} />
+                  {/* one line round the group as a whole: the line doubled, its inner half masked away */}
+                  <g mask={`url(#bf-${p.id}-${k}-${g}-m)`}>{group.map((h) => <path d={smooth(h)} class="bf-found" />)}</g>
+                </>
+              ))}
+              {s.mark?.loop && <><path d={smooth(s.mark.loop)} class="bf-loop-under" /><path d={smooth(s.mark.loop)} class="bf-loop" /></>}
+              {s.mark?.paint && <path d={open(s.mark.paint)} class="bf-paint" />}
+              {s.mark?.rub && <path d={open(s.mark.rub)} class="bf-rub" />}
+              {s.hand && <circle cx={s.hand.x} cy={s.hand.y} r={s.hand.r} class="bf-tip" />}
+            </svg>
+            {s.hand && (
+              <svg viewBox={p.view.map((n) => n.toFixed(1)).join(' ')} class="bf-hand" aria-hidden="true">
+                <defs>
+                  <linearGradient id={`bf-${p.id}-fade`} gradientUnits="userSpaceOnUse" x1="0" y1={s.hand.fade} x2="0" y2={s.hand.L}>
+                    <stop offset="0" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+                  </linearGradient>
+                  <mask id={`bf-${p.id}-fm`} maskUnits="userSpaceOnUse" x="-500" y="-500" width="1000" height="1000">
+                    <rect x="-500" y="-500" width="1000" height="1000" fill={`url(#bf-${p.id}-fade)`} />
+                  </mask>
+                </defs>
+                <g transform={s.hand.at}><g mask={`url(#bf-${p.id}-fm)`}><path d={s.hand.body} /><path d={s.hand.nail} class="bf-nail" /></g></g>
+              </svg>
+            )}
+            </div>
+          ))}
+          <span class="bf-arrow" aria-hidden="true">→</span>
+        </div>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style is:inline>
+  .boldfix { margin: 0 auto; max-width: 720px }
+  .boldfix ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px }
+  .boldfix li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 24px; align-items: center }
+  .boldfix p { margin: 0; display: flex; flex-direction: column; gap: 4px }
+  .boldfix b { font-weight: 600; font-size: 16px; line-height: 1.3 }
+  .boldfix p span { font-size: 15px; opacity: .6 }
+  .boldfix .bf-pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 28px }
+  .boldfix .bf-pic { position: relative }
+  .boldfix .bf-pair svg { width: 100%; aspect-ratio: 1; display: block; border-radius: 10px }
+  .boldfix .bf-pair .bf-hand { position: absolute; inset: 0; overflow: visible; pointer-events: none }
+  .boldfix .bf-hand path { fill: #fff; stroke: #17181c; stroke-width: 1.5 }
+  .boldfix .bf-hand .bf-nail { fill: #f1efec; stroke-width: 1 }
+  .boldfix .bf-arrow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -55%); font-size: 16px; opacity: .55 }
+  .boldfix .bf-photo { opacity: .9 }
+  .boldfix path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+  .boldfix .bf-found { stroke: #a8dc1f; stroke-width: 6 }
+  .boldfix .bf-loop-under { stroke: rgba(255, 255, 255, .9); stroke-width: 5 }
+  .boldfix .bf-loop { stroke: #17181c; stroke-width: 2.5; stroke-dasharray: 8 7 }
+  .boldfix .bf-paint { stroke: rgba(168, 220, 31, .5); stroke-width: 26 }
+  .boldfix .bf-tip { fill: rgba(255, 255, 255, .78); stroke: rgba(255, 255, 255, .35); stroke-width: 4; paint-order: stroke; vector-effect: non-scaling-stroke; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .35)) }
+  .boldfix .bf-rub { stroke: rgba(255, 81, 72, .45); stroke-width: 22 }
+  @media (max-width: 620px) { .boldfix li { grid-template-columns: 1fr; gap: 10px } .boldfix .bf-pair { gap: 20px } }
+</style>

@@ -1,0 +1,39 @@
+---
+// A little of BOLD's marker on its page, and no more: one short swipe under each section title, a pen colour each,
+// in the order of the app's pens. Drawn the way the site's strokes.js draws its underlines (a bowed, wobbling line).
+---
+<script is:inline>
+  (() => {
+    const pens = ['#3557ff', '#ffd92e', '#ff78bd', '#22cdb6', '#a8dc1f', '#ff5148'];
+    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const line = (a, b, bow, amp, n = 24) => {
+      const f = 1 + rnd(), pa = rnd() * 6, pb = rnd() * 6, wob = (t) => amp * (Math.sin(t * 6.3 * f + pa) * 0.6 + Math.sin(t * 15 + pb) * 0.4);
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, p = [];
+      for (let i = 0; i <= n; i++) { const t = i / n, o = Math.sin(t * Math.PI) * bow + wob(t); p.push([a[0] + dx * t + nx * o, a[1] + dy * t + ny * o]); }
+      let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+      for (let i = 0; i < p.length - 1; i++) {
+        const q = p[i - 1] || p[i], u = p[i], v = p[i + 1], e = p[i + 2] || v;
+        d += `C${(u[0] + (v[0] - q[0]) / 6).toFixed(1)} ${(u[1] + (v[1] - q[1]) / 6).toFixed(1)} ${(v[0] - (e[0] - u[0]) / 6).toFixed(1)} ${(v[1] - (e[1] - u[1]) / 6).toFixed(1)} ${v[0].toFixed(1)} ${v[1].toFixed(1)}`;
+      }
+      return d;
+    };
+    const draw = () => {
+      seed = 11;
+      document.querySelectorAll('main section > h2').forEach((h, i) => {
+        h.querySelector('.bm-swipe')?.remove();
+        const r = document.createRange(); r.selectNodeContents(h);
+        const t = r.getBoundingClientRect(), b = h.getBoundingClientRect(), w = t.width, x = t.left - b.left, y = t.bottom - b.top;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'bm-swipe'); svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1';
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const fs = parseFloat(getComputedStyle(h).fontSize), sw = Math.min(7, Math.max(4, fs * 0.28)), dy = fs * 0.18; // sized to the title: A's are small
+        p.setAttribute('d', line([x - 4, y + dy], [x + w + 6, y + dy - 4], -3, 1.2));
+        p.setAttribute('fill', 'none'); p.setAttribute('stroke', pens[i % pens.length]); p.setAttribute('stroke-width', sw); p.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(p); h.style.position = 'relative'; h.style.isolation = 'isolate'; h.appendChild(svg);
+      });
+    };
+    document.fonts?.ready.then(draw); draw();
+    addEventListener('resize', draw);
+  })();
+</script>

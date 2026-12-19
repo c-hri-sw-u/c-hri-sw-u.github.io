@@ -1,0 +1,186 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- For the lab only: the app's own 3D page (index.html, viewer.js, unchanged) with the first wall's green route and
+         beta on it, as the app stores it: a pen loop laid on the wall round one hold, an arrow from that hold to the next
+         that arches off the wall, a note pinned to the hold. Below it the app's drawing bar, so a reader can draw beta of their
+         own on the wall: pen, arrow, note, eraser, the app's five pens, undo. Turn is the app's view mode. -->
+    <script type="importmap">{ "imports": { "three": "./three.module.min.js" } }</script>
+    <style>
+      * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); touch-action: none }
+      html { --bg: #fff; --ink: #17181c; --glass: rgba(248, 248, 248, .82); --edge: rgba(0, 0, 0, .13) }
+      html.dark { --bg: #17181c; --ink: #fff; --glass: rgba(60, 62, 70, .72); --edge: rgba(255, 255, 255, .22) }
+      canvas, #over { position: fixed; inset: 0; width: 100%; height: 100%; display: block }
+      #over { pointer-events: none }
+      #over path { fill: none; stroke-linecap: round; stroke-linejoin: round }
+      .tag, .note { pointer-events: none }
+      .tag { position: fixed; left: 0; top: 0; padding: 4px 9px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 600 13px/1.2 -apple-system }
+      .note { position: fixed; left: 0; top: 0; max-width: 190px; padding: 11px 15px; border-radius: 22px; color: var(--ink); font: 500 15px/1.25 -apple-system, system-ui;
+        background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 .5px var(--edge), 0 6px 20px rgba(0, 0, 0, .08) }
+      canvas { cursor: grab } body.held canvas { cursor: grabbing } body.draw canvas { cursor: crosshair } body.can canvas { cursor: move } body.moving canvas { cursor: grabbing }
+      /* The app's drawing bar (RoutePage.drawBar): pens above, tools below, in glass capsules */
+      .glass { background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 .7px var(--edge), 0 6px 20px rgba(0, 0, 0, .08) }
+      #bar { position: fixed; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; color: var(--ink) }
+      #bar > * { pointer-events: auto }
+      #bar button { all: unset; cursor: pointer; display: grid; place-items: center; color: inherit }
+      #pens, #hint { height: 44px; border-radius: 22px }
+      #pens { display: flex; padding: 0 6px }
+      #pens button { width: 34px; height: 44px }
+      #pens i { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 0 var(--ink); transition: box-shadow .15s }
+      #pens button[aria-pressed="true"] i { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--ink) }
+      #hint { display: flex; align-items: center; padding: 0 16px; font: 500 14px/1 -apple-system, system-ui, sans-serif }
+      .row { display: flex; gap: 8px; align-self: stretch; justify-content: space-between }
+      #tools { display: flex; padding: 4px; border-radius: 28px }
+      #tools button { width: 44px; height: 46px; border-radius: 23px }
+      #tools button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 13%, transparent) }
+      .ends { display: flex; gap: 8px; margin-left: auto }
+      @media (max-width: 400px) { #tools button { width: 38px; height: 44px } #bar #undo, #bar #reset { width: 46px; height: 46px } #pens button { width: 30px } }
+      #bar #undo, #bar #reset { width: 54px; height: 54px; border-radius: 50% }
+      #bar button.glass { background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 .7px var(--edge), 0 6px 20px rgba(0, 0, 0, .08) }
+      #undo[disabled] { opacity: .4; cursor: default }
+      #bar svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+      body:not(.pens) #pens, body:not(.hint) #hint, body.turn #undo { display: none }
+      /* Writing a note: the app asks in an alert; here, a small card */
+      #bar { z-index: 5 } #ask { z-index: 10 }
+      #ask { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0, 0, 0, .18) }
+      #ask.on { display: grid }
+      #ask form { width: min(300px, calc(100% - 32px)); padding: 16px; border-radius: 22px; color: var(--ink); font: 500 15px/1.3 -apple-system, system-ui, sans-serif }
+      #ask input { width: 100%; margin: 10px 0 12px; padding: 10px 12px; border: 0; border-radius: 12px; font: inherit; color: inherit; background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; -webkit-user-select: text; user-select: text }
+      #ask .two { display: flex; gap: 8px; justify-content: flex-end }
+      #ask button { all: unset; cursor: pointer; padding: 9px 16px; border-radius: 18px; font-weight: 600 }
+      #ask button.go { background: #a8dc1f; color: #17181c }
+    </style>
+  </head>
+  <body>
+    <svg id="over"></svg>
+    <div id="bar">
+      <div id="pens" class="glass"></div>
+      <div id="hint" class="glass"></div>
+      <div class="row">
+        <div id="tools" class="glass">
+          <button data-m="view" aria-label="Turn"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
+          <button data-m="draw" aria-label="Pen"><svg viewBox="0 0 24 24"><path d="M4 16c2-5 4-9 6-9s-1 8 1 8 3-6 5-6-1 6 1 6 2-2 3-3"/></svg></button>
+          <button data-m="arrow" aria-label="Arrow"><svg viewBox="0 0 24 24"><path d="M6 20v-6a5 5 0 0 1 5-5h8"/><path d="M15 5l4 4-4 4"/></svg></button>
+          <button data-m="note" aria-label="Note"><svg viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12h5"/></svg></button>
+          <button data-m="erase" aria-label="Eraser"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M14.5 4.5l5 5L10 19H7l-3-3 10.5-11.5z"/><path d="M9.5 9.5l5 5"/></svg></button>
+        </div>
+        <div class="ends">
+          <button id="undo" class="glass" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+          <button id="reset" class="glass" aria-label="Start again"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 3.5v4h-4"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div id="ask"><form class="glass"><span>Note</span><input maxlength="60" placeholder="Heel hook, then reach" /><div class="two"><button type="button" class="no">Cancel</button><button class="go">Pin</button></div></form></div>
+    <script src="shapes.js"></script>
+    <script type="module" src="viewer.js"></script>
+    <script type="module">
+      const dark = new URLSearchParams(location.search).get('style') === 'a';
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      while (!window.bold) await wait(30);
+      const route = await fetch('first-wall-green.json').then((r) => r.json());
+      Object.assign(route, { tape: '#22cdb6', surface: 'white' });
+      const H = Object.fromEntries(route.holds.map((h) => [h.id, h]));
+
+      // The beta: on h4, heel hook, then reach to h7, across the fold in the wall, so the arrow arches well off it
+      const CORAL = '#ff5148', YELLOW = '#ffd92e', ON = 'h4', TO = 'h7';
+      // A pen loop as the pen lays it: on the wall's surface round the hold, lifted 2.4 cm off it
+      function loop(h, r) {
+        const [n0, n1, n2] = h.n, u = [n2, 0, -n0], ul = Math.hypot(...u), U = u.map((x) => x / ul);
+        const V = [n1 * U[2] - n2 * U[1], n2 * U[0] - n0 * U[2], n0 * U[1] - n1 * U[0]];
+        return Array.from({ length: 29 }, (_, i) => {
+          const a = (i / 28) * Math.PI * 2 + 0.3, k = r * (1 + 0.06 * Math.sin(i * 1.7));
+          return h.at.map((x, j) => +(x + U[j] * Math.cos(a) * k * 0.8 + V[j] * Math.sin(a) * k + h.n[j] * 0.05).toFixed(4));
+        });
+      }
+      const marks = [
+        { id: 'm-loop', kind: 'line', colour: CORAL, strokes: [loop(H[ON], 0.24)] },
+        { id: 'm-move', kind: 'arrow', colour: YELLOW, a: { hold: ON, p: H[ON].at }, b: { hold: TO, p: H[TO].at } },
+        { id: 'm-note', kind: 'note', text: 'Heel hook, then reach', at: { hold: ON, p: H[ON].at } },
+      ];
+      window.boldNoPick = true; // tapping a hold would open it to change it, as in the app; here only drawing
+      bold.theme(dark);
+      bold.open(route, { marks }, 16, 124);
+
+      // Drag to turn; once, by itself, it turns to the side to show what the drag does
+      const canvas = document.querySelector('canvas');
+      let user = false;
+      addEventListener('pointerdown', (e) => { if (e.isTrusted) user = true; document.body.classList.add('held'); }, true);
+      addEventListener('pointerup', () => document.body.classList.remove('held'), true);
+      async function drag(dx, dy, ms) {
+        const x0 = innerWidth / 2, y0 = innerHeight / 2, o = { pointerId: 1, bubbles: true, isPrimary: true, pointerType: 'mouse', buttons: 1 };
+        canvas.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x0, clientY: y0 }));
+        const t0 = performance.now();
+        for (;;) {
+          await wait(16); if (user) break;
+          const k = Math.min(1, (performance.now() - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+          dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x0 + dx * e, clientY: y0 + dy * e }));
+          if (k === 1) break;
+        }
+        dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x0 + dx, clientY: y0 + dy }));
+      }
+      // Drag a note's label: it moves round its dot, which stays where it was pinned, and keeps that place as the wall
+      // turns. Tap it to change or remove it. Caught before the viewer sees the touch, so nothing else happens meanwhile.
+      const onLabel = (e) => [...document.querySelectorAll('.note')].find((el) => { const b = el.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; });
+      let held = null;
+      addEventListener('pointerdown', (e) => {
+        const el = e.isTrusted && onLabel(e); if (!el) return;
+        const b = el.getBoundingClientRect(), q = bold.noteAt(el.dataset.id); if (!q) return;
+        held = { id: el.dataset.id, text: el.textContent, x: e.clientX, y: e.clientY, far: 0, off: [b.left - q[0], b.top - q[1]] };
+        e.stopPropagation(); e.preventDefault(); document.body.classList.add('moving');
+      }, true);
+      addEventListener('pointermove', (e) => {
+        if (!held) { if (e.buttons === 0) document.body.classList.toggle('can', !!onLabel(e)); return; }
+        e.stopPropagation(); held.far = Math.max(held.far, Math.hypot(e.clientX - held.x, e.clientY - held.y));
+        if (held.far > 4) bold.moveNote(held.id, [held.off[0] + e.clientX - held.x, held.off[1] + e.clientY - held.y]);
+      }, true);
+      const drop = (e) => {
+        if (!held) return; e.stopPropagation(); const h = held; held = null; document.body.classList.remove('moving');
+        if (e.type === 'pointerup' && h.far <= 4) ask(h.text, (t) => { bold.note(h.id, t); counts(); });
+      };
+      addEventListener('pointerup', drop, true); addEventListener('pointercancel', drop, true);
+
+      // Writing a note
+      const box = document.getElementById('ask'), input = box.querySelector('input');
+      let answer = null;
+      function ask(text, then) { answer = then; input.value = text; box.classList.add('on'); input.focus(); input.select(); }
+      const close = () => { box.classList.remove('on'); answer = null; input.blur(); };
+      box.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); const t = input.value.trim(), a = answer; close(); a?.(t); });
+      box.querySelector('.no').addEventListener('click', close);
+      box.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.target === box) close(); }, true);
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+      // The drawing bar: Turn is the app's view; the others are its drawing modes. Undo goes back within one stretch of
+      // drawing, as in the app (going back to Turn ends it).
+      const pens = ['#ff5148', '#ffd92e', '#ff78bd', '#3557ff', '#a8dc1f'], names = ['Red', 'Yellow', 'Pink', 'Blue', 'Lime'];
+      const penBox = document.getElementById('pens'), hint = document.getElementById('hint'), undoBtn = document.getElementById('undo');
+      penBox.innerHTML = pens.map((c, i) => `<button data-c="${c}" aria-label="${names[i]}" aria-pressed="${i === 0}"><i style="background:${c}"></i></button>`).join('');
+      penBox.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; bold.pen(b.dataset.c); penBox.querySelectorAll('button').forEach((k) => k.setAttribute('aria-pressed', k === b)); });
+      bold.pen(pens[0]);
+      let undos = 0;
+      const counts = () => { undoBtn.disabled = undos === 0; };
+      window.boldPost = (m) => {
+        if (m.type === 'state' || m.type === 'undo') { undos = m.undo; counts(); }
+        if (m.type === 'newNote') ask('', (t) => { if (t) bold.note(null, t, m.at); });
+      };
+      undoBtn.addEventListener('click', () => bold.undo());
+      const tools = document.getElementById('tools');
+      function use(m) {
+        bold.mode(m); undos = 0; counts();
+        tools.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m));
+        document.body.classList.toggle('turn', m === 'view'); document.body.classList.toggle('draw', m !== 'view');
+        document.body.classList.toggle('pens', m === 'draw' || m === 'arrow'); document.body.classList.toggle('hint', m === 'note' || m === 'erase');
+        hint.textContent = m === 'note' ? 'Tap a spot to pin a note' : m === 'erase' ? 'Rub over a mark to erase it' : '';
+      }
+      tools.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) use(b.dataset.m); });
+      // Start again: the example beta, the first view, nothing drawn
+      document.getElementById('reset').addEventListener('click', () => { bold.open(route, { marks }, 16, 124); use('view'); });
+      use('view');
+
+      // The figure around it says when it is on screen
+      window.demo = { start: async () => { if (user || window.demo.done) return; window.demo.done = true; await wait(1400); if (!user && !matchMedia('(prefers-reduced-motion: reduce)').matches) await drag(-130, 0, 2000); } };
+    </script>
+  </body>
+</html>
