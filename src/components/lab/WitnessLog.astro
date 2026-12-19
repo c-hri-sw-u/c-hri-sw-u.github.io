@@ -10,9 +10,9 @@ const mins = [635.3, 645.5, 645.7, 676.0, 680.9, 685.9, 686.0, 706.2, 713.0, 716
   <div class="wl-day">
     <span class="wl-date">April 24, 2026</span>
     <div class="wl-track"><i class="cur"></i><svg class="wl-line" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="0" y1="14" x2="1440" y2="14" class="ax"/>
-      {[0, 360, 720, 1080, 1440].map((m) => <line x1={m} x2={m} y1="9" y2="19" class="tk"/>)}
-      {mins.map((m) => <line x1={m} x2={m} y1="8" y2="20" class="mk"/>)}
+      <line x1="0" y1="14" x2="1440" y2="14" class="wl-ax"/>
+      {[0, 360, 720, 1080, 1440].map((m) => <line x1={m} x2={m} y1="9" y2="19" class="wl-tk"/>)}
+      {mins.map((m) => <line x1={m} x2={m} y1="8" y2="20" class="wl-mk"/>)}
     </svg></div>
     <div class="wl-hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
   </div>
@@ -45,9 +45,9 @@ const mins = [635.3, 645.5, 645.7, 676.0, 680.9, 685.9, 686.0, 706.2, 713.0, 716
   .wlog .wl-day { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: center }
   .wlog .wl-date { font-size: 13px; color: var(--dim); grid-row: 1; align-self: start; line-height: 28px } /* centred on the axis, 14px down the line */
   .wlog .wl-line { width: 100%; height: 34px; display: block; overflow: visible }
-  .wlog .wl-line .ax { stroke: var(--fg); stroke-opacity: .25; stroke-width: 1; vector-effect: non-scaling-stroke }
-  .wlog .wl-line .tk { stroke: var(--fg); stroke-opacity: .35; vector-effect: non-scaling-stroke }
-  .wlog .wl-line .mk { stroke: var(--fg); stroke-opacity: .5; stroke-width: 1; vector-effect: non-scaling-stroke }
+  .wlog .wl-line .wl-ax { stroke: var(--fg); stroke-opacity: .25; stroke-width: 1; vector-effect: non-scaling-stroke }
+  .wlog .wl-line .wl-tk { stroke: var(--fg); stroke-opacity: .35; vector-effect: non-scaling-stroke }
+  .wlog .wl-line .wl-mk { stroke: var(--fg); stroke-opacity: .5; stroke-width: 1; vector-effect: non-scaling-stroke }
   .wlog .wl-track { position: relative }
   .wlog .wl-track .cur { position: absolute; top: 14px; left: 0; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--mv); transition: left .6s ease; z-index: 1 }
   .wlog .wl-hours { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums }

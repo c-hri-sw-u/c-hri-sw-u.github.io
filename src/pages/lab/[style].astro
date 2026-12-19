@@ -427,6 +427,9 @@ const PT = (() => {
       .fig .orbit .cap { filter: none } /* its faint SVG glow draws wrong under a scaled parent */
       [data-style] .fig .ring { position: static; width: auto; height: auto; translate: none; rotate: none; border: 0; border-radius: 0; background: none; filter: none } /* the small map's ring is not the orbit's */
       .fs { overflow: hidden } .fs > .fig { transform: scale(var(--k)); pointer-events: none }
+      .fig:is([data-fig='witness-log'], [data-fig='witness-rooms']) { padding: 44px 40px 36px } /* Witness's two: room above and below, not drawn to the card's edge */
+      [data-style] :is(.slide, .zoomer) img[src$='space-self-log/device-side.webp']:not(.fig *) { box-shadow: none; border-radius: 0; background: none; object-fit: contain } /* the iPhone is cut out: no card, no shadow */
+      [data-style='b'] :is(.slide, .zoomer) img[src$='space-self-log/device-side.webp']:not(.fig *) { mix-blend-mode: multiply } /* its white ground goes into the paper */
       /* Enlarged: a picture clicked on the reel comes to the middle over the dimmed reel; nothing behind it can be
          clicked, and back becomes a close. A figure in it is live: it can be tried, as on the work page. */
       .zoomer { position: fixed; inset: 0; z-index: 25; display: none; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s }
