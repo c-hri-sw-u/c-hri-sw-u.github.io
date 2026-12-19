@@ -28,15 +28,15 @@ import LabPlayBar from './LabPlayBar.astro';
     // The bar under it: the loop's run, played and paused here, the demo inside (demo.html's window.demo) following
     const play = fig.querySelector('.lab-play'), bar = fig.querySelector('.lab-bar'), fill = bar.querySelector('i');
     const demo = () => { try { return frame.contentWindow.demo; } catch { return null; } };
-    let playing = true, visible = false;
+    let playing = true;
     const setPlay = on => { playing = on; play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
     play.addEventListener('click', () => setPlay(!playing));
     const seek = e => { const d = demo(); if (!d) return; const r = bar.getBoundingClientRect(); d.seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d.LEN); };
     bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); seek(e); bar.onpointermove = seek; });
     bar.addEventListener('pointerup', () => { bar.onpointermove = null; });
-    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .2 }).observe(fig);
+    // It runs whether it is seen or not: on the map's reel a check on that never fires
     const tick = () => { requestAnimationFrame(tick); const d = demo(); if (!d) return;
-      d.paused = !playing || !visible; fill.style.width = `${d.t / d.LEN * 100}%`; };
+      d.paused = !playing; fill.style.width = `${d.t / d.LEN * 100}%`; };
     requestAnimationFrame(tick);
   })();
 </script>

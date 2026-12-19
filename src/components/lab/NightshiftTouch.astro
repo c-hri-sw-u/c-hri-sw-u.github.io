@@ -95,7 +95,7 @@ const N = '/media/works/nightshift';
       if (k < STROKES.length) p += STROKES[k] * ease((t % STROKE) / STROKE); return p; };
     const frame = now => {
       requestAnimationFrame(frame);
-      if (!visible) { last = now; return; }
+      if (!visible && !fig.closest('.fs, .zoomer')) { last = now; return; }   // on the map's reel the check on being seen never fires: it runs there
       const dt = last == null ? 0 : Math.min(.05, (now - last) / 1000); last = now;
       if (!user && now > userUntil) {
         if (t0 == null) t0 = now;

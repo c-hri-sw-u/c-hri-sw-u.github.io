@@ -10,9 +10,11 @@ import { pages as newPages } from '../../data/work-pages';
 import RiseeScreen from '../../components/lab/RiseeScreen.astro';
 import RiseeOrbit from '../../components/lab/RiseeOrbit.astro';
 import RiseeQuick from '../../components/lab/RiseeQuick.astro';
+import NightshiftScreen from '../../components/lab/NightshiftScreen.astro';
+import NightshiftTouch from '../../components/lab/NightshiftTouch.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit } as const;
+const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 
@@ -402,6 +404,8 @@ const PT = (() => {
       .figs { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none }
       .fig { --cap: initial; --fw: 920px; width: var(--fw); background: var(--bg); transform-origin: 0 0 } /* the reel's --cap (the caption's height) is not the orbit's capsule colour */
       .fig :is(.rm-hint, .re-hint) { display: none } /* the hints are for the work page, where you can try it */
+      .fig :is(.nsscreen figcaption, .nsscreen .lab-ctl, .nstouch .nt-try) { display: none } /* Nightshift's: its words and controls are the page's */
+      .fig .nstouch :is(.nt-tile p, .nt-cap) { display: none } /* on the reel, the two pictures alone */
       .fig .orbit { width: auto; max-width: none; left: auto; translate: none } /* the orbit's phone size is for the page */
       .fig .orbit .cap { filter: none } /* its faint SVG glow draws wrong under a scaled parent */
       [data-style] .fig .ring { position: static; width: auto; height: auto; translate: none; rotate: none; border: 0; border-radius: 0; background: none; filter: none } /* the small map's ring is not the orbit's */

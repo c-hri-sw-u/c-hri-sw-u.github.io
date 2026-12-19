@@ -107,6 +107,7 @@ export const pages: Record<string, WorkPage> = {
     years: 'December 2026 – now',
     intro: 'A Mac app that puts two DJ decks in the notch, for whatever is already playing. Pick the app that is playing, such as Spotify, Apple Music or YouTube in a browser, and its sound goes through the decks, so you can scratch it, loop it and mix one song into the next.',
     opening: ['nightshift-screen'],
+    reel: ['fig:nightshift-screen@1', 'fig:nightshift-touch@.5', 'icon@.42'], // the page's own figures, live
     hero: { src: '/media/works/nightshift/app-icon-mac.png', alt: '' }, // unused: the opening replaces it
     sections: [
       {
