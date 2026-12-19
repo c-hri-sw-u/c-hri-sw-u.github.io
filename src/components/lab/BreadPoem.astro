@@ -1,0 +1,110 @@
+---
+import LabPlayBar from './LabPlayBar.astro';
+// The fourteen words of the slice in "Bread is data" (BreadDecode), and the poem GPT-3.5 wrote around them, as the
+// poster has it. The words come down one by one, in their order, into their places in the poem; the rest of each
+// line is written in around them.
+const WORDS = ['ON', 'FEMALE', 'HEAD', 'GILL', 'LIFE', 'CHAFF', 'DECIDE', 'DEAD', 'BILL', 'HIGH', 'BEAM', 'FEED', 'FALL', 'BELL'];
+const POEM = [
+  ['ON a crooked path,', 'A FEMALE crow caws loud,', 'With feathers on her HEAD.'],
+  ['A fish with a GILL', 'Dances in the mist,', 'Whispering of LIFE.'],
+  ['CHAFF swirls like secrets,', '“Shall I DECIDE to fly,', 'Or sink like the DEAD?”'],
+  ['A paper BILL flaps,', 'HIGH in a twisted tree,', 'Caught on a bright BEAM.'],
+  ['To FEED on the strange,', 'As shadows FALL like rain,', 'A rusty BELL peals.'],
+];
+// each line split round its word in capitals, and which of the fourteen it is
+let k = 0;
+const stanzas = POEM.map(st => st.map(line => {
+  const m = line.match(/^(.*?)\b([A-Z]{2,})\b(.*)$/);
+  return m ? { a: m[1], w: m[2], b: m[3], i: k++ } : { a: line, w: '', b: '', i: -1 };
+}));
+---
+<figure class="bpoem" aria-label="The fourteen words found in the slice, ON, FEMALE, HEAD, GILL, LIFE, CHAFF, DECIDE, DEAD, BILL, HIGH, BEAM, FEED, FALL and BELL, come down in their order into a poem of five short stanzas, each word in capitals in its place.">
+  <div class="bp-desk"><div class="bp-stage">
+    <div class="bp-chips">{WORDS.map(w => <span class="bp-chip">{w}</span>)}</div>
+    <div class="bp-page">
+      {stanzas.map(st => <div class="bp-st">{st.map(l => <div class="bp-line" data-i={l.i}><span class="bp-t">{l.a}</span>{l.w && <span class="bp-k">{l.w}</span>}<span class="bp-t">{l.b}</span></div>)}</div>)}
+    </div>
+    <div class="bp-fly">{WORDS.map(w => <span>{w}</span>)}</div>
+  </div></div>
+  <LabPlayBar />
+  <figcaption class="bp-say">The fourteen words from the slice above, in their order, and the poem GPT-3.5 wrote around them.</figcaption>
+</figure>
+
+<style is:inline>
+  .bpoem { margin: 0 auto; --bp-paper: #fbf9f4; --bp-ink: #1f1e1b; --bp-chip: #2b2925; --bp-chipt: #f3efe7 }
+  [data-style='a'] .bpoem { --bp-chip: #eceae4; --bp-chipt: #1f1e1b }
+  .bpoem .bp-desk { border-radius: 8px; overflow: hidden; padding: 36px 32px 40px; background: radial-gradient(120% 90% at 20% 10%, #E9E4DA 0%, #D9D3C8 45%, #C9C3B8 100%) }
+  [data-style='a'] .bpoem .bp-desk { background: radial-gradient(120% 90% at 20% 10%, #3A3936 0%, #262523 50%, #181817 100%) }
+  .bpoem .bp-stage { position: relative; display: flex; justify-content: center; align-items: center; gap: 56px }
+  .bpoem .bp-chips { display: flex; flex-direction: column; align-items: flex-end; gap: 7px }
+  .bpoem .bp-chip, .bpoem .bp-fly span { font: 600 13px ui-monospace, Menlo, monospace; letter-spacing: .04em; padding: 5px 9px; border-radius: 6px; background: var(--bp-chip); color: var(--bp-chipt) }
+  .bpoem .bp-chip { transition: opacity .3s }
+  .bpoem .bp-chip.gone { opacity: .2 }
+  .bpoem .bp-page { display: flex; flex-direction: column; gap: 16px; padding: 30px 40px; background: var(--bp-paper); border-radius: 3px; box-shadow: 0 8px 22px rgba(0, 0, 0, .22); color: var(--bp-ink); font: 500 14px/1.75 ui-monospace, Menlo, monospace }
+  .bpoem .bp-t { transition: opacity .35s }
+  .bpoem .bp-line:not(.on) .bp-t { opacity: 0 }
+  .bpoem .bp-k { font-weight: 700; opacity: 0 }
+  .bpoem .bp-k.on { opacity: 1 }
+  .bpoem .bp-fly span { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; will-change: transform }
+  .bpoem .bp-say { min-height: 1.4em; max-width: 560px; margin: 22px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }
+  @media (max-width: 640px) {
+    .bpoem .bp-stage { gap: 14px } .bpoem .bp-chips { gap: 5px }
+    .bpoem .bp-desk { padding: 22px 10px 26px } .bpoem .bp-page { gap: 10px; padding: 16px 14px; font-size: 11px; line-height: 1.6 }
+    .bpoem .bp-chip, .bpoem .bp-fly span { font-size: 10px; padding: 3px 6px } .bpoem .bp-say { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.bpoem'), $ = s => fig.querySelector(s);
+    const stage = $('.bp-stage'), chips = [...fig.querySelectorAll('.bp-chip')], fly = [...fig.querySelectorAll('.bp-fly span')];
+    const lines = [...fig.querySelectorAll('.bp-line')], keys = [];
+    lines.forEach(l => { const i = +l.dataset.i; if (i >= 0) keys[i] = l.querySelector('.bp-k'); });
+    // The clock: each word leaves its chip in turn and lands in its line; the line is written in round it
+    const T0 = .8, GAP = .7, FLY = .65, HOLD = 3, T_END = T0 + 13 * GAP + FLY + HOLD + .6;
+    const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    // where an element is in the stage, from layout
+    const at = e => { let x = 0, y = 0; for (let n = e; n && n !== stage; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x, y]; };
+    let t = 0;
+    const draw = () => {
+      const out = t > T_END - .6 ? ease((t - (T_END - .6)) / .6) : 0;
+      stage.style.opacity = 1 - out;
+      fly.forEach((f, i) => {
+        const k = ease((t - T0 - i * GAP) / FLY), landed = k >= 1;
+        chips[i].classList.toggle('gone', k > 0);
+        keys[i].classList.toggle('on', landed);
+        keys[i].closest('.bp-line').classList.toggle('on', landed);
+        if (k <= 0 || landed) { f.style.opacity = 0; return; }
+        const [ax, ay] = at(chips[i]), [bx, by] = at(keys[i]);
+        // the chip's padding, so its letters land on the line's (the poem's letters are a touch bigger; close enough)
+        const px = parseFloat(getComputedStyle(f).paddingLeft), py = parseFloat(getComputedStyle(f).paddingTop);
+        const lift = Math.sin(k * Math.PI) * -18;
+        f.style.opacity = 1;
+        f.style.transform = `translate(${ax + (bx - px - ax) * k}px, ${ay + (by - py - ay) * k + lift}px)`;
+      });
+      // a line with no word of the bread is written with the one before it
+      lines.forEach((l, j) => { if (+l.dataset.i < 0) l.classList.toggle('on', lines[j - 1].classList.contains('on')); });
+    };
+
+    const play = $('.lab-play'), bar = $('.lab-bar'), fill = $('.lab-bar i');
+    let playing = true, visible = false, last = null;
+    const show = () => { draw(); fill.style.width = `${t / T_END * 100}%`; };
+    const setPlay = on => { playing = on; play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+    play.addEventListener('click', () => setPlay(!playing));
+    const seek = e => { const r = bar.getBoundingClientRect(); t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (T_END - .7); show(); };
+    bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); seek(e); bar.onpointermove = seek; });
+    bar.addEventListener('pointerup', () => { bar.onpointermove = null; });
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = T_END - 1; setPlay(false); show(); return; }
+    show();
+    visible = !!fig.closest('.fs, .zoomer');
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!visible || !playing) return;
+      t += dt / 1000; if (t >= T_END) t = 0;
+      show();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>

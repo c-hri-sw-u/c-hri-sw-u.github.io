@@ -2,7 +2,7 @@
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
 export type Media = { src: string; poster?: string; alt: string; caption?: string };
-export type PageSection = { title: string; text: string[]; media?: Media[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' }; // figure: drawn in code, shown in place of media
+export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -20,12 +20,94 @@ export type WorkPage = {
   sections: PageSection[];
   tryIt?: { text: string[]; code?: string; links: { label: string; url: string }[] };
   info: [string, string, string?][]; // label, value, link
+  // After the info, as humansize's Process: how it was made, told in rows. A row of one is wide, or narrow if said;
+  // two or three side by side when they tell one thing.
+  process?: { media: Media[]; narrow?: boolean }[];
 };
 
 const R = '/media/works/risee';
 const clip = (name: string, alt: string, caption?: string): Media => ({ src: `${R}/site/${name}.mp4`, poster: `${R}/site/${name}-poster.jpg`, alt, caption });
 
 export const pages: Record<string, WorkPage> = {
+  // Draft: the text, figures and photos are in; the reel is still to make (see 'bread-reader' in map-facts.ts).
+  'bread-reader': {
+    title: 'Bread Reader',
+    years: 'Fall 2024',
+    intro: 'How much data is in a slice of bread? To a scanner, about two megabytes. To Bread Reader, a poem of 150 bytes. It is a machine made from a $10 toaster nobody claimed and a ten-year-old handheld scanner: push a slice down, and it reads the pores as words, writes a poem around them, reads it aloud and prints it. Made for Waste Machines, a studio on electronic waste at Carnegie Mellon, fall 2024.',
+    hero: { src: '/media/works/bread-reader/machine.webp', alt: 'Bread Reader at the exhibition, from above: a stripped toaster wired to a handheld scanner along its side, a slice in its slot, another slice on the table' },
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'The studio took discarded electronics apart to see how they are made to be thrown away. Two of the things I brought back looked alike: a two-bay NAS, its drives standing in two slots, and a two-slice toaster. So I imagined them trading places: a toaster that takes hard drives, and a machine that reads bread.',
+          'Data is consumed like bread, every day, without a thought for where it comes from. I wanted to turn it the other way: take the plainest thing on the breakfast table, read data out of it, and make that data into something worth keeping. A poem is only a few bytes, and it can last for centuries.',
+        ],
+        figure: 'bread-slices',
+      },
+      {
+        title: 'Scanning bread like making toast',
+        text: [
+          'I first planned the reader inside the NAS, with the laser parts of a broken scanner on a rail; they could not be hacked. It went into the toaster instead, with an old handheld scanner along its side.',
+          'Push the lever, and foil on it triggers the scan. Pulleys turn the scanner\'s roller, so it thinks it is rolling over a page. A button at the bottom ends it.',
+          'Everyone knows what to do with a toaster: drop a slice in, push the lever down. Taking over the scanner\'s power, button and motion means a visitor does only that.',
+        ],
+        figure: 'bread-scanner',
+        mediaAfter: 1, // the whole machine, then its lever at work, after the paragraph that says what it is made of
+        mediaRows: [1, 1],
+        media: [{ src: '/media/works/bread-reader/side.webp', alt: 'The finished machine on a desk: a stripped toaster with a slice standing in its slot, the foil-wrapped lever on its side, blue bands round its pulleys, the handheld scanner strapped along it, and a bag of bread beside it', caption: 'The machine: the toaster, its foil-wrapped lever, and the scanner strapped along its side.' }, { src: '/media/works/bread-reader/lever.mp4', poster: '/media/works/bread-reader/lever-poster.jpg', alt: 'Close-up of the machine\'s side: a hand presses the foil-wrapped lever down, and the blue bands turn the pulleys and the scanner\'s roller', caption: 'Pushing the lever turns the scanner\'s roller.' }],
+      },
+      {
+        title: 'Bread is data',
+        text: [
+          'The scan is turned grey and shrunk until each cell is one value. Cells much lighter or darker than the rest are blanked: the background, and the pores. The edge becomes ///. Each shade becomes a letter, darkest A to lightest Z.',
+          'The letters around each pore form a set. A word from 5,000 common English words is kept if all its letters come from the set. No two slices give the same words.',
+        ],
+        figure: 'bread-decode',
+      },
+      {
+        title: 'Then the bread speaks',
+        text: [
+          'The fourteen words from that slice, ON to BELL, go in their order to GPT-3.5 with a few rules: keep the order, do not change the words, keep lines short, no title.',
+          'In 2024, bringing a language model into art was in fashion, and I wanted to try it. It also fit the machine: one machine reads the bread, and another translates what it read for people. What it writes is a surprise to whoever pushed the slice in.',
+          'At the start I also thought of other forms, a melody for one. But a melody needs to be continuous to sound good. Words are discrete, and so are the pores.',
+          'The found words are set in capitals. OpenAI\'s text-to-speech reads the poem aloud, and it is printed on the spot, under the slice drawn in characters.',
+        ],
+        figure: 'bread-poem',
+      },
+      {
+        title: 'Every slice, a different poem',
+        text: [
+          'At the exhibition on December 10, 2024, visitors pushed in their slices and took home their bread and its poem. The poems went up on a board, each with its slice.',
+        ],
+        media: [{ src: '/media/works/bread-reader/wall.webp', alt: 'Printed poems pinned to a board, each with the slice of bread it came from', caption: 'Poems from the show, each with its slice.' }, { src: '/media/works/bread-reader/show.webp', alt: 'The stand at the exhibition, in the dark: the poster Bread Is Data lit by a lamp, the machine with a slice in it, a bag of bread, and a visitor, face blurred, bending over the laptop', caption: 'The stand at the exhibition, December 10, 2024.' }],
+      },
+    ],
+    info: [['Role', 'Concept, hardware, fabrication, software; solo'], ['Course', 'Waste Machines, Advanced Synthesis Options Studio, Carnegie Mellon School of Architecture'], ['Instructor', 'Daragh Byrne'], ['Year', 'Fall 2024'], ['Shown', 'Waste Machines exhibition, December 10, 2024'], ['Status', 'Shown working; the machine no longer exists'], ['Video', 'Watch the demo', 'https://youtu.be/qmIV9mdoruA']],
+    process: [
+      // where it starts: data and bread, both consumed, translated into each other
+      { narrow: true, media: [{ src: '/media/works/bread-reader/process/consumption.webp', alt: 'Pen diagram: data and bread under the word Consumption, crossed by Translation, between digital and physical', caption: 'Data and bread, both consumed, translated into each other.' }] },
+      // then two ideas from the parts brought back: a toaster for drives, then a reader for bread
+      { media: [
+        { src: '/media/works/bread-reader/process/data-toaster.webp', alt: 'Pen sketch: a toaster with hard drives in its slots, an LCD screen and a speaker, labelled DATA-TOASTER', caption: 'The first idea: a toaster for hard drives.' },
+        { src: '/media/works/bread-reader/process/bread-reader-sketch.webp', alt: 'Pen sketch: a drive dock with a laser sensor on a rail, a bread slice, its data, and other forms like a poem or a melody, labelled BREADREADER', caption: 'Then a reader for bread, with a laser sensor on a rail.' },
+      ] },
+      // the first way to read, which failed
+      { media: [{ src: '/media/works/bread-reader/process/sensor-boards.webp', alt: 'Two long green circuit boards with a sensor strip, taken out of a broken scanner', caption: 'The sensor boards from a broken scanner. They could not be hacked.' }] },
+      // the way that worked: the toaster opened, and the plan for it
+      { media: [
+        { src: '/media/works/bread-reader/parts.webp', alt: 'The toaster taken apart on a workbench: its metal frame, black shell, base and lever parts', caption: 'The toaster, taken apart.' },
+        { src: '/media/works/bread-reader/sketches.webp', alt: 'Five pen sketches of the hack: the shell lifted off, the base, foil sensor and button, a relay to the scanner, pulleys and rope', caption: 'My sketches of the hack, step by step.' },
+      ] },
+      // at the show: a touch starts it, the laptop runs it, the page comes out
+      { narrow: true, media: [{ src: '/media/works/bread-reader/process/foil.webp', alt: 'A finger on the foil-wrapped lever of the machine, the laptop open beside it', caption: 'A finger on the foil starts a scan.' }] },
+      { media: [
+        { src: '/media/works/bread-reader/speak-1.webp', alt: 'The laptop at the show: the code on one side, the program running in the terminal below it', caption: '1. The program runs.' },
+        { src: '/media/works/bread-reader/speak-2.webp', alt: 'A page opens beside the code: the slice drawn in characters, a poem under it, breadReader down the side', caption: '2. A page opens.' },
+        { src: '/media/works/bread-reader/speak-3.webp', alt: 'Close on the page: four lines of a poem, SUPPLY in capitals', caption: '3. The poem, its found word in capitals.' },
+      ] },
+      { media: [{ src: '/media/works/bread-reader/printed.webp', alt: 'The finished page in the print dialog: the slice in characters and numbers, the poem beginning In the night, I find my SUPPLY, and breadReader down the side', caption: 'The page that goes to the printer.' }] },
+    ],
+  },
   risee: {
     title: 'Risee',
     icon: '/media/works/risee/app-icon-mac.png',

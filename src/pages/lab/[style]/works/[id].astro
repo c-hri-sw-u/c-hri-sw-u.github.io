@@ -17,6 +17,10 @@ import NightshiftScreen from '../../../../components/lab/NightshiftScreen.astro'
 import NightshiftMinute from '../../../../components/lab/NightshiftMinute.astro';
 import NightshiftTap from '../../../../components/lab/NightshiftTap.astro';
 import NightshiftNotch from '../../../../components/lab/NightshiftNotch.astro';
+import BreadDecode from '../../../../components/lab/BreadDecode.astro';
+import BreadSlices from '../../../../components/lab/BreadSlices.astro';
+import BreadScanner from '../../../../components/lab/BreadScanner.astro';
+import BreadPoem from '../../../../components/lab/BreadPoem.astro';
 
 export function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
@@ -92,6 +96,20 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     figure { margin: 0 auto }
     .shots { max-width: var(--wide); margin: 56px auto 0; display: grid; gap: 16px }
     .shots.two { grid-template-columns: auto auto; justify-content: center; align-items: center }
+    /* two side by side are the same height: each takes width in proportion to its shape (set by the script below) */
+    @media (min-width: 641px) {
+      .shots.two.even { display: flex; align-items: flex-start }
+      .shots.two.even > figure { flex: var(--ar) 1 0; min-width: 0 }
+      .shots.two.even .shot, .shots.two.even .shot :is(img, video) { width: 100% }
+    }
+    /* three or more: steps in a row, the same width; a fourth, the result, takes the next row whole */
+    .shots.steps { grid-template-columns: repeat(3, 1fr); align-items: start }
+    .shots.steps .shot, .shots.steps .shot :is(img, video) { width: 100% }
+    .shots.steps > figure:nth-child(4):last-child { grid-column: 1 / -1; margin-top: 16px }
+    .shots + .shots { margin-top: 24px }
+    /* Process, after the info: its rows a little closer together; a narrow one at the text's width */
+    .process-sec .shots { margin-top: 40px }
+    .shots.narrow { max-width: var(--col) }
     /* the clips are cut from the Risee site with its own ground around them, so the card is the clip itself */
     .shot { background: var(--card); border-radius: var(--r); overflow: hidden; width: fit-content; max-width: 100%; margin: 0 auto }
     .shot :is(video, img) { display: block; max-width: 100%; height: auto }
@@ -99,12 +117,14 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     @media (max-width: 600px) { .concept { width: 100vw; margin-inline: calc(50% - 50vw) } }
     .context { width: min(100%, var(--wide)); margin: 32px auto 8px }
     .shot.hero { width: 100% } .shot.hero :is(video, img) { width: 100% }
+    .shot.hero:has(img) { width: fit-content } .shot.hero img { width: auto; max-height: 80vh } /* a picture keeps its own shape: a tall one is not blown up to the full width */
     figcaption { color: var(--dim); font-size: 13px; text-align: center; margin-top: 10px }
     section { margin-top: 120px }
     section h2 { text-align: center; font-size: 15px; font-weight: 500; margin: 0 0 32px }
     [data-style='b'] section h2 { font: 700 30px/1 Caveat, cursive }
     .text { max-width: var(--col); margin: 0 auto }
     .text p { margin: 0 0 1em }
+    .text.later { margin-top: 56px }
     .try code { display: block; margin: 18px 0; padding: 14px 16px; background: var(--chip); border-radius: 12px; font: 500 14px/1.4 ui-monospace, Menlo, monospace; overflow-x: auto; white-space: pre }
     .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px }
     .links a { text-decoration: none; padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; background: var(--fg); color: var(--bg) }
@@ -112,7 +132,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     dl.info { max-width: var(--col); margin: 0 auto; display: grid; grid-template-columns: 110px 1fr; gap: 6px 16px; font-size: 14px }
     dl.info dt { color: var(--dim) } dl.info dd { margin: 0 }
     @media (max-width: 640px) {
-      .shots.two { grid-template-columns: 1fr }
+      .shots.two, .shots.steps { grid-template-columns: 1fr }
       section { margin-top: 88px }
       .intro { font-size: 16px; margin-top: 40px }
       .shots { margin-top: 40px }
@@ -141,10 +161,29 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       </div>
     </figure>}
 
-    {p.sections.map(s => (
+    {p.sections.map(s => {
+      /* mediaAfter: the pictures go between paragraphs (after that many), the drawn figure after all the text */
+      const cut = s.mediaAfter ?? s.text.length, para = t => <p>{t.split(/(\[[^\]]+\]\(work:[a-z0-9-]+\))/).map(bit => { const m = bit.match(/^\[([^\]]+)\]\(work:([a-z0-9-]+)\)$/); return m ? <a href={pages[m[2]] ? `/lab/${style}/works/${m[2]}` : `/works/${m[2]}`}>{m[1]}</a> : bit; })}</p>;
+      /* mediaRows: the pictures in rows of those sizes (a row of 2 a pair, of 3 a strip); else one row of them all */
+      const rows = (s.mediaRows ?? [s.media?.length ?? 0]).reduce((acc, n) => { const at = acc.reduce((x, r) => x + r.length, 0); acc.push((s.media ?? []).slice(at, at + n)); return acc; }, []);
+      const shots = s.media && rows.map(row => (
+            <div class:list={['shots', { two: row.length === 2, steps: row.length > 2 }]}>
+              {row.map(m => (
+                <figure>
+                  <div class="shot">
+                    {isVideo(m) ? <video src={m.src} poster={m.poster} muted loop playsinline preload="metadata" aria-label={m.alt}></video> : <img src={m.src} alt={m.alt} loading="lazy" />}
+                  </div>
+                  {m.caption && <figcaption>{m.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          ));
+      return (
       <section>
         <h2>{s.title}</h2>
-        <div class="text">{s.text.map(t => <p>{t.split(/(\[[^\]]+\]\(work:[a-z0-9-]+\))/).map(bit => { const m = bit.match(/^\[([^\]]+)\]\(work:([a-z0-9-]+)\)$/); return m ? <a href={pages[m[2]] ? `/lab/${style}/works/${m[2]}` : `/works/${m[2]}`}>{m[1]}</a> : bit; })}</p>)}</div>
+        <div class="text">{s.text.slice(0, cut).map(para)}</div>
+        {s.mediaAfter != null && shots}
+        {s.mediaAfter != null && <div class="text later">{s.text.slice(cut).map(para)}</div>}
         {s.figure === 'risee-idea' && <div class="context"><RiseeIdea /></div>}
         {s.figure === 'risee-actions' && <div class="context"><RiseeActions /></div>}
         {s.figure === 'risee-rings' && <div class="context"><RiseeRings /></div>}
@@ -156,20 +195,14 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'nightshift-minute' && <div class="context"><NightshiftMinute /></div>}
         {s.figure === 'nightshift-tap' && <div class="context"><NightshiftTap /></div>}
         {s.figure === 'nightshift-notch' && <div class="context"><NightshiftNotch /></div>}
-        {s.media && (
-          <div class:list={['shots', { two: s.media.length === 2 }]}>
-            {s.media.map(m => (
-              <figure>
-                <div class="shot">
-                  {isVideo(m) ? <video src={m.src} poster={m.poster} muted loop playsinline preload="metadata" aria-label={m.alt}></video> : <img src={m.src} alt={m.alt} loading="lazy" />}
-                </div>
-                {m.caption && <figcaption>{m.caption}</figcaption>}
-              </figure>
-            ))}
-          </div>
-        )}
+        {s.figure === 'bread-decode' && <div class="context"><BreadDecode /></div>}
+        {s.figure === 'bread-slices' && <div class="context"><BreadSlices /></div>}
+        {s.figure === 'bread-scanner' && <div class="context"><BreadScanner /></div>}
+        {s.figure === 'bread-poem' && <div class="context"><BreadPoem /></div>}
+        {s.mediaAfter == null && shots}
       </section>
-    ))}
+      );
+    })}
 
     {p.tryIt && (
       <section class="try">
@@ -186,7 +219,35 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       <h2>Info</h2>
       <dl class="info">{p.info.map(([k, v, url]) => <><dt>{k}</dt><dd>{url ? <a href={url}>{v}</a> : v}</dd></>)}</dl>
     </section>
+
+    {p.process && (
+      <section class="process-sec">
+        <h2>Process</h2>
+        {p.process.map(g => (
+          <div class:list={['shots', { two: g.media.length === 2, steps: g.media.length > 2, narrow: g.narrow }]}>
+            {g.media.map(m => (
+              <figure>
+                <div class="shot">{isVideo(m) ? <video src={m.src} poster={m.poster} muted loop playsinline preload="metadata" aria-label={m.alt}></video> : <img src={m.src} alt={m.alt} loading="lazy" />}</div>
+                {m.caption && <figcaption>{m.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        ))}
+      </section>
+    )}
   </main>
+  <script is:inline>
+    // Pairs of pictures: once both shapes are known, give each its aspect ratio so the pair shares one height.
+    document.querySelectorAll('.shots.two').forEach(row => {
+      const figs = [...row.children];
+      const fit = () => {
+        const ars = figs.map(f => { const m = f.querySelector('img, video'); const w = m.naturalWidth || m.videoWidth, h = m.naturalHeight || m.videoHeight; return w && h ? w / h : 0; });
+        if (ars.every(Boolean)) { figs.forEach((f, i) => f.style.setProperty('--ar', ars[i])); row.classList.add('even'); }
+      };
+      figs.forEach(f => { const m = f.querySelector('img, video'); m.addEventListener('load', fit); m.addEventListener('loadedmetadata', fit); if (m.tagName === 'IMG') m.loading = 'eager'; });
+      fit();
+    });
+  </script>
   <script is:inline>
     // Back goes where you came from: the map as you left it, or the work page that linked here. Remembered per work, so
     // switching the style (which reloads the page) keeps it; the address follows the style you are in now.

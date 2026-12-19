@@ -1,0 +1,189 @@
+---
+import LabPlayBar from './LabPlayBar.astro';
+import data from './bread/decode-data.json';
+// Bread is data: one slice, read the way the machine read it, on one clock.
+//   1. the scanner's picture, in colour (scan.webp, the slice on the poster "Bread Is Data");
+//   2. grey; 3. shrunk to a grid, one square a cell (the machine divides the size by thirty);
+//   4. each square becomes a letter, A the darkest, Z the lightest; the edge becomes ///; squares too light or too dark
+//      are left blank: the pores;
+//   5. the letters touching each pore; 6. one pore at a time, its letters as a set, and the first common word they spell.
+// The grid, the pores and the fourteen words are the machine's own run, read off the poster's steps 06 and 08
+// (bread/decode-data.json: 37 x 43 cells; a pore's letters are the cells beside it, up, down, left and right).
+// The photo is laid under the grid by the bread's outline, so the squares of step 3 are near, not exactly, the machine's.
+---
+<figure class="bdecode" aria-label="A slice of bread, scanned in colour, turns grey, then into a grid of squares, then into letters from A to Z with blank pores. One pore at a time, the letters around it light up as a set, and a word is found: ON, FEMALE, HEAD, GILL, LIFE, CHAFF, DECIDE, DEAD, BILL, HIGH, BEAM, FEED, FALL, BELL.">
+  <div class="bd-shot"><canvas class="bd-cv" aria-hidden="true"></canvas></div>
+  <LabPlayBar />
+  <figcaption class="bd-say"></figcaption>
+  <script type="application/json" class="bd-data" set:html={JSON.stringify(data)}></script>
+</figure>
+
+<style is:inline>
+  .bdecode { margin: 0 auto }
+  .bdecode .bd-shot { position: relative; aspect-ratio: 1080 / 560 }
+  .bdecode.tall .bd-shot { aspect-ratio: 600 / 830 }
+  .bdecode .bd-cv { position: absolute; inset: 0; width: 100%; height: 100% }
+  .bdecode .bd-shot { cursor: ew-resize; touch-action: pan-y }
+  .bdecode .bd-say { min-height: 2.8em; max-width: 560px; margin: 22px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; transition: opacity .25s }
+  @media (max-width: 640px) { .bdecode .bd-say { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.bdecode'), $ = s => fig.querySelector(s);
+    const D = JSON.parse($('.bd-data').textContent), COLS = D.cols, ROWS = D.rows, G = D.grid;
+    const PORE = new Set(D.pores), EDGE = new Set(D.bound), WORDS = D.words;
+    const CS = 12, GW = COLS * CS, GH = ROWS * CS;   // a cell; the grid
+    const BOX = { x: 47, y: 67, w: 1018, h: 1174 };   // the bread in scan.webp, laid on the grid
+    // The clock (seconds): colour, grey, squares, letters, the pores' letters, the move aside, then a word each STEP
+    const T = { grey: 1.0, sq: 1.8, let: 3.0, edge: 4.7, move: 5.6, words: 6.4 }, STEP = .62;
+    const T_END = T.words + WORDS.length * STEP + .3;
+    const SAY = [
+      [0, 'The scanner’s picture of a slice of bread, in colour.'],
+      [T.grey, 'In grey: only how light or dark each point is.'],
+      [T.sq, 'Shrunk thirty times: one square for each cell.'],
+      [T.let, 'Each square becomes a letter, A the darkest, Z the lightest; the edge becomes ///. Squares too light or too dark are left blank: the pores.'],
+      [T.edge, 'The letters touching each pore are kept together.'],
+      [T.words, 'The letters around a pore are a set. The first common English word spelled only from them is kept.'],
+      [T_END - .3, 'Fourteen words from one slice, in the order they were found. They go to the poem.'],
+    ];
+
+    const cv = $('.bd-cv'), ctx = cv.getContext('2d');
+    let W, H, tall, k = 1, col = {};
+    const img = new Image(); let grey = null, ready = false;
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 300; c.height = Math.round(300 * BOX.h / BOX.w);
+      const g = c.getContext('2d'); g.drawImage(img, BOX.x, BOX.y, BOX.w, BOX.h, 0, 0, c.width, c.height);
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) { const y = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]; p[i] = p[i + 1] = p[i + 2] = y; }
+      g.putImageData(d, 0, 0); grey = c; ready = true; draw();
+    };
+    img.src = '/media/works/bread-reader/scan.webp';
+    const tmp = document.createElement('canvas'), tg = tmp.getContext('2d');
+
+    const colours = () => { const s = getComputedStyle(fig); col = { fg: s.getPropertyValue('--fg').trim() || '#eee', bg: s.getPropertyValue('--bg').trim() || '#111', dim: s.getPropertyValue('--dim').trim() || '#888' }; };
+    const size = () => {
+      tall = fig.clientWidth < 640; fig.classList.toggle('tall', tall);
+      W = tall ? 600 : 1080; H = tall ? 830 : 560;
+      const dpr = devicePixelRatio || 1; k = fig.clientWidth / W;
+      cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+      draw();
+    };
+    const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    const span = (a, b) => ease((t - a) / (b - a));
+    // Where the grid sits: in the middle first, then aside, to leave room for the words
+    const gridAt = () => { const m = span(T.move, T.move + .7);
+      if (tall) return { x: (W - GW) / 2, y: 24 + (H - GH - 48) / 2 * (1 - m) };
+      return { x: (W - GW) / 2 * (1 - m) + 48 * m, y: (H - GH) / 2 }; };
+
+    let t = 0;
+    const draw = () => {
+      if (!W) return;
+      ctx.clearRect(0, 0, W, H);
+      const o = gridAt();
+      // 1–3. The picture: colour, then grey, then squares
+      const photo = 1 - span(T.let, T.let + 1.4);   // the squares fade as the letters come, row by row (below)
+      if (ready && photo > 0) {
+        ctx.save(); ctx.globalAlpha = 1;
+        const lineY = o.y + GH * Math.max(0, Math.min(1, (t - T.let) / 1.4));
+        ctx.beginPath(); ctx.rect(o.x - 40, lineY, GW + 80, H); ctx.clip();
+        const b = t < T.sq ? 0 : span(T.sq, T.sq + 1);   // 0: full detail, 1: a square a cell
+        const gl = span(T.grey, T.grey + .7);
+        if (b > 0) {
+          const nw = Math.max(COLS, Math.round(300 - (300 - COLS) * b)), nh = Math.round(nw * ROWS / COLS);
+          tmp.width = nw; tmp.height = nh; tg.imageSmoothingEnabled = true; tg.drawImage(grey, 0, 0, nw, nh);
+          ctx.imageSmoothingEnabled = b < .15; ctx.drawImage(tmp, o.x, o.y, GW, GH);
+        } else {
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(img, BOX.x, BOX.y, BOX.w, BOX.h, o.x, o.y, GW, GH);
+          if (gl > 0) { ctx.globalAlpha = gl; ctx.drawImage(grey, o.x, o.y, GW, GH); }
+        }
+        ctx.restore();
+      }
+      // 4. The letters, row by row as the line passes; 5. the pores' letters darken, the rest fade
+      if (t >= T.let) {
+        const rowsIn = Math.min(ROWS, Math.ceil((t - T.let) / 1.4 * ROWS));
+        const e = span(T.edge, T.edge + .6);
+        const w = WORDS.length, cur = t < T.words ? -1 : Math.min(w - 1, Math.floor((t - T.words) / STEP));
+        const lit = new Set(), litP = new Set();
+        // the pore being read; at the end, all fourteen
+        const done = t >= T_END - .3;
+        (done ? WORDS : cur >= 0 ? [WORDS[cur]] : []).forEach(S => { S.b.forEach(i => lit.add(i)); S.p.forEach(i => litP.add(i)); });
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let r = 0; r < rowsIn; r++) for (let c = 0; c < COLS; c++) {
+          const i = r * COLS + c, ch = G[i], x = o.x + c * CS + CS / 2, y = o.y + r * CS + CS / 2;
+          if (litP.has(i)) { ctx.globalAlpha = .18; ctx.fillStyle = col.fg; ctx.fillRect(x - CS / 2, y - CS / 2, CS, CS); }
+          if (ch === ' ') continue;
+          if (ch === '/') { ctx.globalAlpha = .4; ctx.fillStyle = col.dim; ctx.font = '500 7px ui-monospace, Menlo, monospace'; ctx.fillText('///', x, y); continue; }
+          if (lit.has(i)) { ctx.globalAlpha = 1; ctx.fillStyle = col.fg; ctx.fillRect(x - CS / 2 + .5, y - CS / 2 + .5, CS - 1, CS - 1); ctx.fillStyle = col.bg; ctx.font = '700 10px ui-monospace, Menlo, monospace'; ctx.fillText(ch, x, y + .5); continue; }
+          const edge = EDGE.has(i);
+          ctx.globalAlpha = edge ? .55 + .45 * e : .55 - .3 * e; ctx.fillStyle = edge ? col.fg : col.dim;
+          ctx.font = `${edge && e > .5 ? 700 : 500} 10px ui-monospace, Menlo, monospace`; ctx.fillText(ch, x, y + .5);
+        }
+        ctx.globalAlpha = 1;
+        // The word over its pore, while it is the one
+        if (cur >= 0 && t < T_END - .3) {
+          const W0 = WORDS[cur], rs = W0.b.map(i => Math.floor(i / COLS)), cs = W0.b.map(i => i % COLS);
+          const top = Math.min(...rs), mid = (Math.min(...cs) + Math.max(...cs) + 1) / 2;
+          const lx = o.x + mid * CS, ly = o.y + top * CS - 12;
+          ctx.font = '700 13px ui-monospace, Menlo, monospace'; const tw = ctx.measureText(W0.w).width + 12;
+          ctx.fillStyle = col.fg; ctx.beginPath(); ctx.roundRect(lx - tw / 2, ly - 10, tw, 20, 4); ctx.fill();
+          ctx.fillStyle = col.bg; ctx.fillText(W0.w, lx, ly + .5);
+        }
+        // 6. The sets and their words, as on the poster: one line a pore, added as each is found
+        const shown = cur < 0 ? 0 : cur + 1, m = span(T.move + .3, T.move + 1);
+        if (m > 0) {
+          const lh = tall ? 34 : 33, fs = tall ? 19 : 17;
+          const x0 = tall ? 24 : o.x + GW + 64, y0 = tall ? o.y + GH + 40 : (H - lh * w) / 2 + lh / 2;
+          ctx.textAlign = 'left'; ctx.font = `500 ${fs}px ui-monospace, Menlo, monospace`;
+          for (let j = 0; j < w; j++) {
+            const cx = tall ? x0 + (j >= 7 ? 290 : 0) : x0, cy = y0 + (tall ? j % 7 : j) * lh;
+            const S = WORDS[j], set = '{' + S.set.split('').join(tall ? '' : ' ') + '}';
+            if (j >= shown) { ctx.globalAlpha = .18 * m; ctx.fillStyle = col.dim; ctx.fillText(set, cx, cy); continue; }
+            const now = j === cur && t < T_END - .3;
+            ctx.globalAlpha = now ? 1 : .8; ctx.fillStyle = now ? col.fg : col.dim; ctx.fillText(set, cx, cy);
+            const sw = ctx.measureText(set + ' ').width; ctx.fillStyle = col.fg; ctx.globalAlpha = 1;
+            ctx.font = `700 ${fs}px ui-monospace, Menlo, monospace`; ctx.fillText('→ ' + S.w, cx + sw, cy);
+            ctx.font = `500 ${fs}px ui-monospace, Menlo, monospace`;
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+    };
+
+    // One run of the clock; the words under it follow; a button pauses, the bar and the drawing jump
+    const say = $('.bd-say'), play = $('.lab-play'), bar = $('.lab-bar'), fill = $('.lab-bar i');
+    let si = -1;
+    const sayAt = () => { let i = 0; SAY.forEach((s, j) => { if (t >= s[0]) i = j; }); if (i === si) return; si = i;
+      say.style.opacity = 0; setTimeout(() => { say.textContent = SAY[si][1]; say.style.opacity = 1; }, 150); };
+    const show = () => { draw(); sayAt(); fill.style.width = `${t / T_END * 100}%`; };
+    let playing = true, hold = 0, visible = false, last = null;
+    const setPlay = on => { playing = on; play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+    play.addEventListener('click', () => { if (t >= T_END) { t = 0; hold = 0; } setPlay(!playing); });
+    const seekTo = f => { t = Math.max(0, Math.min(1, f)) * T_END; hold = 0; show(); };
+    const seek = e => { const r = bar.getBoundingClientRect(); seekTo((e.clientX - r.left) / r.width); };
+    bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); seek(e); bar.onpointermove = seek; });
+    bar.addEventListener('pointerup', () => { bar.onpointermove = null; });
+    const shot = $('.bd-shot');
+    const drag = e => { const x = e.offsetX / shot.clientWidth; seekTo(x); };
+    shot.addEventListener('pointerdown', e => { shot.setPointerCapture(e.pointerId); setPlay(false); drag(e); shot.onpointermove = drag; });
+    shot.addEventListener('pointerup', () => { shot.onpointermove = null; });
+
+    colours();
+    new MutationObserver(() => { colours(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
+    new ResizeObserver(size).observe(fig);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = T_END; setPlay(false); show(); return; }
+    show();
+    if (fig.closest('.fs, .zoomer')) visible = true;
+    else new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!visible || !playing) return;
+      if (t < T_END) t = Math.min(T_END, t + dt / 1000);
+      else if ((hold += dt) > 3000) { t = 0; hold = 0; }
+      show();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>

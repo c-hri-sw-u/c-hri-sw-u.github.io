@@ -1,0 +1,244 @@
+---
+import data from './bread/decode-data.json';
+// Why turning the roller is enough: how a handheld scanner (the Wolverine PASS-100 in the machine) makes a picture, in
+// two states to switch between (a third, the roller held still, is left out: not sure enough what it records). Its maker's account: the scanner builds the picture from its roller's turning; if the
+// roller does not turn, the same line is repeated again and again.
+//   1. Rolled over a page: each turn of the roller adds the next line.
+//   2. The roller does not turn: the scanner slides on, and records its first line again and again.
+//   3. In the toaster: the scanner stays still, the bread slides past its glass, and the lever turns the roller (the
+//      drive itself is in the video under this): to the scanner, it is a page.
+// The page is Bread Reader's own: the slice's letters (decode-data.json) and a poem it wrote (output/output.html).
+// The slice is the scan on the poster, cut out (slice-cut.webp). The scanner is drawn from the photos of the machine.
+const rows = data.grid.match(new RegExp(`.{${data.cols}}`, 'g'));
+---
+<figure class="bscan" aria-label="A handheld scanner in two cases. Rolled down a page, its roller turns and the page builds up line by line. In Bread Reader, the scanner stays still while the bread slides past it and the lever turns its roller, so it records the bread line by line, as if it were a page.">
+  <div class="bs-desk"><div class="bs-shot"><svg class="bs-stage" viewBox="0 0 1080 540" aria-hidden="true">
+    <g class="bs-scene"></g>
+    <g class="bs-card"></g>
+  </svg></div></div>
+  <div class="bs-tabs" role="group" aria-label="Show"><button type="button" data-m="0">Rolled over a page<i></i></button><button type="button" data-m="2">In the toaster<i></i></button></div>
+  <figcaption class="bs-say"></figcaption>
+  <script type="application/json" class="bs-rows" set:html={JSON.stringify(rows)}></script>
+</figure>
+
+<style is:inline>
+  .bscan { margin: 0 auto; --bs-card: #f3efe7; --bs-ink: #2b2925; --bs-soft: #6f6a61; --bs-led: #e2382a }
+  [data-style='a'] .bscan { --bs-card: #2c2b28; --bs-ink: #eceae4; --bs-soft: #9b978e; --bs-led: #ff4d3d }
+  .bscan .bs-desk { border-radius: 8px; overflow: hidden; background: radial-gradient(120% 90% at 20% 10%, #E9E4DA 0%, #D9D3C8 45%, #C9C3B8 100%) }
+  [data-style='a'] .bscan .bs-desk { background: radial-gradient(120% 90% at 20% 10%, #3A3936 0%, #262523 50%, #181817 100%) }
+  .bscan .bs-shot { position: relative; aspect-ratio: 1080 / 540 }
+  .bscan.tall .bs-shot { aspect-ratio: 720 / 1060 }
+  .bscan .bs-stage { position: absolute; inset: 0; width: 100%; height: 100%; font: 500 15px Inter, system-ui, sans-serif }
+  .bscan .bs-sheet { fill: #fbf9f4 } .bscan .bs-scene .bs-sheet { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .28)) }
+  .bscan .bs-gridt { fill: #55524c; font: 500 5.6px ui-monospace, Menlo, monospace }
+  .bscan .bs-poem { fill: #1f1e1b; font: 500 9.5px ui-monospace, Menlo, monospace }
+  .bscan .bs-mark { fill: #151515; font: 800 31px Inter, system-ui, sans-serif; text-anchor: middle }
+  .bscan .bs-bread { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .3)) }
+  .bscan .bs-body { fill: #1b1b1d } .bscan .bs-cap { fill: #4b4c51 } .bscan .bs-shine { fill: #fff; opacity: .08 }
+  .bscan .bs-tray { fill: #a7a9ad; stroke: #6d6f74; stroke-width: 1.5 } .bscan .bs-slot { fill: #6d6f74 }
+  .bscan .bs-sideb { fill: var(--bs-card); filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .25)) }
+  .bscan .bs-sidein { fill: #ece7dd } [data-style='a'] .bscan .bs-sidein { fill: #3a3936 }
+  .bscan .bs-sider { fill: none; stroke: rgba(0, 0, 0, .12); stroke-width: 1 }
+  .bscan .bs-crumb { fill: #9a7650 } .bscan .bs-pore { fill: #5e452c } .bscan .bs-ink { fill: #6f6b63 }
+  /* the white string the lever pulls; its twist slides to show it moving */
+  .bscan .bs-stringo { stroke: #6f6b63; stroke-width: 12 } .bscan .bs-string { stroke: #f2f0ea; stroke-width: 9; stroke-linecap: round } .bscan .bs-twist { stroke: rgba(0, 0, 0, .2); stroke-width: 9; stroke-dasharray: 3 7 }
+  .bscan .bs-spk { stroke: #8d8e93; stroke-width: 2; stroke-linecap: round } .bscan .bs-hub { fill: #c9cacf } .bscan .bs-cut { stroke: #4a4b50; stroke-width: 1.5 }
+  .bscan .bs-outline { fill: none; stroke: #8a8b90; stroke-width: 1.5; stroke-dasharray: 5 4 }
+  .bscan .bs-lcd { fill: #1e2a2e } .bscan .bs-lcdt { fill: #9fdcae; font: 600 10px ui-monospace, Menlo, monospace; text-anchor: middle; dominant-baseline: middle }
+  .bscan .bs-btn { fill: #393a3e; stroke: #5a5b60; stroke-width: 1.5 } .bscan .bs-btn.on { fill: #6a6b70 }
+  .bscan .bs-sticker { fill: #e8e6e0 }
+  .bscan .bs-roll { fill: #2c2c2f; stroke: #55565b; stroke-width: 2 } .bscan .bs-tick { stroke: #8d8e93; stroke-width: 1.5 }
+  .bscan .bs-glass { stroke: var(--bs-led); stroke-width: 3; filter: drop-shadow(0 0 6px var(--bs-led)); transition: opacity .15s }
+  .bscan .bs-lab { fill: var(--bs-soft); font-size: 15px } .bscan .bs-labw { fill: var(--bs-ink); font-weight: 600; font-size: 15px }
+  .bscan .bs-cardr { fill: var(--bs-card) } .bscan .bs-title { fill: var(--bs-ink); font-weight: 600; font-size: 16px } .bscan .bs-sub { fill: var(--bs-soft); font-size: 14px }
+  .bscan .bs-edge { stroke: var(--bs-led); stroke-width: 2.5; filter: drop-shadow(0 0 5px var(--bs-led)) }
+  .bscan.tall .bs-lab, .bscan.tall .bs-labw, .bscan.tall .bs-sub { font-size: 22px } .bscan.tall .bs-title { font-size: 24px }
+  .bscan .bs-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-top: 10px }
+  .bscan .bs-tabs button { position: relative; overflow: hidden; padding: 5px 12px 6px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
+  .bscan .bs-tabs button.on { background: var(--chip); color: var(--fg) }
+  .bscan .bs-tabs i { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(0) }
+  .bscan .bs-say { min-height: 2.8em; max-width: 560px; margin: 22px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; transition: opacity .25s }
+  @media (max-width: 640px) { .bscan .bs-say { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.bscan'), $ = s => fig.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent && parent.appendChild(e); return e; };
+    const ROWS = JSON.parse($('.bs-rows').textContent);
+    const POEM = ['In the night, I find my SUPPLY,', 'A stream of life, never asking why,', 'In silence, I hear nature’s gentle sigh,', 'The universe whispers, time passing by.'];
+    const SAY = [
+      'Drawn see-through: a handheld scanner sees one line at a time, through a slit of glass on its underside. Rolled down a page, its roller turns, and each turn adds the next line.',
+      'If the roller does not turn, the scanner keeps adding the same line, again and again.',
+      'In Bread Reader the scanner stays still. The bread slides past its glass while the lever turns its roller: line by line, it records the bread as if it were a page.',
+    ];
+    const SUB = ['a new line at each turn', 'the same line, again and again', 'a new line at each turn'];
+    // A state: still a moment, the move, then held. Then the next
+    const DUR = 4.8, M0 = .7, M1 = 3.6;
+    const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    // The page: Bread Reader's printout. 300 by 420
+    const PW = 300, PH = 420, STILL_LINE = 130;
+    const page = (parent, shadow) => {
+      const g = el('g', {}, parent);
+      el('rect', { class: 'bs-sheet', x: 0, y: 0, width: PW, height: PH, rx: 2 }, g);
+      ROWS.forEach((r, i) => { const t = el('text', { class: 'bs-gridt', x: 22, y: 30 + i * 5.2, textLength: 228, lengthAdjust: 'spacingAndGlyphs' }, g); t.textContent = r.replace(/ /g, ' '); });
+      POEM.forEach((l, i) => { el('text', { class: 'bs-poem', x: 22, y: 288 + i * 17 }, g).textContent = l; });
+      el('text', { class: 'bs-mark', transform: `translate(${PW - 22} ${PH / 2}) rotate(-90)`, 'dominant-baseline': 'middle' }, g).textContent = 'breadReader';
+      void shadow; return g;
+    };
+
+    let W, H, tall, SX, SY, CX, CY;
+    const scene = $('.bs-scene'), card = $('.bs-card'), E = {};
+    const WX = 110, WW = 420, WH = 56, BW = 210, BH = 240;   // the wand
+    const build = () => {
+      tall = fig.clientWidth < 640; fig.classList.toggle('tall', tall);
+      W = tall ? 720 : 1080; H = tall ? 1060 : 540;
+      SX = tall ? 40 : 100; SY = tall ? 30 : 0; CX = tall ? 190 : 730; CY = tall ? 560 : 50;
+      $('.bs-stage').setAttribute('viewBox', `0 0 ${W} ${H}`);
+      scene.innerHTML = card.innerHTML = '';
+      scene.setAttribute('transform', `translate(${SX} ${SY})`); card.setAttribute('transform', `translate(${CX} ${CY})`);
+      // what lies under the scanner: the page, or the slice
+      E.page = el('g', {}, scene); page(E.page, true);
+      // in the toaster: the slice stands on the toaster's tray, and goes down with it past the scanner
+      E.toast = el('g', {}, scene);
+      el('image', { class: 'bs-bread', href: '/media/works/bread-reader/slice-cut.webp', width: BW, height: BH, x: 215, y: 0 }, E.toast);
+      el('rect', { class: 'bs-tray', x: 180, y: BH - 4, width: 280, height: 12, rx: 3 }, E.toast);
+      for (let i = 0; i < 9; i++) el('rect', { class: 'bs-slot', x: 194 + i * 30, y: BH, width: 16, height: 4, rx: 1 }, E.toast);
+      el('text', { class: 'bs-lab', x: 470, y: BH + 7 }, E.toast).textContent = 'tray';
+      // the scanner, from above, drawn see-through: its roller and its line of glass are underneath it, against the page
+      E.wand = el('g', { class: 'bs-wand' }, scene);
+      E.shell = el('g', {}, E.wand); const shell = E.shell;
+      el('rect', { class: 'bs-cap', x: WX + WW - 84, y: 0, width: 84, height: WH, rx: 14 }, shell);
+      el('rect', { class: 'bs-body', x: WX, y: 0, width: WW - 66, height: WH, rx: 14 }, shell);
+      el('rect', { class: 'bs-shine', x: WX + 10, y: 5, width: WW - 20, height: 7, rx: 3.5 }, shell);
+      el('rect', { class: 'bs-lcd', x: WX + 60, y: 15, width: 66, height: 26, rx: 3 }, shell);
+      E.lcd = el('text', { class: 'bs-lcdt', x: WX + 93, y: 28.5 }, shell);
+      E.btn = el('circle', { class: 'bs-btn', cx: WX + 170, cy: 28, r: 9 }, shell);
+      el('rect', { class: 'bs-sticker', x: WX + WW - 64, y: 16, width: 30, height: 22, rx: 2 }, shell);
+      E.outline = el('rect', { class: 'bs-outline', x: WX, y: 0, width: WW, height: WH, rx: 14 }, E.wand);
+      // underneath: two small rubber wheels at each end, by one long edge; their ridges slide across them as they
+      // turn, the way the page goes. Along the other long edge, the line of glass it sees through
+      const GL = 13, RW = WH - 15; E.GL = GL; E.RW = RW;
+      E.rolls = [WX + 10, WX + 34, WX + WW - 50, WX + WW - 26].map(x => { const g = el('g', {}, E.wand); el('rect', { class: 'bs-roll', x, y: RW - 10, width: 16, height: 20, rx: 4 }, g);
+        const ticks = [0, 1, 2, 3, 4].map(() => el('line', { class: 'bs-tick', x1: x + 3, x2: x + 13 }, g)); return { g, ticks }; });
+      E.glass = el('line', { class: 'bs-glass', x1: WX + 16, x2: WX + WW - 16, y1: GL, y2: GL }, E.wand);
+      // the roller from the side, in a circle beside it: the scanner's end in section, the wheel on the page,
+      // the light from the slit; what lies under it slides by.
+      // on a wide stage the circle sits in the room to the left, by the wand's left wheels; on a phone, to the right
+      const C = tall ? { x: 590, y: 300, r: 72 } : { x: 4, y: 250, r: 80 }; E.C = C;
+      
+      const side = el('g', {}, scene), clip = el('clipPath', { id: 'bsSideClip' }, side);
+      el('circle', { cx: C.x, cy: C.y, r: C.r }, clip);
+      el('circle', { class: 'bs-sideb', cx: C.x, cy: C.y, r: C.r + 5 }, side);
+      el('circle', { class: 'bs-sidein', cx: C.x, cy: C.y, r: C.r }, side);
+      const inn = el('g', { 'clip-path': 'url(#bsSideClip)' }, side), SY0 = C.y + 30;
+      E.surf = el('rect', { x: C.x - C.r, y: SY0, width: 2 * C.r, height: C.r }, inn);
+      E.marks = Array.from({ length: 9 }, () => el('rect', { y: SY0 + 1, width: 9, height: 3, rx: 1 }, inn));
+      // the scanner's end, in section: a box round the wheel, the wheel just showing under it
+      el('rect', { class: 'bs-body bs-cut', x: C.x - 44, y: C.y - 56, width: 100, height: 82, rx: 14 }, inn);
+      E.beam = el('line', { class: 'bs-glass', x1: C.x - 18, x2: C.x - 18, y1: C.y - 4, y2: SY0 }, inn);
+      E.wheel = el('g', {}, inn); el('circle', { class: 'bs-roll', cx: 0, cy: 0, r: 19 }, E.wheel);
+      [0, 60, 120].forEach(a => el('line', { class: 'bs-spk', x1: -14, y1: 0, x2: 14, y2: 0, transform: `rotate(${a})` }, E.wheel)); el('circle', { class: 'bs-hub', cx: 0, cy: 0, r: 4 }, E.wheel);
+      E.wheelAt = { x: C.x + 26, y: SY0 - 19 };
+      // in the toaster the wheel rolls on the lever's white string, running under it where the page would be (the bread
+      // passes the glass further along the axle, out of this section)
+      E.bandS = el('g', {}, inn);
+      el('line', { class: 'bs-stringo', x1: C.x - C.r - 10, x2: C.x + C.r + 10, y1: SY0 + 5, y2: SY0 + 5 }, E.bandS);
+      el('line', { class: 'bs-string', x1: C.x - C.r - 10, x2: C.x + C.r + 10, y1: SY0 + 5, y2: SY0 + 5 }, E.bandS);
+      E.twist = el('line', { class: 'bs-twist', x1: C.x - C.r - 10, x2: C.x + C.r + 10, y1: SY0 + 5, y2: SY0 + 5 }, E.bandS);
+      el('circle', { class: 'bs-sider', cx: C.x, cy: C.y, r: C.r }, side);
+      E.rollT = el('text', { class: 'bs-labw', x: C.x, y: C.y + C.r + (tall ? 34 : 26), 'text-anchor': 'middle' }, scene);
+      E.rollS = el('text', { class: 'bs-lab', x: C.x, y: C.y + C.r + (tall ? 62 : 46), 'text-anchor': 'middle' }, scene);
+      // the card: the picture as it builds
+      el('rect', { class: 'bs-cardr', x: 0, y: 0, width: 340, height: 440, rx: 10 }, card);
+      el('text', { class: 'bs-title', x: 20, y: 34 }, card).textContent = 'What the scanner records';
+      E.sub = el('text', { class: 'bs-sub', x: 20, y: 60 }, card);
+      const k = 350 / PH, ox = (340 - PW * k) / 2, oy = 76;
+      E.k = k; E.ox = ox; E.oy = oy;
+      E.cPage = el('g', { transform: `translate(${ox} ${oy}) scale(${k})` }, card); page(E.cPage, false);
+      // the stuck roller: the page's one line, stretched down
+      E.cStuck = el('svg', { x: ox, y: oy, width: PW * k, height: 0, viewBox: `0 ${STILL_LINE} ${PW} 1`, preserveAspectRatio: 'none' }, card); page(E.cStuck, false);
+      E.cbh = BH * k * 1.25; E.cby = oy + 20;
+      E.cBread = el('image', { href: '/media/works/bread-reader/slice-cut.webp', x: (340 - BW * k * 1.25) / 2, y: E.cby, width: BW * k * 1.25, height: E.cbh }, card);
+      E.cover = el('rect', { class: 'bs-cardr', x: 10, width: 320 }, card);
+      E.edge = el('line', { class: 'bs-edge', x1: ox, x2: ox + PW * k }, card);
+      draw();
+    };
+
+    let mode = 0, t = 0;
+    const draw = () => {
+      if (!E.wand) return;
+      const p = ease((t - M0) / (M1 - M0)), moving = t > M0 && t < M1, on = t > M0 - .15 && t < M1 + .15;
+      const k = E.k, oy = E.oy;
+      // where the scanner's line is, on the page (0 to PH), and how much of the picture there is (0 to 1)
+      let wandY, shown, roll;
+      if (mode === 2) {
+        const line = 270, bTop = line - BH + p * BH;   // the slice goes down past the still scanner, bottom first
+        wandY = line - E.GL; shown = p; roll = -p * BH;
+        E.toast.setAttribute('transform', `translate(0 ${bTop})`);
+      } else {
+        const y0 = mode === 1 ? 60 + STILL_LINE : 60, y1 = 60 + PH - 20, line = y0 + (y1 - y0) * p;
+        wandY = line - E.GL; shown = mode === 1 ? p * .9 : (line - 60) / PH; roll = mode === 1 ? 0 : (line - 60);
+      }
+      E.page.setAttribute('transform', `translate(170 60)`); E.page.style.display = mode === 2 ? 'none' : '';
+      E.toast.style.display = mode === 2 ? '' : 'none';
+      E.wand.setAttribute('transform', `translate(0 ${wandY})`);
+      // the roller's ridges move as it turns, and stand still when it does not
+      E.rolls.forEach(r => r.ticks.forEach((l, i) => { const y = E.RW - 9 + ((i * 4 - roll * .5) % 18 + 18) % 18; l.setAttribute('y1', y); l.setAttribute('y2', y); }));
+      E.rollT.textContent = mode === 1 ? 'roller: still' : 'roller: turning'; 
+      E.rollS.textContent = mode === 2 ? 'the lever turns it' : mode === 1 ? 'nothing turns it' : 'the page turns it';
+      // the side view: the surface slides by under the scanner (the page, or the slice); the wheel turns with it, or not
+      const slide = mode === 2 ? roll : mode === 1 ? p * 300 : roll, spin = mode === 1 ? 0 : roll;
+      E.surf.setAttribute('class', mode === 2 ? 'bs-crumb' : 'bs-sheet');
+      // in the toaster this section is cut through the wheel and the band under it; the bread is further along
+      const sEnd = mode === 2 ? E.C.x - E.C.r : E.C.x + E.C.r;
+      E.surf.setAttribute('width', sEnd - (E.C.x - E.C.r)); E.surf.style.display = mode === 2 ? 'none' : '';
+      E.bandS.style.display = mode === 2 ? '' : 'none'; E.twist.style.strokeDashoffset = slide * .8;
+      E.marks.forEach((m, i) => { m.setAttribute('class', mode === 2 ? 'bs-pore' : 'bs-ink'); const mx = E.C.x - E.C.r + (((i * 20 - slide * .8) % 180) + 180) % 180; m.setAttribute('x', mx); m.style.display = mx + 9 > sEnd ? 'none' : ''; });
+      E.wheel.setAttribute('transform', `translate(${E.wheelAt.x} ${E.wheelAt.y}) rotate(${spin / 19 * 57.3 * .8})`);
+      E.beam.style.opacity = on ? 1 : 0;
+      // see-through only while it scans: solid at the start and the end
+      const see = Math.min(ease((t - .1) / (M0 - .1)), 1 - ease((t - M1 - .1) / .5));
+      E.shell.style.opacity = 1 - .5 * see; E.outline.style.opacity = see;
+      E.rolls.forEach(r => { r.g.style.opacity = see; });
+      E.glass.style.opacity = on ? see : 0;
+      E.btn.classList.toggle('on', on);
+      E.lcd.textContent = on ? 'SCAN' : 'READY';
+      // the card
+      E.sub.textContent = SUB[mode];
+      const ch = PH * k, h = ch * Math.max(0, Math.min(1, shown));
+      E.cPage.style.display = mode === 0 ? '' : 'none';
+      E.cStuck.style.display = mode === 1 ? '' : 'none'; E.cStuck.setAttribute('height', h);
+      E.cBread.style.display = mode === 2 ? '' : 'none';
+      // the slice comes bottom first, so its picture fills from the bottom up
+      const top = mode === 2 ? E.cby + E.cbh * (1 - Math.min(1, shown)) : oy + h;
+      if (mode === 2) { E.cover.setAttribute('y', oy - 2); E.cover.setAttribute('height', top - oy + 2); }
+      else { E.cover.setAttribute('y', top); E.cover.setAttribute('height', Math.max(0, ch - h + 4)); }
+      E.edge.setAttribute('y1', top); E.edge.setAttribute('y2', top); E.edge.style.opacity = moving ? 1 : 0;
+    };
+
+    // The three states in turn; a tab shows its state from the start; the line under the tab fills as it plays
+    const tabs = [...fig.querySelectorAll('.bs-tabs button')], say = $('.bs-say');
+    const MODES = tabs.map(b => +b.dataset.m);
+    const setMode = m => { mode = m; t = 0; tabs.forEach(b => b.classList.toggle('on', +b.dataset.m === m));
+      say.style.opacity = 0; setTimeout(() => { say.textContent = SAY[mode]; say.style.opacity = 1; }, 150); draw(); };
+    tabs.forEach(b => b.addEventListener('click', () => setMode(+b.dataset.m)));
+    const bars = tabs.map(b => b.querySelector('i'));
+
+    build(); new ResizeObserver(() => { if ((fig.clientWidth < 640) !== tall) build(); }).observe(fig);
+    setMode(0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = DUR; draw(); return; }
+    let visible = !!fig.closest('.fs, .zoomer'), last = null;
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!visible) return;
+      t += dt / 1000;
+      if (t >= DUR) { setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]); return; }
+      bars.forEach((b, i) => { b.style.transform = `scaleX(${MODES[i] === mode ? t / DUR : 0})`; });
+      draw();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>
