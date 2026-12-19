@@ -27,16 +27,188 @@ export type WorkPage = {
 
 const R = '/media/works/risee';
 const B = '/media/works/banana-exoskeleton';
+const AH = '/media/works/aurora-house';
+const T1 = '/media/works/glance-t1';
+const VT = '/media/works/vive-towers';
+const HM = '/media/works/hill-making';
 const clip = (name: string, alt: string, caption?: string): Media => ({ src: `${R}/site/${name}.mp4`, poster: `${R}/site/${name}-poster.jpg`, alt, caption });
 
 export const pages: Record<string, WorkPage> = {
+  // From the old page's wording and the old site's pictures; nothing new drawn.
+  'hill-making': {
+    title: 'Hill Making',
+    reel: [`${HM}/painting.webp@1.2`, `${HM}/trees.webp@.6`, `${HM}/stone.webp@.6`], // the painting with its glowing rock; a generated tree; the sensing stone taken apart
+    years: 'Fall 2023',
+    intro: 'A piled stone hill that feels with you. Stones that read your skin and pulse, and answer with pieces of a landscape painting, in light and sound around you.',
+    hero: { src: `${HM}/painting.webp`, alt: 'A Chinese landscape painting in grey, with a glowing green rock at its centre' },
+    sections: [
+      {
+        title: 'My favourite place as a child',
+        text: [
+          'As a child, a stone hill in the park was my favourite place. I wandered up and down the rocks, through high platforms and caves, getting lost and then suddenly finding my way. For the old garden owners, who walked their gardens alone, these hills were where feelings could be let out.',
+        ],
+      },
+      {
+        title: 'Five kinds of space',
+        text: [
+          'I broke the hills down into five kinds of space: cave, gorge, cliffside, tunnel and platform. Each asks for its own behaviour. In a cave you explore, rest, seek help or sit still; along a gorge or a cliffside you stroll and climb; on a platform you talk, show off and help others. Landscape painters drew the same spaces, and each carries a motif: the cave a womb, the gorge the sky, the cliffside migration, the tunnel connection, the platform achievement.',
+          'So a walk through a hill is a run of feelings as much as of spaces, and those feelings are what the stones listen for.',
+        ],
+        media: [{ src: `${HM}/types.webp`, alt: 'A table of the five spaces: a photo of each in a Suzhou or Yangzhou garden, a diagram of what people do there, a landscape painting of it, and its motif', caption: 'Each space: a real one, what people do in it, a painting of it, and its motif.' }],
+      },
+      {
+        title: 'A stone that reads how you feel',
+        text: [
+          'Inside the Sensus Stone, GSR and PPG sensors on an Arduino measure your skin and pulse, and a small model sorts the signal into burnout, stress, calmness or stimulation.',
+        ],
+        mediaRows: [1, 1],
+        media: [
+          { src: `${HM}/stone.webp`, alt: 'The stone’s parts laid out, and an exploded diagram with a pulse sensor, LED ring, conductor plate and Arduino' },
+          { src: `${HM}/test.webp`, alt: 'From raw signal to pre-processing to a small classifier with four feelings, above a photo of the stone wired to a laptop', caption: 'The stone, and testing it with a laptop.' },
+        ],
+      },
+      {
+        title: 'Each feeling answers with a piece of a painting',
+        text: [
+          'Each feeling calls up one element of a landscape painting, as generated visuals and music around you. Mountains broaden the heart, for burnout; clouds let thoughts drift, for stress; water stills the heart, for calm; trees bring sprouting minds, for stimulation. TouchDesigner makes the images; ChatGPT and Stable Audio make the sound.',
+        ],
+        mediaRows: [1, 2],
+        media: [
+          { src: `${HM}/cave.webp`, alt: 'Generated light thrown on the rock wall of a cave' },
+          { src: `${HM}/trees.webp`, alt: 'A white tree grows in the dark' },
+          { src: `${HM}/clouds.webp`, alt: 'A hand reaches into drifting clouds of light', caption: 'Generated light in the cave: trees, and clouds.' },
+        ],
+      },
+      {
+        title: 'Strangers in the same cave',
+        text: [
+          'When two visitors touch the stones, their music and visuals overlap. A space that once held one person’s feelings becomes a way to meet.',
+          'I installed it in a real stone hill, and filmed it there: the demo is linked below.',
+        ],
+        media: [{ src: `${HM}/visit.webp`, alt: 'A storyboard: visitors touch the stones, and two strangers end up talking' }],
+      },
+    ],
+    info: [['Role', 'Research, design and prototyping, solo'], ['Type', 'Personal project'], ['Tools', 'Arduino, GSR and PPG sensors, TouchDesigner, ChatGPT API, Stable Audio'], ['Year', 'Fall 2023'], ['Video', 'Watch the demo', 'https://www.youtube.com/watch?v=L9DkcnfT-aA']],
+  },
+  // A light page, like Aurora House: the old page's wording and pictures, nothing new drawn.
+  'vive-towers': {
+    title: 'Vive Towers',
+    reel: [`${VT}/tower.webp@1.2`, `${VT}/garden.webp@.62`, `${VT}/spaces.webp@.62`], // the tower in its lattice; residents farming between towers; the spaces hung between them
+    years: 'Fall 2022',
+    intro: 'Towers left unfinished across China, and the people who moved in anyway. A speculative design for 2030, in which they finish the city themselves.',
+    hero: { src: `${VT}/tower.webp`, alt: 'A concrete tower wrapped in a soft, see-through lattice with gardens and platforms' },
+    sections: [
+      {
+        title: 'Towers the money never finished',
+        text: [
+          'Across China, towers stand unfinished, their money run dry. Some buyers moved in anyway, with no doors or windows, no water, power or gas. They wash with rainwater, light their rooms with battery lamps, farm the empty lots and cook together.',
+        ],
+        media: [
+          { src: `${VT}/garden.webp`, alt: 'Residents digging a vegetable plot between the towers' },
+          { src: `${VT}/window.webp`, alt: 'A resident by a window boarded with wooden planks', caption: 'City of Ecstasy (别样幸福城), one of the best known.' },
+        ],
+      },
+      {
+        title: 'A city its people finish',
+        text: [
+          'In 2030, an experiment lets them finish the city themselves. Digital nomads, remote workers, artists and farmers move in and run it together, as a decentralized autonomous organization.',
+        ],
+        media: [{ src: `${VT}/story.webp`, alt: 'A comic: a resident spends a token on an emergency exit, and a soft structure grows between the towers for a party' }],
+      },
+      {
+        title: 'Grown like slime mould',
+        text: [
+          'The structure grows like slime mould, where people need it. Sensors and residents’ profiles suggest a space; residents propose their own; others agree by spending tokens. Nothing is built until enough of them agree.',
+        ],
+        media: [{ src: `${VT}/growth.webp`, alt: 'From the original elevation to hubs, sensors and seeds; a flow from residents’ data to proposals and a consensus vote; then the needs mingle, a slime mould simulation runs, and its trail becomes the dynamic spaces', caption: 'From a standard tower to the spaces grown on it.' }],
+      },
+      {
+        title: 'Everything the towers never got',
+        text: [
+          'A theater, an auditorium, sky restaurants, a vertical farm, a school, a playground, even a small theme park, hung between the towers in a lattice of soft, see-through panels that keeps adjusting.',
+        ],
+        media: [{ src: `${VT}/spaces.webp`, alt: 'Four elevations of the towers, wrapped in a lattice that holds a theater, farms, restaurants, classrooms and a playground' }],
+      },
+      {
+        title: 'A lattice that keeps adjusting',
+        mediaNarrow: true,
+        text: [
+          'The lattice is a flexible, transparent material, with panels and connectors that change their angle and shape, so it has no fixed centre or edge. Radar and sensors read the weather and the residents, and it adjusts to them.',
+        ],
+        media: [
+          { src: `${VT}/lattice.webp`, alt: 'Close-ups of the lattice: transparent nodes and panels that turn, a column of panels facing incoming radar, and arms that adjust where they meet a pipe', caption: 'The lattice: its material and form, what moves it, and what it is for.' },
+        ],
+      },
+    ],
+    info: [['Role', 'Design, solo'], ['Type', 'Personal project'], ['Year', 'Fall 2022']],
+  },
+  // A light page (map-scores.ts: detail 'light'): the opening clip, a short intro, the info, and the old page's
+  // animation of the case's versions as the process. No sections: Chris wants no process text.
+  't1': {
+    title: 'T1',
+    reel: [`${T1}/open.webp@1.2`], // only the opening clip, as an animated webp (the reel shows no video)
+    years: 'Summer 2024',
+    intro: 'An earphone case with a screen and a face, and a magnetic dock that turns it into a small robot on the desk. A concept for AI earphones, from my design internship at Glance.',
+    hero: { src: `${T1}/open.mp4`, poster: `${T1}/open-poster.jpg`, alt: 'A grey earphone case with a screen showing a smiling face and a song; its lid slides open and the earbuds come out' },
+    sections: [],
+    info: [['Role', 'Design intern: concept, interaction and form'], ['Company', 'Glance'], ['Year', 'Summer 2024'], ['Status', 'Concept']],
+    process: [{ narrow: true, media: [{ src: `${T1}/iterations.webp`, alt: 'Four versions of the case, one after another: the screen and buttons move until the screen stands upright on one side', caption: 'The case, version by version.' }] }],
+  },
+  // A short page: an architecture-school project (map-facts.ts, 'aurora-house'), told in the old page's words.
+  'aurora-house': {
+    title: 'Aurora House',
+    reel: [`${AH}/house.webp@1.6`, `${AH}/ar.webp@.7`, `${AH}/team.webp@.62`], // the house; the facade through AR; the team on the bare foundation
+    years: '2021 – 2022',
+    intro: 'Two zero-energy homes and a courtyard, for Solar Decathlon China 2021. The design came from Denmark; the pandemic kept its designers away, so we adapted it and built it ourselves, in under 20 days.',
+    hero: { src: `${AH}/house.webp`, alt: 'Aurora House: a timber-clad house under a slatted roof, a field of orange flowers in front' },
+    sections: [
+      {
+        title: 'Without the designers',
+        text: [
+          'My school, Soochow University, joined the Technical University of Denmark for Solar Decathlon China 2021. They drew the first design. Then the pandemic kept them from coming to China, and we had to adapt the design to China and build it on our own.',
+        ],
+        media: [{ src: `${AH}/team.webp`, alt: 'Seen from above, the team waves from a bare concrete foundation', caption: 'Our team on the foundation, before the modules arrived.' }],
+      },
+      {
+        title: 'Two homes from a factory',
+        text: [
+          'Two homes, of 80 and 60 m², are joined by a 35 m² courtyard under a bamboo roof. Two technical cores serve the kitchens and baths with water, power and heating. The square plans use space well and keep energy and transport costs low.',
+          'The homes are steel modules, made in a factory with their insulation and pipes already inside, and no wider than a truck can carry: 3.6 m. Four trucks brought the whole structure.',
+        ],
+        media: [{ src: `${AH}/system.webp`, alt: 'Module design with two technical cores, and the structure: cast-in-situ foundation, steel modules, bamboo roof', caption: 'The modules, the two cores, and the structure.' }],
+      },
+      {
+        title: 'Up in under 20 days',
+        text: [
+          'The modules were made in factories in July 2021. On site, they were hoisted on August 24 and 25; the bamboo facade went on by September 3, the roof trusses by September 4, the solar panels on September 6, and ventilation and heating two days later. Interior and landscape followed the next summer, before the competition.',
+        ],
+        media: [{ src: `${AH}/steps.webp`, alt: 'The construction in nine steps, July 2021 to August 2022, each with a drawing and two site photos', caption: 'From the factory to the finished house, July 2021 to August 2022.' }],
+      },
+      {
+        title: 'AR showed where every tile went',
+        text: [
+          'Our team designed the facade: bamboo tiles at five angles, from 15° to 75°, mostly for how it looks, and also for how it performs. Building it meant checking the drawings for every tile. Through a HoloLens 2, the model lay over the wall, each tile coloured by its angle, so no one had to measure, mark or look up a drawing.',
+          'On the bamboo roof, the same overlay showed where the build had drifted from the design, by over ten centimetres in places, before the error could add up.',
+        ],
+        media: [{ src: `${AH}/ar.webp`, alt: 'A facade seen through AR, tiles overlaid in green, red and purple by angle, as two workers install them', caption: 'Assisted construction with AR, on a HoloLens 2.' }],
+      },
+      {
+        title: 'A year later, the competition',
+        text: [
+          'We put the house up in summer 2021; the pandemic pushed the competition to August 2022. The house passed the 48-hour zero-energy challenge and won an Excellence Award for its overall score. I led the interior design group, and was named Best Future Designer and an Outstanding Participant Student.',
+        ],
+        media: [{ src: `${AH}/awards.webp`, alt: 'Three trophies: 48 Hours Zero Energy Challenge, Overall Scores Excellence Award, Best Future Designer', caption: 'The team’s two awards, and mine.' }],
+      },
+    ],
+    info: [['Role', 'Led the interior design group; worked on the plan, details, facade, construction and procurement'], ['Team', 'Soochow University with the Technical University of Denmark'], ['Competition', 'Solar Decathlon China 2021, Zhangjiakou, Hebei'], ['Instructors', 'Dr. Wang Sining, Dr. Han Dongchen'], ['Years', 'Built in 2021, judged in August 2022']],
+  },
   // Draft: the figures are being made one by one (outline in map-facts.ts, 'banana-exoskeleton'). Text from the outline.
   'banana-exoskeleton': {
     title: 'Banana Exoskeleton',
     years: 'Spring 2025',
     intro: 'A 3D-printed case that bends to fit the banana inside. Banana cases come in one shape; bananas do not. For a course at Carnegie Mellon in spring 2025, I collected 1,382 banana shapes, sorted them into six kinds, and bent a compliant ring to fit three of them.',
     hero: { src: `${B}/hero.webp`, alt: 'An orange 3D-printed case of ribs and spines wrapped around a ripe banana' },
-    reel: [`${B}/hero.webp@1`, `${B}/dataset.webp`, 'fig:banana-fit@.62', 'fig:banana-case@.66'], // in the order of the work: the case on a real banana; the dataset played fast (an animated webp, its blue ground cut away: the reel shows no video); the ring fitting short and straight bananas; from lines to ribs, three in one; the last two live
+    reel: [`${B}/hero.webp@1.2`, `${B}/dataset.webp@.8`, 'fig:banana-fit@.55', 'fig:banana-case@.6'], // in the order of the work: the case on a real banana; the dataset played fast (an animated webp, its blue ground cut away: the reel shows no video); the ring fitting short and straight bananas; from lines to ribs, three in one; the last two live
     process: [
       { media: [{ src: `${B}/to-3d-joined.webp`, alt: 'Three steps: the ring squeezed by hand, a chain of the same units bent to a banana outline, and the printed case held in a hand', caption: 'The ring, the ring bent to an outline, the case.' }] },
       { media: [{ src: `${B}/cases.webp`, alt: 'Three white printed cases, ribs on a curved spine, each bent to a different banana shape', caption: 'The three scaled-down cases, one for each chosen cluster.' }] },

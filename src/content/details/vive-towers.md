@@ -41,5 +41,5 @@ colophon:
   - { k: "Role", v: "Design, solo" }
   - { k: "Type", v: "Personal project" }
   - { k: "Year", v: "Fall 2022" }
-next: glance-t1
+next: t1
 ---

@@ -202,17 +202,18 @@ export const facts: Record<string, Facts> = {
     ask: ['What was made to show it: images, a video, a clickable prototype?'],
   },
   'aurora-house': {
-    origin: { kind: 'competition', why: 'Solar Decathlon China 2021, with the Technical University of Denmark. The pandemic kept the Danish partners away, so their first design had to be adapted and built in China without them.' },
-    made: 'Two prefabricated homes (80 and 60 m²) joined by a 35 m² courtyard under a bamboo roof, built from factory modules.',
-    handed: 'A built house, put up on site in under 20 days, for Solar Decathlon China 2021 (held August 2022).',
+    // From the old page, the old site's images, portfolio 25P(CMU).pdf pp. 24-25, and Chris's answers, December 19, 2026.
+    // An architecture-school project: the page stays short.
+    origin: { kind: 'competition', why: 'Solar Decathlon China 2021, Soochow University with the Technical University of Denmark. The pandemic kept the Danish partners away, so their first design had to be adapted to China and built without them.' },
+    made: 'Two prefabricated homes (80 and 60 m²) joined by a 35 m² courtyard under a bamboo roof, built from steel factory modules sized to fit a truck (3.6 m wide); four trucks carried the whole structure. Two technical cores serve the kitchens and baths. A bamboo facade of tiles at five angles (15° to 75°), designed by its maker\'s team, mostly for its look, also for its performance.',
+    handed: 'A built house, put up on site in under 20 days in summer 2021, at Zhangjiakou, Hebei; judged in August 2022.',
     met: 'Walked through and lived in, at one site.',
     need: 'The competition brief: zero-energy homes. A need that already existed.',
-    means: 'Prefabrication and solar power existed. AR overlays placed every facade tile on site.',
-    state: 'Built; passed the 48-hour zero-energy test; Excellence Award.',
-    ask: ['Is it still standing, and can people visit it?'],
+    means: 'Prefabrication and solar power existed. AR on a HoloLens 2 coloured every facade tile by its angle on site, and showed where the bamboo roof had drifted from the design, by over ten centimetres.',
+    state: 'Built; passed the 48-hour zero-energy challenge and won an Excellence Award for its overall score; its maker, leader of the interior design group, won Best Future Designer and the Outstanding Participant Student Award. The competition houses were planned to stay in Zhangjiakou as demonstration buildings; whether it can be visited today is not confirmed.',
   },
-  'glance-t1': {
-    origin: { kind: 'internship', why: 'An exploration of AI earphones during an internship at Glance, summer 2024.' },
+  't1': {
+    origin: { kind: 'internship', why: 'An exploration of AI earphones during an internship at Veryloving, Inc., summer 2024.' },
     made: 'A physical product: an earphone case with a screen, and a magnetic dock that turns it into a desk robot. Form and interaction designed.',
     handed: 'A concept: renders and two iterations.',
     met: 'Carried in a pocket, held in the hand, set on a desk.',
@@ -266,14 +267,13 @@ export const facts: Record<string, Facts> = {
     },
   },
   'hill-making': {
-    origin: { why: 'A piled stone hill in a park near home was its maker\'s favourite place as a child; old garden owners used such hills to let out their feelings.' },
+    origin: { kind: 'own', why: 'A piled stone hill in a park near home was its maker\'s favourite place as a child; old garden owners used such hills to let out their feelings. A personal project, solo, fall 2023.' },
     made: 'A responsive space in a piled stone hill: stones with skin and pulse sensors on an Arduino, a small model that sorts four feelings, and generated images (TouchDesigner) and music (ChatGPT, Stable Audio).',
     handed: 'A spatial design of the hill, and a working sensing stone.',
     met: 'Touched and walked through, in the caves of one stone hill.',
     need: 'Nobody asked for a garden that reads feelings. The work asks how an old place for letting out feelings could answer them.',
     means: 'The sensors and generators were off the shelf in 2023. Reading feelings from skin and pulse is unreliable.',
-    state: 'The stone worked; the hill is a design.',
-    ask: ['Was it ever installed in a real hill, or shown as a model?', 'Was it for a course, a competition, or your own?'],
+    state: 'Installed in a real stone hill, where the demo video was filmed.',
   },
   'piko': {
     origin: { kind: 'course', why: 'A team brief to build a sensing system around its users; the team chose a companion that stays on the body. Building User-Focused Sensing Systems, Carnegie Mellon, spring 2025.' },
@@ -320,13 +320,12 @@ export const facts: Record<string, Facts> = {
     },
   },
   'vive-towers': {
-    origin: { why: 'Unfinished towers across China, where buyers moved in without doors, water, power or gas.' },
+    origin: { kind: 'own', why: 'Unfinished towers across China, where buyers moved in without doors, water, power or gas. A personal project, solo, fall 2022.' },
     made: 'An architectural and urban proposal: structures hung between unfinished towers, grown where residents need them.',
     handed: 'Drawings of a proposal set in 2030.',
     met: 'Walked through and lived in, at one real estate of unfinished towers.',
     need: 'Residents of unfinished estates lived without water, power or gas: a real need. The proposal answers it with a city its people build themselves.',
     means: 'In 2022, self-growing structures, sensor-led planning and a city run as a DAO did not exist.',
     state: 'Proposal only.',
-    ask: ['Was it for a course, a competition, or your own, and was it solo?'],
   },
 };
