@@ -1,0 +1,130 @@
+---
+// Risee as it is now, in one picture: the December 2026 tile of "Less, each time" (RiseeVersions) on its own. An
+// essay; a sentence is selected, the quick panel (drawn by the Risee site's RiseeQP.drawPanel) opens around it, and the translation comes in. Then it closes and goes again. The map's reel
+// shows it first, beside the whole screen (RiseeScreen), which follows the page's style; this one takes the other
+// (light on the ink page, dark on the pencil one), so the two show both. Drawn at the recording's 1080 by 558 and
+// scaled to its width; it pauses off screen.
+const SRC = 'Every unfamiliar word is a small door left ajar.', OUT = '每一个陌生的单词，都是一扇虚掩的小门。';
+const speaker = '<svg viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
+const copy = '<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+---
+<figure class="rquick" aria-label="Risee now: a sentence selected in an essay, the quick panel open around it with its rings of actions and languages, Translate and 简体中文 picked, and the translation">
+  <div class="rq-shot"><div class="rq-stage">
+    <div class="rq-page" aria-hidden="true"><p>Reading in a language you are still learning is a negotiation. You want the story, but the words keep stopping you. <mark></mark><span class="caret"></span><span class="rest">{SRC}</span> Some lead nowhere. Others open onto a whole room you did not know was there.</p></div>
+    <div class="rq-qp" aria-hidden="true">
+      <svg class="qp-rings"></svg>
+      <div class="box in"><span>{SRC}</span><b set:html={speaker + copy} /></div>
+      <div class="box out"><span lang="zh">{OUT}</span><b set:html={speaker + copy} /></div>
+    </div>
+    <span class="rq-keys" aria-hidden="true"><kbd>⇧</kbd><kbd>⌥</kbd><kbd>Space</kbd></span>
+    <span class="rq-cursor" aria-hidden="true"><svg class="ibeam" viewBox="0 0 12 24"><path d="M2 2c2 0 3 .6 4 2 1-1.4 2-2 4-2M2 22c2 0 3-.6 4-2 1 1.4 2 2 4 2M6 4v16M3.5 12h5" /></svg><svg class="arrow" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" /></svg></span>
+  </div></div>
+</figure>
+
+<style is:inline>
+  .rquick { margin: 0 auto }
+  .rq-shot { position: relative; aspect-ratio: 1080 / 558; border-radius: 8px; overflow: hidden; background: #4A4946 }
+  .rq-stage { position: absolute; left: 0; top: 0; width: 1080px; height: 558px; transform-origin: 0 0; overflow: hidden; background: #4A4946;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter, 'PingFang SC', system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+  .rq-page { position: absolute; inset: 0; padding: 34px 40px 26px; box-sizing: border-box; color: #ECEAE5; font-family: 'Iowan Old Style', Georgia, serif }
+  .rq-page p { margin: 0; max-width: none; font-size: 30px; line-height: 1.6; color: inherit }
+  .rq-page mark { color: inherit; background: #5A7EA6 }
+  .rq-page .caret { display: inline-block; width: 0; height: 1em; vertical-align: -.2em } /* where the selection ends, measured in the page's own layout */
+  /* the pointer: an I-beam over the text, an arrow elsewhere; it drags the selection out character by character */
+  .rq-cursor { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .25s }
+  .rq-cursor.on { opacity: 1 }
+  .rq-cursor svg { position: absolute; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)) }
+  .rq-cursor .ibeam { width: 14px; height: 30px; left: -7px; top: -15px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round }
+  .rq-cursor .arrow { width: 30px; height: 30px; left: -6px; top: -4px; fill: #111; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; display: none }
+  .rq-cursor.pt .ibeam { display: none } .rq-cursor.pt .arrow { display: block }
+  /* the shortcut, pressed */
+  .rq-keys { position: absolute; z-index: 3; display: flex; gap: 6px; opacity: 0; translate: 0 6px; transition: opacity .2s, translate .2s; pointer-events: none }
+  .rq-keys.on { opacity: 1; translate: 0 0 }
+  .rq-keys kbd { min-width: 40px; height: 40px; padding: 0 12px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; background: #1F1F1F; color: #EDEDED; font: 500 19px -apple-system, system-ui, sans-serif; box-shadow: 0 0 0 1px #3A3A3A, 0 3px 0 #111, 0 8px 20px rgba(0,0,0,.35) }
+  /* the quick panel at 1.6 times its size in points, as in the recording */
+  .rq-qp { zoom: 1.6; position: absolute; left: 60px; top: 78px; width: 546px; height: 260px; opacity: 0; translate: 0 6px; transition: opacity .25s, translate .3s cubic-bezier(.2, .8, .3, 1) }
+  .rq-stage.open .rq-qp { opacity: 1; translate: 0 0 }
+  .rq-qp .qp-rings { position: absolute; inset: 0; overflow: visible }
+  .rq-qp .box { position: absolute; left: 85px; width: 376px; min-height: 40px; border-radius: 24px; padding: 10px 64px 10px 16px; font-size: 13px; line-height: 18px; box-sizing: border-box;
+    background: rgba(26,26,26,.933); border: 1px solid rgba(30,30,30,.2); box-shadow: 0 0 10px #1A1A1A; color: #F0F0F0 }
+  .rq-qp .box.in { top: 84px }
+  .rq-qp .box b { position: absolute; right: 10px; top: 8px; display: flex; color: #777 }
+  .rq-qp .box b svg { width: 24px; height: 24px; padding: 5px; box-sizing: border-box; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .rq-qp .cap.on .cap-fill { fill: #CCCCCC } .rq-qp .cap.on .cap-text { fill: #1A1A1A }
+  /* light mode (the ink page): the app's light palette, as qp.js draws it */
+  .rquick.light :is(.rq-shot, .rq-stage) { background: #ECEAE4 }
+  .rquick.light .rq-page { color: #2A2927 }
+  .rquick.light .rq-page mark { background: #B4D5FE }
+  .rquick.light .rq-cursor .ibeam { stroke: #222; } .rquick.light .rq-cursor svg { filter: drop-shadow(0 0 1px rgba(255,255,255,.9)) }
+  .rquick.light .rq-keys kbd { background: #fff; color: #333; box-shadow: 0 0 0 1px #D6D4CE, 0 3px 0 #C9C7C1, 0 8px 20px rgba(0,0,0,.1) }
+  .rquick.light .rq-qp .box { background: rgba(255,255,255,.933); border-color: rgba(200,200,200,.2); box-shadow: 0 0 10px #fff; color: #1A1A1A }
+  .rquick.light .rq-qp .box b { color: #888 }
+  .rquick.light .rq-qp .cap.on .cap-fill { fill: #1A1A1A } .rquick.light .rq-qp .cap.on .cap-text { fill: #fff }
+  @media (prefers-reduced-motion: reduce) { .rq-qp { opacity: 1; translate: none } }
+</style>
+
+<script is:inline src="/Risee/qp.js"></script>
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.rquick'), shot = fig.querySelector('.rq-shot'), st = fig.querySelector('.rq-stage'), qp = fig.querySelector('.rq-qp');
+    const fit = () => { st.style.transform = `scale(${shot.clientWidth / 1080})`; };
+    new ResizeObserver(fit).observe(shot); fit();
+    // qp.js draws the light palette; swap each colour for its dark one (QIPalette.dark), as the app does in dark mode
+    const DARK = { '#1A1A1A': '#CCCCCC', '#FFFFFF': '#1A1A1A', '#333333': '#BBBBBB', '#BBBBBB': '#444444', '#555555': '#888888',
+      'rgba(220,220,220,0.2)': 'rgba(60,60,60,0.2)', 'rgba(220,220,220,0.95)': 'rgba(44,44,44,0.95)',
+      'rgba(238,238,236,0.9)': 'rgba(34,34,34,0.9)', 'rgb(80,80,80)': 'rgb(200,200,200)' };
+    const recolor = svg => svg.replace(/#[0-9A-Fa-f]{6}\b|rgba?\([^)]*\)/g, c => DARK[c] ?? c);
+    const draw = () => {
+      const inBox = qp.querySelector('.box.in'), outBox = qp.querySelector('.box.out');
+      const r = window.RiseeQP.drawPanel({ action: '🔤 Translate', language: '简体中文', output: 1, inputH: inBox.offsetHeight, outputH: outBox.offsetHeight, ids: 'rq' });
+      qp.querySelector('.qp-rings').outerHTML = light ? r.svg : recolor(r.svg); qp.style.height = r.height + 'px';
+      outBox.style.top = 84 + inBox.offsetHeight + 7 + 'px';
+    };
+    // the other style from the page's: light on the ink page (A), dark on the pencil one (B); again when it changes in place
+    let light = false;
+    const setLight = () => { fig.classList.toggle('light', light = document.documentElement.dataset.style === 'a'); if (window.RiseeQP) draw(); };
+    new MutationObserver(setLight).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
+    fig.classList.toggle('light', light = document.documentElement.dataset.style === 'a');
+    const ready = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+    if (window.RiseeQP) ready(); else window.addEventListener('load', ready);
+    const mark = fig.querySelector('.rq-page mark'), rest = fig.querySelector('.rq-page .rest'), FULL = rest.textContent;
+    const cursor = fig.querySelector('.rq-cursor'), keys = fig.querySelector('.rq-keys');
+    const select = n => { mark.textContent = FULL.slice(0, n); rest.textContent = FULL.slice(n); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { select(FULL.length); st.classList.add('open'); return; }
+    // Select, press the shortcut, the panel opens and the translation comes in; a pause; a click elsewhere, and again.
+    // Only while it is in view.
+    let visible = false;
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const wait = ms => new Promise(ok => setTimeout(ok, ms)).then(async () => { while (!visible) await new Promise(r => setTimeout(r, 250)); });
+    // where the selection ends now, in the stage's own pixels: an empty mark in the text, at the end of the selection.
+    // Read from the layout, not the screen, so a tilted card on the reel or the enlarged view does not throw it off.
+    const caret = fig.querySelector('.rq-page .caret'), page = fig.querySelector('.rq-page');
+    const end = () => [page.offsetLeft + caret.offsetLeft, page.offsetTop + caret.offsetTop + caret.offsetHeight / 2];
+    let cx = 760, cy = 470;
+    const put = (x, y) => { cx = x; cy = y; cursor.style.transform = `translate(${x}px, ${y}px)`; };
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const glide = (x, y, ms) => new Promise(ok => { const x0 = cx, y0 = cy, t0 = performance.now();
+      const f = now => { const t = Math.min(1, (now - t0) / ms), e = ease(t); put(x0 + (x - x0) * e, y0 + (y - y0) * e); t < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
+    // the drag: the selection grows a character at a time, the pointer keeping to its end, quick in the middle
+    const drag = ms => new Promise(ok => { const t0 = performance.now();
+      const f = now => { const t = Math.min(1, (now - t0) / ms); select(Math.round(FULL.length * ease(t))); put(...end()); t < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
+    const out = qp.querySelector('.box.out span'), full = out.textContent;
+    (async () => {
+      select(0); put(cx, cy); await wait(400);
+      for (;;) {
+        out.textContent = ''; cursor.classList.add('pt', 'on');
+        const [sx, sy] = end(); await glide(sx - 2, sy, 900);   // to the start of the sentence
+        cursor.classList.remove('pt'); await wait(250);
+        await drag(1300); await wait(350);
+        keys.style.left = cx + 24 + 'px'; keys.style.top = cy + 26 + 'px'; keys.classList.add('on'); await wait(650);   // ⇧⌥Space
+        keys.classList.remove('on'); cursor.classList.remove('on');
+        st.classList.add('open'); await wait(500);
+        for (const ch of full) { out.textContent += ch; await wait(55); }
+        await wait(2800);
+        // a click away: the panel goes, and the selection with it
+        cursor.classList.add('pt', 'on'); put(cx + 60, 470); await glide(820, 480, 600);
+        st.classList.remove('open'); select(0); await wait(1200);
+      }
+    })();
+  })();
+</script>

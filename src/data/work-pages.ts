@@ -6,6 +6,11 @@ export type PageSection = { title: string; text: string[]; media?: Media[]; figu
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
+  // What the map's reel shows, the first as the cover: pictures (animated ones too), or 'fig:<name>', a figure drawn
+  // in code, live on the reel (the map page lists which), or 'icon', the page's app icon, unframed. {style} in a
+  // picture's path becomes a or b. '…@1.2' sets a picture's size by hand (else its place in the list decides: the
+  // cover 1, then .9, .82…; its shape does the rest).
+  reel?: string[];
   icon?: string; // the app's own icon as it ships (on macOS: the rounded square with its margin), above the title
   years: string;
   intro: string;
@@ -24,6 +29,7 @@ export const pages: Record<string, WorkPage> = {
   risee: {
     title: 'Risee',
     icon: '/media/works/risee/app-icon-mac.png',
+    reel: ['fig:risee-quick@.62', 'fig:risee-orbit', 'fig:risee-screen@1', 'icon@.42'], // the page's own figures, live
     years: '2025 – now',
     intro: 'A menu bar app for the text you select. Select words anywhere on your Mac, press ⇧⌥Space, and your actions appear in rings around them. What you look up stays on screen, so you see it again.',
     opening: ['risee-orbit', 'risee-screen'],

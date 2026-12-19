@@ -99,8 +99,9 @@ const copy = '<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" 
   (() => {
     const qp = document.querySelector('.rscreen .rs-qp');
     const inBox = qp.querySelector('.box.in'), outBox = qp.querySelector('.box.out');
-    const dark = document.documentElement.dataset.style === 'a';
-    qp.closest('.rscreen').classList.toggle('dark', dark);
+    // the Mac follows the page's style, also when it changes in place (the map's change button)
+    let dark; const setDark = () => qp.closest('.rscreen').classList.toggle('dark', dark = document.documentElement.dataset.style === 'a');
+    setDark(); new MutationObserver(setDark).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
     // qp.js writes the light palette into the SVG; swap each colour for its dark one (QIPalette.dark).
     const DARK = { '#1A1A1A': '#CCCCCC', '#FFFFFF': '#1A1A1A', '#333333': '#BBBBBB', '#BBBBBB': '#444444', '#555555': '#888888',
       'rgba(220,220,220,0.2)': 'rgba(60,60,60,0.2)', 'rgba(220,220,220,0.95)': 'rgba(44,44,44,0.95)',
