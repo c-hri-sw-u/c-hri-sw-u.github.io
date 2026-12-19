@@ -1,8 +1,8 @@
 // The new long work pages, one scroll each, after humansize's: an intro and a hero, the idea, a few sections (one design
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
-export type Media = { src: string; poster?: string; alt: string; caption?: string; phone?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame
-export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' }; // figure: drawn in code, shown in place of media
+export type Media = { src: string; poster?: string; alt: string; caption?: string; phone?: boolean; small?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame; small: this one picture at the text's width
+export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -675,5 +675,79 @@ export const pages: Record<string, WorkPage> = {
       ['Code', 'Open source, GPL 3.0', 'https://github.com/c-hri-sw-u/Nightshift'],
       ['Site', 'nightshift.gochris.work', 'https://nightshift.gochris.work'],
     ],
+  },
+  // From the outline in map-facts.ts ('playground-os'). The kitchen is the Figma prototype's own frames, played with its Smart Animate (PlaygroundRun).
+  'playground-os': {
+    title: 'Playground OS',
+    reel: ['/Assets/Works/Playground OS/1-9.webp@1', '/media/works/playground-os/frames/space-1.webp@.7', '/Assets/Works/Playground OS/1-5.webp@.55'], // the program over the counter; the cooking community floating over it; the playground sketch it all came from
+    years: 'Fall 2024',
+    intro: 'A concept for an operating system made for creating, not consuming. Its parts come from a playground: space, materials, tools and equipment. Shown in a kitchen, in XR: it sees you are making dinner, shows what other cooks made, and with an AI assistant helps you build a small program from blocks others made. A course project, fall 2024.',
+    hero: { src: '/Assets/Works/Playground OS/1-9.webp', alt: 'Over a kitchen counter, a program of blocks: a camera, an Ingredient Inspector, Chinese recipes and a Smart Filter, wired together' },
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'The assignment was to take a piece of prior art, grow a new idea from it and prototype it, in a week or two. I took Alan Kay’s 1972 paper, “A Personal Computer for Children of All Ages”, and its drawing of two children on the grass, learning physics as they played a game.',
+          'Kay saw the Dynabook less as a box than as something that helps you grow, and that you grow with. Fifty years later we had the tablet, and mostly we watched, scrolled and bought on it. I asked what a computer would be like if it worked like a playground, where children make things without being taught.',
+        ],
+        mediaRows: [2],
+        media: [
+          { src: '/media/works/playground-os/dynabook-children.webp', alt: 'Kay’s drawing: two children sit on the grass, each with a Dynabook, playing a game together', caption: 'A Personal Computer for Children of All Ages, Alan C. Kay, 1972.' }, // 1-6 with its printed caption cut off
+          { src: '/Assets/Works/Playground OS/1-1.webp', alt: 'A diagram of Kay’s idea: personal computing is computation and responsiveness, displaying and sensing; something that helps you grow and that you grow with; so an environment, with effective undo to encourage you to explore, and effective help', caption: 'What I took from Kay: an environment, with undo and help.' },
+        ],
+      },
+      {
+        title: 'A playground, not a desktop',
+        text: [
+          'Each part of a playground became a part of the OS. The space became the community: a safe place to explore and build together. Materials like sand and sticks became data, shaped and undone. Tools like a shovel became functions, to get materials and use them. Equipment like a slide became programs, built before or left unfinished, ready to use or change. And nature, the trees, grass and insects you watch and copy, is the real world itself, seen through the OS.',
+          'Kay asked for good undo, so you dare to try, and good help. A playground already gives both: sand can always be smoothed again, and what others built is there to learn from. The dock carries the four: Space, Materials, Tools, Equipments.',
+        ],
+        mediaRows: [1, 1],
+        media: [
+          { src: '/Assets/Works/Playground OS/1-5.webp', small: true, alt: 'A pencil sketch of a playground among trees, its parts labelled: space, nature, materials, tools and equipments' },
+          { src: '/Assets/Works/Playground OS/1-8.webp', alt: 'A table: each part of a playground, its examples, what it gives (help, undo, an environment), and the part of Playground OS it becomes, with its dock button', caption: 'From the playground to the OS, and the dock button for each.' },
+        ],
+      },
+      {
+        title: 'It starts from where you are',
+        text: ['The OS reads the room first. In the kitchen it says it looks like you are making dinner, remembers you like trying new things, and asks what you will cook tonight.'],
+        figure: 'playground-context',
+      },
+      {
+        title: 'What others made here',
+        text: ['Over the counter float what the cooking community made. You join #Chinese Dishes and ask whether anyone has made a program to pick a recipe from what you have.'],
+        figure: 'playground-community',
+      },
+      {
+        title: 'Build it with an AI assistant*',
+        text: [
+          'The assistant finds the blocks: Ingredient Inspector under Equipments, a Camera and a Smart Filter under Tools, the Chinese recipes under Materials, each made by someone else and used for a few credits. Wired together, the camera feeds the inspector, and its ingredients meet the recipes in the filter. Worried about spice, you ask; it suggests your health data and preferences, and they join through a second filter.',
+          '* What is now called an agent. In fall 2024 there were AI assistants; Anthropic’s “Building effective agents” came out that December, Operator and Claude Code in early 2025.',
+        ],
+        figure: 'playground-build',
+      },
+      {
+        title: 'Run it, then give it back',
+        text: ['It runs on the counter: the inspector marks each ingredient, the filters pass, and it suggests stir-fried vegetables with chicken, about thirty minutes, right for a quick dinner. Then you save and publish it as Personalized Recipe Advisor, for the next person, and a cooking tutorial opens over the counter.'],
+        figure: 'playground-run',
+      },
+      {
+        title: 'One OS, shown in XR',
+        text: [
+          'The OS is meant for any device: a phone, a tablet, a laptop, glasses or a headset, a watch or a ring. The kitchen is shown in XR because there the interface sits over the real place: the room itself becomes the playground, and the camera can see what is on the counter.',
+          'Kay drew the Dynabook in more than one form too, in the early seventies. Apple Vision Pro had just come out the year I made this, and smart glasses since have only made it easier to imagine.',
+        ],
+        mediaRows: [2],
+        media: [
+          { src: '/media/works/playground-os/dynabook-forms.webp', alt: 'Kay’s viewgraph from the early 1970s: the Dynabook as a tablet, as glasses wired to a pocket unit, and on the wrist, with gesture, speech and telephone noted', caption: 'The Dynabook in three forms, Alan C. Kay, early 1970s.' }, // 1-7 with its printed caption cut off, the caption given below instead
+          { src: '/Assets/Works/Playground OS/1-3.webp', alt: 'My pencil sketch of devices: a watch and a phone, a tablet, a laptop, glasses and a headset, and a ring', caption: 'Mine, fifty years on: one OS on any of them.' },
+        ],
+      },
+    ],
+    tryIt: {
+      text: ['The Figma prototype is still public. Click through dinner in the kitchen, from the first question to the cooking tutorial.'],
+      links: [{ label: 'Open the prototype', url: 'https://www.figma.com/proto/V0ihfXRV5fQM5eiTXcEOBc/Playground-OS-scenario?node-id=7-306&scaling=scale-down&content-scaling=fixed&page-id=7%3A271&starting-point-node-id=7%3A306' }],
+    },
+    info: [['Role', 'Concept, interaction and UX design, solo'], ['Course', 'The History and Future of Interaction Design, Carnegie Mellon University, with Paul Pangaro'], ['Year', 'Fall 2024'], ['Tool', 'Figma'], ['Status', 'Design concept, not built']],
   },
 };

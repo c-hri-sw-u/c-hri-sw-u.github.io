@@ -1,0 +1,152 @@
+---
+import LabPlayBar from './LabPlayBar.astro';
+import layers from './playground-layers.json';
+// The kitchen scenario as the prototype plays it: Figma's Smart Animate, rebuilt from the real frames.
+// playground-layers.json was read from the Figma file ("Playground OS scenario", page "final") with the plugin API:
+// for each frame, its moving units (a bubble, a block, a wire, the pictures) with their boxes in the 1800 x 1013
+// export, and its timed transitions (delay, duration, easing). While a frame holds, the frame itself shows. Between
+// two frames, each unit is cut from the real frame and moves from its old box to its new one, as Smart Animate does:
+// each cut to the unit's own box (no shadow) and its own corner radius, so no kitchen moves with it; units with the same name move, new ones fade in, gone ones fade out; wires (vectors) cross-fade in place.
+// Under them: the empty kitchen (Default), and the dock cross-fading between the two frames' states.
+// steps: frame file names, in the order shown, each optionally 'name:seconds' to hold it (else the Figma delay).
+interface Props { steps: string[]; crop?: [number, number, number, number]; label: string }
+const { steps, crop = [0, 0, 1800, 1013], label } = Astro.props;
+type Unit = [string, number, number, number, number, number, number]; // name, x, y, w, h, is a wire, corner radius (all in the 1800 export)
+const L = layers as Record<string, [string, [string, number, number, string][], Unit[]]>;
+const FILE: Record<string, string> = {};
+for (const [id, [name]] of Object.entries(L)) {
+  const m = name.match(/^(\w+) (\d+)(\.1)?$/);
+  FILE[id] = name === 'Default' ? 'default' : m[1].toLowerCase() + '-' + (m[1] === 'Program' ? m[2].padStart(2, '0') + (m[3] ? 'b' : '') : m[2]);
+}
+const ID = Object.fromEntries(Object.entries(FILE).map(([id, f]) => [f, id]));
+const list = steps.map(s => { const [f, h] = s.split(':'); return { f, id: ID[f], h: h ? +h : null }; });
+// the timeline: a hold on each frame, then the transition to the next
+const segs: any[] = []; let t = 0;
+list.forEach((s, i) => {
+  const next = list[i + 1];
+  const tr = next && L[s.id][1].find(x => x[0] === next.id);
+  const hold = s.h ?? (tr ? tr[1] : 1.8);
+  segs.push({ t0: t, d: hold, k: 'h', f: i }); t += hold;
+  if (!next) return;
+  const d = tr ? tr[2] : .8, ease = tr ? tr[3] : 'EASE_OUT';
+  const A = new Map(L[s.id][2].map(u => [u[0], u])), B = new Map(L[next.id][2].map(u => [u[0], u]));
+  const u: any[] = [];
+  for (const [k, a] of A) {
+    const b = B.get(k);
+    if (b && !a[5] && !b[5]) { u.push([i, a.slice(1, 5), a.slice(1, 5), b.slice(1, 5), 1, a[6]]); u.push([i + 1, b.slice(1, 5), a.slice(1, 5), b.slice(1, 5), 2, b[6]]); }
+    else { u.push([i, a.slice(1, 5), a.slice(1, 5), a.slice(1, 5), 3, a[6]]); if (b) u.push([i + 1, b.slice(1, 5), b.slice(1, 5), b.slice(1, 5), 2, b[6]]); }
+  }
+  for (const [k, b] of B) if (!A.has(k)) u.push([i + 1, b.slice(1, 5), b.slice(1, 5), b.slice(1, 5), 2, b[6]]);
+  segs.push({ t0: t, d, k: 't', a: i, b: i + 1, ease, u }); t += d;
+});
+const [cx, cy, cw, ch] = crop;
+// The last frame plays a cooking tutorial in a tilted window: a play bar runs along its lower edge, measured from the
+// export (the video's bottom edge falls from (1370, 714) to (1750, 766); the bar a little flatter, its knob upright, to sit in the window's perspective), shown with the frame.
+const vi = list.findIndex(s => s.f === 'program-19');
+const VK = .112;
+const vy = (x: number) => 714 + (x - 1370) * VK - 16;
+const VX = 1366 + (1734 - 1366) * .3, VA = Math.atan(VK) * 180 / Math.PI; // the knob stays put, a third of the way in
+const src = (f: string) => `/media/works/playground-os/frames/${f}.webp`;
+---
+<figure class="pgsmart" aria-label={label} data-segs={JSON.stringify(segs)} data-end={t} data-crop={crop.join(',')} data-frames={list.map(s => src(s.f)).join(',')}>
+  <div class="ps-view" style={`aspect-ratio:${cw} / ${ch}`}>
+    <div class="ps-stage">
+      <img class="ps-base" src={src('default')} alt="" />
+      <div class="ps-dock ps-dock-a"></div><div class="ps-dock ps-dock-b"></div>
+      <div class="ps-units"></div>
+      {list.map((s, i) => <img class="ps-frame" src={src(s.f)} alt="" style={i === 0 ? 'opacity:1' : ''} decoding="sync" />)}
+      {vi >= 0 && <svg class="ps-video" viewBox="0 0 1800 1013" data-i={vi} aria-hidden="true">
+        <line x1="1366" y1={vy(1366)} x2="1734" y2={vy(1734)} stroke="rgba(255,255,255,.4)" stroke-width="4" stroke-linecap="round" />
+        <line x1="1366" y1={vy(1366)} x2={VX} y2={vy(VX)} stroke="#fff" stroke-width="4" stroke-linecap="round" />
+        <ellipse cx={VX} cy={vy(VX)} rx="5" ry="7.5" fill="#fff" transform={`rotate(${VA} ${VX} ${vy(VX)})`} />
+      </svg>}
+    </div>
+  </div>
+  <LabPlayBar />
+</figure>
+
+<style is:inline>
+  .pgsmart { margin: 0 auto }
+  .pgsmart .ps-view { position: relative; overflow: hidden; border-radius: 8px; background: #2a2723 }
+  .pgsmart .ps-stage { position: absolute; left: 0; top: 0; width: 1800px; height: 1013px; transform-origin: 0 0 }
+  .pgsmart .ps-stage > img { position: absolute; left: 0; top: 0; width: 1800px; height: 1013px; max-width: none; user-select: none; pointer-events: none }
+  .pgsmart .ps-frame { opacity: 0 }
+  .pgsmart .ps-video { position: absolute; left: 0; top: 0; width: 1800px; height: 1013px; opacity: 0; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)) }
+  .pgsmart .ps-dock, .pgsmart .ps-units > i { position: absolute; background-size: 1800px 1013px; background-repeat: no-repeat; transform-origin: 0 0 }
+  .pgsmart .ps-dock { left: 440px; top: 880px; width: 920px; height: 133px; background-position: -440px -880px; opacity: 0 }
+</style>
+
+<script is:inline>
+  (() => {
+    const done = window.__pgsmart || (window.__pgsmart = new WeakSet());
+    // Figma's easings as cubic-beziers
+    const bez = (x1, y1, x2, y2) => p => { let lo = 0, hi = 1, s = p; for (let k = 0; k < 24; k++) { s = (lo + hi) / 2; const x = 3 * (1 - s) * (1 - s) * s * x1 + 3 * (1 - s) * s * s * x2 + s * s * s; if (x < p) lo = s; else hi = s; } return 3 * (1 - s) * (1 - s) * s * y1 + 3 * (1 - s) * s * s * y2 + s * s * s; };
+    const EASE = { EASE_OUT: bez(0, 0, .58, 1), EASE_IN: bez(.42, 0, 1, 1), EASE_IN_AND_OUT: bez(.42, 0, .58, 1), LINEAR: p => p };
+    const start = fig => {
+      // a figure still being parsed has no play bar yet (it comes last): wait for the next scan
+      if (done.has(fig) || !fig.querySelector('.lab-bar')) return; done.add(fig);
+      const segs = JSON.parse(fig.dataset.segs), END = +fig.dataset.end, frames = fig.dataset.frames.split(',');
+      const [cx, cy, cw] = fig.dataset.crop.split(',').map(Number);
+      const view = fig.querySelector('.ps-view'), stage = fig.querySelector('.ps-stage'), imgs = [...fig.querySelectorAll('.ps-frame')];
+      const unitsBox = fig.querySelector('.ps-units'), dockA = fig.querySelector('.ps-dock-a'), dockB = fig.querySelector('.ps-dock-b');
+      const play = fig.querySelector('.lab-play'), bar = fig.querySelector('.lab-bar'), fill = fig.querySelector('.lab-bar i');
+      const fit = () => { const k = view.clientWidth / cw; stage.style.transform = `scale(${k}) translate(${-cx}px, ${-cy}px)`; };
+      new ResizeObserver(fit).observe(view); fit();
+      // preload every frame, so a transition never waits on a picture
+      frames.forEach(f => { const im = new Image(); im.src = f; im.decode().catch(() => {}); });
+      imgs.forEach(im => im.decode && im.decode().catch(() => {}));
+      let cur = null, els = [];
+      const vid = fig.querySelector('.ps-video'), vi = vid ? +vid.dataset.i : -1;
+      const build = s => {
+        unitsBox.textContent = ''; els = [];
+        s.u.forEach(([fi, sb, from, to, kind, rad]) => {
+          const e = document.createElement('i');
+          e.style.cssText = `left:${sb[0]}px;top:${sb[1]}px;width:${sb[2]}px;height:${sb[3]}px;background-image:url(${frames[fi]});background-position:${-sb[0]}px ${-sb[1]}px;border-radius:${Math.min(sb[3] / 2, sb[2] / 2, rad)}px`;
+          if (kind === 3 && fi === s.a) e.dataset.out = '1';
+          unitsBox.appendChild(e); els.push([e, sb, from, to, kind, fi === s.a]);
+        });
+        dockA.style.backgroundImage = `url(${frames[s.a]})`; dockB.style.backgroundImage = `url(${frames[s.b]})`;
+      };
+      let t = 0, playing = true, visible = false, last = null;
+      const draw = () => {
+        const s = segs.find(g => t >= g.t0 && t < g.t0 + g.d) || segs[segs.length - 1];
+        if (s.k === 'h') {
+          imgs.forEach((im, j) => { im.style.opacity = j === s.f ? 1 : 0; });
+          unitsBox.style.display = 'none'; dockA.style.opacity = dockB.style.opacity = 0; cur = null;
+        } else {
+          if (cur !== s) { build(s); cur = s; }
+          unitsBox.style.display = '';
+          const p = Math.min(1, (t - s.t0) / s.d), e = EASE[s.ease] ? EASE[s.ease](p) : p;
+          // the whole frames hand over softly at both ends, so the switch between them and the cut units never shows
+          imgs.forEach((im, j) => { im.style.opacity = j === s.a ? Math.max(0, 1 - p / .06) : j === s.b ? Math.max(0, (p - .8) / .2) : 0; });
+          dockA.style.opacity = 1; dockB.style.opacity = e;
+          els.forEach(([el, sb, from, to, kind, isA]) => {
+            const x = from[0] + (to[0] - from[0]) * e, y = from[1] + (to[1] - from[1]) * e, w = from[2] + (to[2] - from[2]) * e, h = from[3] + (to[3] - from[3]) * e;
+            el.style.transform = `translate(${x - sb[0]}px, ${y - sb[1]}px) scale(${w / sb[2]}, ${h / sb[3]})`;
+            el.style.opacity = kind === 1 ? 1 : kind === 3 ? 1 - e : e;
+          });
+        }
+        if (vid) vid.style.opacity = imgs[vi].style.opacity || 0;
+        if (fill) fill.style.width = `${t / END * 100}%`;
+      };
+      const setPlay = on => { playing = on; if (play) { play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); } };
+      if (play) play.addEventListener('click', () => setPlay(!playing));
+      const seek = ev => { const r = bar.getBoundingClientRect(); t = Math.max(0, Math.min(.999, (ev.clientX - r.left) / r.width)) * END; draw(); };
+      if (bar) { bar.addEventListener('pointerdown', ev => { bar.setPointerCapture(ev.pointerId); seek(ev); bar.onpointermove = seek; }); bar.addEventListener('pointerup', () => { bar.onpointermove = null; }); }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = END - .01; setPlay(false); draw(); return; }
+      draw();
+      new IntersectionObserver(en => { visible = en[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+      const tick = now => {
+        requestAnimationFrame(tick);
+        const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+        if (!(visible || fig.closest('.fs, .zoomer')) || !playing) return;
+        t += dt / 1000; if (t >= END) t = 0;
+        draw();
+      };
+      requestAnimationFrame(tick);
+    };
+    const scan = () => document.querySelectorAll('figure.pgsmart').forEach(start);
+    scan();
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  })();
+</script>

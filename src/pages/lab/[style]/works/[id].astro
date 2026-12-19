@@ -42,6 +42,7 @@ import BoldWall from '../../../../components/lab/BoldWall.astro';
 import BoldShapes from '../../../../components/lab/BoldShapes.astro';
 import BoldFix from '../../../../components/lab/BoldFix.astro';
 import BoldBeta from '../../../../components/lab/BoldBeta.astro';
+import PlaygroundRun from '../../../../components/lab/PlaygroundRun.astro';
 
 export function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
@@ -146,6 +147,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     /* Process, after the info: its rows a little closer together; a narrow one at the text's width */
     .process-sec .shots { margin-top: 40px }
     .shots.narrow { max-width: var(--col) }
+    .shots > figure.small { width: 100%; max-width: var(--col); justify-self: center }
     /* the clips are cut from the Risee site with its own ground around them, so the card is the clip itself */
     .shot { background: var(--card); border-radius: var(--r); overflow: hidden; width: fit-content; max-width: 100%; margin: 0 auto }
     .shot :is(video, img) { display: block; max-width: 100%; height: auto }
@@ -205,7 +207,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       const shots = s.media && rows.map(row => (
             <div class:list={['shots', { two: row.length === 2, steps: row.length > 2 }]}>
               {row.map(m => (
-                <figure>
+                <figure class:list={[{ small: m.small }]}>
                   <div class:list={['shot', { phone: m.phone }]}>
                     {isVideo(m) ? <video src={m.src} poster={m.poster} muted loop playsinline preload="metadata" aria-label={m.alt}></video> : <img src={m.src.replace('{style}', style)} alt={m.alt} loading="lazy" />}
                   </div>
@@ -255,6 +257,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'bread-slices' && <div class="context"><BreadSlices /></div>}
         {s.figure === 'bread-scanner' && <div class="context"><BreadScanner /></div>}
         {s.figure === 'bread-poem' && <div class="context"><BreadPoem /></div>}
+        {(s.figure === 'playground-context' || s.figure === 'playground-community' || s.figure === 'playground-build' || s.figure === 'playground-run') && <div class="context"><PlaygroundRun run={s.figure} /></div>}
         {s.mediaAfter == null && shots}
       </section>
       );

@@ -230,14 +230,54 @@ export const facts: Record<string, Facts> = {
     ask: ['Are the two stories a clickable prototype, a video, or screens?'],
   },
   'playground-os': {
-    origin: { kind: 'course', why: 'Alan Kay\'s 1972 drawing of two children learning with a Dynabook, set against screens made for consuming. History and Future of Interaction Design, Carnegie Mellon, fall 2024.' },
-    made: 'An operating system concept, shown in a kitchen: an agent, programs snapped from blocks, a community layer over the counter. No hardware made.',
-    handed: 'A concept.',
-    met: 'In the kitchen, over the counter while cooking, through glasses or a headset; any device can open it.',
-    need: 'A computer for making, not consuming, after Alan Kay\'s Dynabook. A stance on what computers are for, not a request from users.',
-    means: 'In fall 2024, agents that build programs with a user, context from cameras in the home, and a shared layer over real places were not available. It needs a new operating system.',
-    state: 'Concept only.',
-    ask: ['What was made to show it: images, a video, a clickable prototype?'],
+    // From the old page, legacy/works.js, the old images and GIFs, the Figma prototype (still public), and Chris's answers, December 19, 2026.
+    // Kay's words: Chris took them from Kay's answers on Quora (his 2019 answer on where the Dynabook came from).
+    // Agent: the old page labels the programming step "(AI Agent)", but in fall 2024 there was no concept of an agent yet, only AI assistants (Chris). Write "AI assistant"; the footnote says it is what is now called an agent.
+    // The Figma file (V0ihfXRV5fQM5eiTXcEOBc, page "final": Dialogue, Space, Equipment, Search, Program frames) shows more than the old GIFs:
+    // in #Chinese Dishes you ask whether anyone made a program to pick a recipe from what you have; the assistant offers Ingredient Inspector
+    // (Equipments), then on request searches Tools for Camera and Smart Filter and Materials for the Chinese recipes database, and you wire them.
+    // So each block comes from one part of the dock: the playground mapping, used.
+    // Nature (trees, grass, insects: things to watch and copy) is the fifth playground part with no dock button: it is the real world seen through the OS (Chris).
+    // "Wheels for the mind" is Steve Jobs's phrase, which Kay quotes: never give it to Kay. Check exact wording there before quoting on the page.
+    origin: { kind: 'course', why: 'A one-to-two-week prototype sprint in The History and Future of Interaction Design, Carnegie Mellon, fall 2024, instructor Paul Pangaro: grow a new idea from prior art. Its maker chose Alan Kay\'s 1972 Dynabook and set it against the screens of 2024, used mostly to consume. Done alone.' },
+    made: 'Software concept, no hardware or code: an OS designed in Figma, its parts taken from a playground (space, materials, tools, equipment become community, data, functions, programs). Shown in one kitchen scenario in XR: programs built from blocks bought with credits in a market, with an AI assistant.',
+    handed: 'A clickable Figma prototype, four animated sequences, diagrams and hand sketches. Presented in class.',
+    met: 'Meant for any device; shown in XR, over a kitchen counter while cooking. Seen now as a Figma prototype in a browser.',
+    need: 'No user asked for it: a stance, after Kay, that a computer should help people make and grow. The scenario: deciding what to cook from what is on the counter.',
+    means: 'In fall 2024, Vision Pro had shipped and LLMs could see and chat, but AI tools were assistants; the idea of an agent came after (Anthropic\'s "Building effective agents", December 2024). It would need a new OS and a market of shared blocks.',
+    state: 'Design concept, not built. The Figma prototype is still public.',
+    page: {
+      // All asks answered (December 19, 2026). The class deck adds nothing beyond the sequences and the prototype; mostly an analysis of Kay.
+      // Every figure names the principle it must make visible. Kay's drawings are his; the playground and devices are Chris's own sketches; the kitchen is stock footage.
+      intro: 'A concept for an operating system made for creating, not consuming. Its parts come from a playground: space, materials, tools and equipment. Shown in a kitchen, through an XR device: it sees you are making dinner, shows what other cooks made, and builds a small program with you, with an AI assistant, from blocks others made. A course project, fall 2024.',
+      hero: 'Code: Kay\'s 1972 drawing of two children with Dynabooks on the grass, and beside it a 2024 home screen of feeds and video. Principle: the same slab of glass, made for making in 1972, used for watching in 2024. Then the kitchen still (1-9) with the program over the counter, as the thing in context.',
+      idea: 'The assignment was to take a piece of prior art, grow a new idea from it and prototype it, in a week or two. I took Alan Kay\'s 1972 paper, "A Personal Computer for Children of All Ages", and its drawing of two children on the grass, learning physics as they played a game. Kay called the Dynabook a service rather than a box: something that helps you grow and that you grow with. Fifty years later we had the tablet, and mostly we watched, scrolled and bought on it. I asked what a computer would be like if it worked like a playground, where children make things without being taught.',
+      ideaMedia: 'Code: Kay\'s idea as a diagram, from the old 1-1 (personal computing = computation + display + sensing; something that helps you grow; an environment, undo, help). Principle: what Kay asked of a computer, which the playground then answers. Redrawn in the page\'s style, only the parts the page uses.',
+      sections: [
+        { title: 'A playground, not a desktop',
+          did: 'Each part of a playground became a part of the OS. The space became the community: a safe place to explore and build together. Materials like sand and sticks became data and content, shaped and undone. Tools like a shovel became functions, computation and sensing, to get materials and use them. Equipment like a slide became programs, built before or left unfinished, ready to use or change. Nature is the real world itself, seen through the OS. The dock carries the four: Space, Materials, Tools, Equipments.',
+          why: 'Kay asked for an environment with good undo, so you dare to try, and good help. A playground already gives both: sand can always be smoothed again, and what others built is there to learn from and climb on.',
+          media: 'Code: my playground sketch (1-5) with its four parts lifting off it and landing on the four buttons of the dock, joined by thin dotted lines; undo and help marked where they belong. Principle: each OS part is a playground part. The real dock UI redrawn from the prototype, not a crop.' },
+        { title: 'It starts from where you are',
+          did: 'The OS reads the room first. In the kitchen it says it looks like you are making dinner, remembers you like trying new things, and asks what you will cook tonight. You answer in a word, and it goes on from there.',
+          why: 'A computer for making should meet you inside what you are already doing, rather than wait on a home screen of apps.',
+          media: 'Flow of states, code: the real chat bubbles from the prototype ("Looks like you are preparing your dinner." / "Yes, I am." …) appearing one by one over the kitchen still, with the play bar. Copy taken from the GIF frames word for word.' },
+        { title: 'What others made here',
+          did: 'Over the counter float what the cooking community made: dishes, a first homemade pasta, a question about the best way to season. You can join #Chinese Dishes, or just look. Blocks are traded here too: people offer the blocks they made, and you spend credits to use one.',
+          why: 'On a playground you learn by watching others and using what they built. The community is the space; the blocks are its equipment, and the market is how what one person made reaches the next.',
+          media: 'The project\'s own community sequence (2.gif → community.mp4), it is good as it is. Maybe a code detail of one block card with its credits, to show what a block is and that it is traded.' },
+        { title: 'Build it with an AI assistant*',
+          did: 'In the cooking community you ask whether anyone has made a program to pick a recipe from what you have. Not yet, the assistant says, but there is Ingredient Inspector, a program someone made, under Equipments. You ask it to find a Camera and a Smart Filter in Tools and the Chinese recipes database in Materials, and you wire them: the camera feeds the inspector, and its ingredients meet the recipes in the filter. Worried about spice, you ask; it suggests adding your health data and preferences, and the two blocks join the program. Then you run it on the counter: it inspects the ingredients, filters the recipes, and suggests stir-fried vegetables with chicken, thirty minutes, right for a quick dinner.',
+          why: 'Making should not need programming. Blocks you can see and wire are the materials and equipment; the assistant is the help Kay asked for, beside you while you build. Footnote: * What is now called an agent. In fall 2024 there were AI assistants; Anthropic\'s "Building effective agents" came out that December, Operator and Claude Code in early 2025.',
+          media: 'Interactive, code: the program\'s blocks redrawn from the prototype (Camera, Ingredient Inspector, Chinese recipes, Smart Filter, then Health data and Personal preferences), snapping and wiring by themselves; the assistant\'s suggestion arrives and two blocks join; press Run and each block lights as it completes, ending in the suggested recipe. Principle: data flows block to block, and the assistant adds to the program. Only the blocks and wires, over a plain counter, no full-screen crop. Ask before drawing ports and wires if the prototype is unclear.' },
+        { title: 'One OS, shown in XR',
+          did: 'The OS is meant for any device: a phone, a tablet, a laptop, glasses or a headset, a watch or a ring, for anyone, anywhere. The kitchen is shown in XR.',
+          why: 'XR lays the interface over the real place, so the room itself becomes the playground, and the camera can see what is on the counter. Apple Vision Pro had just come out, and smart glasses since have only made that easier to imagine.',
+          media: 'My device sketch (1-3), drawn in the page\'s ink, with the kitchen program sitting on the glasses and headset. Or a variants grid: the same four playground parts on four devices, only if it can be shown without inventing screens that were never designed (ask first).' },
+      ],
+      tryIt: 'Click through the kitchen scenario in the Figma prototype: figma.com/proto/V0ihfXRV5fQM5eiTXcEOBc/Playground-OS-scenario.',
+      info: [['Role', 'Concept, interaction and UX design, solo'], ['Course', 'The History and Future of Interaction Design, Carnegie Mellon University, with Paul Pangaro'], ['Year', 'Fall 2024'], ['Tool', 'Figma'], ['Prototype', 'Dinner in the kitchen, in Figma'], ['Status', 'Design concept']],
+    },
   },
   'aurora-house': {
     // From the old page, the old site's images, portfolio 25P(CMU).pdf pp. 24-25, and Chris's answers, December 19, 2026.

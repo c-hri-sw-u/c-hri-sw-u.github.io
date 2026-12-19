@@ -1,0 +1,29 @@
+---
+import PlaygroundSmart from './PlaygroundSmart.astro';
+// The kitchen scenario, cut into runs of real Figma frames, one per section, played with the prototype's own Smart Animate
+// (PlaygroundSmart); a frame with no time of its own holds as long as the number after it. All four share one crop, measured from
+// where the interface sits in the frames (x 248-1764, y 296-1013, the dock and the last tutorial window included), so they read as one place.
+interface Props { run: 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }
+const CROP: [number, number, number, number] = [190, 250, 1610, 763];
+const RUNS = {
+  'playground-context': {
+    frames: ['default:1.2', 'dialogue-1:1.8', 'dialogue-2', 'dialogue-3', 'dialogue-4:1.8', 'dialogue-5', 'dialogue-6:3.4'],
+    label: 'Over a kitchen counter the OS says it looks like you are preparing your dinner; you say yes. It sees you like trying new things and asks what you will make tonight; you have no idea, but not Vietnamese. It suggests seeing what the Cooking Community has been making.',
+  },
+  'playground-community': {
+    frames: ['space-0', 'space-1', 'space-0', 'space-1:.6', 'space-2', 'space-3:1.8', 'space-4', 'space-5', 'space-6:1.8', 'space-7', 'space-8', 'space-9:3.4'],
+    label: 'Dishes and posts from the cooking community float over the counter. You choose Chinese Dishes and join the community. You need to pick a recipe from what you have, and ask whether anyone has made a program like that. Not yet, the assistant says, but there is a program, Ingredient Inspector, that recognizes ingredients.',
+  },
+  'playground-build': {
+    frames: ['equipment-0', 'equipment-1', 'equipment-0:.6', 'search-0', 'search-1:1.8', 'search-2', 'search-3:.6', 'search-4', 'search-5', 'search-6:1.8', 'search-7:1.8', 'program-00:1.8', 'program-01', 'program-02:1.8', 'program-03', 'program-03b', 'program-03:2'],
+    label: 'Ingredient Inspector comes from Equipments. Asked, the assistant searches Tools for a Camera and a Smart Filter, and Materials for the Chinese recipes database. The blocks are wired into a program. Worried about spice, you ask; the assistant suggests health data and personal preferences, and they join through a second filter.',
+  },
+  'playground-run': {
+    frames: ['program-04:1.8', 'program-05:1.2', 'program-06', 'program-07', 'program-08', 'program-09', 'program-10', 'program-11:1.4', 'program-12:2.6', 'program-13', 'program-14:1.8', 'program-15', 'program-16:1.8', 'program-17:2.4', 'program-18:1.8', 'program-19:2.6'],
+    label: 'The program runs: the camera, then the Ingredient Inspector marks each ingredient, the filters complete, and it suggests stir-fried vegetables with chicken. You save and publish the program as Personalized Recipe Advisor, and start a virtual cooking tutorial over the counter.',
+  },
+};
+const { run } = Astro.props;
+const r = RUNS[run];
+---
+<PlaygroundSmart steps={r.frames} crop={CROP} label={r.label} />
