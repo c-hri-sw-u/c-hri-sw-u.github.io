@@ -43,6 +43,7 @@ import BoldShapes from '../../../../components/lab/BoldShapes.astro';
 import BoldFix from '../../../../components/lab/BoldFix.astro';
 import BoldBeta from '../../../../components/lab/BoldBeta.astro';
 import PlaygroundRun from '../../../../components/lab/PlaygroundRun.astro';
+import PlaygroundSpark from '../../../../components/lab/PlaygroundSpark.astro';
 
 export function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
@@ -258,6 +259,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'bread-scanner' && <div class="context"><BreadScanner /></div>}
         {s.figure === 'bread-poem' && <div class="context"><BreadPoem /></div>}
         {(s.figure === 'playground-context' || s.figure === 'playground-community' || s.figure === 'playground-build' || s.figure === 'playground-run') && <div class="context"><PlaygroundRun run={s.figure} /></div>}
+        {s.figure === 'playground-spark' && <div class="context"><PlaygroundSpark /></div>}
         {s.mediaAfter == null && shots}
       </section>
       );

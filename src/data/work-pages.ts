@@ -2,7 +2,7 @@
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
 export type Media = { src: string; poster?: string; alt: string; caption?: string; phone?: boolean; small?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame; small: this one picture at the text's width
-export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
+export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -682,7 +682,7 @@ export const pages: Record<string, WorkPage> = {
     reel: ['/Assets/Works/Playground OS/1-9.webp@1', '/media/works/playground-os/frames/space-1.webp@.7', '/Assets/Works/Playground OS/1-5.webp@.55'], // the program over the counter; the cooking community floating over it; the playground sketch it all came from
     years: 'Fall 2024',
     intro: 'A concept for an operating system made for creating, not consuming. Its parts come from a playground: space, materials, tools and equipment. Shown in a kitchen, in XR: it sees you are making dinner, shows what other cooks made, and with an AI assistant helps you build a small program from blocks others made. A course project, fall 2024.',
-    hero: { src: '/Assets/Works/Playground OS/1-9.webp', alt: 'Over a kitchen counter, a program of blocks: a camera, an Ingredient Inspector, Chinese recipes and a Smart Filter, wired together' },
+    hero: { src: '/media/works/playground-os/frames/program-02.webp', alt: 'In the kitchen, a program of blocks over the counter: a camera, an Ingredient Inspector, Chinese recipes and a Smart Filter, wired together; you ask about spicy dishes and the assistant answers' }, // the whole frame, header and all, of the moment 1-9 shows (1-9 stays the cover, first in the reel)
     sections: [
       {
         title: 'The idea',
@@ -709,9 +709,17 @@ export const pages: Record<string, WorkPage> = {
         ],
       },
       {
-        title: 'It starts from where you are',
-        text: ['The OS reads the room first. In the kitchen it says it looks like you are making dinner, remembers you like trying new things, and asks what you will cook tonight.'],
+        title: 'An AI assistant* that starts from where you are',
+        text: [
+          'The OS speaks through an AI assistant, and it reads the room first. In the kitchen it says it looks like you are making dinner, remembers you like trying new things, and asks what you will cook tonight.',
+          '* What is now called an agent. In fall 2024 there were AI assistants; Anthropic’s “Building effective agents” came out that December, Operator and Claude Code in early 2025.',
+        ],
         figure: 'playground-context',
+      },
+      {
+        title: 'What the spark asks of you',
+        text: ['Each line from the assistant starts with a spark, and its colour says, before you read a word, what the line asks of you. Yours start with your face.'],
+        figure: 'playground-spark',
       },
       {
         title: 'What others made here',
@@ -719,10 +727,9 @@ export const pages: Record<string, WorkPage> = {
         figure: 'playground-community',
       },
       {
-        title: 'Build it with an AI assistant*',
+        title: 'Build it with the assistant',
         text: [
           'The assistant finds the blocks: Ingredient Inspector under Equipments, a Camera and a Smart Filter under Tools, the Chinese recipes under Materials, each made by someone else and used for a few credits. Wired together, the camera feeds the inspector, and its ingredients meet the recipes in the filter. Worried about spice, you ask; it suggests your health data and preferences, and they join through a second filter.',
-          '* What is now called an agent. In fall 2024 there were AI assistants; Anthropic’s “Building effective agents” came out that December, Operator and Claude Code in early 2025.',
         ],
         figure: 'playground-build',
       },

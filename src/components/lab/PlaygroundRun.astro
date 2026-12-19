@@ -1,11 +1,11 @@
 ---
 import PlaygroundSmart from './PlaygroundSmart.astro';
 // The kitchen scenario, cut into runs of real Figma frames, one per section, played with the prototype's own Smart Animate
-// (PlaygroundSmart); a frame with no time of its own holds as long as the number after it. All four share one crop, measured from
-// where the interface sits in the frames (x 248-1764, y 296-1013, the dock and the last tutorial window included), so they read as one place.
+// (PlaygroundSmart); a frame with no time of its own holds as long as the number after it. All four share one crop (the page's
+// hero shows a whole frame, header and all), measured from where the interface sits in the frames (x 248-1764, y 296-1013, the dock and the last tutorial window included), so they read as one place.
 interface Props { run: 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }
-const CROP: [number, number, number, number] = [190, 250, 1610, 763];
-const RUNS = {
+const CROP: [number, number, number, number] = [36, 250, 1728, 763]; // x, y, width, height: centred on the dock (900), wide enough for the tutorial window (to 1764)
+const RUNS: Record<Props['run'], { frames: string[]; label: string; crop?: [number, number, number, number] }> = {
   'playground-context': {
     frames: ['default:1.2', 'dialogue-1:1.8', 'dialogue-2', 'dialogue-3', 'dialogue-4:1.8', 'dialogue-5', 'dialogue-6:3.4'],
     label: 'Over a kitchen counter the OS says it looks like you are preparing your dinner; you say yes. It sees you like trying new things and asks what you will make tonight; you have no idea, but not Vietnamese. It suggests seeing what the Cooking Community has been making.',
@@ -26,4 +26,4 @@ const RUNS = {
 const { run } = Astro.props;
 const r = RUNS[run];
 ---
-<PlaygroundSmart steps={r.frames} crop={CROP} label={r.label} />
+<PlaygroundSmart steps={r.frames} crop={r.crop ?? CROP} label={r.label} />

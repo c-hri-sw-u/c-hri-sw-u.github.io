@@ -1,0 +1,44 @@
+---
+// The assistant's spark, and what its colour asks of you (Chris, December 19, 2026): white, there is something to do,
+// a button to tap, or answer by voice or typing; translucent, nothing to do, it only tells you; teal, the key information.
+// Your own lines carry your face. The bubbles are cut from Dialogue 6, exported from Figma at its full 2610 width
+// (/media/works/playground-os/spark/); the colours are sampled from the sparks there. Only the big sparks are drawn.
+const S = '/media/works/playground-os/spark';
+const rows = [
+  { c: '#FBF7F4', name: 'White', means: 'Something to do. Tap the button it offers, or answer by voice or typing.', src: `${S}/act.webp`, w: 639, alt: 'A white spark: “Looks like you are preparing your dinner.”, with a button, “Yes, I am.”' },
+  { c: 'rgba(255,255,255,.62)', name: 'Translucent', means: 'Nothing to do. It is only telling you.', src: `${S}/tell.webp`, w: 642, alt: 'A translucent spark: “I see you’re the kind of person who loves to try new stuff!”' },
+  { c: '#ABFFE6', name: 'Teal', means: 'The key information, in the same colour in its words.', src: `${S}/key.webp`, w: 813, alt: 'A teal spark: “Why not see what the Cooking Community has been whipping up recently?”, with Cooking Community in teal' },
+  { c: null, name: 'Your face', means: 'Your own lines.', src: `${S}/you.webp`, w: 646, alt: 'Your face beside your line: “I have no idea what to cook, but not Vietnamese this time.”' },
+];
+// the spark's own path, from the Figma file (Context Menu's Vector, 37×37). There its colour is a blend over the glass:
+// white lighten at 96%; translucent a grey (#545454) colour-dodge; teal #20D081 colour-dodge. On this flat tile white and teal take the colours
+// those blends render to in the frame; the translucent one stays see-through, white at 62% over the tile.
+const SPARK = 'M19.064 0.000201386L12.7302 14.2621L0.459552 5.38418L8.73229 16.7496L0 15.8237L10.149 20.3322L3.74592 36.2L13.3473 23.8962L20.4679 36.0995L17.6725 23.6571L36.8 25.6847L19.6056 18.0466L25.7315 10.289L17.6352 13.4942L19.0644 0L19.064 0.000201386Z';
+---
+<figure class="pgspark" aria-label="The assistant marks each line with a spark. White: something to do, tap the button it offers or answer by voice or typing. Translucent: nothing to do, it only tells you. Teal: the key information. Your own lines carry your face.">
+  {rows.map(r => (
+    <div class="sp-row">
+      <div class="sp-mark">
+        {r.c ? <svg viewBox="0 0 37 37" aria-hidden="true"><path d={SPARK} fill={r.c} /></svg> : <img src={`${S}/face.png`} alt="" class="sp-face" />}
+      </div>
+      <div class="sp-say"><b>{r.name}</b> {r.means}</div>
+      <img class="sp-line" src={r.src} alt={r.alt} style={`width:${Math.round(r.w * .68)}px`} loading="lazy" />
+    </div>
+  ))}
+</figure>
+
+<style is:inline>
+  .pgspark { margin: 0 auto; max-width: 900px; display: grid; gap: 22px }
+  .pgspark .sp-row { display: grid; grid-template-columns: 56px 240px 1fr; align-items: center; gap: 20px }
+  .pgspark .sp-mark { width: 56px; height: 56px; border-radius: 16px; background: #6d6258; display: grid; place-items: center; overflow: hidden }
+  .pgspark .sp-mark svg { width: 34px; height: 34px }
+  .pgspark .sp-face { width: 40px; height: 40px; border-radius: 50% }
+  .pgspark .sp-say { font-size: 14px; line-height: 1.4; color: var(--dim) }
+  .pgspark .sp-say b { color: var(--fg); font-weight: 600 }
+  .pgspark .sp-line { display: block; max-width: 100%; height: auto; border-radius: 10px }
+  @media (max-width: 720px) {
+    .pgspark .sp-row { grid-template-columns: 48px 1fr; gap: 10px 14px }
+    .pgspark .sp-mark { width: 48px; height: 48px }
+    .pgspark .sp-line { grid-column: 1 / -1 }
+  }
+</style>
