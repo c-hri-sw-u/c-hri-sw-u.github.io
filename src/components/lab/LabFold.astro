@@ -1,0 +1,45 @@
+---
+// A long thing on a work page, folded: only its first `height` pixels show, fading out, with a button to see the rest.
+// If it is short enough anyway (not much over `height`), nothing is folded and no button shows. For any work's page.
+//   <LabFold height={260} more="Show all 14">…</LabFold>
+interface Props { height?: number; more?: string; less?: string }
+const { height = 300, more = 'Show all', less = 'Show less' } = Astro.props;
+---
+<div class="lab-fold" style={`--fold: ${height}px`} data-more={more} data-less={less}>
+  <div class="lab-fold-body"><slot /></div>
+  <button class="lab-fold-toggle" type="button" aria-expanded="false" hidden>{more}</button>
+</div>
+
+<style is:inline>
+  .lab-fold { position: relative }
+  .lab-fold.folded .lab-fold-body { max-height: var(--fold); overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 90px), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 90px), transparent) }
+  .lab-fold-toggle { display: block; margin: 10px auto 0; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    font: 600 13px/1 Inter, system-ui, sans-serif; color: var(--fg, #222); background: var(--chip, transparent);
+    border: 1px solid color-mix(in srgb, var(--fg, #222) 22%, transparent) }
+  .lab-fold-toggle:hover { border-color: color-mix(in srgb, var(--fg, #222) 50%, transparent) }
+  .lab-fold-toggle[hidden] { display: none }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.lab-fold:not([data-on])').forEach((fold) => {
+    fold.dataset.on = '';
+    const body = fold.querySelector<HTMLElement>('.lab-fold-body')!, button = fold.querySelector<HTMLButtonElement>('.lab-fold-toggle')!;
+    const height = parseFloat(getComputedStyle(fold).getPropertyValue('--fold')) || 300;
+    let open = false;
+    const set = () => {
+      const long = body.scrollHeight > height * 1.3; // a little more is shown whole, not folded
+      button.hidden = !long;
+      fold.classList.toggle('folded', long && !open);
+      button.textContent = open ? fold.dataset.less! : fold.dataset.more!;
+      button.setAttribute('aria-expanded', String(open));
+    };
+    button.addEventListener('click', () => {
+      open = !open;
+      set();
+      if (!open) fold.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    new ResizeObserver(set).observe(body);
+  });
+</script>

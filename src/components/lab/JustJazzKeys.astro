@@ -1,0 +1,228 @@
+---
+// "Any key sounds good": why any key fits. Above, a piano from F3 to C6, drawn in JustJazz's crayon (./justjazz/crayon.js);
+// below, JustJazz's own keys, which can be played. Each piano key that one of them plays on the chord sounding now
+// wears that key's letter, drawn as the key below draws itself (the chord's own notes solid, the others faint); the rest of the piano is never played. When the chord
+// changes, the letters hop to their new notes, each with a thin dotted line down to its key; a key going down lights
+// its piano key and its line too. The band (justjazz-show.js)
+// plays on unseen, so that the chords move and there is something to hear. Eighteen keys,
+// as on the site (index.html #keys, main.js): the large name on each is the note it plays now, which moves with the
+// chord; solid keys belong to the chord, faint ones lead to it; the keycap is the computer key that plays it. Keys go
+// down in the colour of whoever plays: the reader at the trumpet in yellow, the band's lines in theirs.
+// Left alone, a scripted visitor plays a phrase now and then. Click or touch a key, or point at the figure and use the
+// letter keys (Shift for a note a little off), and it is the reader's: the sound comes on with the first key.
+---
+<figure class="jj-keys" tabindex="0" aria-label="A crayon piano above JustJazz's eighteen keys. The piano keys that the letter keys play on the chord of the moment are marked with their letters, only the notes of that chord's scale, and the marks hop to other notes when the chord changes. Press a key, or use the letter keys, to play">
+  <div class="jj-keys-page">
+    <p class="jj-keys-chord"><span>Over</span> <b></b><span>, the keys play these notes</span></p>
+    <canvas class="jj-piano" aria-hidden="true"></canvas>
+    <div class="jj-keys-row"></div>
+    <p class="jj-keys-hint">Press a key, or a letter on your keyboard, to play. Hold Shift for a note a little off.</p>
+  </div>
+</figure>
+
+<style is:inline>
+  .jj-keys { position: relative; margin: 0 auto; max-width: 1080px; aspect-ratio: 1280 / 420; overflow: hidden; border-radius: 10px; background: var(--jj-paper, #eaece3); outline: none;
+    --jj-card: #f7f6ee; --jj-home: #fffef9; --jj-on: #1f5147; --jj-horn: #f7d56b; --jj-wobble: 14px 9px 12px 8px / 9px 13px 8px 12px }
+  [data-style='a'] .jj-keys { --jj-card: #1e2d2a; --jj-home: #46544f; --jj-on: #14211f; --jj-horn: #ab7c1c }
+  .jj-keys-page { position: absolute; left: 0; top: 0; width: 1280px; height: 420px; transform-origin: 0 0; color: var(--jj-ink, #1f5147); font: 600 13px/1 ui-rounded, system-ui, sans-serif }
+  .jj-keys-row { position: absolute; left: 40px; right: 40px; top: 222px; height: 150px; display: flex; gap: 6px; align-items: flex-end; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none }
+  .jj-key { flex: 1; min-width: 0; height: calc(96px + 54px * var(--rise)); border: 1.5px solid var(--jj-ink, #1f5147); border-radius: var(--jj-wobble); background: var(--jj-card); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 0 8px; transition: background .25s }
+  .jj-key:nth-child(even) { border-radius: 9px 13px 8px 14px / 13px 8px 12px 9px }
+  .jj-key-note { margin-bottom: auto; font-size: 19px; line-height: 1.2 }
+  .jj-key kbd { display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 7px; margin-bottom: 5px; border: 1.2px solid var(--jj-ink, #1f5147); border-radius: 8px 6px 7px 9px; background: var(--jj-card); box-shadow: 0 2px 0 var(--jj-ink, #1f5147); font: 600 14px/1 ui-rounded, system-ui, sans-serif; color: inherit; transition: translate .12s, box-shadow .12s }
+  .jj-key:not(.home, .down) { background: transparent; border-color: color-mix(in srgb, var(--jj-ink, #1f5147) 35%, transparent) }
+  .jj-key:not(.home, .down) > * { opacity: .5 }
+  .jj-key.home { background: var(--jj-home) }
+  .jj-key.down { color: var(--jj-on); background: var(--who, var(--jj-horn)); transition: none }
+  .jj-key.down.mine kbd { translate: 0 2px; box-shadow: 0 0 0 var(--jj-ink, #1f5147); transition: none }
+  .jj-key.other { color: var(--jj-ink, #1f5147); background: color-mix(in srgb, var(--who) 42%, var(--jj-card)) }
+  .jj-keys-chord { position: absolute; left: 40px; top: 12px; margin: 0; font: 500 18px/1.3 ui-rounded, system-ui, sans-serif }
+  .jj-keys-chord b { font-weight: 700 }
+  .jj-keys-chord span { opacity: .7 }
+  .jj-piano { position: absolute; left: 0; top: 0; width: 1280px; height: 420px; pointer-events: none }
+  .jj-keys-hint { position: absolute; left: 0; right: 0; top: 384px; margin: 0; text-align: center; font: 500 17px/1.3 ui-rounded, system-ui, sans-serif; opacity: .7 }
+</style>
+
+<script>
+  import { play } from './justjazz-show.js';
+  import { KEY_STEPS, isChordTone, noteAt, noteName, stepOf } from './justjazz/music.js';
+  import { COLOUR, LOOK } from './justjazz/stage.js';
+  import { Crayon, line, oval } from './justjazz/crayon.js';
+
+  // Right is higher, and so is up: the site's rows (main.js ROWS). The bottom row repeats the middle one.
+  const ROWS = [
+    [0, ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon']],
+    [8, ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP']],
+    [0, ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash']],
+  ];
+  const STEP = new Map(ROWS.flatMap(([from, codes]) => codes.map((c, i) => [c, from + i])));
+
+  document.querySelectorAll('figure.jj-keys').forEach((fig) => {
+    const show = play(fig, {
+      page: fig.querySelector('.jj-keys-page'), stage: null, light: null, // the band plays unseen
+      visitor: true, room: false, width: 1280, first: 'blues',
+    });
+    const row = fig.querySelector('.jj-keys-row');
+    // The piano: every note the keys can reach, F3 to C6, in page pixels; black keys over the cracks between white ones.
+    const LOW = 53, HIGH = 84, BLACK = [1, 3, 6, 8, 10], TOP = 50, TALL = 150, SHORT = 92, LEFT = 40;
+    const whites = [];
+    for (let m = LOW; m <= HIGH; m++) if (!BLACK.includes(m % 12)) whites.push(m);
+    const WW = 1200 / whites.length;
+    const piano = new Map(); // midi -> { black, x, w, mark: [x, y] where a letter sits on it }
+    for (let m = LOW; m <= HIGH; m++) {
+      const black = BLACK.includes(m % 12);
+      const x = LEFT + (black ? (whites.indexOf(m - 1) + 1) * WW - WW * 0.31 : whites.indexOf(m) * WW), w = black ? WW * 0.62 : WW;
+      piano.set(m, { black, x, w, mark: [x + w / 2, TOP + (black ? SHORT - 22 : TALL - 24)] });
+    }
+    // The fill of a key of the chord, as the keys below have it (--jj-home).
+    const homeColour = () => getComputedStyle(fig).getPropertyValue('--jj-home').trim() || LOOK.card;
+    const canvas = fig.querySelector('.jj-piano'), g = canvas.getContext('2d'), crayon = new Crayon(g, LOOK.ink);
+    const R = 2;
+    canvas.width = 1280 * R;
+    canvas.height = 420 * R;
+    const chordName = fig.querySelector('.jj-keys-chord b');
+    // Where each key's letter sits now, gliding to its note when the chord changes.
+    const caps = Array.from({ length: KEY_STEPS }, (_, step) => {
+      const code = ROWS.map(([from, codes]) => codes[step - from]).find(Boolean);
+      return { text: code === 'Semicolon' ? ';' : code.slice(3), x: null, y: null };
+    });
+    let clock = 0;
+    function drawPiano(ch, lit, dt) {
+      clock += dt;
+      g.setTransform(R, 0, 0, R, 0, 0);
+      g.clearRect(0, 0, 1280, 420);
+      g.lineCap = g.lineJoin = 'round';
+      crayon.ink = LOOK.ink;
+      crayon.begin(clock, false);
+      const box = (x, y, w, h) => line([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], true);
+      for (const [m, k] of piano) if (!k.black) crayon.shape(box(k.x, TOP, k.w, TALL), lit.get(m) ?? LOOK.card, 3, [0, 0]);
+      for (const [m, k] of piano) if (k.black) crayon.shape(box(k.x, TOP - 2, k.w, SHORT), lit.get(m) ?? LOOK.solid, 3, [0, 0]);
+      // A thin dotted line from each letter on the piano down to its key, solid in colour while it is held.
+      const KW = (1200 - 17 * 6) / 18;
+      caps.forEach((c, i) => {
+        if (c.x === null) return;
+        const midi = noteAt(ch, i), on = lit.get(midi);
+        const kx = LEFT + i * (KW + 6) + KW / 2, ky = 222 + 150 - (96 + 54 * i / (KEY_STEPS - 1));
+        g.beginPath();
+        g.moveTo(c.x, c.y + 14);
+        g.bezierCurveTo(c.x, (c.y + ky) / 2 + 10, kx, (c.y + ky) / 2 - 10, kx, ky - 2);
+        g.setLineDash(on ? [] : [2, 4]);
+        g.lineWidth = on ? 2.5 : 1.2;
+        g.strokeStyle = on ?? LOOK.ink;
+        g.globalAlpha = on ? 1 : isChordTone(ch, midi) ? 0.5 : 0.25;
+        g.stroke();
+      });
+      g.setLineDash([]);
+      g.globalAlpha = 1;
+      g.font = '600 15px ui-rounded, system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      caps.forEach((c, i) => {
+        const midi = noteAt(ch, i), [tx, ty] = piano.get(midi).mark;
+        const ease = c.x === null ? 1 : 1 - Math.exp(-dt * 9);
+        c.x = c.x === null ? tx : c.x + (tx - c.x) * ease;
+        c.y = c.y === null ? ty : c.y + (ty - c.y) * ease;
+        const home = isChordTone(ch, midi), on = lit.has(midi);
+        const shape = oval(c.x, c.y, 15, 14);
+        // As on the keys below: the chord's own notes solid, the others faint; colour only for whoever plays.
+        g.globalAlpha = home || on ? 1 : 0.45;
+        crayon.shape(shape, on ? lit.get(midi) : home ? homeColour() : LOOK.card, home || on ? 2.4 : 1.8, [0, 0]);
+        g.fillStyle = on ? LOOK.onColour : LOOK.ink;
+        g.fillText(c.text, c.x, c.y + 1);
+        g.globalAlpha = 1;
+      });
+    }
+    let lastChord = '', last = null;
+    const keys = Array.from({ length: KEY_STEPS }, (_, step) => {
+      const k = document.createElement('div');
+      k.className = 'jj-key';
+      k.style.setProperty('--rise', step / (KEY_STEPS - 1));
+      const name = document.createElement('span');
+      name.className = 'jj-key-note';
+      const cap = document.createElement('kbd');
+      const code = ROWS.map(([from, codes]) => codes[step - from]).find(Boolean);
+      cap.textContent = code === 'Semicolon' ? ';' : code.slice(3);
+      k.append(name, cap);
+      row.append(k);
+      return k;
+    });
+
+    // Who holds each key down: the visitor (scripted or the reader), or the band's line, like a player piano.
+    let mine = null;
+    const shown = new Map(); // step -> { inst, until }
+    show.on({
+      key(step, on) { mine = on ? step : mine === step ? null : mine; },
+      hit(e, now) {
+        if (e.inst === 'drums' || (e.tag !== 'solo' && e.tag !== 'reply')) return;
+        const ch = show.band.chordAt(show.beatNow());
+        for (const m of e.midis) {
+          const step = stepOf(ch, e.inst === 'bass' ? m + 24 : m);
+          if (step !== null && step >= 0 && step < KEY_STEPS) shown.set(step, { inst: e.inst, until: now + Math.max(0.1, e.dur * 60 / show.tune.bpm * 0.9) });
+        }
+      },
+      frame(beat, now) {
+        for (const [step, s] of shown) if (now >= s.until) shown.delete(step);
+        const ch = show.band.chordAt(beat);
+        if (ch.symbol !== lastChord) {
+          lastChord = ch.symbol;
+          chordName.textContent = ch.symbol.replace(/^([A-G])b/, '$1♭').replace('maj7', 'maj⁷').replace('m7b5', 'm⁷♭⁵').replace('7b9', '⁷♭⁹').replace('m7', 'm⁷').replace(/7$/, '⁷');
+        }
+        const lit = new Map(); // midi -> the colour of whoever holds it down
+        keys.forEach((k, i) => {
+          const inst = i === mine ? 'horn' : shown.get(i)?.inst;
+          if (inst) k.style.setProperty('--who', COLOUR[inst]);
+          k.classList.toggle('down', !!inst);
+          k.classList.toggle('mine', i === mine);
+          k.classList.toggle('other', !!inst && inst !== 'horn');
+          const midi = noteAt(ch, i);
+          if (inst) lit.set(midi, COLOUR[inst]);
+          k.classList.toggle('home', isChordTone(ch, midi));
+          const name = noteName(ch, midi);
+          if (k.firstChild.textContent !== name) k.firstChild.textContent = name;
+        });
+        drawPiano(ch, lit, last === null ? 0 : now - last);
+        last = now;
+      },
+    });
+
+    // The reader plays: a finger or the mouse on the keys, or the letter keys while pointing at the figure.
+    const at = (e) => { const r = keys.map((k) => k.getBoundingClientRect()); const i = r.findIndex((b) => e.clientX >= b.left - 3 && e.clientX <= b.right + 3); return i; };
+    let finger = null;
+    row.addEventListener('pointerdown', (e) => {
+      const i = at(e);
+      if (i < 0) return;
+      e.preventDefault();
+      show.listen();
+      row.setPointerCapture(e.pointerId);
+      finger = i;
+      show.press(i, e.shiftKey);
+    });
+    row.addEventListener('pointermove', (e) => {
+      if (finger === null) return;
+      const i = at(e);
+      if (i >= 0 && i !== finger) { finger = i; show.press(i, e.shiftKey); }
+    });
+    const lift = () => { if (finger !== null) { finger = null; show.release(); } };
+    row.addEventListener('pointerup', lift);
+    row.addEventListener('pointercancel', lift);
+
+    let over = false;
+    fig.addEventListener('pointerenter', () => { over = true; });
+    fig.addEventListener('pointerleave', () => { over = false; });
+    const down = new Set();
+    addEventListener('keydown', (e) => {
+      if (!(over || fig.contains(document.activeElement)) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const step = STEP.get(e.code);
+      if (step === undefined) return;
+      e.preventDefault();
+      if (e.repeat || down.has(e.code)) return;
+      down.add(e.code);
+      show.listen();
+      show.press(step, e.shiftKey);
+    });
+    addEventListener('keyup', (e) => {
+      if (!down.delete(e.code)) return;
+      if (!down.size) show.release();
+    });
+  });
+</script>

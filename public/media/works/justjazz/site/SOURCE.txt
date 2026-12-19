@@ -1,0 +1,4 @@
+JustJazz's own page, copied from github.com/c-hri-sw-u/JustJazz (main, commit 0b8d429): index.html, src/, and the
+pictures in assets/. Two things are the lab's: src/audio.js is a silent stand-in for the real one, and demo.html is
+index.html with the paper set from the address and demo.js added, a visitor who plays by itself. index.html is kept
+as it came. Used by src/components/lab/JustJazzStage.astro, the opening of JustJazz's long page.

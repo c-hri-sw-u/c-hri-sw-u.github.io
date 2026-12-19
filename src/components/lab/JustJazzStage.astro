@@ -1,0 +1,51 @@
+---
+// JustJazz's opening picture: its own web page, as it is, in a browser window. The page is copied into
+// public/media/works/justjazz/site (SOURCE.txt names the commit); demo.html is that page with a silent stand-in for its
+// sound and a visitor who plays at the trumpet with the letter keys and claps now and then (demo.js). It cannot be
+// touched from here. Drawn at 1280×800 and scaled; the page's paper follows the lab style, live (postMessage).
+// `query` is added to the page's address: 'background' opens it as music in the background, with nobody playing.
+// `caption`, if given, goes under the window. `invert`: the page and the window in the other paper from the lab style's,
+// for when the same page is shown twice (on the reel). `bare`: the page alone, without the browser's bar (on the reel).
+const { query = '', caption = '', invert = false, bare = false } = Astro.props;
+---
+<figure class="jj-stage" data-invert={invert ? '' : undefined} aria-label="JustJazz's web page in a browser: a trumpet, a double bass, a piano and drums in crayon, the name of the tune, the line under the band, and the keys, going down as a visitor plays">
+  <div class="jj-stage-window">
+    {!bare && <div class="jj-stage-bar" aria-hidden="true"><i></i><i></i><i></i><span>justjazz.gochris.work</span></div>}
+    <div class="jj-stage-view">
+      <iframe class="jj-stage-page" title="JustJazz" tabindex="-1" data-src={`/media/works/justjazz/site/demo.html?rules${query ? `&${query}` : ''}`}></iframe>
+    </div>
+  </div>
+  {caption && <figcaption class="jj-stage-cap">{caption}</figcaption>}
+</figure>
+
+<style is:inline>
+  .jj-stage { margin: 0 auto; max-width: 1080px }
+  .jj-stage-window { border-radius: 12px; overflow: hidden; background: #f4f3ef; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 12px 40px rgba(0, 0, 0, .08) }
+  :is([data-style='a'] .jj-stage:not([data-invert]), [data-style='b'] .jj-stage[data-invert]) .jj-stage-window { background: #232323; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08) }
+  [data-style='a'] .jj-stage[data-invert] .jj-stage-window { background: #f4f3ef; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08) }
+  .jj-stage-bar { position: relative; height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 14px }
+  .jj-stage-bar i { width: 11px; height: 11px; border-radius: 50%; background: rgba(0, 0, 0, .14) }
+  :is([data-style='a'] .jj-stage:not([data-invert]), [data-style='b'] .jj-stage[data-invert]) .jj-stage-bar i { background: rgba(255, 255, 255, .16) }
+  .jj-stage-bar span { position: absolute; left: 50%; translate: -50% 0; font: 500 12px/1 Inter, system-ui, sans-serif; color: var(--dim, #888); padding: 5px 14px; border-radius: 7px; background: rgba(0, 0, 0, .05) }
+  :is([data-style='a'] .jj-stage:not([data-invert]), [data-style='b'] .jj-stage[data-invert]) .jj-stage-bar span { background: rgba(255, 255, 255, .07) }
+  .jj-stage-cap { margin-top: 8px; font-size: 13px; color: var(--dim, #888); text-align: center }
+  .jj-stage-view { position: relative; aspect-ratio: 1280 / 800; overflow: hidden }
+  .jj-stage-page { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent }
+</style>
+
+<script is:inline>
+  (() => {
+    for (const fig of document.querySelectorAll('figure.jj-stage:not([data-on])')) {
+      fig.dataset.on = '';
+      const view = fig.querySelector('.jj-stage-view'), frame = fig.querySelector('iframe');
+      const dark = () => (document.documentElement.dataset.style === 'a') !== ('invert' in fig.dataset);
+      const paper = () => (dark() ? 'dark' : 'light');
+      if (!frame.src) frame.src = `${frame.dataset.src}&paper=${paper()}`;
+      const fit = () => { frame.style.transform = `scale(${view.clientWidth / 1280})`; };
+      fit();
+      new ResizeObserver(fit).observe(view);
+      new MutationObserver(() => frame.contentWindow?.postMessage({ paper: paper() }, location.origin))
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
+    }
+  })();
+</script>

@@ -1,0 +1,85 @@
+---
+// "Design details", the window: JustJazz's window on the street (./justjazz/window.js), drawn larger, once. The band
+// goes from as quiet as it gets to as hot as it gets and back (window.thrill, which band.js sets on the site), at the
+// site's own pace: first one person walks the whole way past, then people stop at the window and stay, then they go
+// on their way again. The street is busier than on the site, where two people at most are on it, so
+// that the hot band draws a crowd. The paper follows the lab style, and with it day or night.
+const { reel = false } = Astro.props; // on the reel: the window alone, as wide as it is given, without the words
+---
+<figure class={reel ? 'jj-window jj-window-reel' : 'jj-window'} aria-label="JustJazz's window on the street: while the band plays quietly people hurry past; when it plays hot they stop at the window and stay; then the music quietens and they walk on">
+  <canvas aria-hidden="true"></canvas>
+  {!reel && <p><span class="jj-window-state">A quiet tune</span></p>}
+</figure>
+
+<style is:inline>
+  .jj-window { margin: 14px auto 0; max-width: 560px; border-radius: 10px; background: var(--jj-paper, #eaece3); padding-bottom: 12px }
+  .jj-window canvas { display: block; width: 100%; aspect-ratio: 5 / 4 }
+  .jj-window p { margin: 0; text-align: center; font: 500 14px/1.3 ui-rounded, system-ui, sans-serif; color: var(--jj-ink, #1f5147) }
+  .jj-window-reel { max-width: none; margin: 0; padding-bottom: 0 }
+  .jj-window-reel canvas { aspect-ratio: 4 / 5 }
+  .jj-window-state { display: inline-block; min-width: 12em; transition: opacity .3s }
+</style>
+
+<script>
+  import { Window, passer } from './justjazz/window.js';
+  import { Stage, LOOK } from './justjazz/stage.js';
+  import { Crayon } from './justjazz/crayon.js';
+  import { paperOf, whileSeen } from './justjazz-show.js';
+
+  const BEATS = 2; // a second
+  const QUIET = 0.05, HOT = 1;
+  const CROWD = 7, EVERY = 1.1; // more people than the site lets onto its street (two), one every so many seconds
+  const HOT_FOR = 20; // seconds the band is hot
+
+  document.querySelectorAll('figure.jj-window').forEach((fig) => {
+    const paper = new Stage(document.createElement('canvas'));
+    let look = 'light';
+    paperOf((l) => { look = l; paper.paper(l); fig.style.setProperty('--jj-paper', LOOK.paper); fig.style.setProperty('--jj-ink', LOOK.ink); });
+    const canvas = fig.querySelector('canvas'), g = canvas.getContext('2d'), words = fig.querySelector('.jj-window-state');
+    const crayon = new Crayon(g, LOOK.ink);
+    // In turn: one person walks the whole way past a quiet band; then it is hot, and more come and stop; then it is quiet
+    // again, and the street empties. Then it begins again.
+    let win, phase, hot, next, now = 0;
+    const say = (text) => { if (words) words.textContent = text; };
+    function begin() {
+      win = new Window();
+      win.thrill = QUIET;
+      win.next = Infinity; // nobody else comes
+      const one = passer(win.rain);
+      one.hurry = 1; // they do not stop
+      win.walkers.push(one);
+      phase = 'one';
+      say('A quiet tune: they walk past.');
+    }
+    begin();
+    // More people, spread along the window, than window.js sends.
+    const more = (dt) => {
+      if ((next -= dt) > 0 || win.walkers.length >= CROWD) return;
+      const p = passer(win.rain);
+      p.stop = 0.12 + Math.random() * 0.76;
+      win.walkers.push(p);
+      next = EVERY * (0.6 + Math.random() * 0.8);
+    };
+    whileSeen(fig, (dt) => {
+      now += dt;
+      if (phase === 'one' && !win.walkers.length) { phase = 'hot'; hot = 0; next = 0; win.thrill = HOT; say('The band is hot: they stop, and stay.'); }
+      else if (phase === 'hot') { more(dt); if ((hot += dt) > HOT_FOR) { phase = 'after'; win.thrill = QUIET; say('Quiet again: they walk on.'); } }
+      else if (phase === 'after' && !win.walkers.length) begin();
+      const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * r) || canvas.height !== Math.round(h * r)) { canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); }
+      g.setTransform(r, 0, 0, r, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.lineCap = g.lineJoin = 'round';
+      crayon.ink = LOOK.ink;
+      crayon.begin(now, false);
+      win.step(dt, dt * BEATS, look === 'dark');
+      if (phase !== 'hot') win.next = Infinity;
+      // The window, as large as the box allows and in the middle of it. Drawn, with its frame in depth and its sill, it
+      // reaches from 1.22 of its width left of `right` to 0.15 right of it, and from 0.08 above `top` to 1.74 below
+      // (measured on the canvas).
+      const ww = Math.min((w - 40) / 1.37, (h - 40) / 2);
+      const right = w / 2 + ww * 0.535, top = h / 2 - ww * 0.8;
+      win.draw(g, crayon, { ink: LOOK.ink, look }, { right, top, w: ww, h: ww * 1.6 }, now * BEATS, now, false);
+    });
+  });
+</script>

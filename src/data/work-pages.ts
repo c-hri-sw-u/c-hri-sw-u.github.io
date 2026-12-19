@@ -2,7 +2,7 @@
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
 export type Media = { src: string; poster?: string; alt: string; caption?: string };
-export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' }; // figure: drawn in code, shown in place of media
+export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -16,7 +16,7 @@ export type WorkPage = {
   intro: string;
   hero: Media;
   // Pictures drawn in code that open the page, in order, in place of the hero: the concept, then the product in use.
-  opening?: ('risee-orbit' | 'risee-screen' | 'nightshift-screen')[];
+  opening?: ('risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage')[];
   sections: PageSection[];
   tryIt?: { text: string[]; code?: string; links: { label: string; url: string }[] };
   info: [string, string, string?][]; // label, value, link
@@ -29,6 +29,99 @@ const R = '/media/works/risee';
 const clip = (name: string, alt: string, caption?: string): Media => ({ src: `${R}/site/${name}.mp4`, poster: `${R}/site/${name}-poster.jpg`, alt, caption });
 
 export const pages: Record<string, WorkPage> = {
+  // From the outline in map-facts.ts ('justjazz'); the figures are drawn in code, from JustJazz's own modules.
+  'justjazz': {
+    title: 'JustJazz',
+    years: 'December 2026',
+    intro: 'A jazz quartet plays in the browser, and one of the instruments is yours. Press any key: the band listens, makes room, and answers with your own phrase, changed. Anyone can sit in on a jazz show and feel the fun of improvising.',
+    hero: { src: '/media/works/justjazz/band.mp4', alt: '' }, // unused: the opening replaces it
+    opening: ['justjazz-stage'],
+    reel: ['fig:justjazz-stage@1', 'fig:justjazz-window@.62', 'fig:justjazz-angel@.42'], // the page as it is, live, with a visitor playing; the window on the street; the angel, who is the model
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'In May I went to New Orleans and spent four nights in a row in jazz bars. I came home loving jazz. Its soul, to me, is the live show: the improvising, and how the players fit together without a word.',
+          'I hardly play an instrument and cannot read music. I wanted someone like me to feel that magic: whatever you press sounds good, the band always takes it up, and what you play, even your applause, changes where the tune goes next.',
+          'I built it in two days, and spent most of them learning how jazz players improvise and play together, until I understood the trick of it. Then I put that into the band.',
+        ],
+      },
+      {
+        title: 'Drawn like an old cartoon',
+        text: [
+          'One of the first things I settled: everything is drawn by code in one crayon line, four instruments and no players, swaying and stretching with what they play.',
+          'I wanted to take the expertise and the complexity out of music. Early cartoons like Tom and Jerry and Mickey Mouse came to mind at once, with their exaggerated instruments.',
+        ],
+        figure: 'justjazz-band',
+      },
+      {
+        title: 'Any key sounds good',
+        text: [
+          'In jazz every chord has a scale of its own: seven notes that sit well over it. Four of them are the chord itself and sound at rest; the other three lead back to them. Players who know the chords stay among those notes without thinking, and the chords change every bar or two.',
+          'So a key here is not a fixed note. It is a place in the scale of the chord sounding now: the same key plays an F over one chord and an F sharp over the next, and the name on it changes. The keys of the chord are solid, the others faint. Right is higher, and so is up. The first key you press already fits.',
+          'Hold Shift for a note a little off, on purpose. Jazz has a way with those too: keep holding it, and the piano moves to a nearby chord the note belongs to, so the odd note sounds meant.',
+        ],
+        figure: 'justjazz-keys',
+      },
+      {
+        title: 'Always taken up',
+        text: [
+          'Stop for most of a beat, and your phrase is over. The band answers it in one of fourteen ways, all of them below (I brainstormed them with AI). Some change your line, some take a piece of it, some are about who answers, and some leave you room.',
+          'This is what I heard in New Orleans: someone plays a line, and the others pick it up. Here, whatever you play, someone answers it.',
+        ],
+        figure: 'justjazz-answers',
+      },
+      {
+        title: 'A model that only chooses',
+        text: [
+          'Fourteen answers, but which one? That is all a model decides here. Rules write every note, from your phrase and the chord of the moment; a small decision model only picks.',
+          'A decision model is not a chat model: it writes nothing back. It is given a situation in plain words and a list of options, each with a line on when it fits, and it returns a weight for each. JustJazz uses perplexity/pplx-decider-flash-v1.2, through OpenRouter. Its options are the fourteen answers above, and their lines are the last column of that table.',
+          'A quarter of a beat after you stop, the page puts what it heard into a few lines of words, for the model to read: what your phrase was like, where the music is, how you took the last answers, what you clapped for. The rules first strike out the answers that cannot fit, and the model weighs the rest. On the site, the angel at the start of the line is the model: she looks up while she thinks, and her halo marks the answer she picked.',
+          'She has a second and a half. If she is late, the rules weigh the answers themselves, so the music never waits. I put the same situations to six decision models and kept the one that was quick and chose well. A thousand questions cost about half a cent.',
+        ],
+        figure: 'justjazz-model',
+      },
+      {
+        title: 'You change the tune',
+        text: [
+          'A jazz tune is a few bars of chords played round and round. The band plays its melody, the head, then each player takes a turn at a solo over the same chords, and the head comes back to close it.',
+          'Here the head is made up on the spot, from one small idea. Play a few notes while the band comes in, and they become that idea. A note or two over the head is an ornament, and the band plays on; a note at the end of your phrase turns the next two bars towards it. What you played comes back in the solos, taken further, and in the head at the end.',
+          'Clap, and whoever played the line you just heard goes on with it. It comes back later in the tune, a little different each time.',
+        ],
+        figure: 'justjazz-form',
+      },
+      {
+        title: 'How it got better',
+        text: [
+          'It played on the first afternoon. After that, almost every change was about sounding more like a band, each one a piece of jazz I had just learned.',
+        ],
+        figure: 'justjazz-iterate',
+      },
+      {
+        title: 'Design details',
+        text: [
+          'See what became of your notes. Someone who cannot read music would not hear that the tune changed because of them, so it has to be seen, on the line under the band. Every kind of mark on it means one thing. Your notes are solid; what the band made of them is hollow, with a dotted thread back to yours; what it plays of its own is only a thin line. A note played off is crooked, and the piano\'s colour spreads under it when it changes the chord. A halo marks what the model chose, a heart what you clapped for, and a few words say what the band did.',
+          'Whoever has the floor stands out: a light falls on it, it steps forward and grows, the others step back, and it moves with every note, throwing out notes, stars and hearts in its own colour. The scribble on the floor under it turns that colour too, the same colour as its notes on the line, so you can tell who is playing which line.',
+          'A window on the street. In New Orleans many bands play right by the window, and more than once that is how I was drawn in. Here people walk by in time with the band, and the better it plays, the more of them stop to listen, and for longer: a reward you can see. The window also gives the flat page some depth, and says that you are inside. It is drawn in line, like the angel, with no colour of its own. After dark a street lamp stutters on, while a blues is on it rains, and now and then a cat jumps onto the sill.',
+          'Music for when nobody plays. That was in my first notes on the idea. The page opens with the band already playing, with no start screen, and left alone it plays the whole evening. The cup at the top right makes it music to work or eat by: the keys are put away, two lamps hang low, there is no applause, no drum solo and nothing loud, the tunes are twice as long, and the piano leads from one into the next. Play a note, and you are on stage again.',
+        ],
+        figure: 'justjazz-details',
+      },
+    ],
+    tryIt: {
+      text: ['JustJazz is free, with nothing to install. Open it and press any key, or tap the keys on a phone. Add ?tune=blues to the address to begin with a blues.'],
+      links: [{ label: 'Join the show', url: 'https://justjazz.gochris.work' }, { label: 'Source', url: 'https://github.com/c-hri-sw-u/JustJazz' }],
+    },
+    info: [
+      ['Role', 'Design and development, solo'],
+      ['Year', 'December 2026, in two days'],
+      ['Platform', 'Web, on a computer or a phone'],
+      ['Status', 'Live'],
+      ['Made with', 'Web Audio, Canvas, and a decision model'],
+      ['Code', 'Source-available, PolyForm Noncommercial', 'https://github.com/c-hri-sw-u/JustJazz'],
+      ['Site', 'justjazz.gochris.work', 'https://justjazz.gochris.work'],
+    ],
+  },
   // Draft: the text, figures and photos are in; the reel is still to make (see 'bread-reader' in map-facts.ts).
   'bread-reader': {
     title: 'Bread Reader',

@@ -1,0 +1,205 @@
+---
+// "Design details", seeing what became of your notes: every kind of mark on JustJazz's line, each named. A real band
+// (./justjazz) plays its solos; a scripted visitor plays a phrase at the trumpet whose last note is held a semitone off
+// (Shift), then claps; the band asks its decision model how to answer, and here the answer is handed in for it
+// (band.advise, as the page does when the model replies), so the band plays it as the model's choice. JustJazz's line
+// (Talk) draws all of it, as on the site, written from the left like a pen and a little larger. As each kind of mark
+// appears, a small number goes beside it, and the list under the figure says what each number means. The visitor's
+// notes are spaced out, so that the marks stand apart. When it is all there it stays a moment, and begins again.
+---
+<figure class="jj-line" aria-label="JustJazz's line with every kind of mark named: your notes solid, a note played off crooked, the piano's colour spreading under it, the band's own playing thin, what the band made of yours hollow with a dotted thread back, the halo on what the model chose, a heart on what you clapped for, and words saying what the band did">
+  <canvas class="jj-line-talk" aria-hidden="true"></canvas>
+  <ol class="jj-line-key">
+    <li><b>1</b><span><em>Thin</em> the band on its own</span></li>
+    <li><b>2</b><span><em>Solid</em> your notes</span></li>
+    <li><b>3</b><span><em>Heart</em> you clapped</span></li>
+    <li><b>4</b><span><em>Crooked</em> a note played off</span></li>
+    <li><b>5</b><span><em>Colour</em> the piano’s new chord</span></li>
+    <li><b>6</b><span><em>Dotted thread</em> back to yours</span></li>
+    <li><b>7</b><span><em>Halo</em> the model’s choice</span></li>
+    <li><b>8</b><span><em>Hollow</em> made from yours</span></li>
+    <li><b>9</b><span><em>Words</em> what the band did</span></li>
+  </ol>
+</figure>
+
+<style is:inline>
+  .jj-line { margin: 0 auto; max-width: 1080px }
+  .jj-line-talk { display: block; width: 100%; aspect-ratio: 1080 / 360; border-radius: 10px; background: var(--jj-paper, #eaece3) }
+  .jj-line-key { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 20px; font: 400 13.5px/1.35 Inter, system-ui, sans-serif }
+  .jj-line-key li { display: flex; gap: 8px; align-items: baseline; white-space: nowrap }
+  .jj-line-key b { flex: none; display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--jj-ink, #1f5147); color: var(--jj-paper, #eaece3); font-size: 11px; font-weight: 700; transform: translateY(-1px) }
+  .jj-line-key em { font-style: normal; font-weight: 600 }
+  .jj-line-key span { color: color-mix(in srgb, currentColor 80%, transparent) }
+  @media (max-width: 700px) { .jj-line-talk { aspect-ratio: 1080 / 520 } .jj-line-key { grid-template-columns: 1fr 1fr; font-size: 12px; gap: 6px 12px } }
+</style>
+
+<script>
+  import { Band, KIT } from './justjazz/band.js';
+  import { Setlist } from './justjazz/tune.js';
+  import { Stage, LOOK, COLOUR } from './justjazz/stage.js';
+  import { Talk } from './justjazz/talk.js';
+  import { Crayon } from './justjazz/crayon.js';
+  import { possible } from './justjazz/moves.js';
+  import { TAGS } from './justjazz/captions.js';
+  import { paperOf, whileSeen } from './justjazz-show.js';
+
+  const SPEED = 1.5; // beats a second
+  const WAIT = 1.5; // beats more before the band answers
+  const ORDER = ['own', 'mine', 'heart', 'odd', 'wash', 'thread', 'idea', 'made', 'word']; // as numbered under the figure
+  const PHRASE = [[4, 0.9, 0.45], [6, 0.9, 0.45], [8, 1, 0.5], [7, 2.2, 2, true]]; // [step, to the next, held, off]: spaced out to be read; the last a semitone off and held, so the piano follows
+  const LOW = 53, HIGH = 84; // as in talk.js
+  const height = (midi) => Math.max(0, Math.min(1, (midi - LOW) / (HIGH - LOW)));
+
+  document.querySelectorAll('figure.jj-line').forEach((fig) => {
+    const paper = new Stage(document.createElement('canvas'));
+    paperOf((look) => { paper.paper(look); fig.style.setProperty('--jj-paper', LOOK.paper); fig.style.setProperty('--jj-ink', LOOK.ink); });
+    const canvas = fig.querySelector('canvas'), g = canvas.getContext('2d'), crayon = new Crayon(g, LOOK.ink);
+    let band, talk, notes, beat, start, end, asked, clapped, replies, hold;
+
+    function begin() {
+      const tune = new Setlist({ first: 'rhythm', rng: () => 0 }).next();
+      band = new Band({ tune });
+      band.replies = 1;
+      band.answerer = () => 'piano'; // the piano answers: its colour, not yours
+      const top = band.play(tune, 0);
+      beat = top + band.intros + band.themeBeats + tune.bar; // into the solos, where the band plays its own lines
+      for (let b = top; b < beat; b += 0.25) { band.advance(b, b + 0.25); band.take(b, b + 0.25); band.takeCuts(); band.takeNews(); }
+      talk = new Talk();
+      talk.clear(beat);
+      talk.bar = tune.bar;
+      start = beat;
+      let at = Math.ceil(beat + 2);
+      notes = PHRASE.map(([step, next, held, odd]) => { const n = { step, odd: !!odd, on: at, off: at + held }; at += next; return n; });
+      end = Infinity; asked = false; clapped = false; replies = band.replies; hold = 0;
+    }
+    begin();
+
+    whileSeen(fig, (dt) => {
+      if (beat > end) { if ((hold += dt) > 8) begin(); }
+      else {
+        const was = beat;
+        beat += dt * SPEED;
+        for (const n of notes) {
+          if (!n.down && beat >= n.on) {
+            n.down = true;
+            const midi = band.userOn(n.on, n.step, n.odd, 'v');
+            talk.play({ inst: 'horn', midi, row: n.step, beat: n.on, odd: n.odd, n: band.down.get('v').n });
+          }
+          if (n.down && !n.up && beat >= n.off) {
+            n.up = true; band.userOff(n.off, 'v'); talk.release(n.off, band.count);
+            if (n === notes.at(-1)) band.lastOff += WAIT; // the band waits a little longer than on the site, so the middle stands apart
+          }
+        }
+        const last = notes.at(-1);
+        // They clap as they let go; a moment on, the band asks how to answer, and the answer is handed in.
+        if (last.up && !clapped) { clapped = true; const liked = band.praise(beat); band.cheer(0.5); if (liked) talk.love(liked, beat); }
+        if (last.up && !asked) {
+          const q = band.wants(beat);
+          if (q?.key.startsWith('answer')) {
+            asked = true;
+            talk.think(beat, true);
+            const phrase = band.melody(), open = possible(phrase, band, band.chordAt(phrase.at(-1).beat));
+            band.advise(q.key, { [open.echo ? 'echo' : Object.keys(open)[0]]: 1 });
+          }
+        }
+        band.advance(was, beat);
+        for (const tag of band.takeCuts()) talk.cut(tag, beat);
+        for (const e of band.take(was, beat)) talk.hear(e, KIT.indexOf(e.hit));
+        band.takeNews();
+        if (band.replies !== replies) { replies = band.replies; end = (band.reply?.end ?? beat + 4) + 0.2; } // it stops as the answer ends, before the line has to move
+      }
+
+      const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * r)) { canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); }
+      g.setTransform(r, 0, 0, r, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.lineCap = g.lineJoin = 'round';
+      crayon.ink = LOOK.ink;
+      crayon.begin(performance.now() / 1000, false);
+
+      // The line, in a band across the middle, larger than on the site and written from the left.
+      // As large as the whole exchange, about fourteen beats, takes to fill the width: talk.js draws a beat at least 34 wide.
+      const narrow = w < 640, TOP = 34, BOTTOM = 10;
+      const Z = Math.max(0.75, Math.min(1.3, w / 720));
+      const zw = w / Z, zh = (h - TOP - BOTTOM) / Z;
+      const per = Math.max(34, zw / 17), here = Math.min(zw - 16, 16 + Math.max(0, beat - start) * per);
+      const area = { left: here - zw * 0.91, top: 0, width: zw, height: zh, bare: true };
+      g.save();
+      g.translate(0, TOP);
+      g.scale(Z, Z);
+      talk.draw(g, crayon, { colour: COLOUR, ink: LOOK.ink, paper: LOOK.paper, love: LOOK.heart }, area, beat, dt, false);
+      g.restore();
+
+      // Where things are on it, by talk.js's own measures, in the canvas's pixels.
+      const thick = Math.max(12, Math.min(15, zh / 10)), floor = zh - 26;
+      const X = (b) => (area.left + zw * 0.91 - (beat - b) * per) * Z;
+      const Y = (high) => TOP + (floor - 14 - thick / 2 - high * (zh - 45 - thick)) * Z;
+      const mid = (n) => [Math.max(24, X((Math.max(n.from, start) + Math.min(n.to, beat)) / 2)), Y(n.highs[0])];
+      const seen = (n) => n && n.from <= beat;
+      const mine = talk.notes.filter((n) => n.mine);
+      const made = talk.notes.find((n) => !n.mine && n.src !== undefined);
+      const own = talk.notes.filter((n) => !n.mine && n.src === undefined && n.inst !== 'drums' && n.from < (mine[0]?.from ?? Infinity) - 0.5).at(-1);
+      const odd = mine.find((n) => n.odd);
+      const wash = talk.washes[0], idea = talk.ideas[0], heart = talk.hearts[0], thread = talk.threads[0];
+      const word = talk.labels.find((l) => Object.values(TAGS).includes(l.text));
+      const up = 'up', down = 'down';
+      // Each kind of mark has its place in a row, left to right as they come on the line: [name, what it means].
+      // Each kind of mark as a box around it, [left, top, right, bottom], to ring the one being named.
+      const pad = thick / 2 * Z + 4;
+      const box = (list) => list.length && [Math.min(...list.map((n) => X(n.from))) - pad, Math.min(...list.map((n) => Y(n.highs[0]))) - pad, Math.max(...list.map((n) => X(Math.min(n.to, beat)))) + pad, Math.max(...list.map((n) => Y(n.highs[0]))) + pad];
+      const around = ([x, y], rx, ry) => [x - rx, y - ry, x + rx, y + ry];
+      const hollow = talk.notes.filter((n) => !n.mine && n.src !== undefined && n.from <= beat);
+      const last = mine.at(-1), tm = thread && mid(thread.note);
+      const at = {
+        own: seen(own) && [Math.max(4, X(Math.max(own.from, start))), Y(own.highs[0]) - 10, X(Math.min(own.to, beat)), Y(own.highs[0]) + 10],
+        mine: seen(mine[0]) && box(mine.filter((n) => !n.odd)),
+        heart: heart && around([mid(heart.note)[0], mid(heart.note)[1] - 20 * Z], 16 * Z, 15 * Z),
+        odd: seen(odd) && box([odd]),
+        wash: wash && seen(wash.note) && [X(wash.note.from) - 30 * Z, Y(wash.note.highs[0]) - 30 * Z, X(Math.min(wash.note.to, beat)) + 30 * Z, Y(wash.note.highs[0]) + 34 * Z],
+        thread: thread && seen(thread.note) && last && [X(last.from) - 6, Math.min(Y(last.highs[0]), tm[1]) - 44 * Z, tm[0] + 6, Math.max(Y(last.highs[0]), tm[1]) - 8 * Z],
+        idea: idea && seen(idea.note) && around([mid(idea.note)[0], mid(idea.note)[1] - 22 * Z], 20 * Z, 10 * Z),
+        made: hollow.length && box(hollow),
+        word: word && word.beat <= beat && [X(word.beat) - 8, TOP + (floor + 6) * Z, X(word.beat) + 160 * Z, TOP + (floor + 34) * Z],
+      };
+
+      // A small number beside each kind of mark, as in the list under the figure: on the side where nothing else is.
+      const R = narrow ? 8 : 9.5, G = R + 5;
+      // Each number touches what it names: beside the heart and the halo, at the end of the crooked note, on the edge of
+      // the piano's colour, on the top of the dotted thread, under the first solid and the first hollow note.
+      const on = (n) => [X(n.from) + 4 * Z, Y(n.highs[0]) - thick * Z]; // where talk.js ties a thread to a note
+      const spot = {};
+      if (at.own) spot.own = [(at.own[0] + at.own[2]) / 2, Y(own.highs[0]) - G];
+      if (at.mine) spot.mine = [mid(mine[0])[0], Y(mine[0].highs[0]) + pad + R * 0.4];
+      if (at.heart) spot.heart = [mid(heart.note)[0], mid(heart.note)[1] - 34 * Z - R];
+      if (at.odd) spot.odd = [mid(odd)[0], Y(odd.highs[0]) + pad + R * 0.4];
+      if (at.wash) spot.wash = [X(Math.min(wash.note.to, beat)) + 8 * Z, Y(wash.note.highs[0]) + 30 * Z];
+      if (at.thread && thread.origin) {
+        const [fx, fy] = on(thread.origin), [tx, ty] = on(thread.note);
+        const peak = Math.max(TOP + 3 * Z, Math.min(fy, ty) - 34 * Z);
+        // On the curve as talk.js draws it, over the quiet between your phrase and the answer.
+        const curve = (t) => { const u = 1 - t; return [u ** 3 * fx + 3 * u * u * t * (fx + 8 * Z) + 3 * u * t * t * (tx - 8 * Z) + t ** 3 * tx, u ** 3 * fy + 3 * u * u * t * peak + 3 * u * t * t * peak + t ** 3 * ty]; };
+        const gap = odd ? X(Math.min(odd.to, beat)) : fx, aim = gap + (tx - gap) * 0.45;
+        let best = curve(0.5);
+        for (let t = 0; t <= 1; t += 0.01) { const c = curve(t); if (Math.abs(c[0] - aim) < Math.abs(best[0] - aim)) best = c; }
+        spot.thread = [best[0], best[1] - R - 7];
+      }
+      if (at.idea) spot.idea = [mid(idea.note)[0], mid(idea.note)[1] - 32 * Z - R];
+      if (at.made) { const long = hollow.reduce((a, b) => (Math.min(b.to, beat) - b.from > Math.min(a.to, beat) - a.from ? b : a)); spot.made = [mid(long)[0], Y(long.highs[0]) + pad + R + 2]; }
+      if (at.word) spot.word = [at.word[0] - R, (at.word[1] + at.word[3]) / 2];
+      g.font = `700 ${narrow ? 10 : 11.5}px Inter, system-ui, sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      ORDER.forEach((key, i) => {
+        const p = spot[key];
+        if (!p) return;
+        const x = Math.max(R + 2, Math.min(w - R - 2, p[0])), y = Math.max(R + 2, Math.min(h - R - 2, p[1]));
+        g.globalAlpha = 1;
+        g.fillStyle = LOOK.ink;
+        g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+        g.fillStyle = LOOK.paper;
+        g.fillText(String(i + 1), x, y + 0.5);
+      });
+      g.globalAlpha = 1;
+    });
+  });
+</script>

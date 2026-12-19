@@ -1,0 +1,23 @@
+---
+// "Design details", the light: the four instruments alone, drawn by JustJazz's own stage and light (justjazz-show.js),
+// playing on their own; the light falls from behind on whoever has the floor and follows the solos round. No window,
+// no line, no keys.
+---
+<figure class="jj-light" aria-label="The four instruments of the band, with a light from behind on whoever has the floor, moving as the solos go round">
+  <canvas class="jj-light-lamp" aria-hidden="true"></canvas>
+  <canvas class="jj-light-band" aria-hidden="true"></canvas>
+</figure>
+
+<style is:inline>
+  .jj-light { position: relative; margin: 0 auto; max-width: 1080px; aspect-ratio: 1080 / 380; border-radius: 10px; overflow: hidden; background: var(--jj-paper, #eaece3) }
+  .jj-light canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+  @media (max-width: 700px) { .jj-light { aspect-ratio: 1080 / 560 } }
+</style>
+
+<script>
+  import { play } from './justjazz-show.js';
+
+  document.querySelectorAll('figure.jj-light').forEach((fig) => {
+    play(fig, { page: null, stage: fig.querySelector('.jj-light-band'), light: fig.querySelector('.jj-light-lamp'), room: false, lit: true, visitor: false, first: 'rhythm' });
+  });
+</script>

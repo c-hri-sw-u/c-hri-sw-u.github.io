@@ -13,9 +13,12 @@ import RiseeQuick from '../../components/lab/RiseeQuick.astro';
 import NightshiftScreen from '../../components/lab/NightshiftScreen.astro';
 import NightshiftTouch from '../../components/lab/NightshiftTouch.astro';
 import BreadDecode from '../../components/lab/BreadDecode.astro';
+import JustJazzStageReel from '../../components/lab/JustJazzStageReel.astro';
+import JustJazzWindowReel from '../../components/lab/JustJazzWindowReel.astro';
+import JustJazzAngelReel from '../../components/lab/JustJazzAngelReel.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode } as const;
+const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 

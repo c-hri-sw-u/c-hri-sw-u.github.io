@@ -21,6 +21,14 @@ import BreadDecode from '../../../../components/lab/BreadDecode.astro';
 import BreadSlices from '../../../../components/lab/BreadSlices.astro';
 import BreadScanner from '../../../../components/lab/BreadScanner.astro';
 import BreadPoem from '../../../../components/lab/BreadPoem.astro';
+import JustJazzStage from '../../../../components/lab/JustJazzStage.astro';
+import JustJazzBand from '../../../../components/lab/JustJazzBand.astro';
+import JustJazzKeys from '../../../../components/lab/JustJazzKeys.astro';
+import JustJazzAnswers from '../../../../components/lab/JustJazzAnswers.astro';
+import JustJazzForm from '../../../../components/lab/JustJazzForm.astro';
+import JustJazzIterate from '../../../../components/lab/JustJazzIterate.astro';
+import JustJazzDetails from '../../../../components/lab/JustJazzDetails.astro';
+import JustJazzModel from '../../../../components/lab/JustJazzModel.astro';
 
 export function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
@@ -155,7 +163,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       <div class="years">{p.years}</div>
     </header>
     <p class="intro">{p.intro}</p>
-    {p.opening ? p.opening.map(o => o === 'risee-orbit' ? <div class="concept"><RiseeOrbit /></div> : o === 'nightshift-screen' ? <div class="context"><NightshiftScreen /></div> : <div class="context"><RiseeScreen /></div>) : <figure class="shots">
+    {p.opening ? p.opening.map(o => o === 'risee-orbit' ? <div class="concept"><RiseeOrbit /></div> : o === 'nightshift-screen' ? <div class="context"><NightshiftScreen /></div> : o === 'justjazz-stage' ? <div class="context"><JustJazzStage /></div> : <div class="context"><RiseeScreen /></div>) : <figure class="shots">
       <div class="shot hero">
         {isVideo(p.hero) ? <video src={p.hero.src} poster={p.hero.poster} muted loop playsinline preload="metadata" aria-label={p.hero.alt}></video> : <img src={p.hero.src} alt={p.hero.alt} />}
       </div>
@@ -181,7 +189,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       return (
       <section>
         <h2>{s.title}</h2>
-        <div class="text">{s.text.slice(0, cut).map(para)}</div>
+        {s.figure !== 'justjazz-details' && <div class="text">{s.text.slice(0, cut).map(para)}</div>}
         {s.mediaAfter != null && shots}
         {s.mediaAfter != null && <div class="text later">{s.text.slice(cut).map(para)}</div>}
         {s.figure === 'risee-idea' && <div class="context"><RiseeIdea /></div>}
@@ -195,6 +203,13 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'nightshift-minute' && <div class="context"><NightshiftMinute /></div>}
         {s.figure === 'nightshift-tap' && <div class="context"><NightshiftTap /></div>}
         {s.figure === 'nightshift-notch' && <div class="context"><NightshiftNotch /></div>}
+        {s.figure === 'justjazz-band' && <div class="context"><JustJazzBand /></div>}
+        {s.figure === 'justjazz-keys' && <div class="context"><JustJazzKeys /></div>}
+        {s.figure === 'justjazz-answers' && <div class="context"><JustJazzAnswers /></div>}
+        {s.figure === 'justjazz-form' && <div class="context"><JustJazzForm /></div>}
+        {s.figure === 'justjazz-iterate' && <div class="context"><JustJazzIterate /></div>}
+        {s.figure === 'justjazz-details' && <JustJazzDetails text={s.text} />}
+        {s.figure === 'justjazz-model' && <div class="context"><JustJazzModel /></div>}
         {s.figure === 'bread-decode' && <div class="context"><BreadDecode /></div>}
         {s.figure === 'bread-slices' && <div class="context"><BreadSlices /></div>}
         {s.figure === 'bread-scanner' && <div class="context"><BreadScanner /></div>}

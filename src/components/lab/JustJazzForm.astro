@@ -1,0 +1,239 @@
+---
+// "You change the tune": where four notes the visitor plays in the introduction end up, and what the band does to them.
+// The whole tune is played here, out of sight and at once, by JustJazz's real band (./justjazz), with a visitor who
+// plays four notes while the band comes in and nothing after. Across the top, the tune as a strip: intro, head, the
+// solos in turn, the head again. Under it four moments, each with a dotted line up to where it is: the four notes, and
+// three times they come back. In each, the visitor's four notes stay behind as dotted outlines, and the band's notes
+// made from them are drawn over them as on the site (in the colour of whoever plays, hollow); a note the band moved has
+// a thread from where it was. Under each, what changed, read from the notes themselves: which notes moved to fit which
+// chord, how far down, which were left out, which were held. Then the next blues.
+---
+<figure class="jj-form" aria-label="A strip for the whole tune, intro, head, solos, head again; under it the four notes you play in the intro, and three times they come back, each changed: some notes moved to fit the chord of the moment, played lower on the bass, or held">
+  <canvas class="jj-form-map" aria-hidden="true"></canvas>
+  <ol class="jj-form-says"><li></li><li></li><li></li><li></li></ol>
+  <p class="jj-form-key"><span><i class="yours"></i>Yours</span><span><i class="ghost"></i>Where yours were</span><span><i class="from"></i>Made from yours</span><span>Colour: who plays</span></p>
+</figure>
+
+<style is:inline>
+  .jj-form { margin: 0 auto; max-width: 1080px }
+  .jj-form-map { display: block; width: 100%; aspect-ratio: 1080 / 330 }
+  .jj-form-says { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; font: 400 13.5px/1.4 Inter, system-ui, sans-serif }
+  .jj-form-says b { font-weight: 600 }
+  .jj-form-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; font: 400 12.5px/1.4 Inter, system-ui, sans-serif; color: var(--dim, #888) }
+  .jj-form-key i { display: inline-block; vertical-align: -2px; width: 22px; height: 11px; margin-right: 6px; border-radius: 6px; border: 1.5px solid var(--jj-ink, #1f5147) }
+  .jj-form-key i.yours { background: var(--jj-horn, #f7d56b) }
+  .jj-form-key i.ghost { border-style: dotted; opacity: .6 }
+  .jj-form-key i.from { background: var(--jj-paper, #eaece3); box-shadow: inset 0 0 0 3px var(--jj-piano, #86c1c6) }
+  @media (max-width: 700px) { .jj-form-map { aspect-ratio: 1080 / 420 } .jj-form-says { font-size: 11.5px; gap: 8px } }
+</style>
+
+<script>
+  import { Band } from './justjazz/band.js';
+  import { Setlist } from './justjazz/tune.js';
+  import { Stage, LOOK, COLOUR } from './justjazz/stage.js';
+  import { Crayon } from './justjazz/crayon.js';
+  import { noteName } from './justjazz/music.js';
+  import { paperOf, whileSeen } from './justjazz-show.js';
+
+  const NAME = { horn: 'Trumpet', bass: 'Bass', piano: 'Piano', drums: 'Drums' };
+  const IDEA = [5, 6, 8, 7]; // the four notes, steps of the scale
+  const SPAN = 4.2; // beats in a panel
+  const EACH = 3; // seconds each moment is lit; after all four, twice, the next blues
+
+  /** A whole blues, played at once, and the four moments to show. */
+  function perform() {
+    const tune = new Setlist({ first: 'blues', rng: () => 0 }).next(); // the plain twelve-bar blues
+    const band = new Band({ tune });
+    const top = band.play(tune, 0), bar = tune.bar;
+    const at = band.introEnd - band.intros + bar + 0.5;
+    const plan = IDEA.flatMap((s, i) => [[at + i * 0.6, s], [at + i * 0.6 + 0.48, null]]);
+    const mine = [], lead = [];
+    let p = 0;
+    for (let b = top; b < band.outroAt; b += 0.25) {
+      while (p < plan.length && plan[p][0] < b + 0.25) {
+        const [when, step] = plan[p++];
+        if (step === null) { band.userOff(when, 'v'); mine.at(-1).dur = when - mine.at(-1).beat; }
+        else mine.push({ beat: when, dur: 0.5, midis: [band.userOn(when, step, false, 'v')], inst: 'horn', yours: true });
+      }
+      band.advance(b, b + 0.25);
+      for (const e of band.take(b, b + 0.25)) if (e.tag === 'solo' && e.midis?.length) lead.push(e);
+      band.takeCuts();
+      band.takeNews();
+    }
+    // The tune as a strip: intro, then each time round, named.
+    const parts = [{ label: 'Intro', from: band.introEnd - band.intros, to: band.introEnd }];
+    for (let t = 0; t < band.times; t++) {
+      const from = band.introEnd + t * tune.beats, to = from + tune.beats;
+      const count = {};
+      for (const e of lead) if (e.beat >= from && e.beat < to && e.src === undefined) count[e.inst] = (count[e.inst] ?? 0) + 1;
+      const who = Object.entries(count).sort((a, b) => b[1] - a[1])[0]?.[0];
+      parts.push({ label: band.inTheme(from + 1) ? 'Head' : who ? NAME[who] : 'Solo', from, to, head: band.inTheme(from + 1) });
+    }
+    // Each time they come back: the notes of one line in one bar, with what changed from the visitor's.
+    const groups = new Map();
+    for (const e of lead) {
+      if (e.src === undefined) continue;
+      const key = `${e.line}:${Math.floor((e.beat - band.introEnd) / bar)}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(e);
+    }
+    const partOf = (beat) => parts.find((q) => q.from <= beat && q.to > beat);
+    const looks = [...groups.values()].map((notes) => {
+      const shift = Math.round((notes[0].midis[0] - mine[0].midis[0]) / 12) * 12; // played lower or higher, by octaves
+      const moved = notes.filter((e) => e.midis[0] - shift !== mine[e.src - 1]?.midis[0]);
+      return { notes, part: partOf(notes[0].beat), shift, moved, left: mine.length - notes.length, at: notes[0].beat - (notes[0].src - 1) * 0.6 - 0.6 };
+    });
+    const head = looks.filter((l) => l.part === parts[1]);
+    const solos = looks.filter((l) => !l.part.head);
+    // Later in the head: a time with a change the opening did not have. In a solo: the plainest change, best on another
+    // instrument and in another octave.
+    const sig = (l) => l.moved.map((e) => `${e.src}>${e.midis[0] - l.shift}`);
+    const opening = head[0];
+    const later = head.slice(1).sort((a, b) => sig(b).filter((x) => !sig(opening).includes(x)).length - sig(a).filter((x) => !sig(opening).includes(x)).length)[0];
+    const plain = (l) => (l.shift ? 0 : 10) + l.moved.length * 2 + l.left + (l.notes[0].inst === opening.notes[0].inst ? 5 : 0);
+    const solo = [...solos].sort((a, b) => plain(a) - plain(b))[0];
+    const moments = [{ at: mine[0].beat - 0.6, notes: mine, yours: true }, opening, later, solo].map((m) => m && { ...m, others: lead.filter((e) => e.src === undefined && e.beat >= m.at && e.beat < m.at + SPAN && e.inst === m.notes[0].inst) });
+    return { band, tune, parts, moments, mine, start: parts[0].from, end: parts.at(-1).to };
+  }
+
+  const pretty = (c) => c.replace(/^([A-G])b/, '$1♭').replace(/^([A-G])#/, '$1♯').replace('maj7', 'maj⁷').replace('m7b5', 'm⁷♭⁵').replace('7b9', '⁷♭⁹').replace('m7', 'm⁷').replace(/7$/, '⁷');
+
+  // A note: a pill from `x0` to `x1`, `r` high on each side of `y`.
+  const pill = (x0, x1, y, r) => {
+    const pts = [];
+    x1 = Math.max(x1, x0 + 0.1);
+    for (let i = 0; i <= 8; i++) { const a = Math.PI / 2 + (Math.PI * i) / 8; pts.push([x0 + Math.cos(a) * r, y - Math.sin(a) * r]); }
+    for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + (Math.PI * i) / 8; pts.push([x1 + Math.cos(a) * r, y - Math.sin(a) * r]); }
+    return pts;
+  };
+
+  document.querySelectorAll('figure.jj-form').forEach((fig) => {
+    const paper = new Stage(document.createElement('canvas'));
+    paperOf((look) => {
+      paper.paper(look);
+      fig.style.setProperty('--jj-paper', LOOK.paper); fig.style.setProperty('--jj-ink', LOOK.ink);
+      fig.style.setProperty('--jj-horn', COLOUR.horn); fig.style.setProperty('--jj-piano', COLOUR.piano);
+    });
+    const canvas = fig.querySelector('canvas'), g = canvas.getContext('2d'), crayon = new Crayon(g, LOOK.ink);
+    const says = [...fig.querySelectorAll('.jj-form-says li')];
+    // What changed, in words, read from the notes.
+    function tell(run) {
+      const { band, moments, mine } = run;
+      const name = (midi, beat) => noteName(band.chordAt(beat), midi);
+      const list = (xs) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0];
+      moments.forEach((m, i) => {
+        if (!m) { says[i].textContent = ''; return; }
+        if (m.yours) { says[i].innerHTML = `<b>You play ${list(mine.map((e) => name(e.midis[0], e.beat)))}</b> while the band comes in.`; return; }
+        const what = [];
+        const octaves = -m.shift / 12;
+        if (octaves) what.push(`${octaves > 0 ? ['', 'an octave', 'two octaves', 'three octaves'][octaves] + ' lower' : 'higher'}`);
+        if (m.moved.length > 2) {
+          const up = m.moved.filter((e) => e.midis[0] - m.shift > mine[e.src - 1].midis[0]).length > m.moved.length / 2;
+          what.push(`moved ${up ? 'up' : 'down'} to fit ${pretty(band.chordAt(m.moved[0].beat).symbol)}`);
+        } else for (const e of m.moved) {
+          const was = mine[e.src - 1].midis[0] + m.shift;
+          what.push(`${name(was, e.beat)} becomes ${name(e.midis[0], e.beat)} to fit ${pretty(band.chordAt(e.beat).symbol)}`);
+        }
+        if (m.left > 0) what.push(`only the first ${['', 'one', 'two', 'three'][mine.length - m.left]}`);
+        if ((m.notes.at(-1).dur ?? 0) > 1.4 && m.notes.length === mine.length) what.push('the last one is held');
+        const where = m.part.head ? (m === moments[1] ? 'The head opens with them' : 'Later in the head') : `In the ${m.part.label.toLowerCase()} solo`;
+        says[i].innerHTML = `<b>${where}.</b> ${what.length ? what.map((x) => x[0].toUpperCase() + x.slice(1)).join('. ') + '.' : 'As they were.'}`;
+      });
+    }
+    let run = perform(), seconds = 0, since = 0;
+    tell(run);
+
+    whileSeen(fig, (dt) => {
+      seconds += dt;
+      if ((since += dt) > EACH * 8) { run = perform(); tell(run); since = 0; }
+      const { parts, moments, mine, start, end } = run;
+      // One moment after another is lit, and its place on the strip.
+      const lit = Math.floor(since / EACH) % 4;
+      const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * r)) { canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); }
+      g.setTransform(r, 0, 0, r, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.lineCap = g.lineJoin = 'round';
+      crayon.ink = LOOK.ink;
+      crayon.begin(seconds, false);
+
+      // The strip: a box for each part, as long as it lasts.
+      const narrow = w < 640, SY = 6, SH = narrow ? 30 : 36, gap = narrow ? 3 : 5;
+      const xOf = (beat) => 2 + ((beat - start) / (end - start)) * (w - 4);
+      const box = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+      g.font = `600 ${narrow ? 10 : 13}px Inter, system-ui, sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      for (const q of parts) {
+        const x0 = xOf(q.from) + gap / 2, x1 = xOf(q.to) - gap / 2;
+        crayon.shape(box(x0, x1, SY, SY + SH), q.head ? LOOK.card : LOOK.paper, 2, [0, 0]);
+        g.fillStyle = LOOK.ink;
+        g.globalAlpha = 0.85;
+        g.fillText(q.label, (x0 + x1) / 2, SY + SH / 2 + 1);
+        g.globalAlpha = 1;
+      }
+
+      // The four moments, each in a panel with a dotted line up to its place.
+      const PY = SY + SH + (narrow ? 50 : 44), PH = h - PY - 4, PW = (w - 14 * 3) / 4;
+      moments.forEach((m, i) => {
+        const px = i * (PW + 14);
+        g.globalAlpha = 1;
+        g.fillStyle = LOOK.paper;
+        g.beginPath();
+        g.roundRect(px, PY, PW, PH, 10);
+        g.fill();
+        if (!m) return;
+        const on = i === lit;
+        // Up to its place on the strip.
+        const sx = xOf(m.at + SPAN / 2);
+        g.setLineDash([2, 5]);
+        g.lineWidth = on ? 2 : 1.3;
+        g.strokeStyle = LOOK.ink;
+        g.globalAlpha = on ? 0.9 : 0.35;
+        g.beginPath();
+        g.moveTo(sx, SY + SH + 3);
+        g.bezierCurveTo(sx, PY - 18, px + PW / 2, SY + SH + 22, px + PW / 2, PY - 4);
+        g.stroke();
+        g.setLineDash([]);
+        g.globalAlpha = 1;
+        crayon.draw([[sx - 4, SY + SH + 3], [sx + 4, SY + SH + 3]], on ? 4 : 2.5, LOOK.ink);
+        // The visitor's four notes where they were (as far up or down as the band took them), dotted; the band's over
+        // them as on the site, in the colour of who plays, hollow; a thread from where a note was to where it went.
+        const per = (PW - 44) / SPAN, thick = Math.max(5, Math.min(10, PH / 12));
+        const ghost = m.yours ? [] : mine.map((e, k) => { const now = m.notes.find((n) => n.src === k + 1); return { beat: now?.beat ?? m.at + 0.6 + k * 0.6, dur: now?.dur ?? e.dur, midi: e.midis[0] + m.shift }; });
+        const ms = [...m.notes.flatMap((e) => e.midis), ...ghost.map((e) => e.midi)];
+        const mid = (Math.min(...ms) + Math.max(...ms)) / 2, range = Math.max(9, Math.max(...ms) - Math.min(...ms));
+        const yOf = (midi) => PY + PH - 24 - ((midi - (mid - range / 2)) / range) * (PH - 48);
+        const xOf2 = (beat) => px + 22 + (beat - m.at) * per;
+        const span = (e) => [xOf2(e.beat), xOf2(e.beat) + Math.max(0, Math.min(e.dur ?? 0.5, m.at + SPAN - e.beat) * per - thick * 1.2)];
+        g.globalAlpha = on ? 1 : 0.5;
+        ghost.forEach((e, k) => {
+          const [x0, x1] = span(e), y = yOf(e.midi);
+          const p = pill(x0, x1, y, thick);
+          g.setLineDash([2, 3]);
+          g.lineWidth = 1.4;
+          g.strokeStyle = LOOK.ink;
+          g.beginPath(); p.forEach(([x, yy], j) => (j ? g.lineTo(x, yy) : g.moveTo(x, yy))); g.closePath(); g.stroke();
+          g.setLineDash([]);
+          const now = m.notes.find((n) => n.src === k + 1);
+          if (now && now.midis[0] !== e.midi) {
+            const ny = yOf(now.midis[0]), cx = (x0 + x1) / 2;
+            g.setLineDash([1.5, 3]);
+            g.beginPath(); g.moveTo(cx, y + Math.sign(ny - y) * thick); g.lineTo(cx, ny - Math.sign(ny - y) * thick); g.stroke();
+            g.setLineDash([]);
+          }
+        });
+        for (const e of m.notes) {
+          const [x0, x1] = span(e);
+          for (const midi of e.midis) {
+            const y = yOf(midi);
+            crayon.count = Math.round(e.beat * 8) + midi;
+            crayon.shape(pill(x0, x1, y, thick), COLOUR[e.inst], 1.8, [0, 0]);
+            if (!m.yours) crayon.fill(pill(x0 + thick * 0.15, x1 - thick * 0.15, y, thick * 0.45), LOOK.paper, [0, 0]);
+          }
+        }
+        g.globalAlpha = 1;
+      });
+    });
+  });
+</script>

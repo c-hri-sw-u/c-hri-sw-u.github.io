@@ -1,0 +1,45 @@
+---
+// "Design details", music for when nobody plays: the same band and light (justjazz-show.js) with JustJazz's cup, which
+// turns it into music in the background as on the site: the lamps hang low, the room darkens and warms, the band plays
+// softer. The cup can be pressed; until it is, it turns itself
+// every few seconds.
+---
+<figure class="jj-away" aria-label="The band with the cup from JustJazz's page: pressed, the lamps hang low and the room goes calm; pressed again, it is back on stage">
+  <canvas class="jj-away-lamp" aria-hidden="true"></canvas>
+  <canvas class="jj-away-band" aria-hidden="true"></canvas>
+  <button class="jj-away-cup" type="button" aria-pressed="false" aria-label="Music in the background">
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <g><path d="M7 15.500q9-1 18.500 0 .3 7-2.600 12-1 1.800-3 1.900-4 .3-7.400 0-2-.2-3-1.900-2.800-5-2.500-12z"/><path d="M25.300 17.800q5.200-1 5 2.900-.3 4-6.600 4.300M6 32.300q10.500 1 21 0"/></g>
+      <g class="steam"><path d="M12.500 11.500q-2-2 0-4t0-4M19.500 11.500q-2-2 0-4t0-4"/></g>
+    </svg>
+    <span>On stage</span>
+  </button>
+</figure>
+
+<style is:inline>
+  .jj-away { position: relative; margin: 0 auto; max-width: 1080px; aspect-ratio: 1080 / 380; border-radius: 10px; overflow: hidden; background: var(--jj-paper, #eaece3); color: var(--jj-ink, #1f5147) }
+  .jj-away canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+  .jj-away-cup { position: absolute; top: 12px; right: 14px; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: inherit; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer }
+  .jj-away-cup svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .65; transition: opacity .2s }
+  .jj-away-cup .steam { opacity: 0; transition: opacity .3s }
+  .jj-away-cup[aria-pressed='true'] svg { opacity: 1 }
+  .jj-away-cup[aria-pressed='true'] .steam { opacity: 1 }
+</style>
+
+<script>
+  import { play } from './justjazz-show.js';
+
+  document.querySelectorAll('figure.jj-away').forEach((fig) => {
+    const show = play(fig, { page: null, stage: fig.querySelector('.jj-away-band'), light: fig.querySelector('.jj-away-lamp'), room: false, lit: true, visitor: false, first: 'blues' });
+    const cup = fig.querySelector('.jj-away-cup'), word = cup.querySelector('span');
+    const set = (on) => {
+      show.background = on;
+      cup.setAttribute('aria-pressed', String(on));
+      word.textContent = on ? 'In the background' : 'On stage';
+    };
+    // It turns itself until somebody presses it.
+    let touched = false;
+    const turn = setInterval(() => { if (!touched) set(!show.background); }, 7000);
+    cup.addEventListener('click', () => { touched = true; clearInterval(turn); set(!show.background); });
+  });
+</script>

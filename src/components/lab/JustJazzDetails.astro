@@ -1,0 +1,26 @@
+---
+// "Design details": JustJazz's four details, each paragraph followed by its own figure: colour says who plays (the
+// line, JustJazzLine), the light on whoever has the floor (JustJazzLight), the window on the street (JustJazzWindow),
+// music for when nobody plays (JustJazzAway). The paragraphs come from the page's data (work-pages.ts), in that order;
+// the work page's own .text and .context set their width.
+import JustJazzLine from './JustJazzLine.astro';
+import JustJazzLight from './JustJazzLight.astro';
+import JustJazzWindow from './JustJazzWindow.astro';
+import JustJazzAway from './JustJazzAway.astro';
+interface Props { text: string[] }
+const { text } = Astro.props;
+const FIGURES = [JustJazzLine, JustJazzLight, JustJazzWindow, JustJazzAway];
+---
+{text.map((t, i) => {
+  const Figure = FIGURES[i];
+  return (
+    <>
+      <div class="text jj-detail"><p>{t}</p></div>
+      {Figure && <div class="context jj-detail-figure"><Figure /></div>}
+    </>
+  );
+})}
+
+<style is:inline>
+  .jj-detail + .jj-detail-figure { margin-bottom: 44px }
+</style>

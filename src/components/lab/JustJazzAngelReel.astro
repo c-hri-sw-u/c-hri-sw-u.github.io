@@ -1,0 +1,43 @@
+---
+// JustJazz's angel on the reel: the decision model, alone, as JustJazz draws her (./justjazz/angel.js). She listens with
+// her eyes closed; now and then there is something to decide, and she looks up, chin in hand, her halo shining, then
+// rests again. On the page's paper, which follows the lab style.
+---
+<figure class="jj-angel" aria-label="JustJazz's angel, the decision model: she listens with her eyes closed, and now and then looks up to decide, her halo shining">
+  <canvas aria-hidden="true"></canvas>
+</figure>
+
+<style is:inline>
+  .jj-angel { margin: 0; border-radius: 10px; background: var(--jj-paper, #eaece3) }
+  .jj-angel canvas { display: block; width: 100%; aspect-ratio: 1 / 1 }
+</style>
+
+<script>
+  import { angel } from './justjazz/angel.js';
+  import { Stage, LOOK, COLOUR } from './justjazz/stage.js';
+  import { Crayon } from './justjazz/crayon.js';
+  import { paperOf, whileSeen } from './justjazz-show.js';
+
+  const REST = 3.2, THINK = 2.2; // seconds listening, and looking up
+
+  document.querySelectorAll('figure.jj-angel').forEach((fig) => {
+    const paper = new Stage(document.createElement('canvas'));
+    paperOf((look) => { paper.paper(look); fig.style.setProperty('--jj-paper', LOOK.paper); });
+    const canvas = fig.querySelector('canvas'), g = canvas.getContext('2d'), crayon = new Crayon(g, LOOK.ink);
+    let now = 0, mind = 0;
+    whileSeen(fig, (dt) => {
+      now += dt;
+      const t = now % (REST + THINK), goal = t > REST ? 1 : 0;
+      mind += (goal - mind) * (1 - Math.exp(-6 * dt));
+      const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * r)) { canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); }
+      g.setTransform(r, 0, 0, r, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.lineCap = g.lineJoin = 'round';
+      crayon.ink = LOOK.ink;
+      crayon.begin(now, false);
+      const size = h * 0.62;
+      angel(g, crayon, { ink: LOOK.ink, paper: LOOK.paper, halo: COLOUR.horn }, { x: w / 2, y: h * 0.8, size }, { think: mind, beat: now * 2, calm: false });
+    });
+  });
+</script>

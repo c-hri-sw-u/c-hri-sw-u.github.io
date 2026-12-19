@@ -1,0 +1,74 @@
+---
+// "Drawn like an old cartoon": where the look came from, beside what it became. On the left a frame of The Barnyard
+// Concert (Disney, 1930; public domain in the US), a farmyard band with bent, swollen instruments. On the right
+// JustJazz's trumpet alone, drawn by its own Stage (./justjazz/stage.js) with the other three left out, and blown
+// without stopping by a short riff written here: it swells as a note is held, bends with the pitch and spits notes
+// from its bell, as it does on the site. Its own clock runs only while it is seen; the paper follows the lab style.
+---
+<figure class="jj-band" aria-label="Left: a frame from the 1930 cartoon The Barnyard Concert, farm animals playing a tuba, a flute, trumpets, a trombone and a fiddle. Right: JustJazz's crayon trumpet on a stool, swelling and bending as it plays, notes flying from its bell">
+  <div class="jj-band-pair">
+    <div class="jj-band-old">
+      <img src="/media/works/justjazz/barnyard-concert.webp" alt="" width="1100" height="878" loading="lazy" decoding="async" />
+    </div>
+    <div class="jj-band-new"><canvas class="jj-band-horn" aria-hidden="true"></canvas></div>
+  </div>
+  <figcaption class="jj-band-caps">
+    <span><i>The Barnyard Concert</i>, 1930. Public domain, via Wikimedia Commons.</span>
+    <span>The trumpet in JustJazz, 2026.</span>
+  </figcaption>
+</figure>
+
+<style is:inline>
+  .jj-band { margin: 0 auto; max-width: 1080px }
+  .jj-band-pair { display: grid; grid-template-columns: 1240fr 900fr; gap: 12px }
+  .jj-band-old, .jj-band-new { position: relative; border-radius: 10px; overflow: hidden }
+  .jj-band-old img { display: block; width: 100%; height: 100%; object-fit: cover }
+  .jj-band-new { background: var(--jj-paper, #eaece3) }
+  .jj-band-horn { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+  .jj-band-caps { display: grid; grid-template-columns: 1240fr 900fr; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--dim, #888) }
+  @media (max-width: 600px) { .jj-band-pair, .jj-band-caps { grid-template-columns: 1fr } .jj-band-new { aspect-ratio: 1 } .jj-band-caps span:last-child { display: none } }
+</style>
+
+<script>
+  import { Stage, LOOK, PLACES } from './justjazz/stage.js';
+  import { paperOf, whileSeen } from './justjazz-show.js';
+
+  // The part of the stage to show, in its own units: the trumpet on its stool, in the middle, with room around for the notes
+  // it spits.
+  const [X, Y] = PLACES.horn;
+  const VIEW = { left: X - 316, top: Y - 480, width: 640, height: 540 }; // the trumpet in the middle
+  // A riff to blow, over and over: [midi, seconds held, seconds after].
+  const RIFF = [
+    [67, .22, .06], [70, .22, .06], [72, .5, .12], [70, .18, .04], [67, 1.1, .45],
+    [74, .2, .05], [75, .2, .05], [74, .2, .05], [72, .2, .05], [70, .7, .2], [67, .3, .08], [65, 1.3, .9],
+    [62, .25, .05], [65, .25, .05], [67, .25, .05], [70, .25, .05], [72, .25, .05], [74, 1.6, 1.1],
+  ];
+
+  document.querySelectorAll('figure.jj-band').forEach((fig) => {
+    const canvas = fig.querySelector('.jj-band-horn');
+    const stage = new Stage(canvas);
+    // Only the trumpet: the others are not drawn, and it is placed to fill this box.
+    for (const inst of ['bass', 'piano', 'drums']) stage[`draw_${inst}`] = () => {};
+    const shadow = stage.drawShadow.bind(stage);
+    stage.drawShadow = (inst, x, y) => { if (inst === 'horn') shadow(inst, x, y); };
+    stage.arrange = function () {
+      const { clientWidth: w, clientHeight: h } = this.canvas;
+      const scale = Math.min(w / VIEW.width, h / VIEW.height);
+      this.fit = { scale, left: (w - VIEW.width * scale) / 2 - VIEW.left * scale, top: (h - VIEW.height * scale) / 2 - VIEW.top * scale, sign: 1, seat: 0 };
+      this.view = null;
+    };
+    stage.arrange();
+    paperOf((look) => { stage.paper(look); fig.style.setProperty('--jj-paper', LOOK.paper); });
+
+    let now = 0, at = 0.4, i = 0;
+    whileSeen(fig, (dt) => {
+      now += dt;
+      if (now >= at) {
+        const [midi, held, after] = RIFF[i++ % RIFF.length];
+        stage.blow(midi, now, now + held, false);
+        at = now + held + after;
+      }
+      stage.frame(now, dt, now < stage.horn.until ? 'horn' : null, now * 2);
+    });
+  });
+</script>
