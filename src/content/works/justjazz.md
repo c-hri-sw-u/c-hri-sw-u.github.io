@@ -13,7 +13,7 @@ icon:
   dashed: false
   skewed: false
   position: [33, 28]
-preview: "/media/works/justjazz/talk-poster.jpg"
+preview: "/media/works/justjazz/cover.jpg"
 ---
 
 A jazz quartet plays in the browser, and one of the instruments is yours. Press any key: the band listens, makes room and answers with your own phrase, changed. You don't need to know any music. The notes are made on the spot by rules; a small decision model works like a bandleader, choosing how to answer and who solos next.
