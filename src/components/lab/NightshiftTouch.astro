@@ -1,0 +1,124 @@
+---
+// The trackpad is the record: a DJ controller's jog wheel beside a MacBook's trackpad, from straight above, and the
+// same two fingertips on both. Both pictures are generated (Chris, December 2026), 1152 x 864 each; the drawing is
+// set in those pixels and the stage scales with the tile.
+// What it plays is what the app does (README, "Controls"): the record turns; two fingers rest on the trackpad and it
+// stops; they swipe up and down and it scratches (up is forward); they lift and the motor brings it back to speed.
+// On the jog wheel the fingertips sit at its left edge, where forward (clockwise) is up, so the two move alike.
+// The jog wheel is one piece: the touch-sensitive top plate, where you scratch, and the ridged rim round it, which turns
+// with it (touching only the rim nudges the pitch). The fingertips stay on the top plate.
+// Turning the photo would turn its light with it, which looks false: in a room the light stays put while the wheel
+// turns. So what turns is only what would show it in a real one, each a round cut of the same picture (centre 487, 367):
+//   - the display in the middle (radius 100): a screen, its own light, its position marks going round as on a real jog;
+//   - the rim's 24 dimples (radius 268 to 336, measured 15° apart): turned by the angle modulo 15°, so each dimple only
+//     ever moves within its own step and the light on them stays where the photo has it.
+// The brushed top plate is round and even, so it looks the same however it turns, and stays.
+// Drag on the trackpad to scratch it yourself.
+const N = '/media/works/nightshift';
+---
+<figure class="nstouch" aria-label="A DJ controller's jog wheel beside a MacBook's trackpad. Two fingertips rest on each, swipe up and down, and the jog wheel's platter turns back and forth with them">
+  <div class="nt-pair">
+    <div class="nt-tile">
+      <div class="nt-shot"><div class="nt-stage">
+        <img src={`${N}/jog.jpg`} alt="" />
+        <div class="nt-rim" style={`background-image:url(${N}/jog.jpg)`}></div>
+        <div class="nt-disp" style={`background-image:url(${N}/jog.jpg)`}></div>
+        <i class="nt-tip nt-jog"></i><i class="nt-tip nt-jog"></i>
+      </div></div>
+      <p>A DJ controller's jog wheel</p>
+    </div>
+    <div class="nt-tile">
+      <div class="nt-shot nt-pad"><div class="nt-stage">
+        <img src={`${N}/trackpad.jpg`} alt="" />
+        <i class="nt-tip nt-tp"></i><i class="nt-tip nt-tp"></i>
+      </div></div>
+      <p>A MacBook's trackpad <span class="nt-try">· drag on it</span></p>
+    </div>
+  </div>
+  <figcaption class="nt-cap">Both pictures generated with AI.</figcaption>
+</figure>
+
+<style is:inline>
+  .nstouch { margin: 0 auto }
+  .nstouch .nt-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+  .nstouch .nt-shot { position: relative; aspect-ratio: 1152 / 864; border-radius: 12px; overflow: hidden; background: #111 }
+  .nstouch .nt-pad { cursor: grab; touch-action: none } .nstouch .nt-pad.held { cursor: grabbing }
+  .nstouch .nt-stage { position: absolute; left: 0; top: 0; width: 1152px; height: 864px; transform-origin: 0 0 }
+  .nstouch .nt-stage img { position: absolute; inset: 0; width: 1152px; height: 864px; user-select: none; -webkit-user-drag: none }
+  .nstouch :is(.nt-rim, .nt-disp) { position: absolute; border-radius: 50%; background-size: 1152px 864px; will-change: transform }
+  .nstouch .nt-rim { left: 151px; top: 31px; width: 672px; height: 672px; background-position: -151px -31px;
+    -webkit-mask: radial-gradient(circle, transparent 267px, #000 269px); mask: radial-gradient(circle, transparent 267px, #000 269px) }
+  .nstouch .nt-disp { left: 387px; top: 267px; width: 200px; height: 200px; background-position: -387px -267px }
+  /* A fingertip: a soft pale print, as the site's tour draws them; the size of a real one on each (about 1.6 cm) */
+  .nstouch .nt-tip { position: absolute; left: 0; top: 0; border-radius: 50%; background: rgba(255,255,255,.78); box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 6px 18px rgba(0,0,0,.35); opacity: 0; translate: -50% -50%; transition: opacity .15s, scale .15s; scale: 1.15; pointer-events: none }
+  .nstouch .nt-tip.on { opacity: 1; scale: 1 }
+  .nstouch .nt-jog { width: 58px; height: 58px } .nstouch .nt-tp { width: 104px; height: 104px; background: rgba(255,255,255,.62) }
+  .nstouch .nt-tile p { margin: 10px 0 0; font-size: 13px; color: var(--dim); text-align: center }
+  .nstouch .nt-cap { margin-top: 14px }
+  @media (hover: none) { .nstouch .nt-try { display: none } }
+  @media (max-width: 640px) { .nstouch .nt-pair { gap: 10px } .nstouch .nt-tile p { font-size: 12px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.nstouch');
+    const shots = [...fig.querySelectorAll('.nt-shot')], rim = fig.querySelector('.nt-rim'), disp = fig.querySelector('.nt-disp'), pad = fig.querySelector('.nt-pad');
+    const jogTips = [...fig.querySelectorAll('.nt-jog')], tpTips = [...fig.querySelectorAll('.nt-tp')];
+    const fit = () => shots.forEach(s => { s.firstElementChild.style.transform = `scale(${s.clientWidth / 1152})`; });
+    new ResizeObserver(fit).observe(fig); fit();
+
+    // Geometry, in the pictures' pixels
+    const C = { x: 487, y: 367 }, R = 196;           // the jog's centre; the fingertips' radius, well inside the top plate
+    const TP = { x: 577, y: 520 };                    // where they rest on the trackpad
+    const PX_PER_DEG = 2.4;                           // trackpad travel for a degree of platter
+    const SPEED = 150;                                // the platter playing, in degrees a second
+    let angle = 0, speed = SPEED, touched = false, d = 0, d0 = 0, a0 = 0, ax = 0;
+
+    const place = () => {
+      disp.style.transform = `rotate(${angle}deg)`; rim.style.transform = `rotate(${((angle % 15) + 15) % 15}deg)`;
+      // on the jog: at the left edge (180°), carried round with the platter from where they landed
+      const t = (180 + (angle - a0)) * Math.PI / 180;
+      // the two side by side along the radius, one a little further out
+      jogTips.forEach((el, i) => { const r = R + (i ? -30 : 30);
+        el.style.left = C.x + r * Math.cos(t) + 'px'; el.style.top = C.y + r * Math.sin(t) + 'px'; });
+      tpTips.forEach((el, i) => { el.style.left = TP.x + ax + (i ? 60 : -60) + 'px'; el.style.top = TP.y - d + 'px'; });
+    };
+    const touch = on => { touched = on; [...jogTips, ...tpTips].forEach(el => el.classList.toggle('on', on)); if (on) { a0 = angle; d0 = d = 0; } };
+    const move = nd => { d = nd; angle = a0 + d / PX_PER_DEG; };
+
+    // The demonstration: playing, the fingers land and it stops, a few scratches, they lift and it runs again
+    const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+    const STROKES = [70, -70, 70, -70, 110, -110, 45, -45, 45, -45];   // pixels on the trackpad, up is forward
+    const STROKE = 260, LAND = 1300, LIFT = LAND + 350 + STROKES.length * STROKE, LOOP = LIFT + 1500;
+    let t0 = null, last = null, user = false, userUntil = 0, visible = false;
+    const pos = t => { let p = 0, k = Math.floor(t / STROKE); for (let i = 0; i < Math.min(k, STROKES.length); i++) p += STROKES[i];
+      if (k < STROKES.length) p += STROKES[k] * ease((t % STROKE) / STROKE); return p; };
+    const frame = now => {
+      requestAnimationFrame(frame);
+      if (!visible) { last = now; return; }
+      const dt = last == null ? 0 : Math.min(.05, (now - last) / 1000); last = now;
+      if (!user && now > userUntil) {
+        if (t0 == null) t0 = now;
+        const t = (now - t0) % LOOP;
+        if (t >= LAND && t < LIFT && !touched) touch(true);
+        if (touched && (t < LAND || t >= LIFT)) touch(false);
+        if (touched) move(t < LAND + 350 ? 0 : pos(t - LAND - 350));
+      } else t0 = null;
+      if (!touched) { speed += (SPEED - speed) * Math.min(1, dt * 5); angle += speed * dt; } else speed = 0;
+      place();
+    };
+    place();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { touch(true); place(); return; }
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .2 }).observe(fig);
+    requestAnimationFrame(frame);
+
+    // Drag on the trackpad: the fingertips land where you press, and the jog wheel follows your hand
+    let y0 = 0;
+    const scale = () => 1152 / pad.clientWidth;
+    pad.addEventListener('pointerdown', e => { user = true; pad.setPointerCapture(e.pointerId); pad.classList.add('held'); touch(true);
+      const r = pad.getBoundingClientRect(); ax = Math.max(-300, Math.min(300, (e.clientX - r.left) * scale() - TP.x)); y0 = e.clientY; place(); });
+    pad.addEventListener('pointermove', e => { if (user) move((y0 - e.clientY) * scale()); });
+    const up = () => { if (!user) return; user = false; userUntil = performance.now() + 2500; pad.classList.remove('held'); touch(false); ax = 0; d = 0; };
+    pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+  })();
+</script>

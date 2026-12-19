@@ -11,6 +11,12 @@ import RiseeRings from '../../../../components/lab/RiseeRings.astro';
 import RiseeEyes from '../../../../components/lab/RiseeEyes.astro';
 import RiseeVersions from '../../../../components/lab/RiseeVersions.astro';
 import RiseeMatch from '../../../../components/lab/RiseeMatch.astro';
+import NightshiftIdea from '../../../../components/lab/NightshiftIdea.astro';
+import NightshiftTouch from '../../../../components/lab/NightshiftTouch.astro';
+import NightshiftScreen from '../../../../components/lab/NightshiftScreen.astro';
+import NightshiftMinute from '../../../../components/lab/NightshiftMinute.astro';
+import NightshiftTap from '../../../../components/lab/NightshiftTap.astro';
+import NightshiftNotch from '../../../../components/lab/NightshiftNotch.astro';
 
 export function getStaticPaths() {
   if (!import.meta.env.DEV) return [];
@@ -129,7 +135,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       <div class="years">{p.years}</div>
     </header>
     <p class="intro">{p.intro}</p>
-    {p.opening ? p.opening.map(o => o === 'risee-orbit' ? <div class="concept"><RiseeOrbit /></div> : <div class="context"><RiseeScreen /></div>) : <figure class="shots">
+    {p.opening ? p.opening.map(o => o === 'risee-orbit' ? <div class="concept"><RiseeOrbit /></div> : o === 'nightshift-screen' ? <div class="context"><NightshiftScreen /></div> : <div class="context"><RiseeScreen /></div>) : <figure class="shots">
       <div class="shot hero">
         {isVideo(p.hero) ? <video src={p.hero.src} poster={p.hero.poster} muted loop playsinline preload="metadata" aria-label={p.hero.alt}></video> : <img src={p.hero.src} alt={p.hero.alt} />}
       </div>
@@ -145,6 +151,11 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'risee-match' && <div class="context"><RiseeMatch /></div>}
         {s.figure === 'risee-eyes' && <div class="context"><RiseeEyes /></div>}
         {s.figure === 'risee-versions' && <div class="context"><RiseeVersions /></div>}
+        {s.figure === 'nightshift-idea' && <div class="context"><NightshiftIdea /></div>}
+        {s.figure === 'nightshift-touch' && <div class="context"><NightshiftTouch /></div>}
+        {s.figure === 'nightshift-minute' && <div class="context"><NightshiftMinute /></div>}
+        {s.figure === 'nightshift-tap' && <div class="context"><NightshiftTap /></div>}
+        {s.figure === 'nightshift-notch' && <div class="context"><NightshiftNotch /></div>}
         {s.media && (
           <div class:list={['shots', { two: s.media.length === 2 }]}>
             {s.media.map(m => (

@@ -1,0 +1,42 @@
+---
+import LabPlayBar from './LabPlayBar.astro';
+// The opening: Nightshift's own website's pretend Mac, playing a mix by itself: a menu bar, a player in the corner,
+// and the decks in the notch. Not redrawn: the site's code runs as it is, copied into public/media/works/nightshift/site
+// (SOURCE.txt names the commit). demo.html there is the site's page with only the Mac, its wallpaper out of focus, at 1280 x 800,
+// not to be operated, a stand-in for the engine moving it; this figure scales it to its width. To try it: the site.
+---
+<figure class="nsscreen" aria-label="Nightshift's website's pretend Mac, playing by itself: a song plays in Spotify, Nightshift takes it onto the decks in the notch, and mixes into the next song">
+  <div class="ns-shot"><iframe data-src="/media/works/nightshift/site/demo.html" title="Nightshift on a pretend Mac" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+  <LabPlayBar />
+  <figcaption>The pretend Mac from Nightshift's website, playing by itself. To try it, <a href="https://nightshift.gochris.work/">go to the site</a>.</figcaption>
+</figure>
+
+<style is:inline>
+  .nsscreen { margin: 0 auto }
+  .nsscreen figcaption { margin-top: 22px }   /* the bar belongs to the picture; the words stand apart */
+  .nsscreen .ns-shot { position: relative; aspect-ratio: 1280 / 800; border-radius: 8px; overflow: hidden }
+  .nsscreen iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; background: transparent; pointer-events: none }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.nsscreen'), shot = fig.querySelector('.ns-shot'), frame = fig.querySelector('iframe');
+    const fit = () => { frame.style.transform = `scale(${shot.clientWidth / 1280})`; };
+    new ResizeObserver(fit).observe(shot); fit();
+    frame.src = `${frame.dataset.src}?style=${document.documentElement.dataset.style === 'b' ? 'b' : 'a'}`;   // the desk in the page's own light
+
+    // The bar under it: the loop's run, played and paused here, the demo inside (demo.html's window.demo) following
+    const play = fig.querySelector('.lab-play'), bar = fig.querySelector('.lab-bar'), fill = bar.querySelector('i');
+    const demo = () => { try { return frame.contentWindow.demo; } catch { return null; } };
+    let playing = true, visible = false;
+    const setPlay = on => { playing = on; play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+    play.addEventListener('click', () => setPlay(!playing));
+    const seek = e => { const d = demo(); if (!d) return; const r = bar.getBoundingClientRect(); d.seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d.LEN); };
+    bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); seek(e); bar.onpointermove = seek; });
+    bar.addEventListener('pointerup', () => { bar.onpointermove = null; });
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .2 }).observe(fig);
+    const tick = () => { requestAnimationFrame(tick); const d = demo(); if (!d) return;
+      d.paused = !playing || !visible; fill.style.width = `${d.t / d.LEN * 100}%`; };
+    requestAnimationFrame(tick);
+  })();
+</script>

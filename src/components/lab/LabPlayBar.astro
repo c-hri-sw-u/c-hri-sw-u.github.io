@@ -1,0 +1,17 @@
+---
+// Under a figure that runs by itself: play or pause, and its run as a bar to jump along. The figure's own script
+// finds .lab-play and .lab-bar (its <i> is the part played) inside it and drives them; .paused on the button shows play.
+---
+<div class="lab-ctl"><button class="lab-play" type="button" aria-label="Pause"></button><div class="lab-bar" aria-hidden="true"><i></i></div></div>
+
+<style is:inline>
+  .lab-ctl { display: flex; align-items: center; gap: 10px; max-width: 360px; margin: 8px auto 0 }
+  .lab-play { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--chip); cursor: pointer; position: relative }
+  .lab-play::before, .lab-play::after { content: ''; position: absolute; top: 9px; width: 3px; height: 10px; border-radius: 1px; background: var(--fg) }
+  .lab-play::before { left: 10px } .lab-play::after { left: 15px }
+  .lab-play.paused::after { display: none }
+  .lab-play.paused::before { left: 11px; top: 8px; width: 0; height: 0; border-radius: 0; background: none; border-left: 9px solid var(--fg); border-top: 6px solid transparent; border-bottom: 6px solid transparent }
+  .lab-bar { flex: 1; height: 18px; display: flex; align-items: center; cursor: pointer; touch-action: none; position: relative }
+  .lab-bar::before { content: ''; position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px; background: var(--dim); opacity: .3 }
+  .lab-bar i { position: relative; height: 4px; width: 0; border-radius: 2px; background: var(--fg) }
+</style>

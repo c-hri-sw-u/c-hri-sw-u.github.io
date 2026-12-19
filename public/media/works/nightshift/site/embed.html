@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Nightshift: a DJ deck in your Mac’s notch</title>
+<meta name="description" content="A free Mac app that puts two DJ decks in your notch. Scratch, loop and mix whatever is playing, in Spotify, Apple Music or YouTube. Try it in your browser.">
+<link rel="canonical" href="https://nightshift.gochris.work/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nightshift">
+<meta property="og:title" content="Nightshift: a DJ deck in your Mac’s notch">
+<meta property="og:description" content="Scratch, loop and mix whatever is already playing on your Mac. Free and open source. Try it in your browser.">
+<meta property="og:url" content="https://nightshift.gochris.work/">
+<meta property="og:image" content="https://nightshift.gochris.work/img/share-card.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Nightshift: DJ whatever’s playing. Works with any app that plays sound. Two DJ decks hang from a Mac’s notch.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nightshift.gochris.work/img/share-card.jpg">
+<meta name="twitter:image:alt" content="Nightshift: DJ whatever’s playing. Works with any app that plays sound. Two DJ decks hang from a Mac’s notch.">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "Nightshift",
+ "url": "https://nightshift.gochris.work/",
+ "description": "A Mac app that puts two DJ decks in the notch and lets you scratch, loop and mix the sound of any app that is playing, such as Spotify, Apple Music or YouTube in a browser.",
+ "applicationCategory": "MultimediaApplication",
+ "operatingSystem": "macOS 14.2 or later",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "downloadUrl": "https://github.com/c-hri-sw-u/Nightshift/releases/latest",
+ "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+ "image": "https://nightshift.gochris.work/icon.png",
+ "screenshot": "https://nightshift.gochris.work/img/share-card.jpg",
+ "author": {
+  "@type": "Person",
+  "name": "Chris Wu",
+  "url": "https://gochris.work/"
+ },
+ "sameAs": "https://github.com/c-hri-sw-u/Nightshift"
+}
+</script>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<!-- The lab's copy: only the pretend Mac, at 1280 x 800, for the work page to scale (c-hri-sw-u.github.io, src/components/lab/NightshiftScreen.astro) -->
+<style>
+:root{--mac:1280px!important;--high:800px!important}
+html,body{background:transparent!important;overflow:hidden!important;margin:0!important}html.snap{scroll-snap-type:none!important}
+.stage{padding:0!important}.stage>:not(.mac),main>:not(.stage),footer{display:none!important}
+.mac{margin:0!important}#down{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <!-- One scene: the line, three records, and the Mac they are played on, its screen rising in front of them -->
+  <section class="stage">
+    <p class="brand"><img src="icon.png" width="60" height="60" alt=""><span>Nightshift</span><small>A DJ deck in your Mac’s notch</small></p>
+    <h1>DJ whatever’s playing.</h1>
+    <div class="rack" id="rack">
+      <button class="seven" data-play="1" style="--c:url(img/covers/1.jpg)"><span class="disc"><i></i></span><img src="img/covers/1.jpg" width="900" height="900" alt=""></button>
+      <button class="seven" data-play="0" style="--c:url(img/covers/0.jpg)"><span class="disc"><i></i></span><img src="img/covers/0.jpg" width="900" height="900" alt=""></button>
+      <button class="seven" data-play="2" style="--c:url(img/covers/2.jpg)"><span class="disc"><i></i></span><img src="img/covers/2.jpg" width="900" height="900" alt=""></button>
+    </div>
+    <!-- The pretend Mac: a screen, a menu bar, a notch with Nightshift in it -->
+    <div class="mac" id="try" role="region" aria-label="Nightshift, running on a pretend Mac">
+      <div class="screen" id="screen">
+        <div class="menubar">
+          <span aria-hidden="true"><b id="front">Finder</b><span>File</span><span>Edit</span></span>
+          <span id="menuright"></span>
+        </div>
+        <aside class="notes" id="notes" hidden aria-label="A pretend Notes window"></aside>
+        <div class="notchbox" id="notchbox"></div>
+        <aside class="player" id="player" aria-label="The pretend music player"></aside>
+        <p class="sound" id="sound"></p>
+        <div class="dock" id="dock"></div>
+        <button class="start" id="start"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.6v12.8L13 8Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Try it</span></button>
+        <button class="down" id="down">Download<svg width="19" height="21" viewBox="0 0 15 17" aria-hidden="true"><path d="M7.5 1.5v13M1.8 9l5.7 5.7L13.2 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="pause" id="pause"></button>
+        <p class="tip" id="tip" role="status"></p>
+      </div>
+    </div>
+    <div class="onmac"><p><b>This is simplified on a phone.</b> Open this page on your Mac to try the full deck.</p><button class="btn quiet" id="send">Send to my Mac</button></div>
+  </section>
+
+  <section class="band moves" id="features">
+    <h2>Things to try <span class="desk">up there</span><span class="small">on a Mac</span></h2>
+    <ul id="moves"></ul>
+    <details class="more" id="more">
+      <summary><b>And the rest of the booth</b><span>EQ, filter, echo, sync, backspin, a drum machine and more</span><i aria-hidden="true"></i></summary>
+      <ul id="wall" class="wall"></ul>
+    </details>
+  </section>
+
+  <section class="band install" id="install">
+    <div class="app"><img src="icon.png" width="168" height="168" alt="Nightshift's icon: a record with a lit arc around its rim"><b>Nightshift</b></div>
+    <div>
+      <h2>Now try it on your own music</h2>
+      <p>Anywhere, anytime. If a song is on, you’re the DJ.</p>
+      <p class="get">
+        <a class="btn" href="https://github.com/c-hri-sw-u/Nightshift/releases/latest"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download for Mac</a>
+        <span class="brew"><code id="brew">brew install --cask c-hri-sw-u/nightshift/nightshift</code><button id="copy" aria-live="polite">Copy</button></span>
+      </p>
+      <p class="fine">macOS 14.2 or later. Signed and notarized. Free, and open source under the GPL.</p>
+    </div>
+  </section>
+
+  <section class="band faq" id="faq">
+    <h2>Questions</h2>
+    <details class="more"><summary><b>What is Nightshift?</b><i aria-hidden="true"></i></summary><p>A free Mac app that puts two DJ decks in your notch. Pick an app that is playing music, and its sound goes through the decks, so you can scratch it, loop it and mix one song into the next.</p></details>
+    <details class="more"><summary><b>Which music apps does it work with?</b><i aria-hidden="true"></i></summary><p>Any app that makes sound on your Mac: Spotify, Apple Music, YouTube in a browser and others. Song names and covers come from Spotify and Apple Music only.</p></details>
+    <details class="more"><summary><b>How can it mix songs from a player that plays one at a time?</b><i aria-hidden="true"></i></summary><p>You hear the music up to a minute late. When the player moves on to the next song, that song is already waiting on Deck B while the first is still playing on Deck A. That minute is your time to mix.</p></details>
+    <details class="more"><summary><b>Do I need DJ gear or a virtual sound card?</b><i aria-hidden="true"></i></summary><p>No. You play it with the trackpad and the keyboard, and it takes the sound with a feature built into macOS. It does not work with MIDI controllers yet.</p></details>
+    <details class="more"><summary><b>Which Macs does it run on?</b><i aria-hidden="true"></i></summary><p>Any Mac with macOS 14.2 or later. Without a notch, Nightshift draws a small island at the top of the screen instead.</p></details>
+    <details class="more"><summary><b>Does it record or upload what I play?</b><i aria-hidden="true"></i></summary><p>No. The last four minutes stay in memory so you can go back to them. Nothing is saved or sent anywhere.</p></details>
+  </section>
+
+  <section class="band star" id="star">
+    <p><b>Like it?</b> A star helps other people find it.</p>
+    <a class="btn quiet" href="https://github.com/c-hri-sw-u/Nightshift"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1.8 3.15 6.5 7.1.95-5.2 4.95 1.3 7.05L12 17.8l-6.35 3.45 1.3-7.05-5.2-4.95 7.1-.95Z" fill="currentColor"/></svg>Star on GitHub<b id="stars" hidden></b></a>
+  </section>
+</main>
+<footer class="band">
+  <span>The demo’s songs and pictures were made in code for this page. Nightshift is an independent project, not affiliated with or endorsed by any of the music apps in its demo; their names, icons and marks belong to them.</span>
+</footer>
+<script src="console.js"></script>
+<script src="page.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+:root{
+  /* Archivo, wide, for the name and the headlines (SIL Open Font License; fonts/) */
+  --wide:"Archivo",-apple-system,sans-serif;
+  color-scheme:dark;
+  --s:1;   /* How much larger than the app the panel is drawn; page.js sets it from the window */
+  --ui:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  --ink:#f0efeb; --soft:#a9a9a6; --dusk:#222224; --night:#131314; --sun:#ff9a62;
+  /* The console's own palette, from Skin.swift */
+  --body:#1a1a1c; --bodytop:#212123; --key:#343438; --recess:#0b0b0d; --off:#f1efe6; --label:#808080;
+  --orange:#ff6b3d; --ice:#9ebdff; --green:#85e699; --red:#ff544d;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--ink);font:17px/1.55 "Archivo",var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,p,ul{margin:0}
+h1{font-size:clamp(34px,3.7vw,56px);line-height:1.04;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
+h2{font-size:clamp(28px,2.8vw,42px);line-height:1.08;font-weight:700;letter-spacing:-.02em}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+
+@font-face{font-family:"Archivo";src:url(fonts/Archivo.woff2) format("woff2-variations"),url(fonts/Archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+/* Scrolling towards the Mac comes to rest on it, once; page.js lets go again, so leaving it takes no effort */
+html{scroll-behavior:smooth}html.snap{scroll-snap-type:y proximity}
+.mac{scroll-snap-align:center;scroll-snap-stop:always}
+/* The Mac: as large as the window lets it be, up to a 16-inch MacBook's 1728 points. What is on it keeps its real size in
+   points, so the decks take about half the width, as they do on a real one. In a low window it goes wide and flat, as if
+   the rest of the screen were below. --tall is how tall it may be */
+:root{--tall:max(600px,100vh - 24px);--mac:min(100vw - 28px,1728px,var(--tall)*1.9);--high:min(var(--tall),max(600px,var(--mac)/1.6));--u:1}
+/* The decks a size up where there is room around them; the menu bar's words stay as they are */
+@media(min-width:1400px) and (min-height:700px){:root{--s:1.12}}
+.wide{font-family:var(--wide);font-stretch:125%;text-transform:uppercase}
+
+/* ── One scene: the line, the records, and the Mac rising in front of them ── */
+/* With the Mac in the middle of a tall window, what comes next is still below the window's edge */
+.stage{overflow-x:clip;padding:clamp(32px,5.6vh,76px) 0 max(0px,(100vh - var(--high))/2);text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:clamp(14px,2.4vh,26px);font:800 clamp(18px,1.6vw,25px)/1 var(--wide);font-stretch:125%;text-transform:uppercase;color:var(--off)}
+.brand img{width:2.5em;height:2.5em}
+.brand small{margin-left:.7em;font:400 clamp(15px,1.15vw,18px)/1.3 "Archivo",var(--ui);font-stretch:100%;letter-spacing:0;text-transform:none;color:var(--soft)}
+/* No room beside the name: under it */
+@media(max-width:600px){.brand{flex-wrap:wrap;row-gap:4px}.brand small{flex-basis:100%;margin:0}}
+.stage h1{font:800 min(7.5vw,13.2vh,var(--mac)*.092)/.93 var(--wide);font-stretch:125%;letter-spacing:-.012em;text-transform:uppercase;color:var(--off);max-width:10.6em;margin:0 auto;text-wrap:balance}
+/* 7-inch singles, each half out of its sleeve; the Mac stands in front of their lower edge */
+.rack{--w:min(var(--mac)*.19,29vh);display:flex;justify-content:center;gap:max(var(--w)*.56,(var(--mac)*.8 - var(--w)*3.42)/2);margin:clamp(22px,4vh,46px) 0 calc(var(--w)*-.3);padding-right:calc(var(--w)*.42)}
+.seven{position:relative;flex:none;width:var(--w);aspect-ratio:1;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.seven:nth-child(1){transform:rotate(-4deg) translateY(5%)}.seven:nth-child(2){transform:rotate(1.5deg)}.seven:nth-child(3){transform:rotate(5deg) translateY(4%)}
+.seven:hover,.seven:focus-visible{transform:translateY(-9%)}
+.seven img{position:relative;display:block;width:100%;height:100%;border-radius:2px;box-shadow:0 1px 0 #ffffff14 inset,8px 0 18px #00000090}
+.seven .disc{position:absolute;inset:2%;border-radius:50%;background:radial-gradient(circle,#d9d2c3 0 17%,#0c0c0c 17.6% 19.5%,transparent 20%),repeating-radial-gradient(circle,#191919 0 .55%,#0d0d0d .7% 1.1%);box-shadow:0 0 0 1px #ffffff12;transform:translateX(44%) rotate(30deg);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.seven:hover .disc,.seven:focus-visible .disc{transform:translateX(56%) rotate(120deg)}
+.seven .disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#ffffff00,#ffffff2e 8%,#ffffff00 18%,#ffffff00 50%,#ffffff26 58%,#ffffff00 68%)}
+.seven .disc i{position:absolute;inset:31.5%;border-radius:50%;background:radial-gradient(circle,#000 0 13%,transparent 14%),var(--c) center/260% no-repeat}
+
+/* ── The pretend Mac ── */
+.mac{position:relative;z-index:1;width:var(--mac);margin:0 auto;text-align:left;font-family:var(--ui)}
+.screen{position:relative;height:var(--high);border:9px solid #060608;border-radius:26px;overflow:hidden;--wall:url(img/deck.webp);background:#10100f;box-shadow:0 0 0 1px #3c3c3e,0 -26px 60px #000000b8}
+.menubar{position:absolute;inset:0 0 auto;height:calc(34px*var(--s));display:flex;justify-content:space-between;align-items:center;padding:0 calc(18px*var(--u));font-size:calc(14px*var(--u));background:#13131440}
+.menubar>span{display:flex;gap:1.4em;align-items:center}
+.menubar>span:last-child{gap:.95em}
+#menuright>span{white-space:pre}#menuright i{font-style:normal}
+.menubar svg{display:block;zoom:var(--u)}
+.menubar>span:last-child{height:100%}
+#tray{height:25px;padding:0 10px;margin:0 -8px;border-radius:13px;cursor:default}
+#tray:hover,#tray[aria-expanded=true]{background:#ffffff29}
+.screen.light #tray:hover,.screen.light #tray[aria-expanded=true]{background:#00000024}
+.notchbox{position:absolute;top:0;left:50%;transform-origin:top center;transform:translateX(-50%) scale(var(--s))}
+.get{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.install .get{margin-top:20px;max-width:none}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:12px;background:var(--off);color:#131314;font-size:16px;font-weight:600;text-decoration:none}
+.btn:hover{background:#fff}
+.btn.quiet{background:#131314b3;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff2e}
+.btn.quiet:hover{background:#131314}
+
+.player{position:absolute;right:clamp(20px,4vw,64px);bottom:clamp(24px,4.4vh,52px);width:352px;border-radius:14px;background:#1e1e20;box-shadow:0 18px 50px #00000080,inset 0 0 0 1px #ffffff1c;overflow:hidden;font-size:14px;line-height:1.35}
+.player header{display:flex;gap:8px;align-items:center;height:34px;padding:0 13px;color:var(--soft);font-size:13px}
+.player header i{width:11px;height:11px;border-radius:50%;background:#57575b}
+.player header span{flex:1;text-align:center;padding-right:49px}
+.now{display:flex;gap:13px;align-items:center;padding:4px 14px 12px}
+.now>svg{width:64px;height:64px;border-radius:7px;flex:none}
+.now b{display:block;font-size:15px;color:var(--ink)}
+.now div{flex:1;color:var(--soft)}
+.now button{width:44px;height:44px;border:0;border-radius:50%;background:var(--off);flex:none;display:grid;place-items:center;cursor:pointer}
+.list{list-style:none;padding:0 8px 8px}
+.list li svg{width:28px;height:28px;border-radius:4px}
+.list li span{flex:1}
+
+/* ── The panel, in the app's own points; .notchbox scales it ── */
+.island{position:relative;display:flex;justify-content:space-between;align-items:center;width:222px;height:34px;color:var(--off)}
+.island .ear{position:relative;width:34px;display:flex;justify-content:center}
+.shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.island .ear{transition:opacity .2s}.island.bare .ear{opacity:0}
+.meter3{display:flex;gap:2px;align-items:center}.meter3 i{width:2px;border-radius:1px;background:var(--orange)}
+.meter3 b{font:600 9px/1 var(--mono);color:var(--orange)}.meter3 b:empty,.meter3.counting i{display:none}
+.meter3.live i{background:var(--off)}
+.meter3.paused i{height:9px;background:var(--off);opacity:.8}.meter3.paused i:nth-child(3){display:none}
+.panel{position:relative;width:778px;height:286px;padding:0 12px 12px;font:500 7px/9px var(--mono);color:var(--off);user-select:none;-webkit-user-select:none;filter:drop-shadow(0 8px 14px #0000008c)}
+.head{position:relative;height:34px;display:flex;justify-content:space-between;align-items:center;font-family:var(--ui)}
+.head>div{display:flex;align-items:center;gap:8px}
+.src{display:flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:10px;background:#292929;box-shadow:inset 0 0 0 1px #ffffff24;font-size:10px}
+.src i{width:6px;height:6px;border-radius:50%;background:#4d4d4d}
+.status{font-size:9px;color:#808080}
+.row3{position:relative;display:flex;gap:8px;height:240px}
+.plate{position:relative;border-radius:18px;padding:10px;background:linear-gradient(var(--bodytop),var(--body));box-shadow:0 3px 6px #00000073}
+.plate::before,.k::before,.pad::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff1a;-webkit-mask:linear-gradient(#000,transparent 60%);mask:linear-gradient(#000,transparent 60%);pointer-events:none}
+.deck{width:274px;display:grid;grid-template-columns:176px 70px;gap:6px 8px;align-content:start}
+.mixer{width:190px;display:flex;flex-direction:column;gap:4px}
+.well{background:var(--recess);box-shadow:inset 0 1px 0 #000,inset 0 -1px 0 #ffffff12}
+.read{display:flex;justify-content:space-between;width:176px;height:17px;margin-top:6px}
+.out{height:17px;padding:0 7px;border-radius:5px;font:500 9.5px/17px var(--mono);white-space:nowrap}
+.strip{grid-column:1/-1;display:flex;gap:6px;align-items:baseline;height:14px;font:600 10.5px/14px var(--ui);white-space:nowrap}
+.strip span{font-weight:400;font-size:10px;color:var(--label)}
+.col{display:flex;flex-direction:column;gap:4px}
+.title{display:flex;align-items:center;gap:4px;height:11px;font-size:8px;letter-spacing:.2px}
+.led{width:4px;height:4px;border-radius:50%;background:#0000008c}
+.title .led{width:5px;height:5px}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:4px 5px}
+.pad{position:relative;height:22px;border-radius:7px;background:var(--key);display:grid;place-items:center;font-size:10px;color:var(--label);box-shadow:0 1px 1.5px #00000059}
+.pad .led{position:absolute;top:4px;right:4px}
+.pad.lit{color:var(--off)}
+.r2{display:flex;gap:5px}.r2.tight{gap:4px}
+.k{position:relative;flex:1;height:19px;border-radius:10px;background:var(--key);color:#a8a8a8;display:flex;align-items:center;justify-content:center;gap:2px;letter-spacing:.3px;box-shadow:0 1px 1.5px #00000059}
+.k.sm{flex:none;width:19px}
+.k.on{background:var(--t);color:#000000d9}
+.knob{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--label);letter-spacing:.5px;white-space:nowrap}
+.knob svg{display:block;width:21px;height:21px;overflow:visible}
+.kill{position:relative;width:25px;height:11px;border-radius:6px;background:var(--key);line-height:11px;text-align:center}
+.chan{display:flex;gap:6px;height:110px}
+.eq{width:26px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.vf{width:26px;display:flex;flex-direction:column;gap:2px;align-items:center;color:var(--label);letter-spacing:.5px}
+.vf svg{width:26px;height:99px;overflow:visible}
+.mt{width:42px;display:flex;flex-direction:column;gap:2px;align-items:center;color:var(--label)}
+.mt>div{width:100%;height:99px;border-radius:6px;padding:6px 0;display:flex;justify-content:center;gap:5px}
+.mt>div>span{display:flex;flex-direction:column-reverse;gap:1.5px;width:6px}
+.mt i{flex:1;border-radius:2px;background:#ffffff12}
+.mt i.on{background:var(--off)}.mt i.hot{background:var(--orange)}
+.mt em{font-style:normal;display:flex;gap:7px}
+.fx{display:flex;justify-content:space-between;height:32px}
+.fx .knob{width:30px}
+.wave{width:170px;height:26px;display:block}
+.xf{display:flex;gap:6px;align-items:center;height:22px;font-size:9px}
+.xf svg{flex:1;height:22px;overflow:visible}
+.curve{margin-top:auto;height:14px;display:flex;gap:5px;align-items:center;justify-content:center;letter-spacing:.6px}
+.curve i{position:relative;width:20px;height:10px;border-radius:5px}
+.curve i::after{content:"";position:absolute;right:2px;top:2px;width:6px;height:6px;border-radius:50%;background:var(--off)}
+.platter{display:block;width:176px;height:176px;overflow:visible;cursor:grab}
+
+/* What responds to a hand */
+button{font:inherit;letter-spacing:inherit;color:inherit;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn,.now button{font-family:var(--ui)}
+.head .src{background:#292929;padding:0 8px;font-size:10px}
+.head .out{font:500 9.5px/17px var(--mono);padding:0 7px;color:var(--label)}
+.head .out,.read .out{background:var(--recess)}
+.head>div{width:calc(50% - 108px)}.head>div:last-child{justify-content:flex-end}
+.status{flex:1;white-space:pre-line;line-height:1.25;max-height:2.5em;overflow:hidden}
+.src{white-space:nowrap}.src i:has(.logo){width:13px;height:13px;border-radius:0;background:none}.src .logo{display:block;width:13px;height:13px}
+.status.wait{white-space:pre;overflow:visible}
+.head .src:hover{background:#333}.head .src[aria-expanded=true]{background:#3f3f42}
+.menu{position:absolute;z-index:5;min-width:calc(190px*var(--u));padding:5px;border-radius:9px;background:#2b2b2deb;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:0 0 0 .5px #000,inset 0 0 0 1px #ffffff26,0 12px 34px #00000099;color:#f0efeb;font:calc(14px*var(--u))/1 var(--ui)}
+.menu button{display:flex;gap:8px;align-items:center;width:100%;height:calc(27px*var(--u));padding:0 10px 0 6px;border-radius:5px;text-align:left;white-space:nowrap;outline:0;cursor:default}
+.menu button:focus{background:#0a66d6;color:#fff}
+.menu button:disabled{color:#8c8c8e}
+.menu b{width:1em;font-size:.86em;text-align:center}.menu span{flex:1}.menu em{font-style:normal;color:#9a9a9c;padding-left:18px}
+.menu .logo{width:1.15em;height:1.15em}.menu button:focus em{color:inherit}
+.menu hr{height:1px;margin:5px 9px;border:0;background:#ffffff24}
+[hidden]{display:none!important}
+.stop{color:var(--red);font:500 9.5px/17px var(--mono)}
+.pin{width:18px;height:18px;display:grid;place-items:center}
+.pin.on path{stroke:var(--orange);fill:var(--orange)}
+.k,.pad{background:var(--key)}
+.k{color:#a8a8a8}.k.on{background:var(--t);color:#000000d9}.k.dim{opacity:.4}
+.k:active:not(.on),.pad:active,.kill:active{filter:brightness(1.3)}
+.k .run{position:absolute;left:8px;bottom:2.5px;height:1.5px;width:0;border-radius:1px;background:#0000008c}
+.pad{color:var(--label)}.pad.lit{color:var(--off)}.pad.lit .led{background:var(--c);box-shadow:0 0 4px var(--c)}
+.kill{background:var(--key);color:var(--label)}.kill.on{background:var(--t);color:#000000d9}
+.bpm{position:relative;color:var(--off)}
+.bpm b{position:absolute;right:0;top:-17px;height:14px;padding:0 5px;border-radius:7px;font:600 9px/14px var(--mono);color:#000;opacity:0;transition:opacity .25s;pointer-events:none}
+[data-unit="0"] .bpm b{background:var(--orange)}[data-unit="1"] .bpm b{background:var(--ice)}
+.bpm.show b{opacity:1}
+.strip{overflow:hidden;padding-left:2px}
+.platter,[data-knob],[data-fader],[data-cross]{touch-action:none}
+.platter:active{cursor:grabbing}
+[data-knob]{cursor:ns-resize}[data-fader]{cursor:ns-resize}[data-cross]{cursor:ew-resize}
+.curve{width:100%;color:#6f6f6f}.curve span.on{color:var(--off)}
+.curve i::after{transition:transform .12s}.curve.smooth i::after{transform:translateX(-10px)}
+.card{position:absolute;inset:0;border-radius:18px;background:#1b1b1e;padding:14px 18px;columns:3;column-gap:22px;font:400 9px/13px var(--ui);color:#a8a8a8;z-index:2}
+.card[hidden]{display:none}
+.card section{break-inside:avoid;margin-bottom:9px}
+.card h3{margin:0 0 3px;font:600 7.5px/10px var(--mono);letter-spacing:.6px;color:var(--orange)}
+.card div{display:flex;gap:8px}.card div b{flex:0 0 62px;color:var(--off);font-weight:500}
+.card button{position:absolute;right:10px;top:8px;width:20px;height:20px;font-size:13px;color:var(--off)}
+
+/* The island opens into the panel */
+.notchbox{width:778px;height:286px;pointer-events:none}
+.notchbox .island{position:absolute;top:0;left:50%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;transition:opacity .15s .12s}
+.notchbox .panel{pointer-events:auto;transform-origin:50% 0;transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .18s,visibility .3s}
+.notchbox:not(.open) .panel{transform:scale(.33,.12);opacity:0;visibility:hidden;pointer-events:none}
+.notchbox.open .island{opacity:0;pointer-events:none;transition:opacity .08s}
+
+/* The wallpaper. Once the demo starts it goes out of focus, and so do the records: the decks are what to look at */
+.screen::before{content:"";position:absolute;inset:0;background:var(--wall) 50% 0/cover;transition:filter .9s,transform .9s;pointer-events:none}
+.screen.on::before{filter:blur(22px) brightness(.5);transform:scale(1.08)}
+.rack{transition:filter .9s}.stage:has(.screen.on) .rack{filter:blur(9px) brightness(.55)}.stage:has(.screen.on) .rack:is(:hover,:focus-within){filter:none}
+.player{scale:var(--u);transform-origin:100% 100%;transition:opacity .3s,visibility .3s}.screen:not(.on) .player{opacity:0;visibility:hidden}
+/* The Dock, in a real one's proportions to its icons (--i); a dot under the app that is open */
+.screen{--i:44px}
+.dock{position:absolute;left:50%;bottom:calc(var(--i)*.28);transform:translateX(-50%);display:flex;gap:calc(var(--i)*.32);padding:calc(var(--i)*.32);border-radius:calc(var(--i)*.54);background:#6464648c;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px #ffffff2e,0 6px 20px #00000059;transition:filter .9s}
+.screen.on .dock{filter:brightness(.82)}.screen.on .dock:is(:hover,:focus-within){filter:none;transition-duration:.2s}
+.dock button{position:relative;flex:none;width:var(--i);height:var(--i);cursor:default}
+/* The icon itself is 206 of its picture's 256 pixels; the rest is its shadow */
+.dock img{display:block;width:124.3%;max-width:none;height:auto;margin:-12.15%}
+.dock button:active img{filter:brightness(.7)}
+.dock hr{align-self:stretch;width:1px;margin:0;border:0;background:#ffffff40}
+.dock .open::after,.screen.on .dock .on::after{content:"";position:absolute;left:50%;top:calc(100% + var(--i)*.195);width:calc(var(--i)*.08);aspect-ratio:1;border-radius:50%;background:#f4f4f2;transform:translate(-50%,-50%)}
+.dock span{position:absolute;bottom:calc(100% + var(--i)*.32 + 7px);left:50%;transform:translateX(-50%);padding:5px 11px;border-radius:7px;background:#2b2b2df5;box-shadow:inset 0 0 0 1px #ffffff26;color:#f0efeb;font:13px/1.3 var(--ui);white-space:nowrap;opacity:0;pointer-events:none}
+.dock button:is(:hover,:focus-visible) span{opacity:1}
+@media(min-width:1700px){.screen{--i:52px}}
+/* Notes: to begin with, its title bar behind the decks. What is between it and the player's window is the way to the download */
+.screen{--side:clamp(20px,4vw,64px);--nl:clamp(20px,2.4vw,48px);--nw:min(60%,860px);--nh:min(600px,100% - var(--i)*1.92 - 154px)}
+.notes{--nav:clamp(170px,15.2vw,240px);position:absolute;left:var(--nl);width:var(--nw);bottom:calc(var(--i)*1.92 + 4px);height:var(--nh);display:flex;border-radius:14px;overflow:hidden;background:#fff;color:#1d1d1f;box-shadow:0 0 0 .5px #00000066,0 18px 50px #00000080;font:16px/1.45 var(--ui);transition:filter .9s}
+/* Windows: behind the decks and the Dock, the one last used in front of the other */
+.screen{isolation:isolate}.screen::before{z-index:-4}.notes,.player,.sound{z-index:-2}
+.screen[data-top=Notes] .notes,.screen[data-top=player] :is(.player,.sound){z-index:-1}
+.screen.on .notes{filter:brightness(.6)}.screen.on .notes:is(.front,:hover,:focus-within){filter:brightness(.9);transition-duration:.25s}
+.notes nav{flex:none;width:var(--nav);padding:12px 8px;background:#f1f1ef;border-right:1px solid #0000001a}
+.lights{display:flex;gap:8px;height:38px;padding:1px 5px 0}.notes .lights>*{position:relative;flex:none;width:12px;height:12px;padding:0;border-radius:50%;background:#cfcfcd}
+.notes .lights button::before{content:"";position:absolute;inset:-6px -4px}
+.notes:is(.front,:has(.lights:hover)) [data-win=close]{background:#ff5f57}.notes:is(.front,:has(.lights:hover)) [data-win=hide]{background:#febc2e}
+.lights:hover button::after{content:"";position:absolute;inset:3px;background:linear-gradient(#00000099,#00000099) center/100% 1.3px no-repeat}
+.lights:hover [data-win=close]::after{background:linear-gradient(#00000099,#00000099) center/100% 1.3px no-repeat,linear-gradient(#00000099,#00000099) center/1.3px 100% no-repeat;transform:rotate(45deg)}
+.notes nav [data-note]{display:block;width:100%;padding:7px 10px 8px;border-radius:8px;text-align:left;font-size:13px;line-height:1.4;color:#6e6e73;cursor:default;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notes nav b{display:block;font-size:14.5px;font-weight:600;color:#1d1d1f}.notes nav .on{background:#e3e3e0}.notes.front nav .on{background:#ffdc73}
+.notes article{flex:1;padding:44px 32px 8px;overflow:hidden auto}
+.notes time{display:block;margin-bottom:8px;text-align:center;font-size:12.5px;color:#8a8a8e}
+.notes h3{margin:0 0 10px;font-size:26px;line-height:1.2;font-weight:700}
+.notes p{margin:0 0 8px}.notes table{width:100%;border-collapse:collapse;margin:0;font-size:15px;line-height:20px}
+.notes :is(th,td){padding:var(--cell,1.5px) 10px;border:1px solid #d4d4d2;text-align:left;white-space:nowrap}.notes th{font-weight:600}.notes :is(th,td):first-child{width:1%}
+.notes td kbd{height:20px}@media(min-height:790px) and (min-width:1300px){.notes{--cell:4.5px}}
+.notes kbd{display:inline-grid;place-items:center;min-width:23px;height:22px;padding:0 6px;border-radius:5px;background:#ececea;color:#1d1d1f;font-size:13px}
+.todo{display:flex;gap:10px;align-items:center;width:100%;padding:4px 0;text-align:left;cursor:default}
+.todo i{flex:none;width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1.4px #b5b5b3}
+.todo[aria-checked=true]{color:#8a8a8e}.todo[aria-checked=true] i{background:#e9a800 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M4.8 8.9l2.6 2.6 4.9-5.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:none}
+/* No room for it beside the player, or under the decks */
+@media(max-width:1160px),(max-height:660px){.notes,.dock hr,.dock [data-front=Notes]{display:none}}
+@media(min-width:1001px) and (max-width:1160px){.dock [data-front]{display:none}}
+/* Across the mixer and onto both decks, just above the crossfader */
+.start{position:absolute;z-index:2;left:50%;top:calc(144px*var(--s));width:calc(264px*var(--s));justify-content:center;transform:translateX(-50%);display:flex;gap:12px;align-items:center;height:calc(54px*var(--s));border-radius:14px;background:var(--off);color:#131314;font:600 19px/1 "Archivo",var(--ui);white-space:nowrap;box-shadow:0 10px 34px #00000080}
+.start:hover{background:#fff}.start:disabled{opacity:.75;cursor:progress}
+.tip{position:absolute;left:50%;top:calc(286px*var(--s) + 26px);transform:translateX(-50%);padding:10px 20px;border-radius:22px;background:#161617f0;font-size:16px;line-height:1.4;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:clamp(250px,100% - 800px,560px)}
+.tip.show{opacity:1}
+/* The tour: a ring on the control, and what to do with it under the panel */
+.ring{position:absolute;z-index:3;border:2px solid #fff;box-shadow:0 0 0 1px #00000080,0 0 18px #ffffff73;opacity:0;pointer-events:none;transition:opacity .25s}
+.ring.show{opacity:1;animation:ring 1.5s ease-in-out infinite}
+@keyframes ring{50%{opacity:.35}}
+.coach{position:absolute;z-index:4;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 18px;align-items:center;width:min(300px*var(--u),100% - 24px);padding:14px 14px 14px 18px;border-radius:14px;background:#f0efeb;color:#131314;box-shadow:0 14px 40px #00000080;font-size:calc(16px*var(--u));line-height:1.4;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.coach.roomy{width:min(360px*var(--u),100% - 24px)}.coach p{grid-column:1/-1}
+.coach.show{opacity:1;visibility:visible}
+.coach::before{content:"";position:absolute;width:16px;height:16px;margin:-8px;border-radius:3px;background:inherit;transform:rotate(45deg)}
+.coach[data-side=""]::before{display:none}
+.coach[data-side=below]::before{left:var(--point);top:1px}.coach[data-side=above]::before{left:var(--point);top:calc(100% - 1px)}
+.coach[data-side=right]::before{top:var(--point);left:1px}.coach[data-side=left]::before{top:var(--point);left:calc(100% - 1px)}
+.coach em{display:block;margin-top:6px;font-style:normal;font-size:.88em;color:#6b6b69}.coach button{white-space:nowrap}
+.coach small{grid-column:1/-1;font-size:.78em;color:#6b6b69}.coach small:empty{display:none}
+.coach.did small::after{content:"  ✓ Got it";color:#131314;font-weight:600}
+.coach button{margin-top:8px;font-size:.88em}
+/* Both quiet: the step itself is what to do */
+#skip,#next{padding:8px 0;color:#6b6b69}#skip{justify-self:start}#next{grid-column:2;justify-self:end}#skip:hover,#next:hover{color:#131314}
+/* In the source menu: the one to pick */
+.menu .cue:not(:focus){animation:cue 1.4s ease-in-out infinite}@keyframes cue{50%{background:#ffffff2b}}
+.nudge{position:absolute;z-index:6;transform:translateY(-50%);padding:8px 13px;border-radius:10px;background:#f0efeb;color:#131314;box-shadow:0 10px 30px #00000080;font:600 calc(14px*var(--u))/1.3 var(--ui);white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s}
+.nudge.show{opacity:1;visibility:visible}
+.nudge::before{content:"";position:absolute;left:-4px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:2px;background:inherit;transform:rotate(45deg)}
+/* The same, at the icon in the player's title bar: where its sound is */
+.sound{position:absolute;left:calc(100% - var(--side) - 352px + 198px);bottom:calc(clamp(24px,4.4vh,52px) + var(--up));transform:translateY(50%);padding:8px 13px;border-radius:10px;background:#f0efeb;color:#131314;box-shadow:0 10px 30px #00000080;font:600 calc(14px*var(--u))/1.3 var(--ui);white-space:nowrap;cursor:default;opacity:0;visibility:hidden;transition:opacity .2s}
+.sound.w2{margin-left:6px}
+.sound.show{opacity:1;visibility:visible}
+.sound::before{content:"";position:absolute;left:-4px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:2px;background:inherit;transform:rotate(45deg)}
+/* Two fingers, swiping over the record */
+.fingers{position:absolute;z-index:3;aspect-ratio:1;opacity:0;pointer-events:none;transition:opacity .3s}.fingers.show{opacity:1}
+.fingers path{fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.fingers g{fill:#fff;opacity:calc(.95/(1 + var(--late)*2.2));animation:swipe 1.9s ease-in-out infinite;animation-delay:calc(var(--late)*70ms)}
+@keyframes swipe{0%,100%{transform:translateY(-15px)}50%{transform:translateY(15px)}}
+/* The last card: well done */
+.coach.won{width:min(330px*var(--u),100% - 24px)}.coach.won small{display:flex;gap:7px;align-items:center;font-size:.82em;font-weight:500}
+.coach.won small svg{width:19px;height:19px}.coach.won small circle{fill:#ff6b3d}.coach.won small path{fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14}
+.coach.won.show small path{animation:tick .45s .25s ease-out both}@keyframes tick{from{stroke-dashoffset:14}to{stroke-dashoffset:0}}
+.coach strong{display:block;margin:3px 0 5px;font-size:1.12em;line-height:1.25}
+.bit{position:absolute;z-index:-1;top:0;pointer-events:none}.bit svg{display:block}
+/* Once the tour is over: the way down to the download */
+.down{position:absolute;z-index:2;left:50%;bottom:calc(var(--i)*1.92 + 12px);display:flex;gap:14px;align-items:center;height:64px;padding:0 32px 0 36px;border-radius:16px;background:var(--off);color:#131314;font:600 22px/1 "Archivo",var(--ui);white-space:nowrap;box-shadow:0 10px 34px #00000080;transform:translate(-50%,14px);opacity:0;visibility:hidden;transition:opacity 1.2s .5s,transform 1.2s .5s cubic-bezier(.2,.8,.3,1),visibility 0s .5s}
+.down.show{opacity:1;visibility:visible;transform:translate(-50%,0)}.down:hover{background:#fff}
+.down.show svg{animation:nod 1.9s 2s ease-in-out infinite}@keyframes nod{50%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.down.show svg,.coach.won.show small path{animation:none}}
+@media(min-width:1001px) and (max-width:1080px){.down{left:30%}}
+.coach kbd,.hint kbd{padding:2px 6px;font-size:.82em}
+.coach kbd{background:#131314;color:#f0efeb}
+.hint{position:absolute;z-index:6;width:max-content;max-width:250px;padding:8px 11px 9px;border-radius:8px;background:#2b2b2df5;box-shadow:0 0 0 .5px #000,inset 0 0 0 1px #ffffff26,0 8px 24px #00000080;color:#f0efeb;font:13px/1.38 var(--ui);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s}
+.hint.show{opacity:1;visibility:visible}
+.hint b{margin-right:8px;font-weight:600}.hint kbd{margin-right:3px;background:#4a4a4d}
+.hint p{margin-top:2px;color:#bdbdbb;text-wrap:pretty}
+@media(prefers-reduced-motion:reduce){.ring.show,.fingers g,.menu .cue:not(:focus){animation:none}}
+.playing .start{display:none}
+.logo{width:20px;height:20px;flex:none}
+.player header .logo{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:6px}
+.player header .url{flex:1;margin:0 49px 0 12px;padding:3px 0;border-radius:6px;background:#0b0b0c;color:var(--soft)}
+.sleeve{padding:4px 14px 12px}.sleeve svg{display:block;width:196px;height:196px;margin:0 auto;border-radius:10px;box-shadow:0 8px 24px #00000080}
+.video{position:relative;margin-bottom:12px}.video>svg{display:block;width:100%;aspect-ratio:16/9}.video .bar{position:absolute;inset:auto 0 0;margin:0;border-radius:0;background:#ffffff59}.video .bar i{border-radius:0;background:#fff}
+.bar{height:3px;margin:0 14px 10px;border-radius:2px;background:#ffffff1c}.bar i{display:block;height:100%;width:0;border-radius:2px;background:var(--off)}
+.list button{display:flex;gap:10px;align-items:center;width:100%;padding:6px;border-radius:7px;color:var(--soft);font:inherit;text-align:left}
+.list button:hover{background:#ffffff0c}.list button.on{background:#ffffff12;color:var(--ink)}
+
+/* A pale wallpaper takes dark words */
+.screen.light{color:#131314}
+.screen.light .menubar{background:#ffffff40}
+.screen.light .start,.screen.light .down{background:#131314;color:#f0efeb}
+.screen.light .tip,.screen.light .player{color:var(--ink)}
+.pick{position:fixed;z-index:9;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:14px;background:#000000cc}
+.pick button{width:84px;height:52px;border-radius:8px;background-size:cover;display:grid;place-items:end start;padding:3px 5px;font:600 11px/1.3 var(--ui);color:#fff;text-shadow:0 1px 3px #000}
+
+/* ── Below the screen ── */
+.band{padding:clamp(48px,7vw,104px) max(5vw,20px);max-width:1380px;margin:0 auto}
+.moves ul{list-style:none;padding:0;margin-top:clamp(28px,3.4vw,48px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.band h2{font:800 clamp(28px,3.6vw,54px)/.98 var(--wide);font-stretch:125%;text-transform:uppercase;color:var(--off);max-width:15em;text-wrap:balance}
+#moves li{background:#191917;border-radius:14px;padding:14px 14px 22px}#moves h3,#moves p{padding:0 10px}
+.band.moves>h2{font-size:clamp(30px,4.3vw,64px);line-height:.95}
+#moves svg{display:block;width:100%;height:auto}
+#moves h3{margin:26px 0 12px;font:800 clamp(26px,2.45vw,35px)/1 var(--wide);font-stretch:125%;text-transform:uppercase;color:var(--off)}
+.moves p{color:var(--soft);font-size:16px}
+kbd{font:500 .86em/1 var(--mono);padding:3px 7px;border-radius:6px;background:#333336;color:var(--ink);white-space:nowrap}
+.install{display:flex;gap:clamp(28px,5vw,72px);align-items:center;border-top:1px solid #ffffff1a}
+/* The icon is as wide as the name: 412 of its 512 pixels are the icon, the rest is clear */
+.app{flex:none;font:800 clamp(20px,1.8vw,27px)/1.2 var(--wide);text-align:center}.app b{display:block;font-weight:800;font-stretch:125%;text-transform:uppercase;white-space:nowrap;color:var(--off)}
+.install img{display:block;width:9.9em;max-width:none;height:auto;margin:-.96em -.907em -.3em}
+.install p{margin-top:14px;max-width:60ch}
+.brew{display:inline-flex;align-items:center;min-height:50px;padding:0 6px 0 18px;border-radius:12px;background:#191917}
+.brew code{padding:10px 0;font:500 14.5px/1.4 var(--mono);overflow-wrap:anywhere}
+.brew button{flex:none;min-width:82px;height:38px;margin-left:14px;border-radius:8px;background:#333336;color:var(--off);font-size:15px;font-weight:600}.brew button:hover{background:#444448}
+/* Everything else the decks do: a quiet line that opens onto small tiles */
+.more{margin-top:22px}
+.more summary{display:flex;align-items:center;gap:6px 18px;padding:14px 10px;color:var(--soft);font-size:16px;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}.more summary b{font-size:clamp(23px,2.1vw,30px);font-weight:600;line-height:1.15;letter-spacing:-.015em;color:var(--ink)}.more summary:hover,.more summary:hover b{color:var(--off)}
+.more i{position:relative;flex:none;width:20px;height:20px;margin-left:auto}
+.more i::before,.more i::after{content:"";position:absolute;left:0;top:9px;width:20px;height:2px;background:currentColor;transition:transform .25s}
+.more i::after{transform:rotate(90deg)}.more[open] i::after{transform:none}
+.moves .wall{margin-top:10px;gap:10px}
+.wall li{display:flex;flex-direction:column;padding:18px;border-radius:12px;background:#111110}
+.wall .two{grid-column:span 2}
+.wall svg{height:40px;width:auto;max-width:100%;align-self:flex-start;opacity:.85}
+.wall h3{margin:auto 0 4px;padding-top:20px;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:0}
+.wall p{font-size:14.5px;line-height:1.45}
+.wall strong{font:700 30px/40px var(--wide);letter-spacing:-.02em}
+.keys{display:flex;flex-wrap:wrap;gap:5px}.keys kbd{display:grid;place-items:center;min-width:24px;height:24px;padding:0 5px;font-size:12px}
+.faq{border-top:1px solid #ffffff1a}.faq .more{margin:0;border-top:1px solid #ffffff1a}.faq h2+.more{margin-top:30px;border-top:0}.faq .more summary{flex-wrap:nowrap;position:static;padding:18px 10px}.faq .more summary b{font-size:clamp(18px,1.5vw,22px)}.faq .more summary i{position:relative;right:auto;top:auto}
+.faq .more p{padding:0 10px 24px;max-width:62ch;color:var(--soft);font-size:clamp(17px,1.3vw,19px);line-height:1.5}
+.star{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;border-top:1px solid #ffffff1a}
+.band.star{padding-block:clamp(34px,3.4vw,50px)}.star p{color:var(--soft);font-size:clamp(19px,1.65vw,24px)}.star p b{font-weight:600;color:var(--ink)}
+.star .btn{gap:10px;min-height:54px;padding:0 24px;font-size:17px}.star .btn:hover{background:#ffffff14}.star .btn b{padding-left:10px;border-left:1px solid #ffffff30;font-weight:600}
+/* Getting it is what the page is for */
+.band.install h2{font-size:clamp(27px,4.3vw,64px);line-height:.95;max-width:none}
+.install p{font-size:clamp(17px,1.4vw,20px)}.install p.fine{font-size:15px}
+.install .get{margin-top:32px}.install .btn svg{margin-top:-3px}.install .btn{gap:10px;min-height:64px;padding:0 32px 0 28px;border-radius:15px;font-size:20px}.install .brew{min-height:64px;border-radius:15px;padding-right:13px}
+.fine,footer{color:var(--soft);font-size:15px}.fine{text-wrap:balance}
+footer.band{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;padding-block:26px 40px;border-top:1px solid #ffffff1a}
+
+@media(max-height:700px){.sleeve svg{width:96px!important;height:96px!important}}
+@media(max-height:940px){.sleeve svg{width:130px;height:130px}.player .list{padding-bottom:6px}}
+@media(max-height:660px){.w0 .list li:last-child{display:none}}
+/* A small Mac: the player's window stays clear of the decks */
+@media(max-height:760px),(max-width:1160px){.sleeve svg{width:84px!important;height:84px!important}.video>svg{aspect-ratio:16/6}}
+@media(max-width:1000px){.tip{max-width:min(560px,90%)}.moves ul{grid-template-columns:1fr 1fr}.player,.sound{display:none}}
+/* A phone: the same decks, on their side, hanging from the edge that is the top of the Mac; held sideways, the right way up.
+   --s, how large they are, is worked out in page.js */
+.pause,.onmac,.small{display:none}
+@media(max-width:819px),(pointer:coarse) and (max-height:500px){
+  :root{--mac:calc(100vw - 16px)}
+  .stage{padding-bottom:0}
+  .screen{--s:.8;height:calc(286px*var(--s) + 76px);border-width:6px;border-radius:30px}
+  .menubar,.dock,.notes,.down,.notchbox .island{display:none}
+  .notchbox{width:778px}
+  .panel [data-knob],.panel [data-fader],.panel [data-cross],.screen:not(.on) .platter{touch-action:auto}
+  .screen:not(.on) .notchbox{pointer-events:none}   /* Until the demo starts, a finger on it scrolls the page */
+  .start{top:calc(143px*var(--s) - 25px);width:200px;height:50px;font-size:17px}
+  .tip{top:calc(143px*var(--s));transform:translate(-50%,-50%);padding:11px 18px;font-size:15px;font-weight:500;background:var(--off);color:#131314;box-shadow:0 10px 34px #00000080;max-width:none;width:max-content;white-space:pre-line}
+  .playing .start{display:none}
+  .playing .pause{position:absolute;z-index:2;left:10px;bottom:10px;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--off);color:#131314}
+  .onmac{display:flex;flex-direction:column;gap:16px;align-items:flex-start;padding:26px max(5vw,20px) 0;text-align:left}
+  .onmac p{color:var(--soft);font-size:17px;line-height:1.45}.onmac b{color:var(--off)}
+  .desk{display:none}.small{display:inline}
+  .install{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:600px){
+  .screen{height:max(100svh - 16px,600px)}
+  .notchbox{left:100%;top:calc(50% - 389px*var(--s));transform-origin:0 0;transform:rotate(90deg) scale(var(--s))}
+  .start{left:auto;right:calc(143px*var(--s) - 100px);top:calc(50% - 25px);transform:none}
+  .tip{left:auto;right:calc(143px*var(--s));top:50%;transform:translate(50%,-50%)}
+}
+@media(max-width:560px){.more summary{flex-wrap:wrap;position:relative;padding-right:34px}.more summary span{flex-basis:100%}.more summary i{position:absolute;right:10px;top:19px}.wall li{padding:15px}.wall svg{height:auto;max-height:40px}.brew{padding-left:14px}.brew code{font-size:13px}}
+@media(max-width:560px){#moves{grid-template-columns:1fr!important}}
+/* A phone: the records smaller and closer, the Mac right under them */
+@media(max-width:819px),(pointer:coarse) and (max-height:500px){.stage h1{font-size:min(10.2vw,9vh)}.rack{--w:min(27vw,40vh);gap:calc(var(--w)*.2);padding-right:calc(var(--w)*.2)}.seven .disc{transform:translateX(24%) rotate(30deg)}}
+/* Where the decks leave the menu bar little room, it says less */
+@media(min-width:820px){.screen{container-type:inline-size}
+@container (max-width:1260px){#menuright i{display:none}}
+@container (max-width:1190px){#menuright>span{display:none}}
+@container (max-width:1130px){.menubar>span:first-child span{display:none}}
+@container (max-width:1010px){#menuright>svg:first-of-type{display:none}}
+@container (max-width:960px){.menubar>span{visibility:hidden}}}

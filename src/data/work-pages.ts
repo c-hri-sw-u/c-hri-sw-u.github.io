@@ -2,7 +2,7 @@
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
 export type Media = { src: string; poster?: string; alt: string; caption?: string };
-export type PageSection = { title: string; text: string[]; media?: Media[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' }; // figure: drawn in code, shown in place of media
+export type PageSection = { title: string; text: string[]; media?: Media[]; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -16,7 +16,7 @@ export type WorkPage = {
   intro: string;
   hero: Media;
   // Pictures drawn in code that open the page, in order, in place of the hero: the concept, then the product in use.
-  opening?: ('risee-orbit' | 'risee-screen')[];
+  opening?: ('risee-orbit' | 'risee-screen' | 'nightshift-screen')[];
   sections: PageSection[];
   tryIt?: { text: string[]; code?: string; links: { label: string; url: string }[] };
   info: [string, string, string?][]; // label, value, link
@@ -99,6 +99,71 @@ export const pages: Record<string, WorkPage> = {
       ['Status', 'Released December 2026; updates itself'],
       ['Code', 'Source-available', 'https://github.com/c-hri-sw-u/Risee'],
       ['Site', 'risee.gochris.work', 'https://risee.gochris.work'],
+    ],
+  },
+  nightshift: {
+    title: 'Nightshift',
+    icon: '/media/works/nightshift/app-icon-mac.png',
+    years: 'December 2026 – now',
+    intro: 'A Mac app that puts two DJ decks in the notch, for whatever is already playing. Pick the app that is playing, such as Spotify, Apple Music or YouTube in a browser, and its sound goes through the decks, so you can scratch it, loop it and mix one song into the next.',
+    opening: ['nightshift-screen'],
+    hero: { src: '/media/works/nightshift/app-icon-mac.png', alt: '' }, // unused: the opening replaces it
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'I had long been curious about what DJs do. Then I watched Club Kid, where a ten-year-old boy who loves music becomes a DJ and picks the name Nightshift. DJing was not as far out of reach as I had thought, and I wanted to try it myself.',
+          'But professional DJ software is hard to get into, and it wants music of its own, a library of tracks bought for it. Most of us already have our music, in the player we use every day, where all we can do is choose and skip. I wanted the decks where the music already was: something to play with while I work, and to bring out when friends come over.',
+        ],
+        figure: 'nightshift-idea',
+      },
+      {
+        title: 'The trackpad is the record',
+        text: [
+          'Rest two fingers on the trackpad over a record and it stops. Swipe up and down, and it scratches. Lift them, and the motor brings it back up to speed.',
+          'Two fingers on a trackpad already feel like a hand on a record, and every MacBook has one, so there is no controller to buy. The other hand is on the keys, as on a real deck: hold D or → to cut the sound, O to loop, Y to sync, B to backspin.',
+        ],
+        figure: 'nightshift-touch',
+      },
+      {
+        title: 'Out of the notch',
+        text: [
+          'The decks live in the notch. Rest the pointer on it and they drop down; move away and they tuck back in. A Mac without a notch gets a small island in the same place.',
+          'Closed, the notch still shows what is going on: on the left a record turning with the song, on the right the level, or how long until the deck comes in. It is always there, so I can play a little at any moment.',
+        ],
+        figure: 'nightshift-notch',
+      },
+      {
+        title: 'It borrows one app\'s sound',
+        text: [
+          'Pick the app that is playing, and macOS hands its sound to Nightshift and mutes the original. The decks play it through a mixer and out to your speakers. Pause the player and the decks pause with it.',
+          'There is no virtual sound card to install and no new player to learn: the music stays in the app and the library you already have. The last four minutes stay in memory, and are never saved or sent.',
+        ],
+        figure: 'nightshift-tap',
+      },
+      {
+        title: 'A minute behind',
+        text: [
+          'Nightshift began as a scratch tool. Two days in, I learned that mixing, one song into the next, is the core of a DJ\'s work, and mixing became where the app starts.',
+          'A player hands over one song at a time, and a mix needs two. So the decks play a minute behind the player. When the player moves on, the next song waits on the other deck at its first beat, while the first still has its last minute to play. That minute is the time to mix.',
+          'Because the next seconds are already in memory, a deck can run faster than the player, and the beats can be lined up: SYNC matches the tempo, and the waveforms show a drop before you hear it. If you do nothing, the next deck starts by itself when the song ends.',
+        ],
+        figure: 'nightshift-minute',
+      },
+    ],
+    tryIt: {
+      text: ['Nightshift is free and open source. Try the decks in your browser first, with a short tour of a first mix. On a Mac, download it or install it with Homebrew; it needs macOS 14.2 or later.'],
+      code: 'brew install --cask c-hri-sw-u/nightshift/nightshift',
+      links: [{ label: 'Try it in your browser', url: 'https://nightshift.gochris.work' }, { label: 'Download', url: 'https://github.com/c-hri-sw-u/Nightshift/releases/latest' }],
+    },
+    info: [
+      ['Role', 'Design and development, solo'],
+      ['Years', 'December 2026 – now'],
+      ['Platform', 'macOS 14.2 or later'],
+      ['Status', 'Released December 2026; updates itself'],
+      ['Made with', 'Swift, SwiftUI and Core Audio'],
+      ['Code', 'Open source, GPL 3.0', 'https://github.com/c-hri-sw-u/Nightshift'],
+      ['Site', 'nightshift.gochris.work', 'https://nightshift.gochris.work'],
     ],
   },
 };

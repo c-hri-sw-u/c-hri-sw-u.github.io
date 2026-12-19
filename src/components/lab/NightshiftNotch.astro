@@ -1,0 +1,74 @@
+---
+// Out of the notch: the menu bar and the notch of the pretend Mac from Nightshift's website, the real island and
+// console (public/media/works/nightshift/site/notch.html), not to be operated. While it plays, the notch shows a
+// record turning on the left and the level on the right; a pointer resting on it drops the console down, and it
+// tucks back in a moment after the pointer leaves (MANUAL, "The island"). A pretend pointer shows it by itself;
+// point at the notch and it is yours (on a phone, a tap opens and closes it).
+---
+<figure class="nsnotch" aria-label="The top of a Mac screen. In the notch, a small record turns on the left and a level moves on the right. A pointer rests on the notch and Nightshift's console drops down from it; the pointer leaves and it tucks back in.">
+  <div class="nn-shot">
+    <iframe data-src="/media/works/nightshift/site/notch.html" title="Nightshift in the notch" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+    <svg class="nn-cursor" viewBox="0 0 18 26" aria-hidden="true"><path d="M1 1V23l5.5-5.2 3.6 8.4 3.9-1.7-3.6-8.2H17z" /></svg>
+  </div>
+  <figcaption class="nn-say"><span class="nn-fine">Point at the notch</span><span class="nn-coarse">Tap the notch</span></figcaption>
+</figure>
+
+<style is:inline>
+  .nsnotch { margin: 0 auto }
+  /* The page is 1280 wide; the shot keeps its top 340 (the console ends at 296), and on a phone the middle 820 of it, where the console is */
+  .nsnotch .nn-shot { position: relative; aspect-ratio: 1280 / 340; overflow: hidden; border-radius: 8px; cursor: default }
+  .nsnotch.tall .nn-shot { aspect-ratio: 820 / 340 }
+  .nsnotch iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent }
+  .nsnotch .nn-cursor { position: absolute; left: 0; top: 0; width: 18px; height: 26px; pointer-events: none; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 1px 2px #0008) }
+  .nsnotch .nn-cursor path { fill: #111; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round }
+  .nsnotch .nn-say { margin: 14px auto 0; font-size: 14px; color: var(--dim); text-align: center }
+  .nsnotch .nn-coarse { display: none } @media (hover: none) { .nsnotch .nn-fine { display: none } .nsnotch .nn-coarse { display: inline } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.nsnotch'), shot = fig.querySelector('.nn-shot'), frame = fig.querySelector('iframe'), cur = fig.querySelector('.nn-cursor');
+    let s = 1, x0 = 0;   // the page's scale, and its left edge shown
+    const fit = () => { const tall = matchMedia('(max-width: 640px)').matches; fig.classList.toggle('tall', tall); x0 = tall ? 230 : 0;
+      s = shot.clientWidth / (tall ? 820 : 1280); frame.style.transform = `translate(${-x0 * s}px, 0) scale(${s})`; };
+    new ResizeObserver(fit).observe(shot); fit();
+    frame.src = `${frame.dataset.src}?style=${document.documentElement.dataset.style === 'b' ? 'b' : 'a'}`;   // the desk in the page's own light
+    let isOpen = false;
+    const open = on => { if (on === isOpen) return; isOpen = on; try { frame.contentWindow.notch?.(on); } catch {} };
+    // Where things are on the page, in its own pixels: the notch, and the console while it is out
+    const NOTCH = [528, 0, 752, 44], CONSOLE = [250, 0, 1030, 296];
+    const inside = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+
+    // The pretend pointer: comes in, rests on the notch, the console drops; it moves off, the console tucks back in
+    const P = [[980, 290], [650, 24], [650, 24], [1040, 300], [1040, 300]], D = [1300, 3000, 900, 2400, 700];
+    let demo = true, k = 0, dk = 0, back = null, closing = null;
+    const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+    const place = (x, y) => { cur.style.transform = `translate(${((x - x0) * s).toFixed(1)}px, ${(y * s).toFixed(1)}px)`; };
+    const demoStep = dt => {
+      dk += dt; while (dk > D[k]) { dk -= D[k]; k = (k + 1) % P.length; }
+      const a = P[k], b = P[(k + 1) % P.length], f = ease(dk / D[k]);
+      place(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f);
+      cur.style.opacity = k === 4 ? 0 : k === 0 && dk < 300 ? dk / 300 : 1;
+      if (k === 1 && dk > D[1] - 300) open(true);   // it opens on a short rest
+      if (k === 3 && dk > 450) open(false);         // and closes a moment after the pointer leaves
+    };
+    // Yours: point at the notch, and the console stays out while the pointer is on it; or tap the notch
+    const takeOver = () => { demo = false; cur.style.opacity = 0; clearTimeout(back); back = setTimeout(() => { demo = true; k = 0; dk = 0; open(false); }, 6000); };
+    const at = e => { const r = shot.getBoundingClientRect(); return [(e.clientX - r.left) / s + x0, (e.clientY - r.top) / s]; };
+    if (matchMedia('(hover: hover)').matches) {
+      shot.addEventListener('pointermove', e => { const [x, y] = at(e), on = inside(isOpen ? CONSOLE : NOTCH, x, y);
+        if (on || isOpen) takeOver();
+        if (on) { clearTimeout(closing); closing = null; open(true); }   // at once: the app waits a beat, the page need not
+        else if (isOpen && !closing) closing = setTimeout(() => { closing = null; open(false); }, 250); });
+      shot.addEventListener('pointerleave', () => { clearTimeout(closing); closing = isOpen ? setTimeout(() => { closing = null; open(false); }, 250) : null; });
+    }
+    if (matchMedia('(hover: none)').matches) shot.addEventListener('click', e => { const [x, y] = at(e); if (inside(NOTCH, x, y) || isOpen) { takeOver(); open(!isOpen); } });
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { frame.addEventListener('load', () => open(true)); return; }
+    let visible = false, last = null;
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const tick = now => { requestAnimationFrame(tick); const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (visible && demo) demoStep(dt); };
+    requestAnimationFrame(tick);
+  })();
+</script>

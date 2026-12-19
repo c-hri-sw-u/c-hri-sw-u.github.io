@@ -1,0 +1,193 @@
+---
+import LabPlayBar from './LabPlayBar.astro';
+// A minute behind, told in steps on one clock. Built on the README's "A minute to mix" (docs/images/source/
+// pictures.html): three rows against time, the player's, Deck A's, Deck B's. What it adds is the order, a step at a time,
+// and a stop at the one moment the idea rests on:
+//   1. the player plays song 1 (2:45 long, as in the README); Nightshift keeps it and waits a minute;
+//   2. Deck A plays it a minute later (DeckModel.mixLagSeconds = 60): a line ties each moment on the player's row to the
+//      same moment on Deck A's, a minute on; then Deck A runs a little fast and catches up ten seconds (MANUAL: a deck
+//      can run ahead of the player while what it plays is already in memory);
+//   3. the player moves on to song 2 (marked: next song), while Deck A still has song 1 to finish;
+//   4. song 2 is already in memory, so Deck B waits at its start (NEXT READY);
+//   5. Deck B comes in under Deck A: the mix; Deck A ends with song 1, Deck B plays on.
+// Time runs 30 times fast and stops a moment at each step. The dots under it show the steps, and jump to one.
+// Colours: song 1 orange, song 2 blue, as the app's decks; a shade darker on paper.
+---
+<figure class="nsminute" aria-label="A timeline. Music app A plays song 1, and Deck A plays it a minute later. Deck A’s pitch goes up, and it catches up a little. When Music app A moves on to song 2, Deck A still has 46 seconds of song 1 left. Deck B starts song 2 under it: the mix. Song 1 ends, and Deck B plays on, 20 seconds behind.">
+  <div class="nm-shot"><svg class="nm-stage" viewBox="0 0 1080 330" aria-hidden="true">
+    <g class="nm-axis"></g>
+    <g class="nm-mix"><rect class="nm-mixr" /><text class="nm-mixt">the mix</text></g>
+    <g class="nm-pitch"><rect class="nm-mixr nm-pitr" /><text class="nm-mixt nm-pitt">PITCH ▲</text></g>
+    <g class="nm-rows"></g>
+    <g class="nm-ties"></g>
+    <g class="nm-two"><line class="nm-twor" /><text class="nm-twot">next song</text></g>
+    <g class="nm-now"><line /><text class="nm-nowt"></text></g>
+  </svg></div>
+  <LabPlayBar />
+  <figcaption class="nm-say"></figcaption>
+</figure>
+
+<style is:inline>
+  .nsminute { margin: 0 auto; --a: #ff6b3d; --b: #9ebdff; --ink: var(--fg); --soft: var(--dim); --rule: #2a2a2a }
+  [data-style='b'] .nsminute { --a: #e5562a; --b: #5b86d6; --rule: #dddbd2 }
+  .nsminute .nm-shot { position: relative; aspect-ratio: 1080 / 330 }
+  .nsminute.tall .nm-shot { aspect-ratio: 600 / 330 }
+  .nsminute .nm-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; font: 500 14px Inter, system-ui, sans-serif }
+  .nsminute .nm-name { font-size: 14px; font-weight: 600; fill: var(--soft) } .nsminute .nm-brace { stroke: var(--soft); stroke-width: 2; stroke-linecap: round; opacity: .5 }
+  .nsminute .nm-sub { font: 500 11px ui-monospace, Menlo, monospace; fill: var(--soft); letter-spacing: .04em }
+  .nsminute .nm-a { fill: var(--a) } .nsminute .nm-b { fill: var(--b) }
+  /* Music app A is muted while Nightshift has its sound: its waveform faint, as on the figure above */
+  .nsminute .nm-row-p :is(.nm-a, .nm-b) { opacity: .35 }
+  .nsminute .nm-base { stroke: var(--rule); stroke-width: 2; stroke-linecap: round }
+  .nsminute .nm-wait { stroke: var(--soft); stroke-width: 2; stroke-dasharray: 1 7; stroke-linecap: round; fill: none }
+  .nsminute .nm-row { transition: opacity .4s } .nsminute .nm-row.off { opacity: .25 }
+  .nsminute .nm-tick { fill: var(--soft); font: 500 11px ui-monospace, Menlo, monospace; text-anchor: middle; opacity: .8 }
+  .nsminute .nm-tie { fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 3 4; transition: opacity .4s }
+  .nsminute .nm-tiel { fill: var(--soft); font: 500 11px ui-monospace, Menlo, monospace; text-anchor: middle }
+  .nsminute .nm-tier { fill: var(--bg); stroke: var(--soft); stroke-width: 1.5; transition: opacity .4s }   /* the chip is the line's own colour */
+  .nsminute .nm-shot { cursor: ew-resize; touch-action: pan-y } .nsminute .nm-shot.held { cursor: grabbing }
+  .nsminute .nm-now line { stroke: var(--ink); stroke-width: 2 } .nsminute .nm-nowt { fill: var(--ink); font: 600 12px ui-monospace, Menlo, monospace; text-anchor: middle }
+  .nsminute .nm-twor { stroke: var(--ink); stroke-width: 2; stroke-linecap: round } .nsminute .nm-twot { fill: var(--ink); font-size: 13px; font-weight: 600 }
+  .nsminute .nm-mixr { fill: var(--ink); opacity: .08 } .nsminute .nm-mixt { fill: var(--ink); font-size: 13px; font-weight: 600; text-anchor: middle }
+  .nsminute :is(.nm-two, .nm-mix, .nm-pitch, .nm-tie, .nm-tiel) { transition: opacity .4s }
+  .nsminute .nm-say { min-height: 2.8em; max-width: 560px; margin: 22px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; transition: opacity .25s }   /* the controls belong to the drawing; the words stand apart under both */
+  @media (max-width: 640px) { .nsminute .nm-name { font-size: 20px } .nsminute .nm-sub, .nsminute .nm-tick { font-size: 15px }
+    .nsminute :is(.nm-twot, .nm-mixt) { font-size: 17px } .nsminute .nm-tiel { font-size: 15px } .nsminute .nm-nowt { font-size: 16px } .nsminute .nm-say { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.nsminute'), $ = s => fig.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent && parent.appendChild(e); return e; };
+    const L1 = 165, LAG = 60, T_END = 300;   // song 1's length; the lag Deck A starts with; the clock's end
+    // Deck A: from a minute behind, its PITCH goes up and it catches up (MANUAL: a deck can go faster than the player
+    // only until it catches up). The app goes to +8%, which would squeeze the waveform too little to see; drawn here at
+    // +40% for 35 seconds, so the squeeze shows: 14 seconds gained, 46 behind
+    const UP0 = 90, UP1 = 125, RATE = 1.4;
+    const cA = t => t < LAG ? 0 : t < UP0 ? t - LAG : t < UP1 ? UP0 - LAG + (t - UP0) * RATE : UP0 - LAG + (UP1 - UP0) * RATE + (t - UP1);
+    const tA = c => c <= UP0 - LAG ? c + LAG : c <= cA(UP1) ? UP0 + (c - (UP0 - LAG)) / RATE : UP1 + (c - cA(UP1));
+    const A_END = tA(L1);                    // song 1 ends on Deck A (3:31)
+    const B_IN = 185, cB = t => L1 + (t - B_IN);   // Deck B starts song 2 at 3:05: 20 seconds behind
+    // The steps: the stretch of time each plays, its words, and how long it stays at the end (ms)
+    const STEPS = [
+      { from: 0, to: LAG, wait: 1400, say: 'Music app A plays song 1. Nightshift keeps it in memory, and waits a minute.' },
+      { from: LAG, to: UP0, wait: 900, say: 'Deck A plays it a minute later: the same music, a minute behind Music app A.' },
+      { from: UP0, to: L1 - 5, wait: 900, say: 'Deck A’s PITCH goes up. The music is already in memory, so it can play faster than it comes in, and catch up.' },
+      { from: L1, to: L1 + 10, wait: 4200, say: 'Music app A moves on to song 2, while Deck A still has 46 seconds of song 1 to play.' },
+      { from: L1 + 10, to: B_IN, wait: 1400, say: 'Song 2 is already in memory, so Deck B can start it any time before song 1 ends.' },
+      { from: B_IN, to: T_END, wait: 3200, say: 'Deck B comes in under Deck A: the mix. Song 1 ends, and Deck B plays on, 20 seconds behind.' },
+    ];
+    const ROW = { p: 96, a: 180, b: 262 };
+    let W, X0, X1, tall;
+    const X = s => X0 + (X1 - X0) * s / T_END;
+    const amp = s => { const k = Math.round(s / 3); return 22 * Math.exp(-(k % 8) / 2.4) + 3 + (k * 7 % 4); };
+    // A row's sound from wall time t0 to t1, its song started at wall time 'start'; a bar every three seconds
+    // A row's sound: its song's seconds c0 to c1, each drawn where it plays (at) and shaped by what it is (amp of its
+    // place in the song, from songStart); a bar every three seconds of music, so music played fast packs closer
+    const bars = (c0, c1, at, songStart) => { let d = ''; const w = tall ? 3.4 : 3; for (let c = Math.ceil(c0 / 3) * 3; c < c1; c += 3) { const h = amp(c - songStart); d += `M${X(at(c)).toFixed(1)} ${-h}h${w}v${2 * h}h-${w}z`; } return d; };
+    const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+    const rows = $('.nm-rows'), axis = $('.nm-axis'), R = {};
+    const build = () => {
+      tall = matchMedia('(max-width: 640px)').matches; fig.classList.toggle('tall', tall);
+      W = tall ? 600 : 1080; X0 = tall ? 150 : 150; X1 = W - 24;
+      $('.nm-stage').setAttribute('viewBox', `0 0 ${W} 330`);
+      rows.innerHTML = ''; axis.innerHTML = '';
+      for (const m of [0, 60, 120, 180, 240, 300]) el('text', { class: 'nm-tick', x: X(m), y: 318 }, axis).textContent = `${m / 60}:00`;
+      // The two decks are Nightshift's: its name over them, a rule down their side
+      el('text', { class: 'nm-name nm-own', x: 0, y: ROW.a - 30 }, rows).textContent = 'Nightshift';
+      el('line', { class: 'nm-brace', x1: 1, x2: 1, y1: ROW.a - 18, y2: ROW.b + 12 }, rows);
+      for (const [k, name] of [['p', 'Music app A'], ['a', 'Deck A'], ['b', 'Deck B']]) {
+        const g = el('g', { class: `nm-row nm-row-${k}`, transform: `translate(0 ${ROW[k]})` }, rows);
+        el('text', { class: 'nm-name', x: k === 'p' ? 0 : 12, y: 5 }, g).textContent = name;
+        el('line', { class: 'nm-base', x1: X0, x2: X1, y1: 0, y2: 0 }, g);
+        R[k] = { g, wait: el('path', { class: 'nm-wait' }, g), a: el('path', { class: 'nm-a' }, g), b: el('path', { class: 'nm-b' }, g), sub: el('text', { class: 'nm-sub', y: 38 }, g) };
+      }
+      const tg = $('.nm-ties'); tg.innerHTML = '';
+      TIES.forEach(k => { k.e = el('path', { class: 'nm-tie' }, tg); k.r = el('rect', { class: 'nm-tier', rx: 9 }, tg); k.l = el('text', { class: 'nm-tiel' }, tg); });
+      draw();
+    };
+    const TIES = [{ c: 0, row: 'a', say: 1 }, { c: cA(UP1), row: 'a', say: 1 }, { c: L1, row: 'b', say: 1 }];
+
+    let t = 0, si = 0, waited = 0, visible = false, last = null;
+    const draw = () => {
+      if (!R.p) return;
+      const { p, a, b } = R;
+      // The player: song 1, then song 2, up to now
+      const same = c => c;
+      p.a.setAttribute('d', bars(0, Math.min(t, L1), same, 0)); p.b.setAttribute('d', bars(L1, t, same, L1));
+      // Deck A: waits a minute, then song 1 a minute late, till it ends
+      a.wait.setAttribute('d', `M${X0} 0H${X(Math.min(t, LAG))}`);
+      a.a.setAttribute('d', bars(0, Math.min(cA(t), L1), tA, 0));
+      const fast = t > UP0 && t < UP1;
+      a.sub.setAttribute('x', fast ? X(t) : X(30)); a.sub.setAttribute('text-anchor', 'middle'); a.sub.textContent = t < LAG ? `STARTS IN ${clock(LAG - t)}` : '';
+      // Deck B: ready at song 2's start, then playing it
+      b.wait.setAttribute('d', t > L1 ? `M${X(L1)} 0H${X(Math.min(t, B_IN))}` : '');
+      b.b.setAttribute('d', t > B_IN ? bars(L1, cB(t), c => c - L1 + B_IN, L1) : '');
+      b.sub.setAttribute('x', X(L1)); b.sub.textContent = t >= L1 && t < B_IN ? 'NEXT READY' : '';
+      a.g.classList.toggle('off', t < LAG); b.g.classList.toggle('off', t < L1);
+      // The tie: what Deck A plays now is what the player played a minute ago
+      // The ties: a moment of the music on Music app A's row, and the same moment where a deck plays it. Each is drawn
+      // when the deck gets there, and stays: at Deck A's start, where it has caught up, and at Deck B's start
+      TIES.forEach(k => { const at = k.row === 'a' ? tA(k.c) : k.c - L1 + B_IN, on = t >= at + 1;
+        k.e.style.opacity = k.l.style.opacity = k.r.style.opacity = on ? 1 : 0; if (!on) return;   // line, chip and time together
+        const y1 = ROW.p, y2 = ROW[k.row];   // from one row's line to the other's
+        k.e.setAttribute('d', `M${X(k.c)} ${y1}L${X(at)} ${y2}`);
+        // Deck A's labels sit mid-line, between the two rows; Deck B's line crosses Deck A's row, so its label sits by
+        // its foot, between Deck A and Deck B
+        // A tag on the line, unlike the other labels: a small time on a chip, where the line crosses between the rows
+        const b = k.row === 'b', yy = b ? (ROW.a + ROW.b) / 2 : (y1 + y2) / 2, f = (yy - y1) / (y2 - y1), xx = X(k.c) + (X(at) - X(k.c)) * f;
+        k.l.setAttribute('x', xx); k.l.setAttribute('y', yy + 4); k.l.textContent = k.say ? `${clock(at - k.c)} later` : '';
+        const bb = k.l.getBBox(); k.r.setAttribute('x', bb.x - 7); k.r.setAttribute('y', bb.y - 3); k.r.setAttribute('width', bb.width + 14); k.r.setAttribute('height', bb.height + 6); });
+
+      // Two songs at once: the moment the player moves on
+      $('.nm-two').style.opacity = t >= L1 ? 1 : 0;   // where the source moved on; kept, as the others are
+      const r = $('.nm-twor'); r.setAttribute('x1', X(L1)); r.setAttribute('x2', X(L1)); r.setAttribute('y1', ROW.p - 34); r.setAttribute('y2', ROW.p + 30);   // a line where song 1 gives way to song 2
+      const tt = $('.nm-twot'); tt.setAttribute('x', X(L1)); tt.setAttribute('y', ROW.p - 42); tt.setAttribute('text-anchor', 'middle');
+      // Where Deck A ran fast: marked once it starts, and kept, as the mix is
+      $('.nm-pitch').style.opacity = t >= UP0 + 2 ? 1 : 0;
+      const pr = $('.nm-pitr'); pr.setAttribute('x', X(UP0)); pr.setAttribute('y', ROW.a - 30); pr.setAttribute('width', X(Math.min(UP1, Math.max(t, UP0))) - X(UP0)); pr.setAttribute('height', 60); pr.setAttribute('rx', 8);
+      const pt = $('.nm-pitt'); pt.setAttribute('x', (X(UP0) + X(UP1)) / 2); pt.setAttribute('y', ROW.a + 48);   // under it: the ties pass above
+      // The mix: while both decks play
+      $('.nm-mix').style.opacity = t >= B_IN + 3 ? 1 : 0;
+      const mr = $('.nm-mixr'); mr.setAttribute('x', X(B_IN)); mr.setAttribute('y', ROW.a - 30); mr.setAttribute('width', X(A_END) - X(B_IN)); mr.setAttribute('height', ROW.b - ROW.a + 60); mr.setAttribute('rx', 8);
+      const mt = $('.nm-mixt'); mt.setAttribute('x', (X(B_IN) + X(A_END)) / 2); mt.setAttribute('y', ROW.a - 38);
+      // Now
+      const now = $('.nm-now'); now.setAttribute('transform', `translate(${X(t).toFixed(1)} 0)`);
+      const ln = now.querySelector('line'); ln.setAttribute('y1', 46); ln.setAttribute('y2', 296);
+      const nt = $('.nm-nowt'); nt.setAttribute('y', 36); nt.setAttribute('x', Math.min(0, X1 - 30 - X(t))); nt.textContent = `now ${clock(t)}`;
+    };
+
+    // One run of the clock, no stops: the words follow where it is; a button pauses it, the bar under it jumps
+    const say = $('.nm-say'), play = $('.lab-play'), bar = $('.lab-bar'), fill = $('.lab-bar i');
+    const sayAt = () => { let i = 0; STEPS.forEach((S, j) => { if (t >= S.from) i = j; }); if (i === si && say.textContent) return; si = i;
+      say.style.opacity = 0; setTimeout(() => { say.textContent = STEPS[si].say; say.style.opacity = 1; }, 150); };
+    let playing = true, hold = 0;
+    const setPlay = on => { playing = on; play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+    play.addEventListener('click', () => { if (t >= T_END) { t = 0; hold = 0; } setPlay(!playing); });
+    // Drag the now line, or anywhere on the drawing, to move the clock by hand; it stays where it is let go
+    const stage = $('.nm-stage'), shot = $('.nm-shot');
+    const drag = e => { const m = stage.getScreenCTM(); if (!m) return; const x = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
+      t = Math.max(0, Math.min(T_END, (x - X0) / (X1 - X0) * T_END)); hold = 0; draw(); sayAt(); fill.style.width = `${t / T_END * 100}%`; };
+    shot.addEventListener('pointerdown', e => { shot.setPointerCapture(e.pointerId); shot.classList.add('held'); setPlay(false); drag(e); shot.onpointermove = drag; });
+    shot.addEventListener('pointerup', () => { shot.onpointermove = null; shot.classList.remove('held'); });
+    const seek = e => { const r = bar.getBoundingClientRect(); t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * T_END; hold = 0; draw(); sayAt(); fill.style.width = `${t / T_END * 100}%`; };
+    bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); seek(e); bar.onpointermove = seek; });
+    bar.addEventListener('pointerup', () => { bar.onpointermove = null; });
+
+    build(); matchMedia('(max-width: 640px)').addEventListener('change', build);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = L1 + 10; draw(); sayAt(); setPlay(false); fill.style.width = `${t / T_END * 100}%`; return; }
+    sayAt();
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const SPEED = 20;   // song seconds a second: the five minutes in fifteen seconds
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (!visible || !playing) return;
+      if (t < T_END) t = Math.min(T_END, t + dt / 1000 * SPEED);
+      else if ((hold += dt) > 2500) { t = 0; hold = 0; }   // a moment on the end, then again
+      draw(); sayAt(); fill.style.width = `${t / T_END * 100}%`;
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>

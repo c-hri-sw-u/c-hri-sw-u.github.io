@@ -1,0 +1,32 @@
+---
+// The idea: what set Nightshift off, in pictures that are not mine, each credited. The film first (a still Chris took
+// from Club Kid, its black bars cropped off), then a DJ at real decks, then what professional DJ software asks for.
+// The last two side by side at the same height, so their widths follow their shapes (4:3 and 16:9).
+const N = '/media/works/nightshift';
+---
+<figure class="nsidea">
+  <div class="ni-film">
+    <img src={`${N}/clubkid.jpg`} alt="A still from Club Kid: a ten-year-old with headphones on at a DJ controller, being shown how it works" loading="lazy" />
+    <p class="ni-cap">Club Kid (2026), A24</p>
+  </div>
+  <div class="ni-pair">
+    <div>
+      <img src={`${N}/jeff-mills.jpg`} alt="Jeff Mills at two turntables and a mixer, a record in the crate beside him" loading="lazy" />
+      <p class="ni-cap">Jeff Mills at the turntables, 2007. Photo: Angie Schwendemann, <a href="https://commons.wikimedia.org/wiki/File:Jeff_Mills_2.jpg">CC BY-SA 2.0</a></p>
+    </div>
+    <div>
+      <img src={`${N}/mixxx.png`} alt="DJ software: two decks with waveforms, a mixer and effects, and under them a long library of tracks" loading="lazy" />
+      <p class="ni-cap">DJ software, and the library it wants. Mixxx 2.3, <a href="https://commons.wikimedia.org/wiki/File:Mixxx_2.3.0_screenshot.png">GPL</a></p>
+    </div>
+  </div>
+</figure>
+
+<style is:inline>
+  .nsidea { margin: 0 auto; display: grid; gap: 20px }
+  .nsidea img { display: block; width: 100%; height: auto; border-radius: 12px }
+  .nsidea .ni-film img { aspect-ratio: 3840 / 2075; object-fit: cover } /* the still is letterboxed: crop the bars */
+  .nsidea .ni-pair { display: grid; grid-template-columns: 1.333fr 1.778fr; gap: 16px; align-items: start }
+  .nsidea .ni-cap { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); text-align: center }
+  .nsidea .ni-cap a { color: inherit }
+  @media (max-width: 640px) { .nsidea .ni-pair { grid-template-columns: 1fr } }
+</style>
