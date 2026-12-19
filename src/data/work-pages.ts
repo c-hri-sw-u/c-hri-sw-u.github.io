@@ -679,7 +679,7 @@ export const pages: Record<string, WorkPage> = {
   // From the outline in map-facts.ts ('playground-os'). The kitchen is the Figma prototype's own frames, played with its Smart Animate (PlaygroundRun).
   'playground-os': {
     title: 'Playground OS',
-    reel: ['/media/works/playground-os/frames/program-02.webp@1.25', '/Assets/Works/Playground OS/1-5.webp@.55'], // the program over the counter, the whole frame with its header (the moment 1-9 shows); the playground sketch it all came from
+    reel: ['/media/works/playground-os/frames/program-02.webp@1.25', '/media/works/playground-os/sketch-white.webp@.55'], // the program over the counter, the whole frame with its header (the moment 1-9 shows); the playground sketch it all came from (1-5 is see-through: on white here, so A's dark map can show it)
     years: 'Fall 2024',
     intro: 'A concept for an operating system made for creating, not consuming. Its parts come from a playground: space, materials, tools and equipment. Shown in a kitchen, in XR: it sees you are making dinner, shows what other cooks made, and with an AI assistant helps you build a small program from blocks others made. A course project, fall 2024.',
     hero: { src: '/media/works/playground-os/frames/program-02.webp', alt: 'In the kitchen, a program of blocks over the counter: a camera, an Ingredient Inspector, Chinese recipes and a Smart Filter, wired together; you ask about spicy dishes and the assistant answers' }, // the whole frame, header and all, of the moment 1-9 shows (1-9 stays the cover, first in the reel)
