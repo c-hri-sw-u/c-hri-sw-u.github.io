@@ -1,0 +1,140 @@
+---
+// The R1 page's opening, after the main page's WheelOpener (its words, its pills, its one continuous turn), on the clean
+// device picture from the Figma file (screen/device.webp, as the prototype figures use it), and turnable by hand.
+// It plays once when first seen: one answer, then the others fade in around it and the wheel runs two replies past where
+// it rests and eases back, as a thumb would. Then it is yours: drag on the screen or on the R1's own wheel, scroll over it,
+// or use the arrow keys; it snaps to one reply at a time, and the wheel's ridges move as it turns. The side button plays
+// the opening again. Its own class names (wo-), so it can sit beside the main page's opener without either touching the other.
+const lead = 'Ask an AI what to do, and you get one answer.';
+import { replies } from './rabbit-replies';
+import RabbitReplyScreen from './RabbitReplyScreen.astro';
+const start = 0, rest = 1; // the one answer, and the reply the wheel stops on
+---
+<div class="wo">
+  <p class="wo-lead">{lead}</p>
+  <div class="wo-device" tabindex="0" role="slider" aria-label="The R1’s wheel of replies; drag, scroll or use the arrow keys to turn it" aria-valuemin="1" aria-valuemax={replies.length} aria-valuenow={rest + 1} aria-valuetext={replies[rest]} data-start={start} data-rest={rest}>
+    <img class="wo-body" src="/media/works/rethinking-rabbit-r1/screen/device-body.webp" alt="" width="548" height="536" decoding="async" draggable="false" />
+    <RabbitReplyScreen replies={replies} start={start} />
+    <span class="wo-roller" aria-hidden="true"></span>
+    <button class="wo-button" type="button" aria-label="Play the opening again"><img src="/media/works/rethinking-rabbit-r1/screen/side-button.webp" alt="" width="12" height="52" draggable="false" /></button>
+  </div>
+  <p class="wo-note">What if it handed you the wheel?</p>
+  <p class="wo-hint">Turn it: drag, scroll, or use the arrow keys.</p>
+</div>
+
+<style is:inline>
+  .wo { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.6svh, 26px); text-align: center }
+  .wo-lead { margin: 0; font-size: clamp(22px, 3vw, 36px); font-weight: 300; line-height: 1.2; letter-spacing: -.01em; max-width: 24ch; text-wrap: balance; color: var(--fg) }
+  .wo-note { margin: 0; font-size: clamp(18px, 2.4vw, 26px); font-weight: 300; color: var(--fg); opacity: 0; transition: opacity .8s }
+  .wo-hint { margin: -8px 0 0; font-size: 13px; color: var(--dim); opacity: 0; transition: opacity .8s }
+  .wo.done .wo-note, .wo.done .wo-hint { opacity: 1 }
+  /* the device box keeps the picture's ratio; the screen, the wheel and the side button are placed in its percentages */
+  /* the R1's wheel: ridges slide over it as it turns, showing more the faster it goes */
+  .wo-roller {
+    position: absolute; left: 76.9%; top: 32.6%; width: 16.9%; height: 17.2%; border-radius: .7em; mix-blend-mode: multiply; opacity: 0; touch-action: none;
+    background: repeating-linear-gradient(to bottom, rgba(70,0,0,.9) 0 .1em, transparent .1em .8em) 0 var(--turn, 0em);
+  }
+  /* the side button, cut from the same picture (screen/side-button.webp), so it can go in: pressed, it sinks into the
+     body and darkens, and springs back out when let go; the hit area reaches past it, as a thumb's would */
+  .wo-button { position: absolute; left: 97.81%; top: 35.07%; width: 2.19%; height: 9.7%; padding: 0; border: 0; background: transparent; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; z-index: -1 } /* under the body, so it sinks into it */
+  .wo-button::after { content: ''; position: absolute; inset: -40% -160% -40% -120% }
+  .wo-button img { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), filter .22s }
+  .wo-button:hover img { filter: brightness(1.08) }
+  .wo-button.press img { transform: translateX(-75%); filter: brightness(.6); transition-duration: .06s }
+  .wo-button:focus-visible img { outline: 2px solid var(--dim); outline-offset: 3px; border-radius: 3px }
+  @media (max-width: 420px) { .wo-pill { right: 1.32em } }
+  /* on the map's reel: the device alone, as wide as the figure is drawn there (920px) */
+  .fig .wo :is(.wo-lead, .wo-note, .wo-hint) { display: none }
+  .fig .wo-device { font-size: 28.75px }
+  @media (prefers-reduced-motion: reduce) { .wo-note, .wo-hint { opacity: 1; transition: none } }
+</style>
+
+<script is:inline>
+  (() => {
+    const PITCH = 1.42, ROOM = .3;
+    const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const inOutSine = u => (1 - Math.cos(Math.PI * u)) / 2;
+    const inOutCubic = u => u < .5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // started once per copy: the map's reel and its zoom show copies of the figure, which need their own start
+    const seen = window.__wodone || (window.__wodone = new WeakSet());
+    const start = wo => {
+      if (seen.has(wo)) return; seen.add(wo);
+      const dev = wo.querySelector('.wo-device'), drum = wo.querySelector('.wo-drum'), roller = wo.querySelector('.wo-roller');
+      const pills = [...wo.querySelectorAll('.wo-pill')], n = pills.length, words = pills.map(p => p.textContent);
+      const start = +dev.dataset.start, rest = +dev.dataset.rest, far = clamp(rest + 2, 0, n - 1);
+      let pos = start, k = 0, speed = 0, mode = 'wait', t0 = 0, last = null;
+      let target = rest, from = rest, snapT = 0;
+      const place = () => {
+        drum.style.setProperty('--k', k.toFixed(3));
+        pills.forEach((p, i) => {
+          const d = i - pos, a = Math.abs(d);
+          p.style.setProperty('--a', a.toFixed(3));
+          p.style.setProperty('--y', (d * PITCH + Math.sign(d) * Math.min(a, 1) * ROOM).toFixed(3));
+        });
+        roller.style.setProperty('--turn', `${((start - pos) * .8).toFixed(3)}em`);
+        roller.style.opacity = String(Math.min(.32, speed * .09));
+        const now = Math.round(clamp(pos, 0, n - 1));
+        dev.setAttribute('aria-valuenow', now + 1); dev.setAttribute('aria-valuetext', words[now]);
+      };
+      // the opening, in ms: one answer, the others fade in, the turn past and back
+      const intro = t => {
+        k = inOutSine(clamp((t - 1600) / 600));
+        let p = start;
+        if (t >= 2300) p = start + (far - start) * inOutSine(clamp((t - 2300) / 1700));
+        if (t >= 4200) p = far + (rest - far) * inOutCubic(clamp((t - 4200) / 900));
+        return p;
+      };
+      const pitchPx = () => parseFloat(getComputedStyle(pills[0]).fontSize) * PITCH;
+      const snapTo = i => { from = pos; target = clamp(Math.round(i), 0, n - 1); snapT = performance.now(); mode = 'snap'; };
+      const tick = now => {
+        const before = pos;
+        if (mode === 'wait' && wo.closest('.fs, .zoomer')) play(); // on the reel, nothing reports it seen: play it there at once
+        if (mode === 'intro') { pos = intro(now - t0); if (now - t0 >= 5100) { pos = rest; mode = 'idle'; wo.classList.add('done'); } }
+        else if (mode === 'snap') { const u = clamp((now - snapT) / 320); pos = from + (target - from) * (1 - (1 - u) ** 3); if (u >= 1) mode = 'idle'; }
+        const dt = last == null ? 16 : Math.max(1, now - last); last = now;
+        speed = speed * .8 + (Math.abs(pos - before) / dt * 1000) * .2;
+        place();
+        requestAnimationFrame(tick);
+      };
+      const play = () => { if (reduce) { pos = rest; k = 1; mode = 'idle'; wo.classList.add('done'); place(); return; } pos = start; k = 0; t0 = performance.now(); mode = 'intro'; };
+      place(); requestAnimationFrame(tick);
+      new IntersectionObserver((en, io) => { if (en[0].isIntersecting) { play(); io.disconnect(); } }, { threshold: .35 }).observe(dev);
+      // by hand: anything you do ends the opening where it is, and the wheel follows you
+      const take = () => { if (mode === 'intro') { k = 1; wo.classList.add('done'); } mode = 'hand'; };
+      // past either end it gives, then springs back
+      const give = p => p < 0 ? -(1 - 1 / (1 - p * .9)) : p > n - 1 ? n - 1 + (1 - 1 / (1 + (p - n + 1) * .9)) : p;
+      let drag = null;
+      dev.addEventListener('pointerdown', ev => {
+        if (ev.target.closest('.wo-button')) return;
+        take(); drag = { y: ev.clientY, p: pos, raw: pos }; dev.classList.add('drag'); dev.setPointerCapture(ev.pointerId);
+      });
+      dev.addEventListener('pointermove', ev => { if (!drag) return; drag.raw = drag.p - (ev.clientY - drag.y) / pitchPx(); pos = give(drag.raw); });
+      const end = () => { if (!drag) return; drag = null; dev.classList.remove('drag'); snapTo(pos); };
+      dev.addEventListener('pointerup', end); dev.addEventListener('pointercancel', end);
+      // scrolling over it turns it, until it reaches an end; then the page scrolls on
+      let wheelTimer = 0;
+      dev.addEventListener('wheel', ev => {
+        const next = pos + ev.deltaY / pitchPx() * .5;
+        if ((next < 0 && pos <= 0) || (next > n - 1 && pos >= n - 1)) return;
+        ev.preventDefault(); take(); pos = clamp(next, 0, n - 1);
+        clearTimeout(wheelTimer); wheelTimer = setTimeout(() => snapTo(pos), 140);
+      }, { passive: false });
+      dev.addEventListener('keydown', ev => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, Home: -n, End: n }[ev.key];
+        if (step == null) return;
+        ev.preventDefault(); const base = mode === 'snap' ? target : Math.round(pos); take(); snapTo(base + step);
+      });
+      // the side button goes in while held (pointer or keyboard) and plays the opening again when let go
+      const btn = wo.querySelector('.wo-button');
+      const down = () => btn.classList.add('press'), up = () => btn.classList.remove('press');
+      btn.addEventListener('pointerdown', ev => { ev.stopPropagation(); down(); });
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(e => btn.addEventListener(e, up));
+      btn.addEventListener('keydown', ev => { if (ev.key === ' ' || ev.key === 'Enter') down(); });
+      btn.addEventListener('keyup', up);
+      btn.addEventListener('click', () => { up(); wo.classList.remove('done'); play(); });
+    };
+    const scan = () => document.querySelectorAll('.wo').forEach(start);
+    scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  })();
+</script>

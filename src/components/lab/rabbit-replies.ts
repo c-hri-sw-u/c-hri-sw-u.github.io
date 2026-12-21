@@ -1,0 +1,1 @@
+export const replies = ['Do it', 'Why don’t you just do it', 'Stop doing it', 'Do it please', 'That’s worth doing', 'Everyone should do it', 'Do it', 'Don’t do it', 'Why don’t you just do it', 'You know you have to do it', 'How to better do it', 'What if you choose to do it', 'Do it now'];

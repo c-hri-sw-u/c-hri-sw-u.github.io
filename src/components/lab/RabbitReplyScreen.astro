@@ -1,0 +1,31 @@
+---
+interface Props { replies: string[]; start: number; expanded?: boolean }
+const { replies, start, expanded = false } = Astro.props;
+const PITCH = 1.42, ROOM = .3;
+const pos = (i: number) => { const d = i - start, a = Math.abs(d); return `--a:${a};--y:${d * PITCH + Math.sign(d) * Math.min(a, 1) * ROOM}`; };
+---
+<div class="wo-screen">
+  <ul class="wo-drum" style={expanded ? "--k:1" : undefined} aria-hidden="true">
+    {replies.map((r, i) => <li class="wo-pill" style={pos(i)}>{r}</li>)}
+  </ul>
+  <span class="wo-tip" aria-hidden="true"></span>
+</div>
+
+<style is:global>
+  .wo-device { position: relative; width: 32em; aspect-ratio: 548 / 536; max-width: 100%; font-size: clamp(8.4px, 2.4vw, 12.5px); isolation: isolate; outline: none; user-select: none; -webkit-user-select: none; cursor: grab }
+  .wo-device.drag { cursor: grabbing }
+  .wo-device:focus-visible { outline: 2px solid var(--dim); outline-offset: 6px; border-radius: 2em }
+  .wo-body { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; filter: drop-shadow(0 1.4em 2em rgba(120,30,0,.28)) }
+  .wo-screen { position: absolute; left: 3.285%; top: 2.985%; width: 68.61%; height: 93.28%; overflow: hidden; border-radius: 9.04% / 6.8%; background: #000; touch-action: none }
+  .wo-drum { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; --k: 0 }
+  .wo-pill {
+    position: absolute; right: 1.73em; top: 40%; white-space: nowrap;
+    font-family: Inter, 'Helvetica Neue', Arial, sans-serif; font-size: 1.36em; font-weight: 400; line-height: 1; color: #111;
+    padding: .38em .78em .42em; border-radius: 999px;
+    background: color-mix(in srgb, #ffffff calc(max(0%, 100% - var(--a) * 17%)), #2c2c2c);
+    transform: translateY(calc(-50% + var(--y) * 1em)) scale(calc(1 - .18 * min(var(--a), 1) - .03 * max(var(--a) - 1, 0)));
+    transform-origin: right center; will-change: transform;
+    opacity: calc((1 - var(--a) * .17) * max(var(--k), 1 - min(var(--a), 1)));
+  }
+  .wo-tip { position: absolute; right: .55em; top: 40%; width: 0; height: 0; transform: translateY(-50%); border: .55em solid transparent; border-right-color: #fff; border-left-width: 0 }
+</style>

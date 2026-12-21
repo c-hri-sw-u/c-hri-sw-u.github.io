@@ -22,6 +22,8 @@ import JustJazzAngelReel from '../../components/lab/JustJazzAngelReel.astro';
 import BoldDevices from '../../components/lab/BoldDevices.astro';
 import WitnessLog from '../../components/lab/WitnessLog.astro';
 import WitnessRooms from '../../components/lab/WitnessRooms.astro';
+import RabbitReplyScreen from '../../components/lab/RabbitReplyScreen.astro';
+import { replies } from '../../components/lab/rabbit-replies';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
 const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
@@ -304,10 +306,10 @@ const PT = (() => {
       .lines .ax { stroke: var(--axis); stroke-width: 1; opacity: 0; transition: opacity .6s }
       body.full .lines .ax { opacity: 1 } /* folded, the buttons are the axes; the lines come back only with the whole map */
       .lines .trail { stroke: var(--trail); stroke-width: 1; transition: stroke .5s }
-      .node { position: absolute; width: 0; height: 0; transition: opacity .5s; color: inherit; text-decoration: none; pointer-events: none }
+      .node { position: absolute; width: 0; height: 0; color: inherit; text-decoration: none; pointer-events: none }
       .node .nm small { font-size: .85em; opacity: .6 }
       .walker { background: none; border: 0; padding: 0; cursor: pointer }
-      .walker:focus-visible { outline: 1px dashed var(--dim); outline-offset: 6px; border-radius: 50% }
+      .walker:focus-visible { outline: none } /* no ring on the figure, ever */
       .hint .h-full, body.full .hint .h-cross { display: none }
       body.full .hint .h-full { display: inline }
       /* Unfolded: the buttons step away, every work is marked and can be opened. */
@@ -327,19 +329,40 @@ const PT = (() => {
       body.full .node .nm { opacity: 1 }
       body.full .lines .trail { stroke: var(--trail-full) }
       body.full .walker { transform: scale(.62) }
-      body.full.picking .node:not(.pick) { opacity: .3 }
-      body.full .node.pick { z-index: 3 }
-      body.full .node.pick .thumb { opacity: 1; transform: rotate(var(--r)) }
-      body.full .node.pick .nm { color: var(--fg) }
+      /* Keep each mark and its touch target above every photo, even while dimming. */
+      .node::before { z-index: 6 }
+      .node .g { z-index: 7 }
+      .map-spark {
+        position: fixed; z-index: 6; left: 0; top: 0; pointer-events: none;
+        width: 6px; height: 6px; translate: -50% -50%; border-radius: 50%;
+        color: var(--fg); background: currentColor; box-shadow: 0 0 8px currentColor;
+      }
+      [data-style='b'] .map-spark { color: #c2562e; box-shadow: 0 0 6px #c2562e80 }
+      /* Keep a continuous path to a rotated or offset preview. */
+      .node.pick::after {
+        content: ''; position: absolute; left: -6px; top: -7px; height: 14px; width: var(--path-length);
+        transform-origin: 6px 50%; rotate: var(--path-angle);
+      }
+      .node.pick :is(.thumb, .nm) { z-index: 5 }
+      .node .g svg { transition: opacity .4s }
+      body.full.picking .node:not(.pick) :is(.g svg, .nm),
+      body.hot.picking .node.on:not(.pick) :is(.g svg, .nm, .thumb) { opacity: .3 }
+      .node.pick .thumb { opacity: 1; transform: rotate(var(--r)) }
+      /* Full-map labels can sit over a photo. Back just the text without changing its measured size. */
+      .node.pick .nm { color: var(--fg); background: var(--bg); box-shadow: 0 0 0 3px var(--bg); border-radius: 2px }
+      body.full .node .nm small { display: none } /* unfolded, the names alone: cleaner */
+      /* Lit works can be opened: unfolded, all of them; folded, the ones the directions picked. Each is a 44px target, whatever its mark. */
+      body[data-level='2']:not(.full) .node.on { pointer-events: auto; cursor: pointer }
+      .node::before { content: ''; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50% }
       .node .g { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; opacity: var(--glyph-o); transition: opacity .4s, transform .4s }
       .node .g svg { width: 100%; height: 100%; overflow: visible; display: block }
       .node .thumb { position: absolute; left: 14px; top: -34px; width: 92px; aspect-ratio: 4 / 3; object-fit: cover;
         opacity: 0; transform: translateY(8px) rotate(var(--r)) scale(.9); transition: opacity .45s, transform .55s cubic-bezier(.2, .8, .2, 1); pointer-events: none }
+      body[data-level='2'] .node.on .thumb, body.full .node.pick .thumb { pointer-events: auto }
       .node.l .thumb, .node.l .nm { left: auto; right: 14px }
       .node.l .nm { text-align: right }
       .node .nm { position: absolute; left: 14px; top: 26px; white-space: nowrap; font-size: 12px; color: var(--dim); opacity: 0; transition: opacity .4s }
-      body.hot .node { opacity: .25 }
-      body.hot .node.on { opacity: 1 }
+      body.hot .node:not(.on) .g { opacity: calc(var(--glyph-o) * .25) }
       .node.on .g { opacity: 1; transform: scale(1.1) }
       .node.on .thumb { opacity: 1; transform: rotate(var(--r)) }
       .node.on .nm { opacity: 1 }
@@ -353,7 +376,18 @@ const PT = (() => {
       .walker .f.on { opacity: 1 }
       /* Turning round, the way a drawn figure does: it faces the other way at once (no paper-thin moment, no
          double image), and its body settles out of a slight pivot, narrower and a touch lower for a moment. */
-      .walker .face { position: absolute; inset: 0 }
+      /* Inset the drawing to 62% without competing with the turn animation for scale. */
+      .walker .face { position: absolute; inset: var(--figure-inset, 0) }
+      body[data-level='2'] .walker:is(:hover, :focus-visible),
+      body[data-level='2'].picking .walker { --entry: 1; --figure-inset: 19% }
+      body.full.picking .walker { --entry: 1 }
+      .walker::before {
+        content: ''; position: absolute; inset: 24% 29% 20%; pointer-events: none;
+        border: 2px solid var(--ink); border-bottom: 0; border-radius: 2px 2px 0 0;
+        opacity: var(--entry, 0); transition: opacity .16s ease-out;
+      }
+      body.full .walker::before { inset: 8% 16% 2%; border-width: 3px }
+      @media (prefers-reduced-motion: reduce) { .walker::before { transition: none } }
       .walker .fl { opacity: 0; transform: scaleX(-1) }
       .walker[data-face='l'] .fr { opacity: 0 }
       .walker[data-face='l'] .fl { opacity: 1 }
@@ -547,10 +581,7 @@ const PT = (() => {
       [data-style='a'] .pill, [data-style='a'] .back, [data-style='a'] button.arrow { background: #1b1b1b; border: 0; border-radius: 99px; padding: 15px 28px; font-size: 19px; color: #f2f2f2 }
       [data-style='a'] .pill:hover, [data-style='a'] .pill:focus-visible { background: #333; outline: none }
       /* Level 2 keeps the direction you picked, faintly, where it was: you can see what you chose. */
-      .pill.picked { pointer-events: none }
-      [data-style='b'] .pill.picked { opacity: .38 }
-      [data-style='b'] .pill.picked::after { opacity: 0 }
-      [data-style='a'] .pill.picked { background: transparent; box-shadow: inset 0 0 0 1px #2c2c2c; color: #7a7a7a }
+      /* The picked direction is the filter in use: it is marked as chosen (A lit, B ringed), not stepped back */
       /* A: the capsules' backs are drawn on the goo layer, so when you point at the next direction,
          the picked one flows over to it and the two become one capsule: the quadrant, both directions at once. */
       .fuse { position: absolute; inset: 0; pointer-events: none; filter: url(#goo); display: none }
@@ -558,21 +589,23 @@ const PT = (() => {
       .fuse i { position: absolute; left: 50%; top: 50%; translate: -50% -50%; border-radius: 99px; background: #1b1b1b; opacity: 0;
         transition: transform .5s cubic-bezier(.3, .8, .3, 1), opacity .3s, background .3s }
       .fuse i.on { opacity: 1 }
-      .fuse i.hot { background: #2c2c2c }
+      .fuse i.hot { background: #2c2c2c } /* pointed at */
+      .fuse i.sel { background: #404040 } /* chosen: a step past pointed at */
       .fuse.snap i { transition: none }
       [data-style='a'] body[data-level='2']:not(.full) .pill[data-k]:not(.picked) { background: transparent }
-      [data-style='a'] .pill.picked { transition: color .3s, box-shadow .3s }
-      [data-style='a'] .pill.picked.fused { box-shadow: none; color: #bdbdbd }
+      [data-style='a'] .pill.picked { background: transparent; color: #f2f2f2; transition: color .3s } /* its ground is its blob, lit */
+      [data-style='a'] :is(.pill.picked, .pill.chosen):is(:hover, :focus-visible) { background: transparent; color: #a4a4a4 } /* pressed again, it lets go: the word fades a little as a hint */
       .bridge, .sketch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
       .bridge path, .sketch path { fill: none; stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset .5s cubic-bezier(.3, .8, .3, 1) }
       .bridge path { stroke: #2c2c2c; stroke-width: 19; stroke-linecap: round }
+      .bridge.sel path { stroke: #404040 }
       .bridge.on path, .sketch.on path { stroke-dashoffset: 0 }
       .sketch { display: none; filter: url(#pencil) }
       [data-style='b'] body[data-level='2']:not(.full) .sketch { display: block }
       .sketch path { stroke: var(--fg); stroke-width: 1.5; stroke-linecap: round }
       [data-style='b'] .pill.picked { transition: opacity .3s }
-      [data-style='b'] .pill.picked.fused { opacity: 1 }
-      [data-style='b'] .pill.picked.fused::after { opacity: 1; border-style: dashed; transform: rotate(2deg) }
+      [data-style='b'] .pill.picked::after { opacity: 1; transform: rotate(2deg) } /* ringed while it is chosen */
+      [data-style='b'] :is(.pill.picked, .pill.chosen):is(:hover, :focus-visible) { opacity: .6 } /* pressed again, it lets go */
       [data-style='b'] .pill.lit::after { opacity: 1; transform: rotate(-3deg) }
       [data-style='a'] .back, [data-style='a'] button.arrow { width: 44px; height: 44px; padding: 0; display: grid; place-items: center }
       /* A's buttons are solid shapes: pointed at, they light up (as B's get a drawn ring). The capsules go to #333 above;
@@ -584,7 +617,6 @@ const PT = (() => {
         box-shadow: 0 0 0 1px #c2562e, 0 0 24px rgba(214, 98, 48, .45) }
       [data-style='a'] .pill.lino i { font: italic 400 16px 'Instrument Serif', Georgia, serif; color: #e98c5c }
       [data-style='a'] .node .thumb, [data-style='a'] .slide :is(img, .fs) { border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.6) }
-      [data-style='a'] .node.on .g { filter: drop-shadow(0 0 6px rgba(255,255,255,.5)) }
       [data-style='a'] .caption { font-size: 16px }
       /* A's small map is a tile, as A's buttons are solid shapes: a rounded rectangle */
       [data-style='a'] .mini { background: #1b1b1b; border-radius: 14px } /* filled as A's buttons are, no outline */
@@ -682,7 +714,7 @@ const PT = (() => {
       [data-style='b'] .hint { font: 500 20px Caveat, cursive }
       [data-style='b'] .node .nm { font: 600 18px/1 Caveat, cursive; color: var(--fg) }
       /* Photos taped onto the paper. */
-      [data-style='b'] .node .thumb { background: #fff; padding: 5px 5px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.08) }
+      [data-style='b'] .node .thumb { width: 104px; height: 84px; top: -51px; background: #fff; padding: 4px 4px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.08) }
       /* the reel's pictures go without the paper edge: the picture itself, a soft corner, laid on the page */
       [data-style='b'] .slide :is(img, .fs) { border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 8px 24px rgba(0,0,0,.08) }
       [data-style='b'] button.arrow { background: none; border: 0; color: var(--fg); padding: 10px }
@@ -702,6 +734,7 @@ const PT = (() => {
         [data-style='a'] .pill { font-size: 16px; padding: 12px 20px }
         [data-style='b'] .pill { font-size: 28px }
         .node .thumb { width: 64px; left: 10px; top: -26px }
+        [data-style="b"] .node .thumb { width: 76px; height: 66px; top: -36px; padding: 3px 3px 9px }
         :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw; --edge-top: 62px } /* equal, so the axes cross where the figure stands; Digital stays under the name */
         .node .nm { display: none }
         .who { font-size: 13px } .who > span, .more { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: 6px; gap: 12px; margin-left: -6px } .who { display: block } /* a phone has no room beside the name: the links stay under it */ [data-style='b'] .reach a { width: 26px; height: 26px }
@@ -736,6 +769,17 @@ const PT = (() => {
       body.arrive :is(.who, .corner) { animation: arrive .8s ease .55s backwards }
       body.arrive .deco { animation: arrive 1s ease .7s backwards }
       body.arrive .hint { animation: arrive .8s ease .9s backwards }
+      .rabbit-cover { overflow: hidden }
+      .rabbit-mat { width: 100%; height: 100%; background: #202023; container-type: size; display: grid; place-items: center; pointer-events: none }
+      .rabbit-mat .wo-device { font-size: 2.12cqh }
+      .rabbit-mat .wo-body { filter: none }
+      .map .node .thumb { translate: var(--photo-x, 0px) var(--photo-y, 0px) }
+      .map .node .nm { translate: var(--name-x, 0px) var(--name-y, 0px) }
+      .map .node.pick .nm, .map .node.on .nm { translate: var(--caption-x, 0px) var(--caption-y, 0px) }
+      @media (prefers-reduced-motion: no-preference) {
+        .map .node .nm { transition: opacity .4s, translate .22s ease-out }
+      }
+
     </style>
 </head>
 <body data-level="1">
@@ -807,6 +851,7 @@ const PT = (() => {
   </header>
 
   <!-- The whole map, always there, faint. Hovering a direction lights its half. -->
+  <span class="map-spark" hidden aria-hidden="true"></span>
   <div class="map">
     <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">
       <path class="ax" d="M0 50H100M50 0V100" />
@@ -844,7 +889,18 @@ const PT = (() => {
     {items.map(it => (
       <a class:list={['node', { l: it.x < 50 }]} href={it.href} tabindex="-1" data-id={it.id} data-v={it.v} data-h={it.h} data-x={it.x} data-y={it.y} style={`left:${it.x}%;top:${it.y}%`}>
         <span class="g" set:html={it.glyph} />
-        <img class="thumb" src={it.thumb} data-tpl={it.thumbTpl} alt="" loading="lazy" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`} />
+        {it.id === 'rethinking-rabbit-r1' ? (
+          <div class="thumb rabbit-cover" aria-hidden="true" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`}>
+            <div class="rabbit-mat">
+              <div class="wo-device">
+                <img class="wo-body" src="/media/works/rethinking-rabbit-r1/screen/device.webp" alt="" />
+                <RabbitReplyScreen replies={replies} start={5} expanded />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <img class="thumb" src={it.thumb} data-tpl={it.thumbTpl} alt="" loading="lazy" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`} />
+        )}
         <span class="nm">{it.name} <small>{it.year}</small></span>
       </a>
     ))}
@@ -857,7 +913,7 @@ const PT = (() => {
       <svg class="r" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
       <svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
     </button>
-    <button class="walker" id="walker" aria-label="Unfold the whole map" aria-pressed="false">
+    <button class="walker" id="walker" aria-label="Unfold the whole map">
       <!-- Two of it, facing each way, walking in step: turning swaps which one shows, so it never goes paper-thin. -->
       {['fr', 'fl'].map(side => (
         <span class={`face ${side}`}><img class="still" src="/icon/walking/walking-default.svg" alt="" />{walkFrames.map(src => <img class="f" src={src} alt="" />)}</span>
@@ -867,7 +923,7 @@ const PT = (() => {
     <svg class="sketch" id="sketch" aria-hidden="true"><path pathLength="1" /></svg>
     {DIRS.map(d => <button class="pill" data-k={d.k} data-at={d.at}>{d.label}</button>)}
     <a class="pill lino" href="/works/lino-app" data-at="below">Lino <i>now</i></a>
-    <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · click the figure for the whole map</span><span class="h-full">Click the figure to fold the map</span></p>
+    <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · space, enter or the figure for the whole map</span><span class="h-full">Click a work to open · space, enter or the figure folds the map</span></p>
   </main>
 
   <!-- A quadrant, one work per page. -->
@@ -913,10 +969,12 @@ const PT = (() => {
     const pills = [...document.querySelectorAll('.pill[data-k]')];
     const nodes = [...document.querySelectorAll('.node')];
     const walker = document.getElementById('walker');
-    let first = null; // the direction picked at level 1
+    let first = null, second = null; // the directions picked: the half, then (if any) its quarter
+    let scopeKeys = null; // what the open reel holds: [] every work, [k] a half, [k, k2] a quarter
 
     // Light the part of the map a direction (or a quadrant, two letters) stands for; null lights nothing.
     function light(keys) {
+      if (pointedAt && picked) releaseNode(picked);
       body.classList.toggle('hot', !!keys);
       for (const n of nodes) n.classList.toggle('on', !!keys && keys.every(k => n.dataset.v === k || n.dataset.h === k));
       const k = keys?.[keys.length - 1];
@@ -924,6 +982,7 @@ const PT = (() => {
       // It faces where it last went sideways: Grounded turns it left, Speculative right; up and down keep its facing.
       turn(k === 'R' ? 'l' : k === 'V' ? 'r' : walker.dataset.face || 'r');
       fuseTo(keys && keys.length === 2 ? keys[1] : null);
+      if (keys) fitNames();
       defLine(body.dataset.level === '1' ? keys?.[0] : keys?.length === 2 ? keys[1] : null); // the one being pointed at
     }
 
@@ -940,11 +999,11 @@ const PT = (() => {
       const cs = getComputedStyle(p), R = parseFloat(cs.getPropertyValue('--reach')), RX = parseFloat(cs.getPropertyValue('--reach-x'));
       return { up: [0, -R], down: [0, R], left: [-RX, 0], right: [RX, 0] }[p.dataset.at];
     }
-    function blob(k, [x, y], p, on, hot) {
+    function blob(k, [x, y], p, on, hot, sel) {
       const b = blobs[k] ||= fuseEl.appendChild(document.createElement('i'));
       b.style.width = p.offsetWidth + 'px'; b.style.height = p.offsetHeight + 'px';
       b.style.transform = `translate(${x}px, ${y}px)`;
-      b.classList.toggle('on', on); b.classList.toggle('hot', !!hot);
+      b.classList.toggle('on', on); b.classList.toggle('hot', !!hot); b.classList.toggle('sel', !!sel);
     }
     function join(svg, P, H, edge, inner) { // a curve from P to H: bowed out through their shared corner, or (inner) straight across, centre to centre
       const [px, py] = slotOf(P), [hx, hy] = slotOf(H), cx = cross.clientWidth / 2, cy = cross.clientHeight / 2;
@@ -962,19 +1021,19 @@ const PT = (() => {
       const level = body.dataset.level, P = first && pillOf(first);
       const live = level === '2' && !isFull() && P;
       for (const p of pills) p.classList.remove('lit');
-      if (!live) { for (const b of Object.values(blobs)) b.classList.remove('on', 'hot'); bridge.classList.remove('on'); sketch.classList.remove('on');
+      if (!live) { for (const b of Object.values(blobs)) b.classList.remove('on', 'hot', 'sel'); bridge.classList.remove('on', 'sel'); sketch.classList.remove('on');
         fuseLevel = level; fusedTo = null; P?.classList.remove('fused'); return; }
       if (fuseLevel !== '2') { fuseEl.classList.add('snap'); requestAnimationFrame(() => requestAnimationFrame(() => fuseEl.classList.remove('snap'))); }
       fuseLevel = level;
       const target = OTHER[first].includes(k) ? k : null;
-      for (const o of OTHER[first]) blob(o, slotOf(pillOf(o)), pillOf(o), true, o === target);
-      blob(first, slotOf(P), P, !!target, true);
+      for (const o of OTHER[first]) blob(o, slotOf(pillOf(o)), pillOf(o), true, o === target, o === second);
+      blob(first, slotOf(P), P, true, true, true); // the chosen one is lit, alone or joined
       P.classList.toggle('fused', !!target);
       if (target) {
         const H = pillOf(target); H.classList.add('lit');
         join(bridge, P, H, false, true); join(sketch, P, H, true);
       }
-      bridge.classList.toggle('on', !!target); sketch.classList.toggle('on', !!target);
+      bridge.classList.toggle('on', !!target); bridge.classList.toggle('sel', !!target && target === second); sketch.classList.toggle('on', !!target);
       fusedTo = target;
     }
     function turn(face) {
@@ -984,13 +1043,15 @@ const PT = (() => {
 
     // Level 1: four directions. Level 2: the other axis, plus Lino under Digital. Level 3: the reel.
     function level1() {
-      first = null; body.dataset.level = '1';
+      walker.setAttribute('aria-label', 'Unfold the whole map');
+      first = null; second = null; body.dataset.level = '1';
       const at = { D: 'up', V: 'right', P: 'down', R: 'left' };
-      for (const p of pills) { p.hidden = false; p.dataset.at = at[p.dataset.k]; p.textContent = NAME[p.dataset.k]; p.classList.remove('picked', 'fused'); p.style.transform = ''; p.tabIndex = 0; }
+      for (const p of pills) { p.hidden = false; p.dataset.at = at[p.dataset.k]; p.textContent = NAME[p.dataset.k]; p.classList.remove('picked', 'fused', 'chosen'); p.style.transform = ''; p.tabIndex = 0; }
       light(null);
     }
     function level2(k) {
-      first = k; body.dataset.level = '2';
+      walker.setAttribute('aria-label', 'Open the selected reel');
+      first = k; second = null; body.dataset.level = '2';
       const [a, b] = OTHER[k];
       const vertical = k === 'D' || k === 'P'; // picked up/down: choose left/right next, and the other way round
       for (const p of pills) {
@@ -1002,21 +1063,26 @@ const PT = (() => {
       }
       body.classList.toggle('with-lino', k === 'D');
       document.getElementById('back').dataset.at = { D: 'up', P: 'down', R: 'left', V: 'right' }[OPP[k]];
-      light([k]);
+      light([k]); arm();
     }
-    let second = null; // the reel's other direction, kept so the map can come back to it
+    // The directions only choose what is lit; a lit work is the way in. Pressed again, a direction lets go.
+    const scope = () => (isFull() ? [] : [first, second].filter(Boolean));
     function pick(k) {
       if (!first) return level2(k);
-      const q = [first, k]; second = k;
-      openReel(items.filter(it => q.every(x => it.v === x || it.h === x)).reverse(), `${NAME[first]} · ${NAME[k]}`); // newest first
+      if (k === first) return level1();
+      second = second === k ? null : k; // the other way: down to its quarter, or back up to the half
+      light(scope()); arm();
     }
+    // Only lit works take the keyboard, as only they take the pointer.
+    function arm() { pills.forEach(p => p.classList.toggle('chosen', !!second && p.dataset.k === second)); const l2 = body.dataset.level === '2'; nodes.forEach(n => n.tabIndex = isFull() || (l2 && n.classList.contains('on')) ? 0 : -1); }
     for (const p of pills) {
-      p.addEventListener('mouseenter', () => { if (!isFull()) light(first ? [first, p.dataset.k] : [p.dataset.k]); });
-      p.addEventListener('mouseleave', () => { if (!isFull()) light(first ? [first] : null); });
-      p.addEventListener('focus', () => light(first ? [first, p.dataset.k] : [p.dataset.k]));
+      const preview = () => light(!first ? [p.dataset.k] : p.dataset.k === first ? scope() : [first, p.dataset.k]);
+      p.addEventListener('mouseenter', () => { if (!isFull()) preview(); });
+      p.addEventListener('mouseleave', () => { if (!isFull()) light(first ? scope() : null); });
+      p.addEventListener('focus', preview);
       p.addEventListener('click', () => { if (isFull()) { fold(); return level2(p.dataset.k); } pick(p.dataset.k); });
     }
-    document.getElementById('back').addEventListener('click', () => (body.classList.contains('zoom') ? unzoom() : body.dataset.level === '3' ? closeReel() : level1()));
+    document.getElementById('back').addEventListener('click', () => (body.classList.contains('zoom') ? unzoom() : body.dataset.level === '3' ? closeReel() : second ? pick(second) : level1()));
 
     // The reel: scattered stills, one work per page, swiped or stepped through.
     const reel = document.getElementById('reel'), track = document.getElementById('track');
@@ -1118,7 +1184,7 @@ const PT = (() => {
     // Back closes it); turning a page only changes the address.
     // A work's long page opens in the style shown now, not the one the page was loaded in
     const inStyle = href => href.replace(/^\/lab\/[ab]\//, `/lab/${document.documentElement.dataset.style}/`);
-    const reelUrl = id => `/lab/${document.documentElement.dataset.style}/reel/${id}`;
+    const reelUrl = id => `/lab/${document.documentElement.dataset.style}/reel/${id}` + (scopeKeys ? `?in=${scopeKeys.length ? scopeKeys.join('').toLowerCase() : 'all'}` : '');
     const mapUrl = () => `/lab/${document.documentElement.dataset.style}`;
     function openReel(ws, title, push = true) {
       if (push) history.pushState({ reel: true, first }, '', reelUrl(ws[0].id));   // the way you walked, for Forward
@@ -1141,17 +1207,28 @@ const PT = (() => {
     function closeReel(fromHistory = false) {
       if (!fromHistory && history.state?.reel) return history.back();   // the popstate below closes it
       if (!fromHistory) history.replaceState(null, '', mapUrl());
-      reel.hidden = true; body.dataset.level = '2'; light([first]);
+      reel.hidden = true;
+      if (scopeKeys && !scopeKeys.length) { level1(); unfold(); return; } // every work: back to the whole map
+      body.dataset.level = '2'; light(scope()); arm();
     }
+    // A reel of what is lit, opened at one work: every work, a half, or a quarter; newest first.
+    function openScope(id, keys, push = true) {
+      if (isFull()) fold();
+      if (keys.length) { level2(keys[0]); second = keys[1] || null; } else level1();
+      scopeKeys = keys;
+      openReel(items.filter(w => keys.every(k => w.v === k || w.h === k)).reverse(), keys.length ? keys.map(k => NAME[k]).join(' · ') : 'All works', push);
+      const i = Math.max(0, list.findIndex(w => w.id === id)); seat(i); show(i);
+    }
+    const scopeOfUrl = () => { const q = new URLSearchParams(location.search).get('in'); if (!q) return null; if (q === 'all') return [];
+      const ks = q.toUpperCase().split(''); return ks.length <= 2 && ks.every(k => NAME[k]) ? ks : null; };
     // Opened straight at a work (its address, or Back and Forward): its quarter, walked as before if that is known,
     // else left or right first, then up or down
-    function openAt(id, push, walked) {
+    function openAt(id, push, walked) { // with no reel named in the address, its quarter
       const it = items.find(w => w.id === id); if (!it) return false;
-      if (isFull()) fold();
+      const ks = scopeOfUrl();
+      if (ks && ks.every(k => it.v === k || it.h === k)) { openScope(id, ks, push); return true; } // the address says which reel
       const [f, s2] = walked === it.v ? [it.v, it.h] : [it.h, it.v];
-      level2(f); second = s2;
-      openReel(items.filter(w => w.v === it.v && w.h === it.h).reverse(), `${NAME[f]} · ${NAME[s2]}`, push);
-      const i = list.findIndex(w => w.id === id); seat(i); show(i);
+      openScope(id, [f, s2], push);
       return true;
     }
     const reelId = () => (location.pathname.match(/^\/lab\/[ab]\/reel\/([^/]+)/) || [])[1];
@@ -1163,7 +1240,7 @@ const PT = (() => {
     function show(i) {
       at = wrap(i);
       const w = list[at];
-      if (body.dataset.level === '3' && location.pathname !== reelUrl(w.id)) history.replaceState(history.state, '', reelUrl(w.id));
+      if (body.dataset.level === '3' && location.pathname + location.search !== reelUrl(w.id)) history.replaceState(history.state, '', reelUrl(w.id));
       capt.innerHTML = `<a class="l1" href="${inStyle(w.href)}"><span class="t">${w.name}</span><span class="go">View project</span></a>`
         + (w.open ? `<span class="fz" aria-hidden="true"><b></b><i class="f1"></i><i class="f2"></i><svg><path /></svg></span><a class="site" href="${w.open.url}" target="_blank" rel="noopener" aria-label="${w.open.label}"><svg class="out" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.6 C7 9.4 9.6 6.6 12.4 3.7"/><path d="M6.2 3.4 C8.3 3.6 10.4 3.5 12.6 3.4 C12.5 5.6 12.6 7.7 12.9 9.8"/></svg><span class="lb">${w.open.label}</span></a>` : ''); // the work's own site: a small round button, its name when pointed at
       capt.classList.toggle('fz-on', !!w.open); placeFz();
@@ -1246,6 +1323,27 @@ const PT = (() => {
       light(first ? [first, k] : [k]);
       press(p, then, true);
     }
+    function walkerTarget(keys) {
+      return items.findLast(w => keys.every(k => w.v === k || w.h === k))?.id;
+    }
+    function activateWalker(at) {
+      if (isFull()) return fold();
+      if (body.dataset.level === '1') return unfold();
+      if (body.dataset.level !== '2') return;
+      // Start at the focused work, otherwise the newest in the selected direction.
+      const ks = scope();
+      const id = at?.dataset.id ?? walkerTarget(ks);
+      if (id) openScope(id, ks);
+    }
+    walker.addEventListener('click', () => activateWalker());
+    addEventListener('keydown', e => {
+      if ((e.key !== 'Enter' && e.key !== ' ') || body.dataset.level === '3' || body.classList.contains('zoom') || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      const at = document.activeElement?.closest?.('.node');
+      document.activeElement?.blur?.();
+      activateWalker(at);
+    });
     addEventListener('keydown', e => {
       const k = { ArrowUp: 'D', ArrowDown: 'P', ArrowLeft: 'R', ArrowRight: 'V' }[e.key];
       if (body.classList.contains('zoom')) { if (e.key === 'Escape') unzoom(); return; } // the enlarged picture keeps the keys (a figure may use them)
@@ -1292,8 +1390,8 @@ const PT = (() => {
     const keysHint = document.getElementById('keys');
     function hint() {
       const level = body.dataset.level;
-      if (level === '1') keysHint.textContent = '↑ ↓ ← → to walk · click the figure for the whole map';
-      else if (level === '2') keysHint.textContent = `${OTHER[first].map(k => ARROW[k]).join(' ')} to go on${first === 'D' ? ' · ↑ Lino' : ''} · ${ARROW[OPP[first]]} back`;
+      if (level === '1') keysHint.textContent = '↑ ↓ ← → to walk · space, enter or the figure for the whole map';
+      else if (level === '2') keysHint.textContent = `${OTHER[first].map(k => ARROW[k]).join(' ')} to go on${first === 'D' ? ' · ↑ Lino' : ''} · ${ARROW[OPP[first]]} back · space, enter or the figure to open`;
       else keysHint.textContent = '← → to turn the page · ↓ open · ↑ back';
     }
     new MutationObserver(hint).observe(body, { attributes: true, attributeFilter: ['data-level'] });
@@ -1303,10 +1401,19 @@ const PT = (() => {
     // The hats roll only when the figure is the point: during the entrance, and while you point at it.
     // (Not while you explore: then the works are the point, and a busy head would steal from them.)
     let rolling = body.classList.contains('intro'), pointedAt = false;
-    walker.addEventListener('mouseenter', () => { pointedAt = true; });
-    walker.addEventListener('mouseleave', () => { pointedAt = false; });
+    walker.addEventListener('mouseenter', () => {
+      pointedAt = true;
+      if (body.dataset.level !== '2' || isFull()) return;
+      const id = walkerTarget(scope());
+      const target = nodes.find(n => n.dataset.id === id);
+      if (target) pickNode(target);
+    });
+    walker.addEventListener('mouseleave', () => {
+      pointedAt = false;
+      if (picked) releaseNode(picked);
+    });
     setInterval(() => {
-      const moving = rolling || pointedAt;
+      const moving = body.dataset.level === '1' && (rolling || (pointedAt && !body.classList.contains('picking')));
       walker.classList.toggle('moving', moving);
       faces.forEach(frames => frames.forEach((f, j) => f.classList.toggle('on', moving && j === fi))); // both faces keep step
       fi = (fi + 1) % faces[0].length;
@@ -1432,6 +1539,7 @@ const PT = (() => {
       history.replaceState(history.state, '', location.pathname.replace(/^\/lab\/[ab]/, `/lab/${next}`)); // a reel keeps its work
       document.querySelectorAll('a[href^="/lab/"]').forEach(a => a.setAttribute('href', inStyle(a.getAttribute('href')))); // the works open in it too
       document.querySelectorAll('img[data-tpl]').forEach(i => { i.src = i.dataset.tpl.replace('{style}', next); }); // a map picture made in both styles
+      fitNames();
       place(isFull() ? truePlaces() : cleared()); // the buttons' reach differs between styles
       raiseReach(); // the name's size differs too
       seatPlant();
@@ -1455,44 +1563,213 @@ const PT = (() => {
         return [50 + ux * r2 * 50, 50 + uy * r2 * 50];
       });
     }
-    const truePlaces = () => nodes.map(n => [+n.dataset.x, +n.dataset.y]); // where the map itself puts them
+    function truePlaces() {
+      const W=map.clientWidth,H=map.clientHeight;
+      const pts=nodes.map(n=>[+n.dataset.x,+n.dataset.y]);
+      if(!W || !H || (W>850 && H>600))return pts;
+      // Keep the centre control and touch targets clear on small screens.
+      const px=pts.map(([x,y])=>[(x-50)*W/100,(y-50)*H/100]);
+      for(let pass=0;pass<24;pass++)px.forEach((a,i)=>{
+        for(const b of px.slice(i+1)){
+          const dx=a[0]-b[0],dy=a[1]-b[1],r=Math.hypot(dx,dy);
+          if(r>=44 || !r)continue;
+          const scale=(44-r)/(2*r);
+          a[0]+=dx*scale;a[1]+=dy*scale;b[0]-=dx*scale;b[1]-=dy*scale;
+        }
+        const radius=Math.hypot(...a)||1;
+        for(let k=0;k<2;k++){
+          const sign=pts[i][k]<50?-1:1,limit=(k?H:W)*.45;
+          const v=a[k]*Math.max(1,50/radius);
+          a[k]=sign*Math.min(limit,Math.max(10,v*sign));
+        }
+      });
+      return px.map(([x,y])=>[50+x*100/W,50+y*100/H]);
+    }
     let shown = null;
     function place(pts) {
       nodes.forEach((n, i) => { n.style.left = pts[i][0] + '%'; n.style.top = pts[i][1] + '%'; });
       trail.setAttribute('d', pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(''));
       shown = pts;
     }
+    let flight;
     function glide(to, ms = 750) {
+      cancelAnimationFrame(flight);
+      if(reduce) return place(to);
       const from = shown ?? to, t0 = performance.now();
       const ease = t => 1 - Math.pow(1 - t, 3);
       const step = now => {
         const t = ease(Math.min(1, (now - t0) / ms));
         place(from.map(([x, y], i) => [x + (to[i][0] - x) * t, y + (to[i][1] - y) * t]));
-        if (t < 1) requestAnimationFrame(step);
+        if (t < 1) flight=requestAnimationFrame(step);
       };
-      requestAnimationFrame(step);
+      flight=requestAnimationFrame(step);
     }
     const isFull = () => body.classList.contains('full');
+    // Plan from the final coordinates so hovering never moves another project's label.
+    function fitNames() {
+      const full = isFull();
+      if (!full && !body.classList.contains('hot')) return;
+      const W = map.clientWidth, H = map.clientHeight;
+      const pts = (full ? truePlaces() : cleared()).map(([x,y]) => [x*W/100, y*H/100]);
+      const rect = (x,y,w,h) => ({ x, y, r:x+w, b:y+h });
+      const marks = pts.map(([x,y]) => rect(x-17,y-19,34,38));
+      marks.push(rect(W/2-27,H/2-32,54,64));
+      if (!full) {
+        for (const button of document.querySelectorAll('.pill:not([hidden]), #back')) {
+          if (getComputedStyle(button).pointerEvents === 'none') continue;
+          const r = button.getBoundingClientRect();
+          marks.push(rect(r.left-map.offsetLeft-4,r.top-map.offsetTop-4,r.width+8,r.height+8));
+        }
+      }
+      const bounds = rect(8-map.offsetLeft,8-map.offsetTop,innerWidth-16,innerHeight-16);
+      const overlap = (a,b) => Math.max(0, Math.min(a.r,b.r)-Math.max(a.x,b.x))
+                              * Math.max(0, Math.min(a.b,b.b)-Math.max(a.y,b.y));
+      const cost = (a, obstacles) => {
+        const outside = Math.max(0, (a.r-a.x)*(a.b-a.y)-overlap(a,bounds));
+        return outside*100 + marks.reduce((sum,b) => sum+overlap(a,b)*10,0)
+                           + obstacles.reduce((sum,b) => sum+overlap(a,b),0);
+      };
+      const rows = [];
+      nodes.forEach((n,i) => {
+        if (!full && !n.classList.contains('on')) return;
+        const [x,y] = pts[i], label = n.querySelector('.nm'), photo = n.querySelector('.thumb');
+        const w = label.offsetWidth, h = label.offsetHeight, pw = photo.offsetWidth, ph = photo.offsetHeight;
+        const left = x < W/2, up = y < H/2;
+        const xs = [x+19,x-w-19], ys = [y+19,y-h-19];
+        if (left) xs.reverse();
+        if (up) ys.reverse();
+        const candidates = [[xs[0],ys[0]], [xs[0],y-h/2], [x-w/2,ys[0]], [xs[0],ys[1]],
+          [xs[1],ys[0]], [x-w/2,ys[1]], [xs[1],y-h/2], [xs[1],ys[1]]];
+        let best = Infinity, name;
+        const labels = rows.map(row => row.name);
+        for (const [l,t] of candidates) {
+          const box = rect(l-3,t-3,w+6,h+6);
+          const score = cost(box,labels);
+          if (score < best) { best = score; name = box; }
+          if (!score) break;
+        }
+        rows.push({n,x,y,left,w,h,pw,ph,name, lx:label.offsetLeft, ly:label.offsetTop,
+          px:photo.offsetLeft, py:photo.offsetTop});
+      });
+      // Full map shows one photo at a time. Direction previews share the available space.
+      const placed = [];
+      for (const row of rows) {
+        const {n,x,y,left,w,h,pw,ph,name,lx,ly,px,py} = row;
+        const obstacles = full ? rows.filter(r => r !== row).map(r => r.name) : placed;
+        let best = Infinity, photo, caption;
+        const sides = [x+21,x-21-pw];
+        if (left) sides.reverse();
+        const positions = sides.flatMap(l => [0,-ph*.35,ph*.35].map(d => [l,y-ph/2+d]));
+        // In dense clusters, slide an above/below photo sideways before accepting overlap.
+        for (const shift of [0,-.4,.4,-.75,.75]) {
+          const l = x-pw/2+shift*pw;
+          positions.push([l,y-24-ph],[l,y+24]);
+        }
+        for (const [l,t] of positions) {
+          const frame = rect(l-4,t-5,pw+8,ph+10);
+          const base = cost(frame,obstacles) + Math.abs(t+ph/2-y)*.1;
+          for (const top of [t-h-9,t+ph+9]) {
+            const start = Math.max(Math.min(l,l+pw-w),Math.min(name.x+3,Math.max(l,l+pw-w)));
+            const text = rect(start-3,top-3,w+6,h+6);
+            const distance = Math.hypot(text.x-name.x,text.y-name.y);
+            const score = base + (h ? cost(text,obstacles) + distance*.001 : 0)
+                        + ((l < x) !== left ? 12 : 0);
+            if (score < best) { best = score; photo = frame; caption = text; }
+          }
+        }
+        placed.push(photo);
+        if (h) placed.push(caption);
+        function offset(key,dx,dy) {
+          n.style.setProperty('--'+key+'-x', dx+'px');
+          n.style.setProperty('--'+key+'-y', dy+'px');
+        }
+        const dx = photo.x+4+pw/2-x, dy = photo.y+5+ph/2-y;
+        n.style.setProperty('--path-length', Math.hypot(dx,dy)+'px');
+        n.style.setProperty('--path-angle', Math.atan2(dy,dx)+'rad');
+        offset('name',name.x+3-x-lx,name.y+3-y-ly);
+        offset('photo',photo.x+4-x-px,photo.y+5-y-py);
+        offset('caption',caption.x+3-x-lx,caption.y+3-y-ly);
+      }
+    }
+    document.fonts.ready.then(fitNames);
+    addEventListener('resize',fitNames);
     function unfold() {
       if (body.dataset.level !== '1') { if (body.dataset.level === '3') reel.hidden = true; level1(); }
       body.classList.add('full'); light(null);
-      walker.setAttribute('aria-pressed', 'true'); walker.setAttribute('aria-label', 'Fold the map');
+      walker.setAttribute('aria-label', 'Fold the map');
       nodes.forEach(n => n.tabIndex = 0);
+      fitNames();
       glide(truePlaces());
     }
     function fold() {
       body.classList.remove('full');
-      walker.setAttribute('aria-pressed', 'false'); walker.setAttribute('aria-label', 'Unfold the whole map');
+      walker.setAttribute('aria-label', 'Unfold the whole map');
       nodes.forEach(n => n.tabIndex = -1);
       glide(cleared());
     }
-    walker.addEventListener('click', () => (isFull() ? fold() : unfold()));
-    // Unfolded, pointing at a work lifts it and dims the rest.
+    const spark = document.querySelector('.map-spark');
+    let sparkFrame, sparkTimer, catchAnimation, picked;
+    function stopSpark() {
+      cancelAnimationFrame(sparkFrame);
+      clearTimeout(sparkTimer);
+      catchAnimation?.cancel();
+      spark.hidden = true;
+    }
+    function pickNode(n) {
+      if (picked === n) return;
+      if (picked) releaseNode(picked);
+      picked = n;
+      n.classList.add('pick');
+      body.classList.add('picking');
+      sendSpark(n);
+    }
+    function sendSpark(n) {
+      stopSpark();
+      if (reduce) return;
+
+      const door = walker.getBoundingClientRect();
+      const x = door.left + door.width/2, y = door.top + door.height/2;
+      const start = performance.now();
+      function fly(now) {
+        if (body.dataset.level === '3' || !(isFull() || n.classList.contains('on'))) return stopSpark();
+        const t = Math.min(1, Math.max(0, (now-start)/480));
+        // Follow the mark even while the map is unfolding.
+        const target = n.getBoundingClientRect();
+        const progress = t*t*(3-2*t);
+        spark.style.transform = `translate(${x+(target.left-x)*progress}px, ${y+(target.top-y)*progress}px)`;
+        if (t === 1) {
+          spark.hidden = true;
+          // Independent scale keeps the map's existing transform and hit area intact.
+          catchAnimation = n.querySelector('.g').animate([
+            { scale: '1' },
+            { scale: '1.16', offset: .32 },
+            { scale: '.97', offset: .7 },
+            { scale: '1' },
+          ], { duration: 340, easing: 'ease-out' });
+          sparkTimer = setTimeout(() => sendSpark(n), 370);
+          return;
+        }
+        spark.style.opacity = Math.min(1, t*8, (1-t)*6);
+        spark.hidden = false;
+        sparkFrame = requestAnimationFrame(fly);
+      }
+      sparkFrame = requestAnimationFrame(fly);
+    }
+    function releaseNode(n) {
+      if (picked !== n) return;
+      stopSpark();
+      picked = null;
+      n.classList.remove('pick');
+      body.classList.remove('picking');
+    }
     for (const n of nodes) {
-      n.addEventListener('mouseenter', () => { if (isFull()) { n.classList.add('pick'); body.classList.add('picking'); } });
-      n.addEventListener('mouseleave', () => { n.classList.remove('pick'); body.classList.remove('picking'); });
-      n.addEventListener('focus', () => { if (isFull()) { n.classList.add('pick'); body.classList.add('picking'); } });
-      n.addEventListener('blur', () => { n.classList.remove('pick'); body.classList.remove('picking'); });
+      const lit = () => isFull() || (body.dataset.level === '2' && n.classList.contains('on'));
+      const preview = () => { if (lit()) pickNode(n); };
+      n.addEventListener('mouseenter', preview);
+      n.addEventListener('focus', preview);
+      n.addEventListener('click', e => { if (!lit()) return; e.preventDefault(); releaseNode(n); openScope(n.dataset.id, scope()); });
+      n.addEventListener('mouseleave', () => releaseNode(n));
+      n.addEventListener('blur', () => releaseNode(n));
     }
     // ── Woods ────────────────────────────────────────────────────────────────────────────────────
     // Forests are grown, not placed: on every screen size, each one looks for the most open ground near
@@ -1809,8 +2086,8 @@ const PT = (() => {
     // Leaving for a work, the map keeps where you were (the level, the directions, the work in the reel, unfolded or not);
     // coming back, it opens there again, once.
     document.addEventListener('click', e => {
-      const a = e.target.closest('a[href*="/works/"]'); if (!a) return;
-      sessionStorage.setItem('lab-map-state', JSON.stringify({ level: body.dataset.level, first, second, at, full: isFull() }));
+      const a = e.target.closest('a[href*="/works/"]'); if (!a || a.classList.contains('node')) return; // a work on the map opens the reel, not its page
+      sessionStorage.setItem('lab-map-state', JSON.stringify({ level: body.dataset.level, first, second, at, full: isFull(), scope: scopeKeys, id: list[at]?.id }));
     }, true);
     {
       const saved = sessionStorage.getItem('lab-map-state'); sessionStorage.removeItem('lab-map-state');
@@ -1821,7 +2098,8 @@ const PT = (() => {
         if (st.full) unfold();
         else if (st.first && OTHER[st.first]) {
           level2(st.first);
-          if (st.level === '3' && st.second) { pick(st.second); const i = Math.min(st.at | 0, list.length - 1); seat(i); show(i); }
+          if (st.level === '3' && st.scope && st.id) openScope(st.id, st.scope, false);
+          else if (st.second) { second = st.second; light(scope()); arm(); }
         }
       }
     }
