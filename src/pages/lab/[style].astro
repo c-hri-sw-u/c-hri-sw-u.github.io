@@ -461,7 +461,18 @@ const PT = (() => {
       .fig .orbit .cap { filter: none } /* its faint SVG glow draws wrong under a scaled parent */
       [data-style] .fig .ring { position: static; width: auto; height: auto; translate: none; rotate: none; border: 0; border-radius: 0; background: none; filter: none } /* the small map's ring is not the orbit's */
       .fs { overflow: hidden } .fs > .fig { transform: scale(var(--k)); pointer-events: none }
-      .fig:is([data-fig='witness-log'], [data-fig='witness-rooms']) { padding: 44px 40px 36px } /* Witness's two: room above and below, not drawn to the card's edge */
+      [data-style='a'] { --witness-card: #303030 }
+      [data-style='b'] { --witness-card: #eeeeee }
+      /* Paint the entire reel frame, including any gap as the log changes height. */
+      .fs:is([data-fig="witness-log"], [data-fig="witness-rooms"]) { background: var(--witness-card) }
+      .fig:is([data-fig='witness-log'], [data-fig='witness-rooms']) {
+        --bg: var(--witness-card); background: var(--bg); padding: 44px 40px 36px; border-radius: 10px;
+      }
+      /* The plan is printed on warm paper. Blend its light ground into the map card. */
+      .witness-cover { overflow: hidden }
+      .witness-cover > span { display: block; width: 100%; height: 100%; isolation: isolate; background: #eee }
+      .witness-cover img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(1.06); mix-blend-mode: multiply }
+
       [data-style] :is(.slide, .zoomer) img[src$='space-self-log/device-side.webp']:not(.fig *) { box-shadow: none; border-radius: 0; background: none; object-fit: contain } /* the iPhone is cut out: no card, no shadow */
       [data-style='b'] :is(.slide, .zoomer) img[src$='space-self-log/device-side.webp']:not(.fig *) { mix-blend-mode: multiply } /* its white ground goes into the paper */
       /* Enlarged: a picture clicked on the reel comes to the middle over the dimmed reel; nothing behind it can be
@@ -770,6 +781,12 @@ const PT = (() => {
       body.arrive .deco { animation: arrive 1s ease .7s backwards }
       body.arrive .hint { animation: arrive .8s ease .9s backwards }
       .rabbit-cover { overflow: hidden }
+      /* The original label stays clickable while its visible text moves to the photo. */
+      body.full .node .name-hit {
+        position: absolute; left: var(--hit-x); top: var(--hit-y);
+        width: var(--hit-w); height: var(--hit-h);
+      }
+      body.full .node:not(.pick) .nm { pointer-events: none }
       .rabbit-mat { width: 100%; height: 100%; background: #202023; container-type: size; display: grid; place-items: center; pointer-events: none }
       .rabbit-mat .wo-device { font-size: 2.12cqh }
       .rabbit-mat .wo-body { filter: none }
@@ -894,9 +911,14 @@ const PT = (() => {
             <div class="rabbit-mat">
               <div class="wo-device">
                 <img class="wo-body" src="/media/works/rethinking-rabbit-r1/screen/device.webp" alt="" />
+        ) : it.id === 'space-self-log' ? (
+          <span class="thumb witness-cover" aria-hidden="true" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`}>
+            <span><img src={it.thumb} alt="" loading="lazy" /></span>
+          </span>
                 <RabbitReplyScreen replies={replies} start={5} expanded />
               </div>
             </div>
+        <span class="name-hit" aria-hidden="true"></span>
           </div>
         ) : (
           <img class="thumb" src={it.thumb} data-tpl={it.thumbTpl} alt="" loading="lazy" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`} />
@@ -1680,6 +1702,11 @@ const PT = (() => {
         placed.push(photo);
         if (h) placed.push(caption);
         function offset(key,dx,dy) {
+        if (full) {
+          offset('hit',name.x+3-x,name.y+3-y);
+          n.style.setProperty('--hit-w', w+'px');
+          n.style.setProperty('--hit-h', h+'px');
+        }
           n.style.setProperty('--'+key+'-x', dx+'px');
           n.style.setProperty('--'+key+'-y', dy+'px');
         }
