@@ -1,0 +1,77 @@
+---
+import LabPlayBar from './LabPlayBar.astro';
+// Ordering pizza two ways, from the project's own deck (Rationale, slides 38 and 41): with the R1, and by talking with a
+// friend. The lines come in at the same pace on both sides: the R1's exchange is over in four, an order placed; the talk
+// with the friend is still going when the R1's has ended, and has gone somewhere neither started (half and half, a new
+// place). The deck's words, lightly cleaned up; the R1's options list is read out as speech.
+const R1: [string, string][] = [
+  ['You', 'Order pizza.'],
+  ['R1', 'Here are the options: Pepperoni Pizza, Cheese Pizza, Veggie Pizza. What would you like to order?'],
+  ['You', 'I want a Pepperoni Pizza.'],
+  ['R1', 'Ordering Pepperoni Pizza from DoorDash.'],
+];
+const FRIEND: [string, string][] = [
+  ['You', 'Hey, I’m thinking about ordering a pizza. You want in?'],
+  ['Friend', 'Pizza? Yeah, I could eat. What were you thinking?'],
+  ['You', 'I don’t know, maybe pepperoni? What do you usually get?'],
+  ['Friend', 'Eh, I’m not big on pepperoni. How about we do half and half? Mushrooms on mine.'],
+  ['You', 'Mushrooms? Gross! But yeah, we can do half and half.'],
+  ['Friend', 'How can you not eat mushrooms? Mushrooms are everywhere!'],
+  ['You', 'Hey, don’t worry about me. Where should we order from?'],
+  ['Friend', 'Domino’s is always cheap, but their pizza sucks. Did you hear about that local place…'],
+];
+---
+<figure class="pz" aria-label="Ordering pizza two ways. With the R1: you say order pizza; it lists pepperoni, cheese and veggie; you pick pepperoni; it orders from DoorDash. With a friend: you ask if they want in; they ask what you were thinking; you say maybe pepperoni; they suggest half and half with mushrooms; you balk at mushrooms; they defend them; you ask where to order from; they mention a new local place.">
+  <div class="pz-cols">
+    {[['With the R1', R1], ['With a friend', FRIEND]].map(([head, lines]) => (
+      <div class="pz-col">
+        <p class="pz-head">{head}</p>
+        {(lines as [string, string][]).map(([who, text]) => <p class={`pz-line${who === 'You' ? ' pz-you' : ''}`}><b>{who}</b>{text}</p>)}
+      </div>
+    ))}
+  </div>
+  <LabPlayBar />
+</figure>
+
+<style is:inline>
+  .pz { margin: 0 auto; max-width: 760px }
+  .pz-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start }
+  @media (max-width: 560px) { .pz-cols { grid-template-columns: 1fr; gap: 22px } }
+  .pz-head { margin: 0 0 12px; font-size: 13px; color: var(--dim); letter-spacing: .02em }
+  .pz-line { margin: 0 0 10px; font-size: 15px; line-height: 1.4; color: var(--fg); opacity: 0; transform: translateY(6px); transition: opacity .45s, transform .45s }
+  .pz-line b { display: block; font-weight: 600; font-size: 12px; color: var(--dim); margin-bottom: 1px }
+  .pz-line.on { opacity: 1; transform: none }
+  .pz-you { padding-left: 14px; border-left: 2px solid var(--line) }
+</style>
+
+<script is:inline>
+  (() => {
+    const done = window.__pzdone || (window.__pzdone = new WeakSet());
+    const start = fig => {
+      if (done.has(fig) || !fig.querySelector('.lab-bar')) return; done.add(fig);
+      const cols = [...fig.querySelectorAll('.pz-col')].map(c => [...c.querySelectorAll('.pz-line')]);
+      // one line every 1.5 s on both sides at once, then a pause before it starts over
+      const STEP = 1.5, END = Math.max(...cols.map(c => c.length)) * STEP + 3.5;
+      const play = fig.querySelector('.lab-play'), bar = fig.querySelector('.lab-bar'), fill = fig.querySelector('.lab-bar i');
+      let t = 0, playing = true, visible = false, last = null;
+      const draw = () => { cols.forEach(c => c.forEach((l, i) => l.classList.toggle('on', t >= .3 + i * STEP))); if (fill) fill.style.width = `${t / END * 100}%`; };
+      const setPlay = on => { playing = on; if (play) { play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); } };
+      if (play) play.addEventListener('click', () => setPlay(!playing));
+      const seek = ev => { const r = bar.getBoundingClientRect(); t = Math.max(0, Math.min(.999, (ev.clientX - r.left) / r.width)) * END; draw(); };
+      if (bar) { bar.addEventListener('pointerdown', ev => { bar.setPointerCapture(ev.pointerId); seek(ev); bar.onpointermove = seek; }); bar.addEventListener('pointerup', () => { bar.onpointermove = null; }); }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = END - .01; setPlay(false); draw(); return; }
+      draw();
+      new IntersectionObserver(en => { visible = en[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+      const tick = now => {
+        requestAnimationFrame(tick);
+        const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+        if (!(visible || fig.closest('.fs, .zoomer')) || !playing) return;
+        t += dt / 1000; if (t >= END) t = 0;
+        draw();
+      };
+      requestAnimationFrame(tick);
+    };
+    const scan = () => document.querySelectorAll('figure.pz').forEach(start);
+    scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  })();
+</script>

@@ -4,6 +4,15 @@ import { getCollection } from 'astro:content';
 import { glyph } from '../../../lib/glyph';
 import { PHYSICAL, NEED, MEANS, CURATION, TONE, GLYPH_KEY, glyphOf, onMap, works as sheet, physical, need, means, speculative, type Criterion } from '../../../data/map-scores';
 import { facts } from '../../../data/map-facts';
+import ShapeStudy from '../../../components/lab/ShapeStudy.astro';
+import AbilityLab from '../../../components/lab/AbilityLab.astro';
+import AxisTrial from '../../../components/lab/AxisTrial.astro';
+import CoordinateLab from '../../../components/lab/CoordinateLab.astro';
+import MapProjection from '../../../components/lab/MapProjection.astro';
+import MapComparison from '../../../components/lab/MapComparison.astro';
+import { cards } from '../../../data/map-cards';
+import { secondReadings } from '../../../data/second-readings';
+import { readings, readingNotes } from '../../../data/page-readings';
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { style: 'a' } }, { params: { style: 'b' } }] : [];
@@ -14,14 +23,15 @@ const f2 = (v: number) => v.toFixed(2);
 const rows = Object.entries(sheet).map(([id, w]) => {
   const P = physical(w), S = speculative(w), N = need(w), M = means(w);
   return { id, w, P, S, N, M, name: titles[id] ?? id, q: `${P < .5 ? 'Digital' : 'Physical'} · ${S < .5 ? 'Grounded' : 'Speculative'}`,
-    on: onMap(w), off: w.pick === 'list' ? 'list only' : w.pick ? `in ${titles[w.pick.into] ?? w.pick.into}` : '',
+    on: onMap(w), off: w.pick === 'reserve' ? 'reserve' : w.pick === 'list' ? 'list only' : w.pick ? `in ${titles[w.pick.into] ?? w.pick.into}` : '',
     near: Math.min(Math.abs(P - .5), Math.abs(S - .5)) < .06 };
 });
 const QUADS = ['Digital · Grounded', 'Digital · Speculative', 'Physical · Grounded', 'Physical · Speculative'];
 const byPlace = (a: typeof rows[0], b: typeof rows[0]) => a.S - b.S || a.P - b.P;
 // the map first, by quarter; then the works left off it, which are still scored so the choice can be checked
 const groups = [...QUADS.map(q => ({ q, off: false, rows: rows.filter(r => r.on && r.q === q).sort(byPlace) })),
-  { q: 'Not on the map', off: true, rows: rows.filter(r => !r.on).sort(byPlace) }];
+  { q: 'Reserve · included in calibration', off: false, rows: rows.filter(r => r.w.pick === 'reserve').sort(byPlace) },
+  { q: 'Not on the map', off: true, rows: rows.filter(r => !r.on && r.w.pick !== 'reserve').sort(byPlace) }];
 const cols: [string, Criterion[]][] = [['Physical', PHYSICAL], ['Need', NEED], ['Means', MEANS]];
 // the plain plot: where the scores put each work, before the map nudges them apart
 // works with the same two scores share one dot and one label
@@ -86,6 +96,18 @@ const X = (v: number) => 40 + v * 520, Y = (v: number) => 30 + v * 340;
     .outline .n { display: inline-block; width: 20px; color: var(--dim) }
     .outline .o-sec { margin-top: 6px }
     .outline .thumb { height: 130px; margin: 6px 8px 4px 0; border-radius: 6px; border: 1px solid var(--axis, #ddd) }
+    /* a reading of the written page, in a column to the right of the card and its outline */
+    .fc.has-reading { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(340px, 1fr) minmax(320px, 1.2fr); gap: 0 28px; align-items: start }
+    .fc.has-reading.has-page { grid-template-columns: minmax(340px, 1fr) 2fr minmax(300px, 1.2fr) }
+    .fc.has-reading > :not(.outline, .reading) { grid-column: 1 }
+    .fc.has-reading .reading { grid-column: 2; grid-row: 1 / span 20 } .fc.has-reading.has-page .reading { grid-column: 3 }
+    .reading { border-left: 1px solid var(--axis, #ddd); padding-left: 24px; font-size: 13.5px }
+    .reading h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim) }
+    .reading .r-verdict { font-weight: 600; margin: 0 0 10px }
+    .reading .r-part { margin: 6px 0 } .reading .r-part b { display: block; font-weight: 500; color: var(--dim); font-size: 12.5px }
+    .reading .r-overall { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--axis, #ddd) }
+    .reading .r-chris { margin: 14px 0 0; padding: 8px 10px; border: 1px dashed var(--dim); border-radius: 4px; min-height: 2.5em }
+    .reading-notes { max-width: 900px; font-size: 14px } .reading-notes p { margin: 6px 0 }
     .fc .ask { margin: 8px 0 0; padding: 5px 8px; border: 1px dashed currentColor; border-radius: 4px; color: #c2562e }
     .sheet td.why { color: var(--dim); min-width: 280px; font-size: 12px }
     .near { display: inline-block; margin-left: 6px; font-size: 10.5px; color: var(--dim); border: 1px dashed var(--dim); border-radius: 99px; padding: 0 6px }
@@ -103,10 +125,12 @@ const X = (v: number) => 40 + v * 520, Y = (v: number) => 30 + v * 340;
 </head>
 <body>
   <h1>The map's scoring sheet</h1>
-  <p class="lead">Each work is scored 0–4 on anchored criteria, as of the year it was made. Two axes place it; curation decides whether it is on the map, and never moves it. Edit the numbers in <code>src/data/map-scores.ts</code>: the map and this page follow.</p>
-  <p class="lead"><a href={`/lab/${style}`}>← back to the map</a></p>
+  <p class="lead">The right map below shows the current Lab layout. X uses the original design premise, Y uses the form and experience of the work. See <code>docs/lab-map.md</code> for the scoring and glyph rules.</p>
+  <p class="lead"><a href={`/lab/${style}`}>← back to the map</a> · <a href="#axis-trial">Lab scores ↓</a> · <a href="#coordinates">Coordinate studies ↓</a> · <a href="#projections">Semantic comparison ↓</a> · <a href="#shapes">Shape studies ↓</a> · <a href="#abilities">Frozen glyphs ↓</a></p>
 
-  <h2>Where the scores put them</h2>
+  <AxisTrial titles={titles} />
+  <CoordinateLab titles={titles} />
+  <h2>Legacy coordinates</h2>
   <svg class="plot" viewBox="0 0 600 400" role="img" aria-label="Every work by its two scores">
     {[.25, .75].map(v => <><line class="grid" x1={X(v)} y1={Y(0)} x2={X(v)} y2={Y(1)} /><line class="grid" x1={X(0)} y1={Y(v)} x2={X(1)} y2={Y(v)} /></>)}
     <line class="ax" x1={X(.5)} y1={Y(0) - 8} x2={X(.5)} y2={Y(1) + 8} />
@@ -118,7 +142,12 @@ const X = (v: number) => 40 + v * 520, Y = (v: number) => 30 + v * 340;
     {dots.map(d => <g><circle cx={X(d.S)} cy={Y(d.P)} r="3" fill="currentColor" />{d.names.map((n, i) => <text x={X(d.S) + 6} y={Y(d.P) + 4 + i * 13}>{n}</text>)}</g>)}
   </svg>
 
-  <h2>The sheet</h2>
+  <ShapeStudy />
+  <AbilityLab titles={titles} />
+  <MapProjection titles={titles} />
+  <MapComparison titles={titles} />
+
+  <h2>Legacy scoring sheet</h2>
   <div class="sheet">
     <table>
       <thead>
@@ -158,18 +187,26 @@ const X = (v: number) => 40 + v * 520, Y = (v: number) => 30 + v * 340;
     </table>
   </div>
 
-  <h2>Fact cards</h2>
+  <h2 id="page-readings">Fact cards</h2>
+  <div class="reading-notes"><h4 style="margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)">Reading the pages, across them</h4>{readingNotes.map(t => <p>{t}</p>)}</div>
+  <div class="reading-notes">
+    <h3>Second reading · 地图上的 14 篇</h3>
+    <p>我最愿意读完 Witness，最想转发 Bread Reader，最想试 Nightshift。三篇各有一个读者能亲自追下去的问题。误判怎么变成记忆？面包究竟写了哪个词？一个音源怎么混两首歌？</p>
+    <p>我会让每页先选一个读者能做的动作。读研究可以追查一次错误，看产品可以跟着做一次选择，看物件可以观察一次变化。篇幅取决于这个动作需要多少铺垫。下列链接直达各项目右栏的第二份读后感。</p>
+    <p>Chris · 共改笔记与后续改稿参考　<a style="color:inherit" href="#chris-risee">Risee</a> · <a style="color:inherit" href="#chris-nightshift">Nightshift</a> · <a style="color:inherit" href="#chris-justjazz">JustJazz</a> · <a style="color:inherit" href="#chris-space-self-log">Witness</a> · <a style="color:inherit" href="#chris-piko">Piko</a> · <a style="color:inherit" href="#chris-bread-reader">Bread Reader</a> · <a style="color:inherit" href="#chris-banana-exoskeleton">Banana Exoskeleton</a> · <a style="color:inherit" href="#chris-rethinking-rabbit-r1">Rethinking Rabbit R1</a> · <a style="color:inherit" href="#chris-playground-os">Playground OS</a></p>
+    {groups.flatMap(g => g.rows).filter(r => secondReadings[r.id]).map(r => <a style="display:inline-block;margin:0 14px 6px 0;color:inherit" href={`#reading-${r.id}`}>{r.name}</a>)}
+  </div>
   <p class="lead">The evidence for the scores: facts only, as things stood when each work was made. Dashed lines are questions for Chris.</p>
   <div class="facts">
-    {groups.filter(g => !g.off).flatMap(g => g.rows).map(r => facts[r.id] && (
-      <section class:list={["fc", { "has-page": facts[r.id].page }]}>
-        <h3>{r.name} <span style="color:var(--dim);font-weight:400">{r.w.year}</span></h3>
+    {groups.flatMap(g => g.rows).map(r => cards[r.id] && (
+      <section class:list={["fc", { "has-page": facts[r.id]?.page, "has-reading": readings[r.id] }]}>
+        <h3>{r.name} <span style="color:var(--dim);font-weight:400">{r.w.year}{!r.on && ` · ${r.off}`}</span></h3>
         <dl>
-          <dt>Origin</dt><dd>{facts[r.id].origin.kind ? <span class="kind">{facts[r.id].origin.kind}</span> : <span class="kind unknown">?</span>} {facts[r.id].origin.why}</dd>
-          {([['Made of', 'made'], ['Handed over', 'handed'], ['Met', 'met'], ['Need', 'need'], ['Means', 'means'], ['State', 'state']] as const).map(([k, f]) => <><dt>{k}</dt><dd>{facts[r.id][f]}</dd></>)}
+          <dt>Origin</dt><dd>{cards[r.id].origin.kind ? <span class="kind">{cards[r.id].origin.kind}</span> : <span class="kind unknown">?</span>} {cards[r.id].origin.why}</dd>
+          {([['Made of', 'made'], ['Handed over', 'handed'], ['Met', 'met'], ['Need', 'need'], ['Means', 'means'], ['State', 'state']] as const).map(([k, f]) => <><dt>{k}</dt><dd>{cards[r.id][f]}</dd></>)}
         </dl>
-        {facts[r.id].ask?.map(q => <p class="ask">{q}</p>)}
-        {facts[r.id].page && (() => { const o = facts[r.id].page!;
+        {cards[r.id].ask?.map(q => <p class="ask">{q}</p>)}
+        {facts[r.id]?.page && (() => { const o = facts[r.id]?.page!;
           // recorded clips named in a media note (site/x.mp4) show as their posters
           const thumbs = (m?: string) => [...(m ?? '').matchAll(/site\/([\w-]+)\.mp4/g)].map(x => `/media/works/${r.id}/site/${x[1]}-poster.jpg`);
           return (
@@ -194,15 +231,33 @@ const X = (v: number) => 40 + v * 520, Y = (v: number) => 30 + v * 340;
             {o.ask?.map(q => <p class="ask">{q}</p>)}
           </div>
         ); })()}
+        {readings[r.id] && (() => { const g = readings[r.id]; return (
+          <div class="reading">
+            <h4>Reading the page</h4>
+            <p class="r-verdict">{g.verdict}</p>
+            {g.parts.map(([k, v]) => <p class="r-part"><b>{k}</b>{v}</p>)}
+            <p class="r-overall">{g.overall}</p>
+            {secondReadings[r.id] && ((note) => (
+              <div id={`reading-${r.id}`} style="margin-top:24px;scroll-margin-top:64px">
+                <h4>Second reading · Codex</h4>
+                <p class="r-verdict">{note.verdict}</p>
+                {note.parts.map(([k, v]) => <p class="r-part"><b>{k}</b>{v}</p>)}
+                <p class="r-overall">{note.overall}</p>
+                <a href="#page-readings" style="color:var(--dim)">↑ 14 篇目录</a>
+              </div>
+            ))(secondReadings[r.id])}
+            <div class="r-chris" id={`chris-${r.id}`} style="scroll-margin-top:64px"><b style="color:var(--dim);font-weight:500">Chris</b>{g.chris?.map(t => <p>{t}</p>)}</div>
+          </div>
+        ); })()}
       </section>
     ))}
   </div>
 
-  <h2>The glyph</h2>
-  <p class="lead">Shape from Substance and Place, fill from Done, skew from Play: the same scores, nothing chosen by hand.</p>
+  <h2>Legacy glyphs</h2>
+  <p class="lead">The former system used Substance, Place, Done and Play. See Ability studies above for current glyphs.</p>
   <div class="key">{GLYPH_KEY.map(([g, t]) => <span><span class="g" set:html={glyph(g)} />{t}</span>)}</div>
 
-  <h2>The rubric</h2>
+  <h2>Legacy rubric</h2>
   <div class="rubric">
     {[['Digital ↔ Physical', PHYSICAL, 'P = weighted mean ÷ 4. Material (Substance 35%, Deliverable 25%) weighs 60%, experience (Encounter 25%, Place 15%) 40%: a work of code only reaches 0.40 at most, however physical its use. Physical from 0.50.'],
       ['Grounded ↔ Speculative · need', NEED, 'N = mean of the three.'],

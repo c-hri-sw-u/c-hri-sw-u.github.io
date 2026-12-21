@@ -1,0 +1,55 @@
+---
+// The Tokyo story's first screen (Scenario2, frames 0-3), shared by the figures that start from it: the dialogue card,
+// Weather, GPS and Schedule, the dotted connectors, the memory tab. In UI1's own coordinates, read from the file.
+// settled: the screen as frame 3 leaves it (all three lines in, the first two dimmed, scrolled up under the pill).
+interface Props { settled?: boolean }
+const { settled = false } = Astro.props;
+const S = '/media/works/rethinking-rabbit-r1';
+// the map's vectors, in the GPS card's own coordinates: [x, y, path, stroke width]
+const MAP: [number, number, string, number][] = [
+  [2, -7, 'M2 96L46.5 35.5L97 -7', 4],
+  [77, 10, 'M2.00049 2.00054L35.0005 14.0005L93.0005 34.0005', 4],
+  [126.5, 45.5, 'M0.5 30.3828L5.5 21.3828L21 12.3828L27 1.88278V21.3828L21 27.3828L32.5 35.3828', 1],
+  [-2, 26, 'M158.5 86.5L129 51L118 45.5L104 43.5L96 37.5L72.5 32L51.5 26.5L24 8.50002L10.5 11.5L-2 1.00002', 2],
+  [38, 57.5, 'M0.5 55.5L10.5 26L26 15.5L36.5 0.500046', 1],
+];
+const PIN = 'M7.5 0C3.35813 0 0 3.35813 0 7.5C0 9.13094 0.534688 10.6275 1.42344 11.8531C1.43938 11.8825 1.44187 11.9153 1.46 11.9434L6.46 19.4434C6.69188 19.7913 7.0825 20 7.5 20C7.9175 20 8.30812 19.7913 8.54 19.4434L13.54 11.9434C13.5584 11.9153 13.5606 11.8825 13.5766 11.8531C14.4653 10.6275 15 9.13094 15 7.5C15 3.35813 11.6419 0 7.5 0ZM7.5 10C6.11937 10 5 8.88062 5 7.5C5 6.11937 6.11937 5 7.5 5C8.88062 5 10 6.11937 10 7.5C10 8.88062 8.88062 10 7.5 10Z';
+// the connectors: where the component sits and which way its arrow runs (rotation -90: upward)
+const CONN = [
+  { id: 'w-g', x: 167, y: 304, rot: 0 },   // Weather to GPS
+  { id: 'w-d', x: 104, y: 271, rot: -90 }, // Weather up to the dialogue
+  { id: 'g-d', x: 283, y: 271, rot: -90 }, // GPS up to the dialogue
+  { id: 's-g', x: 283, y: 391, rot: -90 }, // Schedule up to GPS
+];
+const op = (i: number) => settled ? `opacity:${i < 2 ? .5 : 1}` : '';
+---
+  {CONN.map(c => (
+    <div class="r1-conn" data-id={c.id} style={`left:${c.x}px;top:${c.y}px;transform:rotate(${c.rot}deg)`}><i class="r1-dots"></i><b class="r1-arrow"></b></div>
+  ))}
+  <div class="r1-card r1-top">
+    <div class="r1-lines" style={settled ? 'transform:translateY(-35px)' : ''}>
+      <p class="r1-l" style={`top:55px;${op(0)}`}>It’s a perfect <u>sunny</u> day!</p>
+      <p class="r1-l" style={`top:90px;${op(1)}`}>And it’s the <u>first day</u> of your trip in Tokyo. Before <u>6 PM</u>, you are all free.</p>
+      <p class="r1-l" style={`top:163px;${op(2)}`}>There are several <u>famous spots</u> not far from you; this is a great opportunity for a visit!</p>
+    </div>
+    <span class="r1-pill">Dialogue</span>
+  </div>
+  <div class="r1-card" style={`left:20px;top:260px;background-image:url(${S}/screen/weather.webp)`}><span class="r1-pill">Weather</span></div>
+  <div class="r1-card" style="left:198px;top:260px">
+    <svg viewBox="0 0 158 100" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
+      {MAP.map(([x, y, d, w]) => <path d={d} transform={`translate(${x} ${y})`} stroke="#989898" stroke-width={w} stroke-linecap="round" fill="none" />)}
+      <path d={PIN} transform="translate(87.5 42)" fill="#fff" />
+      <path d="M0.5 0V2H20.5V0" transform="translate(14 89)" stroke="#fff" fill="none" />
+    </svg>
+    <span class="r1-pill">GPS</span><span class="r1-small" style="left:37px;top:79px">1mile</span>
+  </div>
+  <div class="r1-card" style="left:199px;top:380px">
+    <span class="r1-pill">Schedule</span><span class="r1-mono" style="left:126px;top:19px">1</span>
+    <i style="position:absolute;left:14px;top:56px;width:15px;height:2px;background:#fff"></i><span class="r1-small" style="left:36px;top:53px">18:00 - Meet friend</span>
+  </div>
+  <div class="pr-tab"><i></i></div>
+
+<style is:inline>
+  .r1fig .pr-tab { position: absolute; left: -7px; top: 171px; width: 28px; height: 158px; border-radius: 0 10px 10px 0; background: rgba(41,41,41,.6) }
+  .r1fig .pr-tab i { position: absolute; left: 6px; top: 80px; width: 16px; height: 72px; border-radius: 6px; background: #fff }
+</style>

@@ -1,0 +1,67 @@
+---
+// The Possibility Wheel's screen as frame 8 has it (Scenario2), shared by the figures that show it: the screen dimmed and
+// blurred, the places near you against the right edge, Omotesando Hills at the pointer (its card can open, frame 11),
+// the Possibilities pill. In UI1's own coordinates, read from the file; the faces are the file's own pictures.
+// shown: already on screen (otherwise hidden, for the figure to bring in).
+interface Props { shown?: boolean }
+const { shown = false } = Astro.props;
+const on = shown ? 'opacity:1' : '';
+const S = '/media/works/rethinking-rabbit-r1/screen/faces';
+// the wheel, as frame 8 has it: [x, y, w, h, tier, name, distance, faces, count]; tier: 0 white, 1 grey, 2 fading at the top, 3 at the bottom
+type Row = [number, number, number, number, number, string, string, string[], string];
+// in the file's stacking order: the ends of the wheel sit under their neighbours
+const ROWS: Row[] = [
+  [129, 373, 227, 31, 3, 'Mori Art Museum', '1.9 miles', [], ''],
+  [150, 20, 206, 31, 2, 'Tokyo Skytree', '4.5 miles', [], ''],
+  [89, 304, 267, 74, 1, 'The National Museum of Western Art', '3.2 miles', ['a1', 'a2'], '50+'],
+  [74, 245, 282, 55, 0, 'Tokyo National Museum', '2.4 miles', ['a1', 'a2'], '50+'],
+  [152, 126, 204, 31, 0, 'Nezu Museum', '1.8 miles', [], ''],
+  [96, 48, 260, 74, 1, 'Tokyo Metropolitan Government Building', '3.6 miles', ['c1', 'c2'], '100+'],
+];
+const ABOUT = ['Designer: Tadao Ando', 'Completion Time: 2006', 'Features: Omotesando Hills is a comprehensive shopping center. The building utilizes modern concrete and glass materials to connect multiple floors on a slope, emphasizing harmony with the surrounding environment. Its design is inspired by traditional Japanese streets. The interior space is spacious and bright, focusing on the introduction of natural light.'];
+---
+<div class="pl-dim" style={on}></div>
+<div class="pl-list" style={on}>
+  {ROWS.map(([x, y, w, h, tier, name, dist, faces, count]) => (
+    <div class={`pl-row pl-t${tier}`} style={`left:${x}px;top:${y}px;width:${w}px;height:${h}px`}>
+      <b class={h > 60 ? 'pl-two' : ''} style={h > 60 ? `width:${name.startsWith('Tokyo') ? 164 : 174}px` : ''}>{name}</b><span class="pl-dist">{dist}</span>
+      {faces.length > 0 && <span class="pl-faces">{faces.map(f => <img src={`${S}/${f}.webp`} alt="" />)}<em>{count}</em></span>}
+    </div>
+  ))}
+</div>
+<div class="pl-card" style={on}>
+  <b>Omotesando Hills</b><span class="pl-dist">1.2 miles</span>
+  <span class="pl-faces">{['b1', 'b2', 'b3', 'b4'].map(f => <img src={`${S}/${f}.webp`} alt="" />)}<em>400+</em></span>
+  <div class="pl-about">{ABOUT.map(p => <p>{p}</p>)}</div>
+  <i class="pl-fade"></i>
+</div>
+<span class="r1-pill pl-pill" style={`left:34px;top:34px;${on}`}>Possibilities</span>
+<svg class="pl-pointer" style={on} viewBox="0 0 14 28" aria-hidden="true"><path d="M0 14L14 0V28Z" fill="#fff" /></svg>
+
+<style is:inline>
+  .r1fig .pl-dim { position: absolute; inset: 0; background: rgba(0,0,0,.5); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); opacity: 0 }
+  .r1fig .pl-pill { opacity: 0 }
+  .r1fig .pl-list { position: absolute; inset: 0; opacity: 0 }
+  .r1fig .pl-row { position: absolute; border-radius: 15px; background: #fff; color: #000; overflow: hidden }
+  .r1fig .pl-t1 { background: #e0e0e0 }
+  .r1fig .pl-t2 { background: linear-gradient(to top, #b0b0b0, #666) }
+  .r1fig .pl-t3 { background: linear-gradient(to top, #666, #b0b0b0) }
+  .r1fig .pl-row b, .r1fig .pl-card b { position: absolute; left: 15px; top: 6px; font-weight: 600; font-size: 16px; line-height: 19px; white-space: nowrap }
+  .r1fig .pl-row b.pl-two { white-space: normal; text-align: right }
+  .r1fig .pl-dist { position: absolute; right: 15px; top: 7px; font-size: 14px; line-height: 17px; white-space: nowrap }
+  .r1fig .pl-faces { position: absolute; right: 15px; bottom: 6px; display: flex; gap: 4px; align-items: center }
+  .r1fig .pl-faces img { width: 20px; height: 20px; border-radius: 50%; max-width: none }
+  .r1fig .pl-faces em { font-style: normal; font-size: 14px; line-height: 17px }
+  /* Omotesando Hills: in the wheel at (83, 169) 272 x 64; as a card at (38, 98) 300 x 304, a black shadow 200 wide */
+  .r1fig .pl-card { position: absolute; left: 83px; top: 169px; width: 272px; height: 64px; border-radius: 15px; background: #fff; color: #000; overflow: hidden; opacity: 0 }
+  .r1fig .pl-card b { left: 15px; top: 6px; font-size: 20px; line-height: 24px }
+  .r1fig .pl-card .pl-dist { top: 9px; font-size: 16px; line-height: 19px }
+  .r1fig .pl-card .pl-faces { bottom: auto; top: 34px }
+  .r1fig .pl-card .pl-faces img { width: 24px; height: 24px }
+  .r1fig .pl-card .pl-faces em { font-size: 16px; line-height: 19px }
+  .r1fig .pl-about { position: absolute; left: 15px; top: 79px; width: 270px; font-size: 16px; line-height: 19px; opacity: 0 }
+  .r1fig .pl-about p { margin: 0 }
+  /* where the text runs past the card, it fades out rather than stopping at the edge */
+  .r1fig .pl-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(rgba(255,255,255,0), #fff 80%); opacity: 0; pointer-events: none }
+  .r1fig .pl-pointer { position: absolute; left: 362px; top: 186px; width: 14px; height: 28px; opacity: 0 }
+</style>

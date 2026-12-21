@@ -1,0 +1,97 @@
+---
+import data from '../../data/map-embedding.json';
+import { works, physical, speculative, glyphOf, PHYSICAL, NEED, MEANS } from '../../data/map-scores';
+import { glyph, glyphPath } from '../../lib/glyph';
+const { titles } = Astro.props as {titles: Record<string,string>};
+const criteria = [...PHYSICAL,...NEED,...MEANS];
+const runs = (['expanded','original'] as const).map(version => {
+  const rows = Object.entries(data).map(([id,raw]) => {
+    const w = works[id];
+    const predicted = Object.fromEntries(Object.entries(raw[version]).map(([k,a]) => [k,a.indexOf(Math.max(...a))]));
+    const v = {...w,s:{...w.s,...predicted}};
+    const x=speculative(w), y=physical(w), u=speculative(v), z=physical(v);
+    const a=glyphOf(w), b=glyphOf(v);
+    return {id,w,x,y,u,z,a,b,predicted,flip:(x<.5)!=(u<.5)||(y<.5)!=(z<.5), changed:a.shape!==b.shape,
+      name:id==='lino-app'?'Lino':titles[id]??id, distance:Math.hypot(x-u,y-z)};
+  }).sort((a,b)=>b.distance-a.distance);
+  return {version,rows};
+});
+const f=(n:number)=>n.toFixed(3);
+const X=(n:number)=>40+460*n, Y=(n:number)=>40+400*n;
+---
+<section id="embedding">
+  <h2>Semantic map · {runs[0].rows.length} works</h2>
+  <p class="lead">Select a work to inspect its scores. Grey marks show the legacy coordinates before spacing. Teal marks show MiniLM predictions. † Reserve</p>
+  <div class="switches">
+    {runs.map(({version},i)=><button aria-pressed={i===0?'true':'false'} data-run={version}>{i?'Original short anchors':'Full sentence anchors'}</button>)}
+  </div>
+  {runs.map(({version,rows},index)=><div data-panel={version} hidden={index!==0}>
+    <p><b>{rows.filter(r=>r.flip).length}</b> quadrant changes · <b>{rows.filter(r=>r.changed).length}</b> shape changes · Mean absolute shift &nbsp; X {f(rows.reduce((s,r)=>s+Math.abs(r.u-r.x),0)/rows.length)} &nbsp; Y {f(rows.reduce((s,r)=>s+Math.abs(r.z-r.y),0)/rows.length)}</p>
+    <div class="compare">
+      <div>
+        <svg viewBox="0 0 540 480" aria-label="Legacy to predicted coordinates" class="field">
+          {[0,.25,.5,.75,1].map(n=><path d={`M${X(n)} 40v400 M40 ${Y(n)}h460`} stroke={n===.5?'var(--dim)':'var(--line)'} />)}
+          <text x="270" y="19">Digital</text><text x="270" y="468">Physical</text>
+          <text x="55" y="230">Grounded</text><text x="484" y="230">Speculative</text>
+          {rows.map((r,i)=><g data-path={r.id} class:list={{selected:i===0}}>
+            <title>{r.name}</title>
+            <line x1={X(r.x)} y1={Y(r.y)} x2={X(r.u)} y2={Y(r.z)} stroke="var(--dim)" stroke-dasharray={r.w.pick?'4 3':undefined}/>
+            <g transform={`translate(${X(r.x)} ${Y(r.y)}) scale(.48)`} style="--ink:var(--dim)" set:html={glyphPath(r.a)}/>
+            <g transform={`translate(${X(r.u)} ${Y(r.z)}) scale(.56)`} style="--ink:var(--accent)" set:html={glyphPath(r.b)}/>
+          </g>)}
+        </svg>
+        {rows.map((r,i)=><div data-info={r.id} hidden={i!==0}>
+          <strong>{r.name} · {r.a.shape} → {r.b.shape}</strong>
+          <div class="metrics">{criteria.map(c=><span class:list={{diff:r.w.s[c.key]!==r.predicted[c.key]}}>{c.short} {r.w.s[c.key]} → {r.predicted[c.key]}</span>)}</div>
+        </div>)}
+      </div>
+      <div class="choices">
+        <div class="entry"><span>Work</span><span>X · Speculative</span><span>Y · Physical</span><span>Shape</span></div>
+        {rows.map((r,i)=><button class="entry" data-work={r.id} aria-pressed={i===0?'true':'false'}>
+          <span>{r.name}{r.w.pick?' †':''}</span>
+          <span class:list={{diff:(r.x<.5)!=(r.u<.5)}}>{f(r.x)} → {f(r.u)}</span>
+          <span class:list={{diff:(r.y<.5)!=(r.z<.5)}}>{f(r.y)} → {f(r.z)}</span>
+          <span class:list={{diff:r.changed}}><span class="g" set:html={glyph(r.a)}/> → <span class="g" set:html={glyph(r.b)}/></span>
+        </button>)}
+      </div>
+    </div>
+  </div>)}
+  <p class="lead">all-MiniLM-L6-v2 · Each criterion takes the closest of five anchors by cosine similarity. Made → substance, Handed → deliverable, Met → encounter and place, Need → demand, framing and scenario, Means → technology, feasibility and conditions. Demand averages Origin and Need similarities. State, completion and play stay outside the prediction. Both runs use the existing weights and shape rules.</p>
+</section>
+<style>
+  #embedding{--accent:#11786d;--paper:var(--bg);max-width:1280px}
+  :global([data-style=a]) #embedding{--accent:#64d8c2}
+  button{background:none;color:inherit;font:inherit;cursor:pointer;border:0;padding:7px;text-align:left}
+  .switches{display:flex;gap:6px;margin-top:14px}
+  .switches button{border:1px solid var(--line);border-radius:6px}
+  button[aria-pressed=true],button:hover{background:var(--mark)}
+  .switches button[aria-pressed=true],.diff{color:var(--accent);font-weight:600}
+  .compare{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;margin-bottom:18px}
+  .field{width:100%;text-anchor:middle;fill:var(--fg);font-size:12px}
+  [data-path]{opacity:.32;cursor:pointer}
+  [data-path].selected,[data-path]:hover{opacity:1}
+  .selected line{stroke:var(--accent);stroke-width:2}
+  .choices{overflow:auto}
+  .entry{display:grid;grid-template-columns:1.5fr 1fr 1fr 65px;align-items:center;width:100%;min-width:520px;border-bottom:1px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums}
+  div.entry{padding:7px;color:var(--dim)}
+  .entry .g{--ink:currentColor}
+  .metrics{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0;font-size:12px}
+  @media(max-width:1050px){.compare{grid-template-columns:minmax(0,1fr)}.field{max-width:560px}}
+</style>
+<script>
+  const root=document.querySelector<HTMLElement>('#embedding')!;
+  function select(id:string){
+    root.querySelectorAll<HTMLElement>('[data-work]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.work===id)));
+    root.querySelectorAll<HTMLElement>('[data-info]').forEach(b=>b.hidden=b.dataset.info!==id);
+    root.querySelectorAll<SVGGElement>('[data-path]').forEach(g=>{
+      g.classList.toggle('selected',g.dataset.path===id);
+      if(g.dataset.path===id) g.parentNode?.appendChild(g);
+    });
+  }
+  root.querySelectorAll<HTMLElement>('[data-work],[data-path]').forEach(b=>b.onclick=()=>select(b.dataset.work??b.dataset.path!));
+  root.querySelectorAll<HTMLElement>('[data-run]').forEach(b=>b.onclick=()=>{
+    root.querySelectorAll<HTMLElement>('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.run);
+    root.querySelectorAll<HTMLElement>('[data-run]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
+  });
+  select(root.querySelector<HTMLElement>('[data-work]')!.dataset.work!);
+</script>

@@ -166,6 +166,7 @@ export class Window {
   /** `at` is from place(). `look` is 'light' or 'dark', and `ink` draws every line. */
   draw(g, crayon, { ink, look, alpha = 1 }, at, beat, now, calm = false) {
     const c = SCENES[look], { w, h } = at;
+    if (w <= 0 || h <= 0) return; // A hidden reel slide can have no drawable window.
     const Q = w / (1 - FAR), gone = at.right - Q, eye = at.top - TOP * h;
     const size = (u) => 1 / (1 / FAR + (1 - 1 / FAR) * u);
     const P = (u, v, deep = 1) => [gone + Q * size(u) * deep, eye + v * h * size(u)];

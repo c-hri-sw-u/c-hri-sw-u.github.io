@@ -1,0 +1,18 @@
+---
+import Sizes from '../Sizes.astro';
+// The to-scale drawing kept from the R1's current page (Sizes: an iPad, a phone and the R1, in millimetres), with the
+// drawing styles that page gives it, here scoped to the figure. Drawn still: it only needs to be read.
+---
+<figure class="r1sizes">
+  <Sizes />
+  <figcaption>To scale: an iPad, a phone, and the R1, 78 mm on each side.</figcaption>
+</figure>
+
+<style is:inline>
+  .r1sizes { margin: 0 auto; text-align: center }
+  .r1sizes .drawing { display: block; margin: 0 auto; width: min(100%, 560px); height: auto; overflow: visible }
+  .r1sizes .drawing path { fill: none; stroke: var(--fg); stroke-opacity: .55; stroke-linecap: round; stroke-linejoin: round }
+  .r1sizes .drawing .r1 path { stroke: #ff4a00; stroke-opacity: 1 }
+  .r1sizes .drawing .r1 text { fill: var(--fg) }
+  .r1sizes .drawing text { font-family: Inter, 'Helvetica Neue', Arial, sans-serif; fill: var(--dim); text-anchor: middle }
+</style>

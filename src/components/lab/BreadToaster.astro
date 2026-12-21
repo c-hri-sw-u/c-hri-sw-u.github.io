@@ -1,0 +1,213 @@
+---
+import LabCaption from './LabCaption.astro';
+import LabPlayBar from './LabPlayBar.astro';
+// Scanning bread like making toast: the drive, as its maker drew it (and as lever.mp4 shows it), and beside it what the
+// scanner records. The toaster's lever slides down its rod against the spring; an arm from the lever grips the left run
+// of a band that goes round three pulleys in a column; so the left run goes down, the right run goes up, and the right
+// run turns the scanner's roller (the white hex beside the middle pulley): the scanner thinks it is rolling over a page.
+// The order is the Arduino's own (breadReader.ino): a touch on the foil cuts the scanner's USB, then a relay presses its
+// scan button; the lever down; the button at the bottom makes the relay press scan again; then the USB is back and the
+// Mac reads the scan. The two-second waits are cut short. The scan is the slice on the poster (scan.webp), filled from
+// the bottom, as the slice passes the scanner's line from its bottom up. Drag the lever to push it yourself.
+---
+<figure class="bttoast" aria-label="The drive of Bread Reader. A finger touches the foil on the toaster’s lever; the USB is cut and the scan button pressed. The lever goes down against its spring; its arm pulls the band down, the band runs round three pulleys and comes up the other side, turning the scanner’s roller. Beside it, the scan builds up line by line. At the bottom the lever presses a button, the scan stops, the USB comes back, and the scan is on the Mac.">
+  <div class="bt-desk"><div class="bt-shot"><svg class="bt-stage" viewBox="0 0 1080 720" aria-hidden="true">
+    <g class="bt-toy"></g>
+    <g class="bt-panel"></g>
+    <g class="bt-hand"><path d="M0 0 L0 22 L6 16.5 L10 26 L14 24 L10 15 L18 15 Z" /></g>
+  </svg></div></div>
+  <LabPlayBar />
+  <LabCaption class="bt-say" />
+</figure>
+
+<style is:inline>
+  .bttoast { margin: 0 auto; --bt-ink: #2b2925; --bt-soft: #6f6a61; --bt-band: #3f63e0; --bt-led: #e2382a; --bt-card: #f3efe7; --bt-box: #1d1d1f }
+  [data-style='a'] .bttoast { --bt-ink: #eceae4; --bt-soft: #9b978e; --bt-band: #6f8cff; --bt-led: #ff4d3d; --bt-card: #2c2b28; --bt-box: #0f0f10 }
+  .bttoast .bt-desk { border-radius: 8px; overflow: hidden; background: radial-gradient(120% 90% at 20% 10%, #E9E4DA 0%, #D9D3C8 45%, #C9C3B8 100%) }
+  [data-style='a'] .bttoast .bt-desk { background: radial-gradient(120% 90% at 20% 10%, #3A3936 0%, #262523 50%, #181817 100%) }
+  .bttoast .bt-shot { position: relative; aspect-ratio: 1080 / 720 }
+  .bttoast.tall .bt-shot { aspect-ratio: 720 / 1260 }
+  .bttoast .bt-stage { position: absolute; inset: 0; width: 100%; height: 100%; font: 500 15px Inter, system-ui, sans-serif }
+  .bttoast .bt-rod { fill: none; stroke: var(--bt-ink); stroke-width: 2.5; stroke-linecap: round }
+  .bttoast .bt-spring { fill: none; stroke: var(--bt-soft); stroke-width: 2.5; stroke-linejoin: round }
+  .bttoast .bt-wheel { fill: var(--bt-card); stroke: var(--bt-ink); stroke-width: 2.5 }
+  .bttoast .bt-hub { fill: var(--bt-ink) } .bttoast .bt-spoke { stroke: var(--bt-ink); stroke-width: 2.5; stroke-linecap: round; opacity: .55 }
+  .bttoast .bt-band { fill: none; stroke: var(--bt-band); stroke-width: 5; stroke-linejoin: round; stroke-dasharray: 16 8 }
+  .bttoast .bt-arm { fill: var(--bt-ink) }
+  .bttoast .bt-foil { fill: url(#btFoilGrad); stroke: var(--bt-ink); stroke-width: 2 }
+  .bttoast .bt-foil.on { filter: drop-shadow(0 0 8px #fffa) }
+  .bttoast .bt-hex { fill: #f4f4f2; stroke: var(--bt-ink); stroke-width: 2 }
+  .bttoast .bt-box { fill: var(--bt-box); stroke: var(--bt-ink); stroke-width: 2 }
+  .bttoast .bt-boxt { fill: #eee; font-size: 15px; text-anchor: middle; dominant-baseline: middle }
+  .bttoast .bt-ledd { fill: var(--bt-led); filter: drop-shadow(0 0 6px var(--bt-led)); transition: opacity .15s }
+  .bttoast .bt-btn { fill: var(--bt-card); stroke: var(--bt-ink); stroke-width: 2 } .bttoast .bt-btn.bt-lit { fill: var(--bt-ink) }
+  .bttoast .bt-lab { fill: var(--bt-soft); font-size: 15px }
+  .bttoast .bt-cardr { fill: var(--bt-card) }
+  .bttoast .bt-title { fill: var(--bt-ink); font-weight: 600; font-size: 16px } .bttoast .bt-sub { fill: var(--bt-soft); font-size: 14px }
+  .bttoast .bt-sub.bt-warn { fill: var(--bt-led) }
+  .bttoast .bt-edge { stroke: var(--bt-led); stroke-width: 3; filter: drop-shadow(0 0 5px var(--bt-led)) }
+  .bttoast .bt-hand path { fill: #fff; stroke: #111; stroke-width: 1.5 }
+  .bttoast .bt-grab { cursor: grab; touch-action: none } .bttoast .bt-grab.held { cursor: grabbing }
+  .bttoast.tall .bt-lab, .bttoast.tall .bt-boxt, .bttoast.tall .bt-sub { font-size: 22px } .bttoast.tall .bt-title { font-size: 24px }
+  .bttoast .bt-say { min-height: 2.8em; max-width: 560px; margin: 22px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }
+  @media (max-width: 640px) { .bttoast .bt-say { font-size: 13px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.bttoast'), $ = s => fig.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent && parent.appendChild(e); return e; };
+    // The clock (seconds), in the Arduino's order
+    const T = { reach: .4, touch: 1.1, usbOff: 1.3, press1: 1.7, push0: 2.1, push1: 4.9, press2: 5.2, usbOn: 5.8, end: 8, fade: 8.5 };
+    const T_END = 9;
+    const SAY = [
+      [0, 'The toaster’s lever, and the drive built beside it: a band round three pulleys, the scanner’s roller against it.'],
+      [T.touch, 'A finger on the foil: the Arduino cuts the scanner’s USB, then a relay presses its scan button.'],
+      [T.push0, 'The lever pulls the band down; it comes up the other side and turns the scanner’s roller, so the scanner thinks it is rolling over a page, while the bread slides past it.'],
+      [T.push1, 'At the bottom, the lever presses a button. The relay presses scan again, and the scan is saved.'],
+      [T.usbOn, 'The USB comes back on, and the Mac reads the scan.'],
+    ];
+    // The drive, in its own coordinates. D: how far the lever travels
+    const D = 260, LY0 = 168, ROD = 170, P = [{ x: 400, y: 120, r: 56 }, { x: 400, y: 330, r: 72 }, { x: 400, y: 600, r: 56 }];
+    const HEX = { x: 488, y: 330, r: 15 }, BELT_L = 328;
+    const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    const pushAt = tt => ease((tt - T.push0) / (T.push1 - T.push0));
+
+    let W, H, tall, OX, PX, PY, t = 0;
+    const toy = $('.bt-toy'), panel = $('.bt-panel'), hand = $('.bt-hand'), E = {};
+    const hexPts = r => Array.from({ length: 6 }, (_, i) => `${(r * Math.cos(i * Math.PI / 3)).toFixed(1)},${(r * Math.sin(i * Math.PI / 3)).toFixed(1)}`).join(' ');
+    const build = () => {
+      tall = fig.clientWidth < 640; fig.classList.toggle('tall', tall);
+      W = tall ? 720 : 1080; H = tall ? 1260 : 720; OX = tall ? 0 : 20;
+      PX = tall ? 190 : 740; PY = tall ? 760 : 130;
+      $('.bt-stage').setAttribute('viewBox', `0 0 ${W} ${H}`);
+      toy.innerHTML = panel.innerHTML = '';
+      toy.setAttribute('transform', `translate(${OX} ${tall ? 20 : 0})`); panel.setAttribute('transform', `translate(${PX} ${PY})`);
+      const defs = el('defs', {}, toy), g = el('linearGradient', { id: 'btFoilGrad', x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+      [['0', '#f7f8fa'], ['.35', '#b9bec6'], ['.6', '#eef0f3'], ['1', '#9aa0a8']].forEach(([o, c]) => el('stop', { offset: o, 'stop-color': c }, g));
+      // the lever's rod and its spring
+      el('path', { class: 'bt-rod', d: `M${ROD - 7} 70 V680 M${ROD + 7} 70 V680` }, toy);
+      E.spring = el('path', { class: 'bt-spring' }, toy);
+      el('text', { class: 'bt-lab', x: ROD, y: 52, 'text-anchor': 'middle' }, toy).textContent = 'lever';
+      E.lSpring = el('text', { class: 'bt-lab', x: ROD - 34, 'text-anchor': 'end' }, toy); E.lSpring.textContent = 'spring';
+      // the button at the bottom of the lever's run
+      E.btn = el('rect', { class: 'bt-btn', x: 104, y: LY0 + D + 38, width: 40, height: 12, rx: 3 }, toy);
+      el('text', { class: 'bt-lab', x: 124, y: LY0 + D + (tall ? 80 : 72), 'text-anchor': 'middle' }, toy).textContent = 'button';
+      // the band and its three pulleys
+      const [a, b, c] = P;
+      E.band = el('path', { class: 'bt-band', d: `M${a.x - a.r} ${a.y} A${a.r} ${a.r} 0 0 1 ${a.x + a.r} ${a.y} L${b.x + b.r} ${b.y} L${c.x + c.r} ${c.y} A${c.r} ${c.r} 0 0 1 ${c.x - c.r} ${c.y} L${BELT_L} ${b.y} Z` }, toy);
+      E.wheels = P.map(p => { const w = el('g', {}, toy); el('circle', { class: 'bt-wheel', cx: 0, cy: 0, r: p.r - 4 }, w);
+        for (let i = 0; i < 3; i++) { const an = i * 2 * Math.PI / 3; el('line', { class: 'bt-spoke', x1: 0, y1: 0, x2: (p.r - 14) * Math.cos(an), y2: (p.r - 14) * Math.sin(an) }, w); }
+        el('circle', { class: 'bt-hub', cx: 0, cy: 0, r: 7 }, w); return { w, p }; });
+      el('text', { class: 'bt-lab', x: a.x + a.r + 14, y: a.y + 5 }, toy).textContent = 'pulleys';
+      el('text', { class: 'bt-lab', x: BELT_L - 14, y: 560, 'text-anchor': 'end' }, toy).textContent = 'band';
+      // the scanner, its roller against the band's rising side
+      el('rect', { class: 'bt-box', x: 506, y: 262, width: 176, height: 136, rx: 18 }, toy);
+      el('text', { class: 'bt-boxt', x: 600, y: 316 }, toy).textContent = 'scanner';
+      E.led = el('circle', { class: 'bt-ledd', cx: 600, cy: 350, r: 5 }, toy);
+      E.hex = el('polygon', { class: 'bt-hex', points: hexPts(HEX.r) }, toy);
+      el('text', { class: 'bt-lab', x: 600, y: 428, 'text-anchor': 'middle' }, toy).textContent = 'its roller turns';
+      // the lever: a foil-wrapped handle on the rod, an arm out to the band
+      E.arm = el('rect', { class: 'bt-arm', height: 8, rx: 3 }, toy);
+      E.clamp = el('rect', { class: 'bt-arm', width: 18, height: 26, rx: 4 }, toy);
+      E.lever = el('rect', { class: 'bt-foil bt-grab', x: 96, width: 150, height: 34, rx: 10 }, toy);
+      E.lFoil = el('text', { class: 'bt-lab', x: 84, 'text-anchor': 'end' }, toy); E.lFoil.textContent = 'foil';
+      E.lever.addEventListener('pointerdown', grab);
+      // the card: what the scanner has recorded, filled from the bottom; on the Mac at the end
+      el('rect', { class: 'bt-cardr', x: 0, y: 0, width: 300, height: 440, rx: 10 }, panel);
+      E.title = el('text', { class: 'bt-title', x: 20, y: 34 }, panel);
+      E.usb = el('text', { class: 'bt-sub', x: 20, y: 60 }, panel);
+      el('image', { href: '/media/works/bread-reader/scan.webp', x: 20, y: 84, width: 260, height: 283, preserveAspectRatio: 'xMidYMid slice' }, panel);
+      E.cover = el('rect', { class: 'bt-cardr', x: 18, width: 264 }, panel);
+      E.edge = el('line', { class: 'bt-edge', x1: 20, x2: 280 }, panel);
+      E.file = el('text', { class: 'bt-sub', x: 20, y: 404 }, panel);
+      draw();
+    };
+
+    // the loop's last half second shows the start again, fading in
+    const draw = () => drawAt(t >= T.fade ? 0 : t, t);
+    const drawAt = (t, clock) => {
+      if (!E.lever) return;
+      const d = pushAt(t) * D, ly = LY0 + d, f = Math.min(1, d / (D - 20));
+      const scanning = t >= T.press1 + .1 && t < T.press2, usbOff = t >= T.usbOff && t < T.usbOn;
+      const flash = x => t >= x && t < x + .3;
+      E.lever.setAttribute('y', ly); E.lever.classList.toggle('on', t >= T.touch && t < T.push1 + .2);
+      E.lFoil.setAttribute('y', ly + 22);
+      E.arm.setAttribute('x', 246); E.arm.setAttribute('y', ly + 13); E.arm.setAttribute('width', BELT_L - 246);
+      E.clamp.setAttribute('x', BELT_L - 9); E.clamp.setAttribute('y', ly + 4);
+      // the spring: from under the lever's carriage to the rod's foot, squeezed as the lever comes down
+      const s0 = ly + 190, s1 = 676, n = 9; let sp = `M${ROD} ${s0}`;
+      for (let i = 1; i <= n; i++) sp += ` L${ROD + (i === n ? 0 : i % 2 ? 16 : -16)} ${s0 + (s1 - s0) * i / n}`;
+      E.spring.setAttribute('d', sp); E.lSpring.setAttribute('y', (s0 + s1) / 2 + 5);
+      // the band runs: down its left side, up its right; the pulleys turn the other way round; the roller with the right side
+      E.band.style.strokeDashoffset = d;
+      E.wheels.forEach(({ w, p }) => w.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${-d / p.r * 57.3})`));
+      E.hex.setAttribute('transform', `translate(${HEX.x} ${HEX.y}) rotate(${d / HEX.r * 57.3})`);
+      E.led.style.opacity = scanning ? 1 : 0;
+      E.btn.classList.toggle('bt-lit', t >= T.push1 - .05 && t < T.push1 + .5);
+      // the card
+      E.title.textContent = t >= T.usbOn + .3 ? 'On the Mac' : t >= T.press2 ? 'Scanner: saved' : scanning ? 'Scanner: recording' : 'Scanner';
+      E.usb.textContent = usbOff ? (flash(T.press1) || flash(T.press2) ? 'USB off · relay presses scan' : 'USB off') : 'USB on';
+      E.usb.classList.toggle('bt-warn', usbOff);
+      const ih = 283, iy = 84, shown = ih * f;
+      E.cover.setAttribute('y', iy - 2); E.cover.setAttribute('height', ih - shown + 2);
+      E.edge.setAttribute('y1', iy + ih - shown); E.edge.setAttribute('y2', iy + ih - shown); E.edge.style.opacity = scanning && f > 0 && f < 1 ? 1 : 0;
+      E.file.textContent = t >= T.usbOn + .3 ? 'the scan, read off the scanner' : '';
+      // the pretend finger: to the foil, down with the lever, then away
+      const oy = tall ? 20 : 0, hx0 = OX + 300, hy0 = oy + 690, fx = OX + 150, fy = oy + ly + 17;
+      let hx = hx0, hy = hy0, ho = 0;
+      const k1 = ease((t - T.reach) / (T.touch - T.reach)), k2 = ease((t - T.push1 - .3) / .7);
+      if (t >= T.reach && t < T.touch) { hx = hx0 + (fx - hx0) * k1; hy = hy0 + (fy - hy0) * k1; ho = 1; }
+      else if (t >= T.touch && t < T.push1 + .3) { hx = fx; hy = fy; ho = 1; }
+      else if (t >= T.push1 + .3) { hx = fx + (hx0 - fx) * k2; hy = fy + (hy0 - fy) * k2; ho = 1 - k2; }
+      hand.setAttribute('transform', `translate(${hx} ${hy}) scale(${tall ? 1.8 : 1.3})`);
+      hand.style.opacity = held || away > 0 ? 0 : ho;
+      // the loop: all fades, and is back as it was
+      const fade = clock < T.end ? 1 : clock < T.fade ? 1 - ease((clock - T.end) / (T.fade - T.end)) : ease((clock - T.fade) / (T_END - T.fade));
+      toy.style.opacity = panel.style.opacity = fade;
+    };
+
+    // One run of the clock: the words follow it, a button pauses, the bar jumps
+    const say = $('.bt-say').reserve(SAY.map(s => s[1])), play = $('.lab-play'), bar = $('.lab-bar'), fill = $('.lab-bar i');
+    let si = -1, playing = true, visible = false, last = null, held = false, away = 0;
+    const sayAt = () => { let i = 0; SAY.forEach((s, j) => { if (t >= s[0]) i = j; }); if (i === si) return; si = i;
+      say.style.opacity = 0; setTimeout(() => { say.textContent = SAY[si][1]; say.style.opacity = 1; }, 150); };
+    const show = () => { draw(); sayAt(); fill.style.width = `${t / T_END * 100}%`; };
+    const setPlay = on => { playing = on; play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+    play.addEventListener('click', () => setPlay(!playing));
+    const seek = e => { const r = bar.getBoundingClientRect(); t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * T_END; show(); };
+    bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); seek(e); bar.onpointermove = seek; });
+    bar.addEventListener('pointerup', () => { bar.onpointermove = null; });
+
+    // Push it yourself: hold the lever and drag it down; the clock follows the lever
+    const stage = $('.bt-stage');
+    function grab(e) {
+      held = true; E.lever.setPointerCapture(e.pointerId); E.lever.classList.add('held');
+      // a touch on the foil does what the Arduino does, at once
+      if (t < T.push0 || t >= T.push1) t = T.push0;
+      E.lever.onpointermove = ev => { const m = stage.getScreenCTM(); if (!m) return;
+        const y = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()).y - (tall ? 20 : 0) - 17;
+        const want = Math.max(0, Math.min(1, (y - LY0) / D));
+        // the clock at that point of the push
+        let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (ease(mid) < want) lo = mid; else hi = mid; }
+        t = Math.max(t, T.push0 + lo * (T.push1 - T.push0)); show(); };
+    }
+    const drop = () => { if (!held) return; held = false; away = 2500; E.lever.onpointermove = null; E.lever.classList.remove('held'); };
+    fig.addEventListener('pointerup', drop); fig.addEventListener('pointercancel', drop);
+
+    build(); new ResizeObserver(() => { if ((fig.clientWidth < 640) !== tall) build(); }).observe(fig);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = T.usbOn + .5; setPlay(false); show(); return; }
+    show();
+    visible = !!fig.closest('.fs, .zoomer');
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+      if (away > 0) away -= dt;
+      if (!visible || !playing || held) return;
+      t += dt / 1000; if (t >= T_END) t = 0;
+      show();
+    };
+    requestAnimationFrame(frame);
+  })();
+</script>

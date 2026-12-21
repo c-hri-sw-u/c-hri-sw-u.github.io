@@ -1,0 +1,118 @@
+---
+import data from '../../data/map-projections.json';
+import {works,physical,speculative,glyphOf} from '../../data/map-scores';
+import {glyphPath} from '../../lib/glyph';
+const {titles}=Astro.props;
+const rows=data.points.map((p,i)=>{
+  const w=works[p.id];
+  return {...p,num:String(i+1).padStart(2,'0'),name:p.id==='lino-app'?'Lino':titles[p.id]??p.id,
+    reserve:w.pick==='reserve', icon:glyphOf(w), xy:[[speculative(w),physical(w)],
+    p.projection.map((n,j)=>.5+.5*n/data.extent[j]),p.pc.map((n,j)=>.5+(j?-1:1)*.5*n/data.pcExtent)]};
+});
+const percent=(v:number)=>(100*v).toFixed(1)+'%';
+const panels=[
+ ['Legacy scores','Grounded','Speculative','Digital','Physical'],
+ ['Semantic axes','Grounded','Speculative','Digital','Physical'],
+ ['Free PCA','− PC1','+ PC1','PC2 · '+percent(data.variance[1]),'PC1 · '+percent(data.variance[0])]
+];
+// Move colliding labels only. Leader lines connect each displaced mark to its true point.
+const plots=panels.map((_,j)=>{
+  const used:{x:number,y:number}[]=[];
+  return rows.map(r=>{
+    const [a,b]=r.xy[j].map(v=>38+v*304);
+    let x=a,y=b;
+    outer:for(let rad=0;rad<380;rad+=5)for(let t=0;t<32;t++){
+      x=a+rad*Math.cos(t*Math.PI/16);y=b+rad*Math.sin(t*Math.PI/16);
+      if(x>=20&&x<=338&&y>=27&&y<=353&&used.every(p=>Math.abs(p.x-x)>36||Math.abs(p.y-y)>21))break outer;
+    }
+    used.push({x,y});return {...r,a,b,x,y};
+  });
+});
+---
+<section id="projections">
+  <h2>Three views of the same 16 works</h2>
+  <p class="lead">Select a name or mark to trace it across all views. † Reserve. The first view keeps the original glyphs. The other two use the same clusters, computed in the full embedding space.</p>
+  <div class="tools">
+    <label>Groups <select>{Object.entries(data.silhouette).map(([k,s])=><option value={k} selected={+k===data.best}>{k} · silhouette {s.toFixed(3)}{+k===data.best?' · highest':''}</option>)}</select></label>
+    <span>Changing the group count leaves all coordinates fixed.</span>
+  </div>
+  <div class="triptych">
+    {panels.map(([label,left,right,top,bottom],j)=><article>
+      <strong>{label}</strong>
+      <svg viewBox="0 0 380 380" aria-label={label}>
+        <path d="M15 190H365 M190 26V354" stroke="var(--line)" />
+        <g class="axes"><text x="190" y="15">{top}</text><text x="190" y="373">{bottom}</text>
+          <text x="7" y="182" text-anchor="start">{left}</text><text x="373" y="182" text-anchor="end">{right}</text></g>
+        {plots[j].map(r=><g data-item={r.id}>
+          <title>{r.name}</title>
+          <line x1={r.a} y1={r.b} x2={r.x} y2={r.y} stroke="currentColor"/>
+          <circle cx={r.a} cy={r.b} r="1.8" fill="currentColor"/>
+          <g transform={`translate(${r.x} ${r.y})`}>
+            <rect x="-10" y="-10" width="36" height="20" rx="5" class="halo"/>
+            {j===0?<g transform="scale(.5)" set:html={glyphPath(r.icon)}/>:<path data-clusters={JSON.stringify(r.clusters)} fill="currentColor" />}
+            <text x="10" y="4" fill="currentColor">{r.num}{r.reserve?'†':''}</text>
+          </g>
+        </g>)}
+      </svg>
+    </article>)}
+  </div>
+  <div class="work-list">{rows.map(r=><button data-item={r.id}><b>{r.num}</b> {r.name}{r.reserve?' †':''}</button>)}</div>
+  {rows.map(r=><div data-readout={r.id} hidden>
+    <b>{r.name}</b> &nbsp; Current → projected &nbsp; X {r.xy[0][0].toFixed(3)} → {r.xy[1][0].toFixed(3)} &nbsp; Y {r.xy[0][1].toFixed(3)} → {r.xy[1][1].toFixed(3)} &nbsp; PCA ({r.pc.map(n=>n.toFixed(3)).join(', ')})
+  </div>)}
+  <div class="groups"></div>
+  <details><summary>Method and axis definitions</summary>
+    <p>Each vector is the normalized mean of six normalized MiniLM field vectors, from Origin through Means. State and editorial notes are excluded. No work scores enter the two experimental views. Each direction is the normalized difference of two unit pole centroids. Equal similarity maps to 0.5. Each axis is scaled by its largest absolute projection in this sample. The scale can change with the sample.</p>
+    <p>PCA retains {percent(data.variance[0]+data.variance[1])} of variance, with equal scale on both dimensions. Its axes have no assigned meaning. Groups use average linkage and cosine distance before PCA. Symbols are arbitrary. Small leader lines mark displaced labels.</p>
+    {Object.entries(data.poles).map(([pole,texts])=><p><b>{pole}</b> {texts.join(' ')}</p>)}
+  </details>
+</section>
+<style>
+ #projections{max-width:1440px;--accent:#007869;--ink:currentColor;--paper:var(--bg)}
+ :global([data-style=a]) #projections{--accent:#63dcca}
+ .tools,.work-list{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:15px 0}
+ .tools{color:var(--dim);gap:18px}
+ select,button{background:var(--bg);font:inherit;color:var(--fg);padding:6px 9px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+ .triptych{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+ article{border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center}
+ svg{width:100%;display:block;font:11px Inter,sans-serif;margin-top:8px}
+ .axes{text-anchor:middle;fill:var(--dim)}
+ .halo{fill:var(--bg)}
+ [data-item]{cursor:pointer}
+ [data-item]:hover,[data-item].active{color:var(--accent);font-weight:700}
+ .active .halo, [data-item]:hover .halo{stroke:currentColor}
+ button.active,button:hover{background:var(--mark);border-color:currentColor}
+ [data-readout]{padding:12px;background:var(--mark);font-variant-numeric:tabular-nums}
+ .groups{line-height:1.9;margin:12px 0}
+ details{max-width:900px;color:var(--dim)}summary{cursor:pointer}
+ @media(max-width:960px){.triptych{grid-template-columns:1fr}article{max-width:480px}}
+</style>
+<script>
+const root=document.querySelector<HTMLElement>('#projections')!;
+const symbols=['M-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0','M-6 -6h12v12h-12Z','M0 -8L7 5H-7Z','M0 -8L7 0L0 8L-7 0Z','M-7 -2h5v-5h4v5h5v4h-5v5h-4v-5h-5Z','M-7 0L-4 -6H4L7 0L4 6H-4Z','M-7 -6L7 6V-6L-7 6Z','M-7 -5H7L0 7Z'];
+const select=root.querySelector('select')!;
+function update(){
+ const members=new Map<number,string[]>();
+ root.querySelectorAll<SVGPathElement>('[data-clusters]').forEach(p=>{
+   const k=JSON.parse(p.dataset.clusters!)[select.value];
+   p.setAttribute('d',symbols[k]);
+   const name=p.closest('[data-item]')!.querySelector('title')!.textContent!;
+   if(!members.has(k)) members.set(k,[]);
+   if(!members.get(k)!.includes(name)) members.get(k)!.push(name);
+ });
+ const list=root.querySelector('.groups')!;
+ list.replaceChildren();
+ for(const [k,names] of [...members].sort(([a],[b])=>a-b)){
+   const line=document.createElement('div');
+   line.textContent=['●','■','▲','◆','✚','⬢','⧓','▼'][k]+'  '+names.join(' · ');
+   list.append(line);
+ }
+}
+function highlight(id:string){
+ root.querySelectorAll<HTMLElement>('[data-item]').forEach(el=>el.classList.toggle('active',el.dataset.item===id));
+ root.querySelectorAll<HTMLElement>('[data-readout]').forEach(el=>el.hidden=el.dataset.readout!==id);
+}
+root.querySelectorAll<HTMLElement>('[data-item]').forEach(el=>el.onclick=()=>highlight(el.dataset.item!));
+select.onchange=update;
+update();highlight('playground-os');
+</script>

@@ -1,6 +1,6 @@
 ---
-// Risee as it is now, in one picture: the December 2026 tile of "Less, each time" (RiseeVersions) on its own. An
-// essay; a sentence is selected, the quick panel (drawn by the Risee site's RiseeQP.drawPanel) opens around it, and the translation comes in. Then it closes and goes again. The map's reel
+// Risee as it is now, in one picture: the reel shows it, and it is the December 2026 tile of "Less, each time" (RiseeVersions). An
+// essay; a sentence is selected, ⇧⌥Space opens the quick panel around it (drawn by the Risee site's RiseeQP.drawPanel) with nothing picked, the pointer picks Translate and then 简体中文, and the translation comes in. Then it closes and goes again. The map's reel
 // shows it first, beside the whole screen (RiseeScreen), which follows the page's style; this one takes the other
 // (light on the ink page, dark on the pencil one), so the two show both. Drawn at the recording's 1080 by 558 and
 // scaled to its width; it pauses off screen.
@@ -37,6 +37,7 @@ const copy = '<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" 
   .rq-cursor .ibeam { width: 14px; height: 30px; left: -7px; top: -15px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round }
   .rq-cursor .arrow { width: 30px; height: 30px; left: -6px; top: -4px; fill: #111; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; display: none }
   .rq-cursor.pt .ibeam { display: none } .rq-cursor.pt .arrow { display: block }
+  .rq-cursor .arrow { transition: scale .1s; transform-origin: 6px 4px } .rq-cursor.down .arrow { scale: .86 }
   /* the shortcut, pressed */
   .rq-keys { position: absolute; z-index: 3; display: flex; gap: 6px; opacity: 0; translate: 0 6px; transition: opacity .2s, translate .2s; pointer-events: none }
   .rq-keys.on { opacity: 1; translate: 0 0 }
@@ -65,8 +66,10 @@ const copy = '<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" 
 
 <script is:inline src="/Risee/qp.js"></script>
 <script is:inline>
-  (() => {
-    const fig = document.querySelector('figure.rquick'), shot = fig.querySelector('.rq-shot'), st = fig.querySelector('.rq-stage'), qp = fig.querySelector('.rq-qp');
+  // One figure or more on a page (the reel, the four builds); each is set up once
+  document.querySelectorAll('figure.rquick:not([data-on])').forEach((fig, nth) => {
+    fig.dataset.on = '';
+    const shot = fig.querySelector('.rq-shot'), st = fig.querySelector('.rq-stage'), qp = fig.querySelector('.rq-qp');
     const fit = () => { st.style.transform = `scale(${shot.clientWidth / 1080})`; };
     new ResizeObserver(fit).observe(shot); fit();
     // qp.js draws the light palette; swap each colour for its dark one (QIPalette.dark), as the app does in dark mode
@@ -74,25 +77,38 @@ const copy = '<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" 
       'rgba(220,220,220,0.2)': 'rgba(60,60,60,0.2)', 'rgba(220,220,220,0.95)': 'rgba(44,44,44,0.95)',
       'rgba(238,238,236,0.9)': 'rgba(34,34,34,0.9)', 'rgb(80,80,80)': 'rgb(200,200,200)' };
     const recolor = svg => svg.replace(/#[0-9A-Fa-f]{6}\b|rgba?\([^)]*\)/g, c => DARK[c] ?? c);
-    const draw = () => {
-      const inBox = qp.querySelector('.box.in'), outBox = qp.querySelector('.box.out');
-      const r = window.RiseeQP.drawPanel({ action: '🔤 Translate', language: '简体中文', output: 1, inputH: inBox.offsetHeight, outputH: outBox.offsetHeight, ids: 'rq' });
+    const ACT = '🔤 Translate', LANG = '简体中文', ROLL = 450;
+    const inBox = qp.querySelector('.box.in'), outBox = qp.querySelector('.box.out'), out = outBox.querySelector('span'), full = out.textContent;
+    // The panel as the app opens it: nothing picked. An action, then a language, are picked by hand; each rolls the
+    // language ring (as RiseeScreen does it), and the language brings the output box down.
+    let state = { output: 1, action: ACT, language: LANG }, off = [0, 0, 0], langLen = 1, outH = 40;
+    const panel = o => window.RiseeQP.drawPanel({ inputH: inBox.offsetHeight, outputH: outH, ids: 'rq' + nth, ...o });
+    const draw = (o = state) => {
+      state = o; if (!window.RiseeQP) return;
+      const r = panel(o);
       qp.querySelector('.qp-rings').outerHTML = light ? r.svg : recolor(r.svg); qp.style.height = r.height + 'px';
-      outBox.style.top = 84 + inBox.offsetHeight + 7 + 'px';
+      outBox.style.top = 84 + inBox.offsetHeight + 7 + 'px'; outBox.style.height = outH + 'px';
+      const k = o.output ?? 0; outBox.style.opacity = k; outBox.style.clipPath = `inset(0 0 ${((1 - k) * 100).toFixed(1)}% 0 round 24px)`;
+    };
+    const prepare = () => {
+      outH = outBox.offsetHeight;
+      const a = panel({ output: 0 }), b = panel({ output: 0, action: ACT }), c = panel({ output: 1, action: ACT, language: LANG });
+      langLen = a.langLength; off = [a.langOffset, b.langOffset, c.langOffset];
+      draw();
     };
     // the other style from the page's: light on the ink page (A), dark on the pencil one (B); again when it changes in place
     let light = false;
-    const setLight = () => { fig.classList.toggle('light', light = document.documentElement.dataset.style === 'a'); if (window.RiseeQP) draw(); };
+    const setLight = () => { fig.classList.toggle('light', light = document.documentElement.dataset.style === 'a'); draw(); };
     new MutationObserver(setLight).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
     fig.classList.toggle('light', light = document.documentElement.dataset.style === 'a');
-    const ready = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
-    if (window.RiseeQP) ready(); else window.addEventListener('load', ready);
     const mark = fig.querySelector('.rq-page mark'), rest = fig.querySelector('.rq-page .rest'), FULL = rest.textContent;
     const cursor = fig.querySelector('.rq-cursor'), keys = fig.querySelector('.rq-keys');
     const select = n => { mark.textContent = FULL.slice(0, n); rest.textContent = FULL.slice(n); };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { select(FULL.length); st.classList.add('open'); return; }
-    // Select, press the shortcut, the panel opens and the translation comes in; a pause; a click elsewhere, and again.
-    // Only while it is in view.
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { prepare(); if (!reduced) play(); });
+    if (reduced) { select(FULL.length); st.classList.add('open'); }
+    if (window.RiseeQP) start(); else window.addEventListener('load', start);
+    // Only while it is in view
     let visible = false;
     new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
     const wait = ms => new Promise(ok => setTimeout(ok, ms)).then(async () => { while (!visible) await new Promise(r => setTimeout(r, 250)); });
@@ -100,16 +116,19 @@ const copy = '<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" 
     // Read from the layout, not the screen, so a tilted card on the reel or the enlarged view does not throw it off.
     const caret = fig.querySelector('.rq-page .caret'), page = fig.querySelector('.rq-page');
     const end = () => [page.offsetLeft + caret.offsetLeft, page.offsetTop + caret.offsetTop + caret.offsetHeight / 2];
+    // a capsule's middle, the same way: from the drawing's own units (the panel is set at 60, 78 and zoomed 1.6)
+    const capAt = label => { const el = qp.querySelector(`.cap[data-label="${label}"] .cap-fill`); if (!el) return null; const b = el.getBBox(); return [(60 + b.x + b.width / 2) * 1.6, (78 + b.y + b.height / 2) * 1.6]; };
     let cx = 760, cy = 470;
     const put = (x, y) => { cx = x; cy = y; cursor.style.transform = `translate(${x}px, ${y}px)`; };
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const glide = (x, y, ms) => new Promise(ok => { const x0 = cx, y0 = cy, t0 = performance.now();
-      const f = now => { const t = Math.min(1, (now - t0) / ms), e = ease(t); put(x0 + (x - x0) * e, y0 + (y - y0) * e); t < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
+    const easeOut = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+    const tween = (ms, f) => new Promise(ok => { const t0 = performance.now(); const g = now => { const t = Math.min(1, (now - t0) / ms); f(t); t < 1 ? requestAnimationFrame(g) : ok(); }; requestAnimationFrame(g); });
+    const glide = (x, y, ms) => { const x0 = cx, y0 = cy; return tween(ms, t => { const e = ease(t); put(x0 + (x - x0) * e, y0 + (y - y0) * e); }); };
     // the drag: the selection grows a character at a time, the pointer keeping to its end, quick in the middle
-    const drag = ms => new Promise(ok => { const t0 = performance.now();
-      const f = now => { const t = Math.min(1, (now - t0) / ms); select(Math.round(FULL.length * ease(t))); put(...end()); t < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
-    const out = qp.querySelector('.box.out span'), full = out.textContent;
-    (async () => {
+    const drag = ms => tween(ms, t => { select(Math.round(FULL.length * ease(t))); put(...end()); });
+    const roll = (from, to, k) => { let d = (to - from) % langLen; if (d > langLen / 2) d -= langLen; if (d < -langLen / 2) d += langLen; return from + d * easeOut(k); };
+    const click = async () => { cursor.classList.add('down'); await wait(130); cursor.classList.remove('down'); };
+    const play = async () => {
       select(0); put(cx, cy); await wait(400);
       for (;;) {
         out.textContent = ''; cursor.classList.add('pt', 'on');
@@ -117,14 +136,23 @@ const copy = '<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" 
         cursor.classList.remove('pt'); await wait(250);
         await drag(1300); await wait(350);
         keys.style.left = cx + 24 + 'px'; keys.style.top = cy + 26 + 'px'; keys.classList.add('on'); await wait(650);   // ⇧⌥Space
-        keys.classList.remove('on'); cursor.classList.remove('on');
-        st.classList.add('open'); await wait(500);
+        keys.classList.remove('on');
+        // the panel opens with nothing picked; the pointer turns to an arrow and goes to the action
+        draw({ output: 0 }); cursor.classList.add('pt'); st.classList.add('open'); await wait(600);
+        await glide(...capAt(ACT), 650); await click();
+        await tween(ROLL, k => draw({ output: 0, action: ACT, langOffset: roll(off[0], off[1], k) }));
+        await wait(350);
+        await glide(...capAt(LANG), 650); await click();
+        // the language rolls in beside the action, the pointer riding along, and the output box comes down
+        await tween(ROLL, k => { draw({ action: ACT, language: LANG, output: easeOut(k), langOffset: roll(off[1], off[2], k) }); const c = capAt(LANG); if (c) put(...c); });
+        draw({ output: 1, action: ACT, language: LANG });
+        await glide(cx + 40, cy + 120, 500);
         for (const ch of full) { out.textContent += ch; await wait(55); }
-        await wait(2800);
+        await wait(2600);
         // a click away: the panel goes, and the selection with it
-        cursor.classList.add('pt', 'on'); put(cx + 60, 470); await glide(820, 480, 600);
+        await glide(820, 480, 600); await click();
         st.classList.remove('open'); select(0); await wait(1200);
       }
-    })();
-  })();
+    };
+  });
 </script>

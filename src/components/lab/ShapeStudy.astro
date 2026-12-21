@@ -1,0 +1,55 @@
+---
+import { studyShape } from '../../lib/studyShape';
+const series=[4,6,8].map(n=>Array.from({length:6},(_,i)=>studyShape(n,Math.floor(i/2),i%2===1)));
+const tests=[['Points',series.map(row=>row[2])],['Depth',[series[1][0],series[1][2],series[1][4]]],['Rounding',series[1].slice(2,4)]] as const;
+---
+<section id="shapes">
+  <h2>Shape studies</h2>
+  <p class="lead">Equal area · 3 × 3 × 2 · 18 combinations · 16 distinct outlines. Each study pairs an enlarged mark with its 18 px version.</p>
+  <div class="options">
+    <label><input type="checkbox" data-outline/> Outline</label>
+    <label><input type="checkbox" data-tilt/> Tilt 15°</label>
+    <label><input type="checkbox" data-small/> 18 px only</label>
+  </div>
+  <div class="families">
+    {series.map((paths,j)=><div class="family">
+      <strong>{4+j*2} points</strong>
+      <div class="matrix">
+        <small>Depth ↓</small>{['Sharp','Smooth'].map(t=><small>{t}</small>)}
+        {paths.map((d,i)=><>
+          {i%2===0&&<small>{['None','Soft','Deep'][i/2]}</small>}
+          <div class="cell">
+            <svg viewBox="-24 -24 48 48"><path d={d}/></svg>
+            <svg class="mini" viewBox="-24 -24 48 48"><path d={d}/></svg>
+          </div>
+        </>)}
+      </div>
+    </div>)}
+  </div>
+  <div class="tests">
+    {tests.map(([title,list])=><div><b>{title}</b>{list.map(d=><svg class="mini" viewBox="-24 -24 48 48"><path d={d}/></svg>)}</div>)}
+  </div>
+  <p class="lead">One variable changes in each strip. The complete circle is shared by all three families.</p>
+</section>
+<style>
+ #shapes{max-width:1350px}
+ .options,.tests>div{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+ .options{margin:16px 0}
+ input{accent-color:var(--fg);vertical-align:middle}
+ .families,.tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .family{padding:16px 10px 10px;border:1px solid var(--line);border-radius:10px;text-align:center}
+ .matrix{display:grid;grid-template-columns:52px repeat(2,1fr);align-items:center;gap:3px;margin-top:12px}
+ small{font-size:11px;color:var(--dim)}
+ .cell{position:relative;display:grid;place-items:center;min-height:92px;background:var(--mark);border-radius:5px}
+ svg{width:64px;overflow:visible;fill:var(--fg);stroke-linejoin:round}
+ svg.mini{width:18px}
+ .cell .mini{position:absolute;top:3px;right:3px}
+ .tests>div{padding:14px;justify-content:center}
+ #shapes:has([data-outline]:checked) path{fill:none;stroke:var(--fg);stroke-width:1.35}
+ #shapes:has([data-outline]:checked) .mini path{stroke-width:2.7}
+ #shapes:has([data-tilt]:checked) path{transform:skewX(-15deg)}
+ #shapes:has([data-small]:checked) svg:not(.mini){display:none}
+ #shapes:has([data-small]:checked) .cell{min-height:52px}
+ #shapes:has([data-small]:checked) .cell .mini{position:static}
+ @media(max-width:1110px){.families,.tests{grid-template-columns:1fr}.family{max-width:480px}}
+</style>

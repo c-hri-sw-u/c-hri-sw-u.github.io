@@ -2,10 +2,14 @@
 // Homepage prototypes for the redesign (design/redesign.md): the map, folded into a cross of buttons.
 // /lab/a: as cool as Humansize (dark, the map as a star chart). /lab/b: personal and clean, like Sam Peitz (pencil on paper).
 // Dev only: in a build getStaticPaths returns nothing, so these pages are never deployed.
+import T1Colour from '../../components/lab/T1Colour.astro';
 import { getCollection } from 'astro:content';
-import { glyph, type Icon } from '../../lib/glyph';
+import { studyShape } from '../../lib/studyShape';
+import { studies, complexity, personalPicks } from '../../data/ability-studies';
+import { labPositions } from '../../lib/labMap';
+import projection from '../../data/map-projections.json';
 import { links } from '../../data/home';
-import { works as sheet, physical, speculative, glyphOf, onMap } from '../../data/map-scores';
+import { works as sheet, onMap } from '../../data/map-scores';
 import { pages as newPages } from '../../data/work-pages';
 import RiseeScreen from '../../components/lab/RiseeScreen.astro';
 import RiseeOrbit from '../../components/lab/RiseeOrbit.astro';
@@ -24,9 +28,11 @@ import WitnessLog from '../../components/lab/WitnessLog.astro';
 import WitnessRooms from '../../components/lab/WitnessRooms.astro';
 import RabbitReplyScreen from '../../components/lab/RabbitReplyScreen.astro';
 import { replies } from '../../components/lab/rabbit-replies';
+import RabbitOpener from '../../components/lab/RabbitOpener.astro';
+import RabbitLoop from '../../components/lab/RabbitLoop.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
+const FIGS = { 'rabbit-opener': RabbitOpener, 'rabbit-loop': RabbitLoop, 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 
@@ -34,6 +40,7 @@ export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { style: 'a' } }, { params: { style: 'b' } }] : [];
 }
 const { style } = Astro.params as { style: 'a' | 'b' };
+const atReel = !!(Astro.params as { id?: string }).id; // the reel's own address renders this page too: it opens straight onto the reel
 
 // Only the works picked for the map (see pick in the sheet); the rest stay in the full list.
 // Dates are written by hand ("2024 Fall", "March 2021 - Aug. 2022", "2025 – Present"): read each end as year + month.
@@ -65,36 +72,15 @@ const OPEN: Record<string, { label: string; url: string }> = {
   nightshift: { label: 'Try it', url: 'https://nightshift.gochris.work' },
   bold: { label: 'Visit site', url: 'https://bold.gochris.work' },
 };
-// Each work's place comes from its scores (src/data/map-scores.ts): speculative 0–1 runs left to right,
-// physical 0–1 top to bottom, kept a little off the axes so every work is plainly in one quarter.
-// Works that land together are then pushed apart, each staying in its own quarter.
-const GAP = 6, EDGE = 8;
-const toAxis = (v: number) => (v < .5 ? EDGE + (v / .5) * (50 - GAP - EDGE) : 50 + GAP + ((v - .5) / .5) * (50 - GAP - EDGE));
-const placed: Record<string, [number, number]> = {};
-// (a small fixed wobble per work, from its id, so works with equal scores part in every direction, not only sideways)
-const wob = (id: string, k: number) => { let h = k; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return ((h % 1000) / 1000 - .5) * 3; };
-for (const [id, sc] of Object.entries(sheet)) if (onMap(sc)) placed[id] = [toAxis(speculative(sc)) + wob(id, 1), toAxis(physical(sc)) + wob(id, 2)];
-{
-  // Room each work needs, in % of the map: its name is written beside it, so it needs more across than down.
-  const RX = 10, RY = 9;
-  const ids = Object.keys(placed).sort();
-  const side = Object.fromEntries(ids.map(id => [id, [placed[id][0] < 50 ? -1 : 1, placed[id][1] < 50 ? -1 : 1]]));
-  const keep = (v: number, sd: number) => (sd < 0 ? Math.min(50 - GAP, Math.max(EDGE, v)) : Math.max(50 + GAP, Math.min(100 - EDGE, v)));
-  for (let it = 0; it < 600; it++) {
-    let moved = false;
-    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
-      const a = placed[ids[i]], b = placed[ids[j]];
-      let ux = (b[0] - a[0]) / RX, uy = (b[1] - a[1]) / RY, d = Math.hypot(ux, uy);
-      if (d >= 1) continue;
-      if (d < 1e-6) { const t = ((i * 7 + j * 13) % 360) * Math.PI / 180; ux = Math.cos(t); uy = Math.sin(t); d = 1e-6; } // exactly together: part them by a fixed angle
-      else { ux /= d; uy /= d; }
-      const push = (1 - d) / 2 * .6;
-      a[0] = keep(a[0] - ux * push * RX, side[ids[i]][0]); a[1] = keep(a[1] - uy * push * RY, side[ids[i]][1]);
-      b[0] = keep(b[0] + ux * push * RX, side[ids[j]][0]); b[1] = keep(b[1] + uy * push * RY, side[ids[j]][1]);
-      moved = true;
-    }
-    if (!moved) break;
-  }
+// Shared with Coordinate Studies. Keep margins around the landmarks and labels.
+const coords = Object.fromEntries(projection.points.map(({id},i) => [
+  id, labPositions[i].map(value=>50+value/4)
+]));
+function workGlyph(id:string){
+  const [breadth,scope,depth,smooth,closed]=studies[id];
+  const path=studyShape(complexity[breadth][scope],depth,!!smooth);
+  const tilt=personalPicks.has(id)?'skewX(-15)':'';
+  return `<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="${path}" transform="${tilt}" fill="${closed?'var(--ink)':'var(--paper)'}" stroke="var(--ink)" stroke-width="${closed?0:2.2}" stroke-linejoin="round"/></svg>`;
 }
 const isStill = (s: string) => /\.(webp|jpe?g|png|gif)$/i.test(s);
 const items = works.map(w => {
@@ -103,16 +89,17 @@ const items = works.map(w => {
   const np = newPages[w.id], own = np?.reel?.map(m => m.replace('{style}', style).replace(/^icon(?=@|$)/, `icon:${np.icon}`)); // 'icon': the work's own app icon
   const media = own ?? [w.data.preview];
   if (!own) for (const sc of d?.scenes ?? []) for (const m of [sc.media ?? []].flat()) if (isStill(m) && !media.includes(m)) media.push(m);
-  const [x, y] = (placed[w.id] ?? w.data.icon.position).map(v => Math.round(v * 10) / 10);
+  const [x,y] = coords[w.id];
   return {
     id: w.id,
     name: w.id === 'lino-app' ? 'Lino' : w.data.listTitle.replace(/\s*\(.*\)$/, ''), // Lino stands for all three Linos
     code: `${w.data.stage}${num[w.id]}`,
+    stage: w.data.stage, // a stretch of the path: steps within one are drawn whole, steps between two dashed
     year: w.data.date.match(/\d{4}/)?.[0] ?? '',
     x, y,
     v: y < 50 ? 'D' : 'P', // up is digital, down is physical
     h: x < 50 ? 'R' : 'V', // left is reality, right is vision
-    glyph: glyph(sheet[w.id] ? glyphOf(sheet[w.id]) : (w.data.icon as Icon)), // the shape comes from the scores too; no code written in it, the marks are too small
+    glyph: workGlyph(w.id),
     media: media.slice(0, 6),
     thumbTpl: np?.thumb?.includes('{style}') ? np.thumb : undefined, // a picture made in both styles changes with the page
     thumb: np?.thumb?.replace('{style}', style) ?? media.find(m => !/^(fig|icon):/.test(m))?.split('@')[0] ?? w.data.preview, // the map's small picture is a still one
@@ -120,8 +107,9 @@ const items = works.map(w => {
     open: OPEN[w.id],
   };
 });
-// The path through time, as on the map.
-const path = items.map((it, i) => `${i ? 'L' : 'M'}${it.x} ${it.y}`).join('');
+// The path through time, as on the map: whole within a stage, dashed where it crosses into the next.
+const steps = (cross: boolean) => items.slice(1).map((b, i) => [items[i], b]).filter(([a, b]) => (a.stage !== b.stage) === cross).map(([a, b]) => `M${a.x} ${a.y}L${b.x} ${b.y}`).join('');
+const path = steps(false), pathX = steps(true);
 const walkFrames = Array.from({ length: 9 }, (_, i) => `/icon/walking/walking-${i + 1}.svg`);
 // The name, lettered by hand (style A): Yixi's Y loops back under "ixi", the i dots are open circles
 // like the map's glyphs, Chris is as large as the rest, brackets and all, and the u trails off. Written out stroke by stroke.
@@ -221,13 +209,15 @@ const PT = (() => {
   
       /* —— shared layout —— */
       body { transition: background-color .5s, color .5s }
-      /* The corner: plant and change, drawn as the links at the top left are (see .reach) */
+      /* The corner: change, drawn as the links at the top left are (see .reach); planting sits with those links, after the mail */
       .corner { position: fixed; z-index: 50; top: var(--m); right: var(--m); display: flex; align-items: center; gap: 12px }
-      .corner button { border: 0; background: none; padding: 0; color: var(--fg); cursor: pointer }
+      :is(.corner button, .reach .plant) { border: 0; background: none; padding: 0; color: var(--fg); cursor: pointer }
+      .reach .plant { color: var(--dim) } .reach .plant:is(:hover, :focus-visible) { color: var(--fg) } /* as the links beside it */
       .change .spin { transform-box: fill-box; transform-origin: center; transition: rotate .5s cubic-bezier(.3,.7,.4,1.2) }
       [data-style='a'] .change .spin { rotate: 180deg } /* the inked half turns over with the style */
       .plant.saying .t { opacity: 1; translate: -50% 5px } /* planted, or one a day: said under it for a moment */
       .plant { transition: opacity .3s, visibility .3s }
+      body.boot *, body.boot *::before, body.boot *::after { transition: none !important } body.boot .plant { visibility: hidden } /* opening on the reel: nothing of the map shows first, nothing fades out */
       body[data-level='3'] .plant { opacity: 0; visibility: hidden; pointer-events: none } /* the trees are on the map: off the map, no planting */
       /* a planted tree comes up out of the ground */
       .woods .tree.sprout { animation: sprout 1.1s cubic-bezier(.25, 1.5, .4, 1) }
@@ -269,14 +259,8 @@ const PT = (() => {
         transition: max-height .45s cubic-bezier(.3, .8, .3, 1), margin .45s cubic-bezier(.3, .8, .3, 1), opacity .3s }
       .who.open > span { max-height: 6em; opacity: 1; margin-bottom: 12px }
       .who.measuring > span { transition: none !important }
-      .more { background: none; border: 0; padding: 0; margin: 0 -4px 0 -2px; width: 18px; height: 18px; color: var(--dim); cursor: pointer; display: grid; place-items: center }
-      .more svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: rotate .35s cubic-bezier(.3, .8, .3, 1) }
-      .who.open .more svg { rotate: 180deg }
-      .more:hover, .more:focus-visible { color: var(--fg); outline: none }
       /* It only opens where the introduction can show: on the cross, at rest. Elsewhere the chevron folds away and the links close up. */
-      .more { transition: width .35s cubic-bezier(.3, .8, .3, 1), margin .35s cubic-bezier(.3, .8, .3, 1), opacity .25s, visibility .35s, color .2s }
-      :is(body:not([data-level='1']), body.full, body.hot) .more { width: 0; margin-right: -12px; opacity: 0; visibility: hidden; pointer-events: none }
-      body:not([data-level='1']) .reach { translate: calc(-1 * var(--left, 0px) - var(--out, 6px)) calc(-1 * var(--up, 0px) + 4px) } /* and they move into the name's place, on the margin (the name's box sits 6px in from it) */
+      .reach { transition: translate .45s cubic-bezier(.3,.7,.3,1), opacity .4s, visibility .4s } body:not([data-level='1']) .reach { opacity: 0; visibility: hidden } /* the links come and go with the signature: off the first level, both step away */
       body[data-level='1']:is(.hot, .full) .reach { translate: 0 calc(-1 * var(--skip, 0px)) } /* the introduction steps back: close up under the name */
       .reach a { color: var(--dim); text-decoration: none; transition: color .2s }
       .reach a:hover, .reach a:focus-visible { color: var(--fg) }
@@ -284,20 +268,17 @@ const PT = (() => {
          In pencil they wobble; in ink they are quieter until pointed at. */
       [data-style='b'] :is(.reach, .corner) { filter: url(#pencil) }
       [data-style='b'] .who.open > span { margin-bottom: 10px }
-      :is(.reach a, .reach .more, .corner button) { position: relative; display: block; width: 30px; height: 30px; margin: 0; outline: none }
-      .more { color: var(--fg) }
-      .more svg { width: 100%; height: 100%; stroke-width: 1.4; padding: 5px; box-sizing: border-box }
+      :is(.reach a, .reach .plant, .corner button) { position: relative; display: block; width: 30px; height: 30px; margin: 0; outline: none }
       :is(.reach, .corner) .ic { display: block; width: 100%; height: 100%; transition: rotate .25s cubic-bezier(.3,.7,.4,1.4), scale .25s, opacity .2s }
       :is(.reach a, .plant):is(:hover, :focus-visible) .ic { rotate: -8deg; scale: 1.1 }
       .change:is(:hover, :focus-visible) .ic { scale: 1.1 }
       :is(.reach, .corner) :is(.t, .tb) { position: absolute; left: 50%; top: 100%; translate: -50% 2px; font: 700 18px/1 Caveat, cursive; color: var(--fg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s }
-      :is(.reach a, .reach .more, .corner button):is(:hover, :focus-visible) :is(.t, .tb) { opacity: 1; translate: -50% 5px }
+      :is(.reach a, .reach .plant, .corner button):is(:hover, :focus-visible) :is(.t, .tb) { opacity: 1; translate: -50% 5px }
       [data-style='a'] :is(.reach, .corner) :is(.t, .tb) { font: 12px/1 Inter, sans-serif; color: var(--dim) }
-      [data-style='a'] :is(.reach, .corner) :is(.ic, .more svg) { opacity: .6 }
-      [data-style='a'] :is(.reach a, .reach .more, .corner button):is(:hover, :focus-visible) :is(.ic, svg) { opacity: 1 }
+      [data-style='a'] :is(.reach, .corner) .ic { opacity: .6 }
+      [data-style='a'] :is(.reach a, .reach .plant, .corner button):is(:hover, :focus-visible) :is(.ic, svg) { opacity: 1 }
       .corner .change .t { left: auto; right: -6px; translate: 0 2px } .corner .change:is(:hover, :focus-visible) .t { translate: 0 5px } /* kept clear of the edge */
       .who > span { transition: opacity .35s }
-      body.hot .who > span { opacity: 0 } /* exploring: the works come forward, the introduction steps back */
   
       :root { --m: 24px; --mt: 7vh; --mb: 7vh; --mx: 6vw } /* --m: the one margin everything at the window's edge keeps (the name, the buttons, the hint, the arrows, the unfolded labels); --mt/--mb/--mx: the map's own margins, where the axes end */
       .map { position: fixed; inset: var(--mt) var(--mx) var(--mb) }
@@ -416,7 +397,9 @@ const PT = (() => {
       body[data-level='3'] .hint { position: fixed; bottom: var(--m) } /* where it sits on the map; the caption steps up above it */
       /* the caption stands 16px above the hint by what you see: the hint's arrows start 3px into its box (16px tall in A, 25 in B) */
       body[data-level='3'] .caption { bottom: calc(var(--m) + 29px) } [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--m) + 38px) }
-      .hint b { font-weight: inherit; color: var(--fg); margin-right: .35em } /* the definition line: the name in ink, the meaning dim */
+      .def { position: absolute; right: var(--m); bottom: var(--m); margin: 0; display: grid; gap: 4px; justify-items: end; text-align: right; font-size: 12px; color: var(--dim) }
+      .def b { font-weight: inherit; color: var(--fg); margin-right: .35em } /* the name in ink, the meaning dim */
+      body:is(.full, [data-level='3']) .def { display: none } /* unfolded, the axes are labelled; the reel has its own words */
       .hint { position: absolute; bottom: var(--m); left: 0; right: 0; text-align: center; font-size: 12px; color: var(--dim); margin: 0 }
       /* Every arrow key that does something presses its button on screen: it sinks, springs back, and flashes. */
       .caption a { display: inline-block }
@@ -441,10 +424,10 @@ const PT = (() => {
       .track { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none }
       .track::-webkit-scrollbar { display: none }
       .slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; margin: 0 }
-      .slide:not(.laid) :is(img, .fs) { visibility: hidden } /* until every picture is in, and the layout knows their shapes */
-      .slide :is(img, .fs) { position: absolute; object-fit: cover; transform: rotate(var(--r)) translateY(20px); opacity: 0;
+      .slide:not(.laid) :is(img, .fs):not(.fig *) { visibility: hidden } /* until every picture is in, and the layout knows their shapes */
+      .slide :is(img, .fs):not(.fig *) { position: absolute; object-fit: cover; transform: rotate(var(--r)) translateY(20px); opacity: 0;
         transition: opacity .6s calc(var(--i) * 70ms), transform .8s calc(var(--i) * 70ms) cubic-bezier(.2, .8, .2, 1) }
-      .slide.in :is(img, .fs) { opacity: 1; transform: rotate(var(--r)) }
+      .slide.in :is(img, .fs):not(.fig *) { opacity: 1; transform: rotate(var(--r)) }
       /* A figure on the reel: drawn at its page width (--fw) on the page's own ground, scaled to its place */
       .figs { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none }
       .fig { --cap: initial; --fw: 920px; width: var(--fw); background: var(--bg); transform-origin: 0 0 } /* the reel's --cap (the caption's height) is not the orbit's capsule colour */
@@ -456,8 +439,11 @@ const PT = (() => {
       /* (BOLD's icon: see below, with every work's) */
       .fig :is(.nsscreen figcaption, .nsscreen .lab-ctl, .nstouch .nt-try) { display: none } /* Nightshift's: its words and controls are the page's */
       .fig .nstouch :is(.nt-tile p, .nt-cap) { display: none } /* on the reel, the two pictures alone */
+      [data-style] .slide .fs:is([data-fig='rabbit-opener'], [data-fig='rabbit-loop']):not(.fig *), [data-style] .zoomer > .fig:is([data-fig='rabbit-opener'], [data-fig='rabbit-loop']) { box-shadow: none; border-radius: 0; overflow: visible; background: none } /* the R1 is cut out: no card */
+      .fig .lp .lab-ctl { display: none } /* the R1's loop: the play bar is the page's */
       .fig .bdecode :is(figcaption, .lab-ctl) { display: none } /* Bread Reader's: the words and the play bar are the page's */
       .fig .orbit { width: auto; max-width: none; left: auto; translate: none } /* the orbit's phone size is for the page */
+      /* (the slides' rules for pictures, .slide :is(img, .fs), skip the images inside a drawn figure: :not(.fig *)) */
       .fig .orbit .cap { filter: none } /* its faint SVG glow draws wrong under a scaled parent */
       [data-style] .fig .ring { position: static; width: auto; height: auto; translate: none; rotate: none; border: 0; border-radius: 0; background: none; filter: none } /* the small map's ring is not the orbit's */
       .fs { overflow: hidden } .fs > .fig { transform: scale(var(--k)); pointer-events: none }
@@ -492,16 +478,16 @@ const PT = (() => {
       /* Bread Reader's data figure is drawn on no ground of its own either: in B, no card */
       [data-style='b'] .slide .fs[data-fig='bread-decode']:not(.fig *), [data-style='b'] .zoomer > .fig[data-fig='bread-decode'] { box-shadow: none; border-radius: 0; overflow: visible }
       [data-style='b'] .fig[data-fig='bread-decode'] { background: none }
-      [data-style='a'] :is(.slide, .zoomer) img.ic { filter: drop-shadow(0 10px 24px rgba(0,0,0,.7)) }
-      /* in B an app icon lies on the paper with no shadow at all (the pictures' card shadow used to reach it too) */
-      [data-style='b'] :is(.slide, .zoomer) img.ic:not(.fig *) { filter: none; box-shadow: none }
-      .back .x { display: none } body.zoom .back .x { display: block } body.zoom .back .r { display: none }
-      /* The pictures keep to a safe zone: 16px clear of the back button and its label above, the arrows at the sides,
       /* Banana Exoskeleton's figures are line drawings on the page's own ground: no card in B either */
       [data-style='b'] .slide .fs:is([data-fig='banana-case'], [data-fig='banana-fit'], [data-fig='banana-shapes']):not(.fig *), [data-style='b'] .zoomer > .fig:is([data-fig='banana-case'], [data-fig='banana-fit'], [data-fig='banana-shapes']) { box-shadow: none; border-radius: 0; overflow: visible }
       [data-style='b'] .fig:is([data-fig='banana-case'], [data-fig='banana-fit'], [data-fig='banana-shapes']) { background: none }
       /* the dataset clip has its blue cut away: in B the bananas lie on the page itself, no card */
       [data-style='b'] :is(.slide, .zoomer) img[src$='banana-exoskeleton/dataset.webp']:not(.fig *) { box-shadow: none; border-radius: 0; background: none }
+      [data-style='a'] :is(.slide, .zoomer) img.ic { filter: drop-shadow(0 10px 24px rgba(0,0,0,.7)) }
+      /* in B an app icon lies on the paper with no shadow at all (the pictures' card shadow used to reach it too) */
+      [data-style='b'] :is(.slide, .zoomer) img.ic:not(.fig *) { filter: none; box-shadow: none }
+      .back .x { display: none } body.zoom .back .x { display: block } body.zoom .back .r { display: none }
+      /* The pictures keep to a safe zone: 16px clear of the back button and its label above, the arrows at the sides,
          and the caption below (its top is measured: --cap, set from script). The pictures are laid out in it. */
       .zone { position: absolute; inset: calc(var(--m) + 60px) var(--zx) var(--cap, 200px) }
       [data-style='a'] .zone { --zx: calc(var(--m) + 60px) } /* arrows 44 wide */
@@ -535,7 +521,7 @@ const PT = (() => {
       .cap-t .go { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); transition: color .2s }
       .cap-t .l1:focus-visible { outline: none } /* "View project" keeps its grey when pointed at: the capsule answers instead */
       /* The work's own site, when it has one, sits right under "View project" (lined up from script), the same size, and answers the pointer the same way */
-      .slide :is(img, .fs) { cursor: zoom-in }
+      .slide :is(img, .fs):not(.fig *) { cursor: zoom-in }
       .cap-t .t { color: var(--fg) }
       /* The work's own site: a round button with only its arrow, at the end of the line; pointed at, it says what it opens */
       .caption a.site { transition: scale .3s cubic-bezier(.3, .8, .3, 1), background-color .2s, color .2s; position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 99px; text-decoration: none !important }
@@ -623,11 +609,20 @@ const PT = (() => {
          the round buttons the same, the quieter chips at the corner a step less. */
       [data-style='a'] .back { transition: opacity .3s, top .4s, background-color .2s } [data-style='a'] button.arrow { transition: background-color .2s }
       [data-style='a'] :is(.back, button.arrow):is(:hover, :focus-visible) { background: #333; outline: none }
+      /* Pressed, an A button lights a step further, at once (#1b1b1b at rest, #333 pointed at, #555 pressed; a chosen direction is #404040); joined to the capsule, the ↗'s own blob does */
+      [data-style='a'] body:not(.full) :is(.pill[data-k], .back, button.arrow, .cap-t .l1):active { background: #555 !important; transition: none }
+      [data-style='a'] .cap-t:has(a.site:active) .fz .f2 { background: #555; transition: none }
       [data-style='a'] .back svg { width: 18px }
       [data-style='a'] .pill.lino { font-size: 16px; padding: 12px 22px; background: radial-gradient(120% 140% at 50% 120%, #3a1a10, #141414 70%);
         box-shadow: 0 0 0 1px #c2562e, 0 0 24px rgba(214, 98, 48, .45) }
       [data-style='a'] .pill.lino i { font: italic 400 16px 'Instrument Serif', Georgia, serif; color: #e98c5c }
-      [data-style='a'] .node .thumb, [data-style='a'] .slide :is(img, .fs) { border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.6) }
+      [data-style='a'] .node .thumb, [data-style='a'] .slide :is(img, .fs):not(.fig *) { border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.6) }
+      /* A: a faint edge round every picture in the reel that has its own ground, so it holds against the black; cut-outs (a clear ground) have none */
+      .fig { user-select: none; -webkit-user-select: none } /* the figures drawn in code, in the reel and enlarged: dragging plays them, it does not select their words */
+      [data-style='a'] .slide :is(img, .fs):not(.fig *) { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.6) }
+      [data-style='a'] .zoomer > :is(img, .fig) { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 20px 60px rgba(0,0,0,.7) }
+      [data-style='a'] :is(.slide, .zoomer) :is(img.ic, img[src$='/bold/look/stones.png'], img[src$='banana-exoskeleton/dataset.webp']):not(.fig *) { box-shadow: none }
+      [data-style='a'] :is(.slide .fs, .zoomer > .fig):is([data-fig='bold-devices'], [data-fig='risee-orbit'], [data-fig='banana-fit'], [data-fig='banana-case'], [data-fig='bread-decode']):not(.fig *) { box-shadow: none } /* drawn straight on the page: no edge, no card */
       [data-style='a'] .caption { font-size: 16px }
       /* A's small map is a tile, as A's buttons are solid shapes: a rounded rectangle */
       [data-style='a'] .mini { background: #1b1b1b; border-radius: 14px } /* filled as A's buttons are, no outline */
@@ -655,7 +650,8 @@ const PT = (() => {
       [data-style='b'] .lines, [data-style='b'] .node .g, [data-style='b'] .walker, [data-style='b'] .deco, [data-style='b'] .pill, [data-style='b'] .back, [data-style='b'] .sig svg { filter: url(#pencil) }
       [data-style='b'] .walker img { filter: invert(1) }
       [data-style='b'] .lines .ax { stroke-width: 1.3; stroke-dasharray: none }
-      [data-style='b'] .lines .trail { stroke-dasharray: 2 4 }
+      .lines .trail.dash { stroke-dasharray: 4 5 } /* between stages */
+      [data-style='b'] .lines .trail.dash { stroke-dasharray: 2 4 }
       [data-style='b'] .deco > img { position: absolute; translate: -50% -50%; opacity: .5 }
       .pt, .sl { position: absolute; translate: -50% -50%; opacity: .5; overflow: visible }
       /* The slide: point at it (or tap it) and a child comes down, leaning with the chute. The path runs along the
@@ -722,12 +718,12 @@ const PT = (() => {
       [data-style='b'] button.arrow::after { content: ''; position: absolute; inset: 2px -2px; border: 1.6px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; opacity: 0; transform: rotate(-3deg) scale(.9); transition: opacity .2s, transform .3s; pointer-events: none }
       [data-style='b'] :is(.back, button.arrow):is(:hover, :focus-visible)::after { opacity: 1; transform: rotate(-3deg) }
       [data-style='b'] :is(.back, button.arrow):focus-visible { outline: none }
-      [data-style='b'] .hint { font: 500 20px Caveat, cursive }
+      [data-style='b'] :is(.hint, .def) { font: 500 20px Caveat, cursive }
       [data-style='b'] .node .nm { font: 600 18px/1 Caveat, cursive; color: var(--fg) }
       /* Photos taped onto the paper. */
       [data-style='b'] .node .thumb { width: 104px; height: 84px; top: -51px; background: #fff; padding: 4px 4px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.08) }
       /* the reel's pictures go without the paper edge: the picture itself, a soft corner, laid on the page */
-      [data-style='b'] .slide :is(img, .fs) { border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 8px 24px rgba(0,0,0,.08) }
+      [data-style='b'] .slide :is(img, .fs):not(.fig *) { border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 8px 24px rgba(0,0,0,.08) }
       [data-style='b'] button.arrow { background: none; border: 0; color: var(--fg); padding: 10px }
       [data-style='b'] .ar { width: 42px; height: 32px; stroke-width: 1.7 }
       [data-style='b'] button.arrow, [data-style='b'] .caption svg.out { filter: url(#pencil) }
@@ -748,7 +744,7 @@ const PT = (() => {
         [data-style="b"] .node .thumb { width: 76px; height: 66px; top: -36px; padding: 3px 3px 9px }
         :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw; --edge-top: 62px } /* equal, so the axes cross where the figure stands; Digital stays under the name */
         .node .nm { display: none }
-        .who { font-size: 13px } .who > span, .more { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: 6px; gap: 12px; margin-left: -6px } .who { display: block } /* a phone has no room beside the name: the links stay under it */ [data-style='b'] .reach a { width: 26px; height: 26px }
+        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: 6px; gap: 12px; margin-left: -6px } .who { display: block } /* a phone has no room beside the name: the links stay under it */ [data-style='b'] .reach :is(a, .plant) { width: 26px; height: 26px }
         .hint { display: none }
         .node.l .thumb { right: 10px }
         .zone { top: calc(var(--m) + 104px) } /* the label sits under back on a phone */
@@ -781,16 +777,16 @@ const PT = (() => {
       body.arrive .deco { animation: arrive 1s ease .7s backwards }
       body.arrive .hint { animation: arrive .8s ease .9s backwards }
       .rabbit-cover { overflow: hidden }
+      .rabbit-mat { width: 100%; height: 100%; background: #202023; container-type: size; display: grid; place-items: center; pointer-events: none }
+      .rabbit-mat .wo-device { font-size: 2.12cqh }
+      .rabbit-mat .wo-body { filter: none }
+      .map .node .thumb { translate: var(--photo-x, 0px) var(--photo-y, 0px) }
       /* The original label stays clickable while its visible text moves to the photo. */
       body.full .node .name-hit {
         position: absolute; left: var(--hit-x); top: var(--hit-y);
         width: var(--hit-w); height: var(--hit-h);
       }
       body.full .node:not(.pick) .nm { pointer-events: none }
-      .rabbit-mat { width: 100%; height: 100%; background: #202023; container-type: size; display: grid; place-items: center; pointer-events: none }
-      .rabbit-mat .wo-device { font-size: 2.12cqh }
-      .rabbit-mat .wo-body { filter: none }
-      .map .node .thumb { translate: var(--photo-x, 0px) var(--photo-y, 0px) }
       .map .node .nm { translate: var(--name-x, 0px) var(--name-y, 0px) }
       .map .node.pick .nm, .map .node.on .nm { translate: var(--caption-x, 0px) var(--caption-y, 0px) }
       @media (prefers-reduced-motion: no-preference) {
@@ -799,7 +795,8 @@ const PT = (() => {
 
     </style>
 </head>
-<body data-level="1">
+<body data-level="1" class:list={{ boot: atReel }}>
+  <T1Colour />
   <!-- The entrance: set before anything paints, so the page never shows itself first. -->
   <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('lab-map-state') && !/^\/lab\/[ab]\/reel\//.test(location.pathname)) document.body.classList.add('intro') /* back from a work, or opened at a reel: no entrance */</script>
   <!-- Pencil: lines wobble, and the wobble moves a little, like a flip-book (style B). -->
@@ -813,13 +810,6 @@ const PT = (() => {
   <!-- The corner, drawn like the links at the top left: plant a tree, then change the style (in place, like Sam Peitz's:
        ink, dark and cool, or pencil, on paper by hand). Their names are written underneath when pointed at. -->
   <nav class="corner" aria-label="This page">
-    <!-- Plant a tree: it grows into one of the woods, or now and then starts a new one in open ground. -->
-    <button class="plant" id="plant" aria-label="Plant a tree"><span class="t" id="plant-t">plant a tree</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true">
-      <path class="l" d="M14 25.2 C13.9 20.8 14.1 15.8 14 10.6" />
-      <path class="o" d="M14 17.8 C9.4 17.9 5.6 15 4.8 10.4 C9.4 10.2 13.1 13.2 14 17.8 Z" />
-      <path class="o" d="M14.1 12.6 C14.9 7.6 18.4 4.6 23.4 4.9 C22.7 9.8 19.2 12.8 14.1 12.6 Z" />
-      <path class="l" d="M6.4 25.4 C11.4 24.8 16.6 24.8 21.6 25.5" />
-    </svg></button>
     <!-- A circle, half inked: it turns over with the style -->
     <button class="change" id="change" aria-label="Change the style"><span class="t">change</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true"><g class="spin">
       <path class="o" d="M14 4.6 C19.4 4.5 23.5 8.7 23.4 14.1 C23.3 19.5 19.2 23.5 13.9 23.4 C8.6 23.3 4.6 19.3 4.7 14 C4.8 8.6 8.7 4.7 14 4.6 Z" />
@@ -827,7 +817,7 @@ const PT = (() => {
     </g></svg></button>
   </nav>
 
-  <header class="who">
+  <header class="who open"> <!-- the introduction is always out while the map is folded -->
     <h1 class="sig" aria-label="Yixi (Chris) Wu">
         <svg viewBox="0 0 286 64" aria-hidden="true"><g transform="skewX(-10) translate(8 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <g class="ink">
@@ -848,8 +838,6 @@ const PT = (() => {
 
     <span id="about">Design engineer, founder of Lino.<br>Building things across software, hardware and space.</span>
     <nav class="reach" aria-label="Get in touch">
-      <!-- The introduction is folded away at first; this opens it (and folds it again). -->
-      <button class="more" id="more" aria-expanded="false" aria-controls="about" aria-label="About me"><span class="tb">About</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 6 C5.3 7.6 6.7 8.9 8 10.3 C9.4 8.9 10.7 7.6 12.4 6" /></svg></button>
       <!-- A says them in words; B draws them, in the line the trees and the book are drawn in -->
       <a href={links.resume} aria-label="Resume"><span class="t">Resume</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true">
         <path class="o" d="M7.2 3.6 C11 3.4 14.6 3.5 17.8 3.7 L22.6 8.6 C22.8 13.6 22.7 19 22.4 24.3 C17.4 24.6 12.2 24.5 7.4 24.4 C7.1 17.4 7 10.4 7.2 3.6 Z" />
@@ -864,6 +852,13 @@ const PT = (() => {
         <path class="o" d="M4.6 8 C11 7.6 17.6 7.6 23.6 8.1 C23.9 12 23.8 16.2 23.5 20.4 C17.2 20.8 10.8 20.7 4.7 20.3 C4.3 16.2 4.3 12 4.6 8 Z" />
         <path class="l" d="M4.8 8.4 C8 11.2 11 13.6 14.1 15.4 C17.4 13.4 20.4 11 23.4 8.4" />
       </svg></a>
+      <!-- Plant a tree: it grows into one of the woods, or now and then starts a new one in open ground. -->
+      <button class="plant" id="plant" aria-label="Plant a tree"><span class="t" id="plant-t">plant a tree</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true">
+        <path class="l" d="M14 25.2 C13.9 20.8 14.1 15.8 14 10.6" />
+        <path class="o" d="M14 17.8 C9.4 17.9 5.6 15 4.8 10.4 C9.4 10.2 13.1 13.2 14 17.8 Z" />
+        <path class="o" d="M14.1 12.6 C14.9 7.6 18.4 4.6 23.4 4.9 C22.7 9.8 19.2 12.8 14.1 12.6 Z" />
+        <path class="l" d="M6.4 25.4 C11.4 24.8 16.6 24.8 21.6 25.5" />
+      </svg></button>
     </nav>
   </header>
 
@@ -873,6 +868,7 @@ const PT = (() => {
     <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">
       <path class="ax" d="M0 50H100M50 0V100" />
       <path class="trail" id="trail" d={path} />
+      <path class="trail dash" id="trail-x" d={pathX} />
     </svg>
     <!-- The map's inhabitants, drawn in pencil (shown in the pencil style). -->
     <div class="deco">
@@ -904,25 +900,25 @@ const PT = (() => {
       <svg class="pt hand" viewBox="0 0 52 42" aria-hidden="true" style="left:17%;top:86%;width:64px">{PT.map(p => <path class={p.c} d={p.d} />)}</svg>
     </div>
     {items.map(it => (
-      <a class:list={['node', { l: it.x < 50 }]} href={it.href} tabindex="-1" data-id={it.id} data-v={it.v} data-h={it.h} data-x={it.x} data-y={it.y} style={`left:${it.x}%;top:${it.y}%`}>
+      <a class:list={['node', { l: it.x < 50 }]} href={it.href} tabindex="-1" data-id={it.id} data-s={it.stage} data-v={it.v} data-h={it.h} data-x={it.x} data-y={it.y} style={`left:${it.x}%;top:${it.y}%`}>
         <span class="g" set:html={it.glyph} />
         {it.id === 'rethinking-rabbit-r1' ? (
           <div class="thumb rabbit-cover" aria-hidden="true" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`}>
             <div class="rabbit-mat">
               <div class="wo-device">
                 <img class="wo-body" src="/media/works/rethinking-rabbit-r1/screen/device.webp" alt="" />
+                <RabbitReplyScreen replies={replies} start={5} expanded />
+              </div>
+            </div>
+          </div>
         ) : it.id === 'space-self-log' ? (
           <span class="thumb witness-cover" aria-hidden="true" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`}>
             <span><img src={it.thumb} alt="" loading="lazy" /></span>
           </span>
-                <RabbitReplyScreen replies={replies} start={5} expanded />
-              </div>
-            </div>
-        <span class="name-hit" aria-hidden="true"></span>
-          </div>
         ) : (
           <img class="thumb" src={it.thumb} data-tpl={it.thumbTpl} alt="" loading="lazy" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`} />
         )}
+        <span class="name-hit" aria-hidden="true"></span>
         <span class="nm">{it.name} <small>{it.year}</small></span>
       </a>
     ))}
@@ -946,6 +942,7 @@ const PT = (() => {
     {DIRS.map(d => <button class="pill" data-k={d.k} data-at={d.at}>{d.label}</button>)}
     <a class="pill lino" href="/works/lino-app" data-at="below">Lino <i>now</i></a>
     <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · space, enter or the figure for the whole map</span><span class="h-full">Click a work to open · space, enter or the figure folds the map</span></p>
+    <p class="def" id="def" aria-live="polite"></p>
   </main>
 
   <!-- A quadrant, one work per page. -->
@@ -966,12 +963,10 @@ const PT = (() => {
     // Up and down: what a work is mostly made of. Left and right: how far it reached past its own time, as it was made
     // (a guess that has since come true stays speculative).
     const DEF = { D: 'Made mostly of bits.', P: 'Made mostly of atoms.', R: 'Within the needs and means of its time.', V: 'Beyond the needs or means of its time.' };
-    function defLine(k) {
-      const el = document.getElementById('keys');
-      if (!el) return;
-      if (k && body.dataset.level !== '3' && !body.classList.contains('full')) {
-        el.innerHTML = `<b>${NAME[k]}</b> ${DEF[k]}`; el.classList.add('def');
-      } else if (el.classList.contains('def')) { el.classList.remove('def'); hint(); }
+    // The bottom says how to move; the bottom right says what the lit directions mean, one line each, for as long as they are lit.
+    function defLine(keys) {
+      const el = document.getElementById('def');
+      el.innerHTML = (keys || []).map(k => `<span><b>${NAME[k]}</b> ${DEF[k]}</span>`).join('');
     }
     const OTHER = { D: ['R', 'V'], P: ['R', 'V'], R: ['D', 'P'], V: ['D', 'P'] };
     const body = document.body;
@@ -1005,7 +1000,7 @@ const PT = (() => {
       turn(k === 'R' ? 'l' : k === 'V' ? 'r' : walker.dataset.face || 'r');
       fuseTo(keys && keys.length === 2 ? keys[1] : null);
       if (keys) fitNames();
-      defLine(body.dataset.level === '1' ? keys?.[0] : keys?.length === 2 ? keys[1] : null); // the one being pointed at
+      defLine(keys); // what is lit, pointed at or chosen
     }
 
     // Level 2: pointing at the next direction joins it to the one you picked, both staying where they are.
@@ -1121,7 +1116,7 @@ const PT = (() => {
       const span = k => { const v = ws.map(w => w[k]), lo = Math.min(...v), hi = Math.max(...v), mid = (lo + hi) / 2, half = Math.max((hi - lo) / 2, 6); return [mid - half, 2 * half]; };
       const [x0, xs] = span('x'), [y0, ys] = span('y');
       const px = w => P + 4 + ((w.x - x0) / xs) * (W - 2 * P - 8), py = w => P + ((w.y - y0) / ys) * (H - 2 * P);
-      const cx = R ? W : 0, cy = D ? H : 0;   // where the axes cross: the corner nearest the map's middle
+      const cl = (v, m) => Math.min(m, Math.max(0, v)), cx = cl(px({ x: 50 }), W), cy = cl(py({ y: 50 }), H); // where the axes cross: the map's middle, or the corner nearest it
       mini.dataset.q = (R ? 'R' : 'V') + (D ? 'D' : 'P');
       mini.innerHTML = `<svg class="mt" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="ax" d="M${cx} 0V${H}M0 ${cy}H${W}"/>`
         + `<path class="tr" d="${ws.map((w, j) => `${j ? 'L' : 'M'}${px(w).toFixed(1)} ${py(w).toFixed(1)}`).join('')}${ws.length > 2 ? 'Z' : ''}"/></svg>` // closed: the pages go round
@@ -1318,7 +1313,7 @@ const PT = (() => {
       setTimeout(end, 340);
     }
     lb.addEventListener('click', e => { if (e.target === lb) unzoom(); });   // the dimmed reel around it closes it too
-    track.addEventListener('click', e => { const p = e.target.closest('.slide :is(img, .fs)'); if (p) zoom(p); }); // a picture comes up large; the caption opens the work
+    track.addEventListener('click', e => { const p = e.target.closest('.slide :is(img, .fs):not(.fig *)'); if (p) zoom(p); }); // a picture comes up large; the caption opens the work
     let settle;
     track.addEventListener('scroll', () => {
       if (aim === null) { const i = wrap(Math.round(track.scrollLeft / track.clientWidth) - off()); if (i !== at) show(i); } // a swipe: follow it
@@ -1405,9 +1400,7 @@ const PT = (() => {
       reach.style.setProperty('--skip', Math.max(0, reach.offsetTop - (sigEl.offsetTop + sigEl.offsetHeight + 12)) + 'px');
     };
     raiseReach(); addEventListener('resize', raiseReach); document.fonts?.ready.then(raiseReach);
-    const whoEl = document.querySelector('.who'), more = document.getElementById('more');
-    more.addEventListener('click', () => { if (body.dataset.level !== '1' || isFull() || body.classList.contains('hot')) return; // dimmed: not here
-      more.setAttribute('aria-expanded', whoEl.classList.toggle('open')); setTimeout(raiseReach, 480); }); // once it has opened or folded
+    const whoEl = document.querySelector('.who');
     // The hint says what the arrows do here.
     const keysHint = document.getElementById('keys');
     function hint() {
@@ -1558,7 +1551,7 @@ const PT = (() => {
       const next = root.dataset.style === 'a' ? 'b' : 'a';
       root.dataset.style = next;
       document.title = document.title.replace(/Lab [AB]/, `Lab ${next.toUpperCase()}`);
-      history.replaceState(history.state, '', location.pathname.replace(/^\/lab\/[ab]/, `/lab/${next}`)); // a reel keeps its work
+      history.replaceState(history.state, '', location.pathname.replace(/^\/lab\/[ab]/, `/lab/${next}`) + location.search); // a reel keeps its work
       document.querySelectorAll('a[href^="/lab/"]').forEach(a => a.setAttribute('href', inStyle(a.getAttribute('href')))); // the works open in it too
       document.querySelectorAll('img[data-tpl]').forEach(i => { i.src = i.dataset.tpl.replace('{style}', next); }); // a map picture made in both styles
       fitNames();
@@ -1571,7 +1564,7 @@ const PT = (() => {
     // The cross stands in a clearing: every work is pushed out from the middle, so nothing sits under a button.
     // In normalised map space (-1…1), a point at distance r goes to b + (1 - b) * r / rMax, where b is where
     // the clearing's ellipse ends in that direction. The clearing follows the buttons' reach.
-    const map = document.querySelector('.map'), trail = document.getElementById('trail');
+    const map = document.querySelector('.map'), trail = document.getElementById('trail'), trailX = document.getElementById('trail-x');
     function cleared() {
       const cs = getComputedStyle(document.documentElement), W = map.clientWidth / 2, H = map.clientHeight / 2;
       const hx = Math.min(.82, (parseFloat(cs.getPropertyValue('--reach-x')) + 110) / W);
@@ -1610,7 +1603,8 @@ const PT = (() => {
     let shown = null;
     function place(pts) {
       nodes.forEach((n, i) => { n.style.left = pts[i][0] + '%'; n.style.top = pts[i][1] + '%'; });
-      trail.setAttribute('d', pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(''));
+      const steps = cross => pts.slice(1).map((b, i) => [i, b]).filter(([i]) => (nodes[i].dataset.s !== nodes[i + 1].dataset.s) === cross).map(([i, b]) => `M${pts[i][0]} ${pts[i][1]}L${b[0]} ${b[1]}`).join('');
+      trail.setAttribute('d', steps(false)); trailX.setAttribute('d', steps(true));
       shown = pts;
     }
     let flight;
@@ -1702,17 +1696,17 @@ const PT = (() => {
         placed.push(photo);
         if (h) placed.push(caption);
         function offset(key,dx,dy) {
-        if (full) {
-          offset('hit',name.x+3-x,name.y+3-y);
-          n.style.setProperty('--hit-w', w+'px');
-          n.style.setProperty('--hit-h', h+'px');
-        }
           n.style.setProperty('--'+key+'-x', dx+'px');
           n.style.setProperty('--'+key+'-y', dy+'px');
         }
         const dx = photo.x+4+pw/2-x, dy = photo.y+5+ph/2-y;
         n.style.setProperty('--path-length', Math.hypot(dx,dy)+'px');
         n.style.setProperty('--path-angle', Math.atan2(dy,dx)+'rad');
+        if (full) {
+          offset('hit',name.x+3-x,name.y+3-y);
+          n.style.setProperty('--hit-w', w+'px');
+          n.style.setProperty('--hit-h', h+'px');
+        }
         offset('name',name.x+3-x-lx,name.y+3-y-ly);
         offset('photo',photo.x+4-x-px,photo.y+5-y-py);
         offset('caption',caption.x+3-x-lx,caption.y+3-y-ly);
@@ -2121,6 +2115,7 @@ const PT = (() => {
       const st = saved && JSON.parse(saved);
       const id = reelId();
       if (id) openAt(id, false);   // the address says where: it wins over what was kept
+      requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('boot')));
       if (!id && st) {
         if (st.full) unfold();
         else if (st.first && OTHER[st.first]) {

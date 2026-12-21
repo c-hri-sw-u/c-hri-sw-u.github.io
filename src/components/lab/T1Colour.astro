@@ -1,0 +1,16 @@
+<!-- Match the opening render's mid-grey (147,144,148) to the studies (159,159,159).
+     Taper the correction to zero near black and white to preserve the screen and fade. -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+  <defs>
+    <filter id="t1-neutral" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0 .29706 .54706 .79706 1" />
+        <feFuncG type="table" tableValues="0 .30882 .55882 .80882 1" />
+        <feFuncB type="table" tableValues="0 .29314 .54314 .79314 1" />
+      </feComponentTransfer>
+    </filter>
+  </defs>
+</svg>
+<style is:inline>
+  img[src$="/glance-t1/open.webp"], video[src$="/glance-t1/open.mp4"] { filter: url(#t1-neutral) }
+</style>

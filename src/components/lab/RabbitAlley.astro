@@ -1,0 +1,137 @@
+---
+import RabbitDevice from './RabbitDevice.astro';
+import RabbitTokyo from './RabbitTokyo.astro';
+import RabbitPlaces from './RabbitPlaces.astro';
+// A free afternoon in Tokyo, as the prototype plays it (Scenario2, frames 9 to 33). From the Possibility Wheel a long
+// press turns on Curiosity Mode (frame 10): instead of choosing for you, the rabbit asks (frames 10, 19-21). Then Vision
+// (frames 23-24): the dialogue card opens into the camera's view, which turns from a shop to the alley beside it. Over
+// it the two talk about the alley, one line at a time (frames 25-31): the rabbit's lines at the left with a bar before
+// them, yours at the right with a bar after. Last, it thinks (frame 34, held 2.8 s) and offers new possibilities, drawn
+// from what you said (frame 33). Each step is the prototype's own (Smart Animate 0.6 s; 9 to 10 in 0.2 s; 34 to 33 a cut).
+// Placed in UI1's own coordinates, read from the file. The photo is the file's own (screen/alley.webp, 845 x 564), shown
+// as the file crops it: 48.75% of its width, panned from 0.5% to 50.75%. The ring on the side button is the long press,
+// which the prototype leaves to the viewer.
+const label = 'The R1 screen in Tokyo, on the wheel of places. A long press turns on Curiosity Mode. You say you just want to wander; it asks why that feels right now; you have a week for the sights, no need to rush; it asks what catches your eye. The camera opens on a shop, then turns to a narrow alley hung with lanterns and signs. It asks why Japanese alleys look like this; you never thought about it; it asks what makes it feel Japanese to you; you say narrower, more intimate, community-focused, then work it out: more small shops and more competition, so more lanterns and signs. It asks if you would like to see how this plays out elsewhere in the city, thinks, and offers new possibilities: follow the lantern and signage trail, find where alleys intersect, spot old shop signs, peek into shop entrances.';
+// the lines: [who, x, y, height, text]; who: r the rabbit (bar before), u you (bar after, right-aligned)
+const LINES: [string, number, number, number, string][] = [
+  ['u', 109, 438, 38, 'Actually, I just want to enjoy wandering'],
+  ['r', 118, 428, 38, 'Why does that feel right to you right now?'],
+  ['u', 109, 422, 57, 'I have a week for these spots, so there’s no need to rush today.'],
+  ['r', 119, 419, 57, 'I see. Wandering can lead to wonderful discoveries. What catches your eye right now?'],
+  ['r', 118, 406, 76, 'This alley has so many different lanterns and signs. Do you know why Japanese alleys are so distinctive?'],
+  ['u', 110, 426, 38, 'No. I know it’s very Japanese, but I never thought about why.'],
+  ['r', 118, 401, 76, 'Well, what makes it feel ‘very Japanese’ to you? How does this alley feel different from the ones in your hometown?'],
+  ['u', 110, 406, 76, 'I think Japanese alleys are narrower and more intimate. It has a serene, community-focused atmosphere'],
+  ['u', 110, 415, 57, 'Ah! I understand why now! Japanese streets are narrower and more community-focused,'],
+  ['u', 110, 401, 76, 'with more small shops and intense competition, leading them to hang various lanterns and signs to attract customers'],
+  ['r', 118, 385, 95, 'That’s a fascinating observation! I’m curious - would you like to explore how this plays out in different parts of the city?'],
+];
+// frame 33's wheel, in the file's stacking order: [x, y, w, h, fill, words (with __underlined__ parts)]
+const IDEAS: [number, number, number, number, string, string][] = [
+  [135, 30, 221, 31, 'linear-gradient(to top, #606060, rgba(96,96,96,0))', 'Hunt food aroma sources'],
+  [101, 337, 255, 31, 'linear-gradient(to top, rgba(96,96,96,0), #606060)', 'Chase the temple bell sounds'],
+  [142, 58, 214, 31, 'linear-gradient(to top, #b0b0b0, #666)', 'Find where __seniors__ chat'],
+  [174, 276, 182, 31, '#e0e0e0', 'Spot __old shop signs__'],
+  [111, 309, 245, 31, 'linear-gradient(to top, #666, #b0b0b0)', 'Find __modern-traditional mix__'],
+  [121, 241, 235, 31, '#fff', 'Find where alleys __intersect__'],
+  [127, 91, 229, 31, '#e0e0e0', 'Find __local gathering__ spots'],
+  [130, 126, 226, 31, '#fff', 'Peek into __shop entrances__'],
+  [152, 169, 204, 60, '#fff', 'Follow the __lantern and signage__ trail'],
+];
+const words = (s: string) => s.split('__').map((p, i) => i % 2 ? `<u>${p}</u>` : p).join('');
+---
+<RabbitDevice kind="alley" label={label} rabbit={[293, 407]}>
+  <div class="al-before">
+    <RabbitTokyo settled />
+    <RabbitPlaces shown />
+  </div>
+  <div class="al-photo"><span class="r1-pill">Vision</span></div>
+  <div class="al-grad"></div>
+  {LINES.map(([who, x, y, h, text]) => (
+    <p class={`al-line al-${who}`} style={`left:${who === 'r' ? x - 8 : x}px;top:${y}px;height:${h}px`}><i></i>{text}</p>
+  ))}
+  <div class="al-dim"></div>
+  <div class="al-ideas">
+    {IDEAS.map(([x, y, w, h, fill, text]) => (
+      <div class={`al-idea${h > 40 ? ' al-main' : ''}`} style={`left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${fill}`} set:html={`<span>${words(text)}</span>`} />
+    ))}
+    <span class="r1-pill" style="left:34px;top:34px">Possibilities</span>
+    <svg class="al-pointer" viewBox="0 0 14 28" aria-hidden="true"><path d="M0 14L14 0V28Z" fill="#fff" /></svg>
+  </div>
+  <i class="al-ring" slot="device"></i>
+</RabbitDevice>
+
+<style is:inline>
+  .r1fig .al-before { position: absolute; inset: 0 }
+  /* Vision: the dialogue card opened into the camera's view, 336 x 460, a white hairline inside */
+  .r1fig .al-photo { position: absolute; left: 20px; top: 20px; width: 336px; height: 220px; border-radius: 24px; overflow: hidden; opacity: 0;
+    background: url(/media/works/rethinking-rabbit-r1/screen/alley.webp) 0 0 / 689px 460px no-repeat; box-shadow: inset 0 0 0 1px #fff }
+  .r1fig .al-photo .r1-pill { left: 14px; top: 14px }
+  .r1fig .al-grad { position: absolute; left: 0; top: 153px; width: 376px; height: 347px; background: linear-gradient(rgba(0,0,0,0), #000 60%); opacity: 0 }
+  .r1fig .al-line { position: absolute; width: 246px; margin: 0; font-size: 16px; line-height: 19px; color: #fff; opacity: 0 }
+  .r1fig .al-line i { position: absolute; top: 4px; bottom: 3px; width: 4px; margin-left: -2px; background: #fff }
+  .r1fig .al-r { width: 238px; padding-left: 8px }
+  .r1fig .al-r i { left: 0 }
+  .r1fig .al-u { width: 238px; text-align: right }
+  .r1fig .al-u i { left: 246px }
+  .r1fig .al-dim { position: absolute; inset: 0; background: rgba(0,0,0,.5); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); opacity: 0 }
+  .r1fig .al-ideas { position: absolute; inset: 0; opacity: 0 }
+  .r1fig .al-idea { position: absolute; border-radius: 15px; color: #000; overflow: hidden }
+  .r1fig .al-idea span { position: absolute; right: 15px; top: 6px; font-size: 16px; line-height: 19px; white-space: nowrap; text-align: right }
+  .r1fig .al-idea u { font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 2px }
+  .r1fig .al-main span { width: 174px; white-space: normal; font-size: 20px; line-height: 24px }
+  .r1fig .al-pointer { position: absolute; left: 362px; top: 185px; width: 14px; height: 28px }
+  /* the long press, on the side button */
+  .r1fig .al-ring { position: absolute; left: 99.3%; top: 40.3%; width: 9%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); transform: translate(-50%, -50%) scale(.4); opacity: 0; pointer-events: none }
+</style>
+
+<script is:inline>
+  (window.__r1kinds || (window.__r1kinds = {})).alley = (() => {
+    // the timeline: how long each line stays is how long it takes to read
+    const read = el => .8 + el.textContent.trim().split(/\s+/).length * .16;
+    return {
+      end: 0, // set below, once the lines are known
+      setup: fig => {
+        const easeOut = p => 1 - (1 - p) * (1 - p), clamp = x => Math.max(0, Math.min(1, x)), mix = (a, b, p) => a + (b - a) * p;
+        const step = (t, at, d) => easeOut(clamp((t - at) / d));
+        const $ = s => fig.querySelector(s);
+        const before = $('.al-before'), photo = $('.al-photo'), grad = $('.al-grad'), dim = $('.al-dim'), ideas = $('.al-ideas'), ring = $('.al-ring');
+        const rabbit = $('.r1-rabbit'), rb = $('.r1-rb'), lines = [...fig.querySelectorAll('.al-line')];
+        // when each line comes in: four in Curiosity Mode, then Vision (open 0.6, hold, turn 0.6, hold), then seven
+        const LP = 1.0, F10 = LP + .8;
+        const at = []; let t0 = F10;
+        lines.forEach((l, i) => {
+          if (i === 4) { at.V = t0; t0 += .6 + 1.4 + .6 + 1.0; } // frames 23, 24
+          at.push(t0); t0 += (i === 0 ? .2 : .6) + read(l);
+        });
+        const F34 = t0, F33 = F34 + .6 + 2.8, END = F33 + 4.0;
+        fig.__end = END;
+        return t => {
+          // the long press: a ring that grows and holds
+          const p = clamp((t - LP) / .8); ring.style.opacity = t >= LP && t < F10 + .1 ? (.9 * Math.min(1, p * 3)).toFixed(3) : 0;
+          ring.style.transform = `translate(-50%, -50%) scale(${(.4 + .6 * easeOut(p)).toFixed(3)})`;
+          // the lines: each fades in as the one before fades out
+          lines.forEach((l, i) => { const inn = step(t, at[i], i === 0 ? .2 : .6), out = i + 1 < lines.length ? step(t, at[i + 1], .6) : step(t, F34, .6); l.style.opacity = (inn * (1 - out)).toFixed(3); });
+          // Vision: the card opens into the camera's view and turns to the alley
+          const open = step(t, at.V, .6), turn = step(t, at.V + 2.0, .6);
+          before.style.opacity = (1 - open).toFixed(3);
+          photo.style.opacity = open.toFixed(3); photo.style.height = `${mix(220, 460, open).toFixed(2)}px`;
+          photo.style.backgroundPosition = `${(-689 * mix(.005, .5075, turn)).toFixed(2)}px 0`;
+          grad.style.opacity = (step(t, at[4], .6) * (1 - step(t, F34, .6))).toFixed(3);
+          // it thinks, then offers new possibilities (a cut)
+          dim.style.opacity = step(t, F34, .6).toFixed(3);
+          ideas.style.opacity = t >= F33 ? 1 : 0;
+          // the rabbit: from the wheel's foot to the lines' left, down under the view, back up, then up to think and over to the new wheel
+          const s10 = step(t, F10, .2), sV = open, s25 = step(t, at[4], .6), s34 = step(t, F34, .6);
+          let x = mix(293, 30, s10), y = mix(407, 400, s10);
+          y = mix(y, 453, sV); y = mix(y, 403, s25);
+          x = mix(x, 281, s34); y = mix(y, 159, s34);
+          if (t >= F33) { x = 272; y = 382; }
+          rabbit.style.left = `${x.toFixed(2)}px`; rabbit.style.top = `${y.toFixed(2)}px`;
+          rb.style.transform = `scaleX(${(-1 + 2 * s10 - 2 * s34).toFixed(3)})`;
+        };
+      },
+    };
+  })();
+  window.__r1scan && window.__r1scan();
+</script>

@@ -1,0 +1,140 @@
+---
+import { rubric } from '../../data/map-weighted';
+import data from '../../data/map-projections.json';
+import { readings, raw, localStrength, labPositions as trial } from '../../lib/labMap';
+import { localMds } from '../../lib/localMds';
+import { studies, personalPicks, complexity } from '../../data/ability-studies';
+import { studyShape } from '../../lib/studyShape';
+import { works } from '../../data/map-scores';
+const {titles}=Astro.props;
+const rows=readings.map(r=>{
+  const {id,before,after}=r;
+  const w=works[id];
+  const [b,s,d,f,closed]=studies[id];
+  return {...r,name:(id==='lino-app'?'Lino':titles[id]??id)+(w.pick==='reserve'?' †':''),
+    flip:after.some((n,k)=>(n<.5)!==(before[k]<.5)),path:studyShape(complexity[b][s],d,!!f),closed,tilt:personalPicks.has(id)};
+});
+const anchors=rows.map(r=>r.before.map(n=>(n-.5)*336));
+const anchored=localMds(anchors,data.points,trial.map(p=>p[1]),localStrength);
+const layouts=[[anchored,trial],[anchors,raw]];
+const fmt=(n:number)=>n.toFixed(3);
+const pos=(xy:number[])=>`translate(${xy[0]*1.32} ${xy[1]*1.32})`;
+// Keep the marks exact, fitting names in nearby open space. Group coincident raw scores.
+function labels(xy:number[][]){
+  const pts=xy.map(([x,y])=>[x*1.32,y*1.32]);
+  const boxes=pts.map(([x,y])=>[x-12,y-12,x+12,y+12]);
+  boxes.push([-289,-17,-208,5],[197,-17,289,5]);
+  return pts.map(([x,y],i)=>{
+    const width=rows[i].name.length*6.5+6;
+    for(let r=0;r<250;r+=8)for(const sign of [x<0?-1:1,x<0?1:-1])for(const dy of [0,14,-14,25,-25]){
+      const l=x+sign*(14+r)-(sign<0?width:0), t=y+dy-8;
+      if(l< -286||l+width>286||t< -236||t>220)continue;
+      if(boxes.some(([a,b,c,d])=>l<c&&l+width>a&&t<d&&t+16>b))continue;
+      boxes.push([l,t,l+width,t+16]);
+      return {x:l+width/2,y:t+8,end:sign<0?l+width:l,line:r>0||dy!==0};
+    }
+    return {x,y:y+18,end:x,line:true};
+  });
+}
+---
+<section id="axis-trial">
+  <h2>When the idea first took shape</h2>
+  <div class="bar"><span>16 works · † Reserve · Select a work to compare both readings.</span>
+    <label><input type="checkbox" checked/> Local MDS on both maps</label>
+  </div>
+  <div class="pair">
+    {['Previous · Weighted axes','Lab · X at conception'].map((title,k)=><article>
+      <b>{title}</b>
+      <svg viewBox="-294 -269 588 538" aria-label={title}>
+        <path d="M-282 0H282M0 -241V241" stroke="var(--line)"/>
+        <g class="poles"><text y="-250">Digital</text><text y="260">Physical</text>
+          <text x="-285" y="-6" text-anchor="start">Grounded</text>
+          <text x="285" y="-6" text-anchor="end">Speculative</text>
+        </g>
+        {layouts.map(([old,next],j)=>{
+          const xy=k?next:old, lab=labels(xy);
+          return <g class={j?'raw':'adjusted'}>
+            {rows.map((r,i)=><g data-work={r.id}>
+              {lab[i].line&&<line x1={xy[i][0]*1.32} y1={xy[i][1]*1.32} x2={lab[i].end} y2={lab[i].y} stroke="currentColor" opacity=".42"/>}
+              <g transform={pos(xy[i])}>
+                <circle r="13" fill="transparent"/>
+                <path d={r.path} transform={r.tilt?'skewX(-15) scale(.58)':'scale(.58)'} fill={r.closed?'currentColor':'var(--bg)'} stroke="currentColor" stroke-width={r.closed?0:2.5} stroke-linejoin="round"/>
+              </g>
+              <text x={lab[i].x} y={lab[i].y+4}>{r.name}</text>
+            </g>)}
+          </g>
+        })}
+      </svg>
+      <div class="readout"></div>
+    </article>)}
+  </div>
+  <p class="lead">Both views use 50% / 30% / 20%. Only X was reassessed. Light Local MDS uses the same vertical positions as Lab for both views. Dates use the earliest documented premise or project milestone. The table shows scores before spacing.</p>
+  <div class="reasons" aria-live="polite">
+    {rows.map(r=><div data-reason={r.id} hidden>
+      <strong>{r.name} · {r.date}</strong>
+      <div class="why">{['X · What kind of world does it design for?','Y · How does the design exist?'].map((q,k)=><div>
+        <b>{q}</b>
+        {r.notes.slice(k*3,k*3+3).map((note,j)=><p><b>{rubric[k*3+j][0]} {r.scores[k*3+j]}/4</b> · {[50,30,20][j]}% — {note}</p>)}
+      </div>)}</div>
+    </div>)}
+  </div>
+  <details><summary>Six criteria · 0–4 per criterion · weighted mean divided by four</summary>
+    <div class="scroll"><table><thead><tr><th>Criterion</th>{[0,1,2,3,4].map(n=><th>{n}</th>)}</tr></thead>
+    <tbody>{rubric.map(([name,...levels],i)=><tr><td>{name} · {[50,30,20][i%3]}%</td>{levels.map(t=><td>{t}</td>)}</tr>)}</tbody></table></div>
+  </details>
+  <div class="scroll"><table class="scores">
+    <thead><tr><th>Work</th><th>X · Previous → Revised</th><th>Y · Fixed</th>{rubric.map(([name])=><th>{name}</th>)}<th>Quadrant</th></tr></thead>
+    <tbody>{rows.map((r,i)=><tr data-work={r.id} data-values={JSON.stringify([r.before,r.after])} data-positions={JSON.stringify([anchored[i],trial[i]].map(p=>p.map(n=>n/336+.5)))}>
+      <td><button>{r.name}</button><small>{r.date}</small></td>
+      <td class:list={{changed:r.before[0]!==r.after[0]}}>{fmt(r.before[0])} → {fmt(r.after[0])}</td><td>{fmt(r.after[1])}</td>
+      {r.scores.map((n,i)=><td class:list={{changed:n!==r.prior[i]}}>{n===r.prior[i]?n:r.prior[i]+' → '+n}</td>)}
+      <td>{r.flip?'Crosses axis':r.after.includes(.5)?'On axis':'Same quadrant'}</td>
+    </tr>)}</tbody>
+  </table></div>
+</section>
+<style>
+ #axis-trial{max-width:1400px;--accent:#00786a}
+ :global([data-style=a]) #axis-trial{--accent:#65dcca}
+ .bar,.pair{display:flex;gap:12px;justify-content:space-between;margin:12px 0}
+ .bar{flex-wrap:wrap;color:var(--dim)}
+ input{accent-color:var(--accent)}
+ article{width:50%;border:1px solid var(--line);border-radius:10px;padding:14px}
+ svg{width:100%;display:block;text-anchor:middle;font:11px Inter,sans-serif;fill:currentColor}
+ .poles{fill:var(--dim);font-weight:600}
+ #axis-trial:has(input:checked) .raw,#axis-trial:not(:has(input:checked)) .adjusted{display:none}
+ [data-work],button,summary{cursor:pointer}
+ [data-work].active,[data-work]:hover,.readout{color:var(--accent);font-weight:600}
+ .active circle{stroke:currentColor;stroke-width:1.5}
+ .readout{font-variant-numeric:tabular-nums}
+ .reasons,.scores tr.active{background:var(--mark)}
+ .reasons{padding:12px 16px;margin:14px 0}
+ .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:8px}
+ .why p{margin:6px 0}
+ .why b,.reasons strong{color:var(--accent)}
+ .scores small{display:block;color:var(--dim)} .scores .changed{color:var(--accent);font-weight:600}
+ .scores td:nth-child(n+4):nth-child(-n+9){text-align:center}
+ .scores :is(td,th):is(:nth-child(4),:nth-child(7)){border-left:1px solid var(--line)}
+ details{margin:16px 0}
+ .scroll{overflow:auto}
+ .scores{font-variant-numeric:tabular-nums;white-space:nowrap}
+ button{font:inherit;color:inherit;border:0;background:none;padding:0}
+ @media(max-width:900px){.pair{flex-direction:column}article{width:100%}}
+</style>
+<script>
+const trial=document.querySelector<HTMLElement>('#axis-trial')!;
+function choose(id:string){
+  const row=trial.querySelector<HTMLTableRowElement>(`tr[data-work="${id}"]`)!;
+  trial.querySelectorAll<HTMLElement>('[data-work]').forEach(el=>el.classList.toggle('active',el.dataset.work===id));
+  const showMds=trial.querySelector<HTMLInputElement>('input')!.checked;
+  const raw=JSON.parse(row.dataset.values!);
+  const positions=JSON.parse(row.dataset.positions!);
+  const format=([x,y]:number[])=>'X '+x.toFixed(3)+' / Y '+y.toFixed(3);
+  trial.querySelectorAll('.readout').forEach((el,i)=>{
+    el.textContent=row.querySelector('button')!.textContent+' · '+format(raw[i])+(showMds?' → MDS '+format(positions[i]):'');
+  });
+  trial.querySelectorAll<HTMLElement>('[data-reason]').forEach(el=>el.hidden=el.dataset.reason!==id);
+}
+trial.querySelector<HTMLInputElement>('input')!.onchange=()=>choose(trial.querySelector<HTMLElement>('tr.active')!.dataset.work!);
+trial.querySelectorAll<HTMLElement>('[data-work]').forEach(el=>el.onclick=()=>choose(el.dataset.work!));
+choose('t1');
+</script>

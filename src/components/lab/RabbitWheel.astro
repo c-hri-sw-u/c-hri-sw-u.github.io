@@ -1,0 +1,68 @@
+---
+import RabbitDevice from './RabbitDevice.astro';
+import RabbitTokyo from './RabbitTokyo.astro';
+import RabbitPlaces from './RabbitPlaces.astro';
+// The Possibility Wheel, as the prototype plays it (Scenario2): from frame 3 ("Double Press to Open Possibility Wheel",
+// Add 4) a press on the device opens frame 7, the screen dimmed and blurred under a Possibilities pill while the rabbit
+// thinks (Smart Animate 0.6 s, held 2.8 s); then frame 8, the places near you as a wheel against the right edge, the one
+// at the pointer large and white, the ones further round smaller and greyer (0.6 s). A tap on Omotesando Hills opens it
+// as a card (frame 11, 0.6 s); a tap outside closes it again (frame 9, 0.3 s). Placed in UI1's own coordinates, read
+// from the file (RabbitPlaces). The rings on the side button and the dot on the
+// screen are the presses and taps, which the prototype leaves to the viewer.
+const label = 'The R1 screen in Tokyo. A double press on the side button dims the screen under a Possibilities label while the rabbit thinks; then a list of places near you fans out along the right edge like a wheel: Tokyo Skytree, the Tokyo Metropolitan Government Building, Nezu Museum, Omotesando Hills at the pointer, Tokyo National Museum, the National Museum of Western Art, Mori Art Museum, each with its distance and faces of people who went. A tap opens Omotesando Hills as a card: designed by Tadao Ando, completed in 2006, a shopping centre on a slope. A tap outside closes it.';
+---
+<RabbitDevice kind="wheel" label={label}>
+  <RabbitTokyo settled />
+  <RabbitPlaces />
+  <i class="pl-tap"></i>
+  <Fragment slot="device"><i class="pl-ring"></i><i class="pl-ring"></i></Fragment>
+</RabbitDevice>
+
+<style is:inline>
+  .r1fig .pl-tap { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(255,255,255,.35); box-shadow: 0 0 0 1px rgba(255,255,255,.6); opacity: 0; pointer-events: none }
+  /* the side button, on the device picture's right edge */
+  .r1fig .pl-ring { position: absolute; left: 99.3%; top: 40.3%; width: 9%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); transform: translate(-50%, -50%) scale(.4); opacity: 0; pointer-events: none }
+</style>
+
+<script is:inline>
+  (window.__r1kinds || (window.__r1kinds = {})).wheel = {
+    end: 13.2,
+    setup: fig => {
+      const easeOut = p => 1 - (1 - p) * (1 - p), clamp = x => Math.max(0, Math.min(1, x)), mix = (a, b, p) => a + (b - a) * p;
+      const step = (t, at, d) => easeOut(clamp((t - at) / d));
+      // the double press, frame 7 (0.6 s, held 2.8 s), frame 8 (0.6 s), the tap, frame 11 (0.6 s), the tap outside, frame 9 (0.3 s)
+      const PRESS = 1.0, F7 = 1.5, F8 = F7 + .6 + 2.8, TAP = F8 + .6 + 1.6, F11 = TAP + .25, OUT = F11 + .6 + 3.2, F9 = OUT + .25;
+      const $ = s => fig.querySelector(s);
+      const dim = $('.pl-dim'), pill = $('.pl-pill'), list = $('.pl-list'), card = $('.pl-card'), about = $('.pl-about'), pointer = $('.pl-pointer'), tap = $('.pl-tap');
+      const rings = [...fig.querySelectorAll('.pl-ring')], rabbit = $('.r1-rabbit'), rb = $('.r1-rb');
+      // the card's two states: [left, top, width, height] and where its parts sit inside
+      const A = [83, 169, 272, 64], B = [38, 98, 300, 304];
+      const faces = card.querySelector('.pl-faces'), name = card.querySelector('b'), dist = card.querySelector('.pl-dist'), fade = card.querySelector('.pl-fade');
+      return t => {
+        // two quick presses on the side button
+        rings.forEach((r, i) => { const p = clamp((t - PRESS - i * .22) / .45); r.style.opacity = p > 0 && p < 1 ? (1 - p).toFixed(3) : 0; r.style.transform = `translate(-50%, -50%) scale(${(.4 + .9 * p).toFixed(3)})`; });
+        const s7 = step(t, F7, .6), s8 = step(t, F8, .6);
+        dim.style.opacity = s7.toFixed(3); pill.style.opacity = s7.toFixed(3);
+        // the rabbit: from the corner up to think, turned round, then down to the wheel's foot
+        rabbit.style.left = `${mix(mix(23, 281, s7), 293, s8).toFixed(2)}px`;
+        rabbit.style.top = `${mix(mix(399, 159, s7), 407, s8).toFixed(2)}px`;
+        rb.style.transform = `scaleX(${(1 - 2 * s7).toFixed(3)})`;
+        list.style.opacity = s8.toFixed(3); pointer.style.opacity = s8.toFixed(3);
+        // Omotesando Hills: in the wheel, then a card, then back
+        const open = step(t, F11, .6) - step(t, F9, .3);
+        const r = A.map((a, i) => mix(a, B[i], open));
+        Object.assign(card.style, { opacity: s8.toFixed(3), left: `${r[0]}px`, top: `${r[1]}px`, width: `${r[2]}px`, height: `${r[3]}px`, boxShadow: `0 0 ${Math.round(200 * open)}px rgba(0,0,0,${open.toFixed(3)})` });
+        // the name, the distance and the faces keep to the card's corners; the faces drop under the name
+        name.style.top = `${mix(6, 15, open).toFixed(2)}px`; dist.style.top = `${mix(9, 18, open).toFixed(2)}px`;
+        faces.style.top = `${mix(34, 47, open).toFixed(2)}px`;
+        about.style.opacity = open.toFixed(3); fade.style.opacity = open.toFixed(3);
+        // the taps: on Omotesando Hills, then on the dimmed screen outside the card
+        const taps = [[TAP, 219, 201], [OUT, 190, 450]];
+        const d = taps.find(([at]) => t >= at - .2 && t <= at + .45);
+        if (d) { const [at, x, y] = d; tap.style.opacity = Math.min(clamp((t - at + .2) / .15), clamp((at + .45 - t) / .2)).toFixed(3); tap.style.transform = `translate(${x}px, ${y}px) scale(${(1 - .15 * clamp((t - at) / .15) + .15 * clamp((t - at - .15) / .15)).toFixed(3)})`; }
+        else tap.style.opacity = 0;
+      };
+    },
+  };
+  window.__r1scan && window.__r1scan();
+</script>

@@ -1,5 +1,7 @@
 # 个人网站重做：方向
 
+> 早期构想。Reality / Vision、候选清单与原型交互以 [现行 Lab 地图规范](../docs/lab-map.md) 为准。
+
 参考：`design/visual-ref/humansize/`（首页 `00`、`05`、`06-*`，作品页 `10`–`22`），`design/visual-ref/sam-peitz/`（首页七种风格）。
 
 不照搬 humansize 的形式，学的是它和我们地图之间的对位关系：**首页就是把地图压缩成几个按钮。**

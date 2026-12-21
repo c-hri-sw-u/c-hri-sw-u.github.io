@@ -69,14 +69,71 @@ export const facts: Record<string, Facts> = {
       info: [['Role', 'Design and development, solo'], ['Years', 'Spring 2025 – present'], ['Platform', 'macOS 14+, Apple silicon'], ['Status', 'Released, December 2026; updates itself'], ['Install', 'Download, or Homebrew'], ['Code', 'github.com/c-hri-sw-u/Risee, source-available (PolyForm Noncommercial)'], ['Site', 'gochris.work/Risee']],
     },
   },
+  'lifeo': {
+    origin: { kind: 'own', why: 'About a year after moving to the US for school, its maker kept reaching for translation apps in daily life, and found that learning from life worked, with three gaps: translators did not read the context, and asking an AI assistant left no one place to keep what was learned and nothing to bring it back. A personal project, June 17 to 29, 2025.' },
+    made: 'Interface design only, in Figma: an iOS app. A first version was designed, then dropped when iOS 26 was announced, and the app was designed again in its new visual language. No code.',
+    handed: 'A design: screens for translating in context, and three pages, History, Review and Map.',
+    met: 'On a phone, out in the city: at the airport, a restaurant, a plant shop, wherever a phrase is needed. Seen now only as screens.',
+    need: 'People living in a language not their own, for a while or for years, already used translation apps and AI assistants every day. Translators missed the context; assistants mixed what was learned into everything else asked; nothing brought it back, so it faded within days.',
+    means: 'In 2025, LLMs could translate to a stated context (language, place, topic, tone) and could write review material from what a user had met. iOS 26 and its new design language were announced in June 2025. Designed by one person in two weeks; never built.',
+    state: 'A design concept. Not built; nothing to install.',
+    ask: [
+      'Review: the old page says AI writes a short story every day, in a genre you like, from the words you met lately (i+1, from Risee). Your project notes say AI finds what you have been interested in lately and serves illustrated cards about it. Which was it, or both?',
+      'Is the Figma file still there? We have three screens (translate with context, the context sheet over the keyboard, the map). Can you export History, Review, and the first version from before iOS 26?',
+      'On the translate screen there is a recording, a photo stack, a "System" chip and a magic wand. Does a photo or the place fill in the context by itself? What does the wand do?',
+      'On the map: "Today · Find 1 more · Plants" and a week of ticks. Is that a daily goal to learn one more phrase about a topic?',
+      'Why did it stay a design? Did Risee take over the need, or was it put aside for something else?',
+      'Did Lifeo come from Risee\'s daily story (the Risee page says "The story idea became Lifeo"), or did both grow from the same need side by side?',
+    ],
+  },
   'lino-app': {
-    origin: { kind: 'own', why: 'Its maker looked for what people still bring when agents do the work, and named it intent; a first canvas for it was built in 2024. A personal project from late 2025, a company from September 2026.' },
-    made: 'Software: a desktop app with an AI agent that reads and edits the same canvas as the user. A first prototype in 2024; the current app from December 2025, about 3,000 commits.',
-    handed: 'A released app (macOS; Windows in beta), run as a company from September 2026.',
-    met: 'On a computer screen. Works anywhere.',
-    need: 'Knowledge workers already kept notes, links and files, and already used chat agents. Lino puts both on one canvas the agent can read.',
-    means: 'By late 2025, LLM agents could read and edit a workspace. The canvas, the shared memory and the app were built by Chris.',
-    state: 'Shipped at the end of September 2026. Anyone can download it.',
+    // Sources (2026-12-18): Lino-lab git history (first commit 2025-11-27, ~4,960 commits), the public changelog
+    // (website_minimal/src/data/changelog.json = lino.one/release-notes), lino.one (home, features, download, roadmap),
+    // boulesis.one, the old pages (src/content/details/lino-app.md, lino.md), legacy/works.js, the Intent Engineering essay
+    // (Medium, June 19, 2026). The Lino repo is private: nothing from it goes on the page unless it is also public or Chris clears it.
+    origin: { kind: 'own', why: 'Began in fall 2024 as a course project at Carnegie Mellon (History and Future of Interaction Design, with Paul Pangaro). Starting from Vannevar Bush\'s Memex and its trails, its maker argued that knowledge is a web of concepts, content, contexts and associations, not a pile of notes, and designed, in a rough Figma prototype, reading in which a selected word becomes a card that AI fills in, linked to its source and to the cards around it: what a Memex would be in the age of AI. Nothing was built then. On November 27, 2025, its maker began the app, as "a whiteboard note-taking app" without AI: the canvas first, the AI agent from May 11, 2026. What made the start possible then: AI had become able enough at writing code to make the attempt (Chris 12-19; not for the page, which does not mention AI coding). Its maker is a visual thinker who had used many productivity tools before AI without finding one that fit; a canvas is a free, unconstrained space to think. The idea of intent came out of building Lino, not before it; in June 2026 its maker wrote it up as Intent Engineering: once agents can do the execution, what people still bring is their intent, so tools should make people better thinkers. The name first stood for LInk + NOte, later for Let INtent Out. A company, Boulesis, founded in July 2026, open for business from the end of September 2026; its maker alone, no partners or team.' },
+    made: 'Software only: a desktop app (Electron, React, TypeScript), and from October 2026 the same canvas in a browser at app.lino.one. An infinite canvas of objects: Cards (a Concept Card carries a reusable name), Links, Images, Sketches, Sheets, Sparks (small interactive apps the agent builds) and Decks. One object can sit on several Canvases and inside other Cards; labeled connections join them. An AI agent, Lino AI, reads the same Canvas and changes it only through proposals the user reviews, applies or undoes. A local SQLite database is the source of truth, synced through the cloud, with two-way sync to Markdown folders. Before 1.0 (July to September 2026) the agent was rebuilt from scratch on a much simpler frame, and the data engine replaced. Designed and built by one person. No hardware.',
+    handed: 'A free download for macOS (Apple silicon; Intel Mac and Windows in beta) and the web app at app.lino.one, with paid plans for more AI. Version 1.0 on September 21, 2026; 1.2.6 on December 17, 2026. The code is private. Also, by its maker: the product site lino.one with its docs, release notes and roadmap; the company site boulesis.one; a public repository of community Skills (lino-skills).',
+    met: 'On a computer screen, in the desktop app or a browser. On a Mac, Quick Entry (⌘⇧L) and a menu bar icon reach it from any app; a shared Canvas opens read-only in a browser; from December 2026 other AI apps (Claude, ChatGPT and others) can use a person\'s Lino through Connectors. Works anywhere.',
+    need: 'By 2025, people kept notes, links and files in one set of apps and asked AI assistants in another, carrying context between them by copying and explaining again; notes apps tended to become piles of loose notes. Canvas and notes tools (Miro, Obsidian Canvas, Heptabase) and chat assistants were in daily use. Letting an LLM keep a person\'s own knowledge as linked pages became a public idea in April 2026, with Andrej Karpathy\'s LLM Wiki.',
+    means: 'In fall 2024, an LLM could fill in a card about a term, but agents that work reliably inside a person\'s files were only beginning. By spring 2026, models with tool use could read and change a structured canvas. Through 2026 the common idea of an agent settled on a simple loop: give the model an environment, context and tools, and it does the rest (Claude Code and Codex matured, Hermes spread among developers, the open-source pi agent core caught on). The agent of Lino was rebuilt on that idea in summer 2026; its own design went into the context and tools (spending fewer tokens, making fewer mistakes) and into privacy, permissions and safety.',
+    state: 'Released on September 21, 2026 (1.0) and updated about weekly since (1.2.6 on December 17, 2026). Anyone can download it or open it in a browser; a new account gets 7 days of Pro, then Free with limits or a paid plan (Go, Pro, Max). A public roadmap lists a mobile app (iOS first), co-editing and a skills marketplace as planned. Run by Boulesis.',
+    ask: [
+      'Why must every change Lino AI makes be a proposal you review, instead of editing the canvas directly? In your words.',
+      'Is the public pricing fine to mention on the page (Free, then Go, Pro, Max), or leave prices out?',
+    ],
+    page: {
+      // DRAFT: the asks are answered except proposals (ask 1); the page's angle waits on the talk about positioning (12-19). Sections follow lino.one now (Keep, Understand, Recall, Build), each turned into one
+      // design decision, plus the story the site leaves out. Every figure is a code replica of the real UI; no screen recordings.
+      intro: 'An infinite canvas for what you know: notes, links, pictures, sheets and small apps, side by side and connected. Lino AI works on the same canvas, so it starts from your material instead of an empty prompt, and every change it makes comes to you as a proposal. I have built it since 2025; since 2026 it is my company, Boulesis.',
+      hero: 'live: a Canvas replica (cards, a link, an image, labeled connections) with the Lino AI panel beside it: a request, the agent reading the cards, a proposal card that is applied. Follows A (Lino dark) and B (Lino light). Source: lino.one home and features demos (website_minimal), ported',
+      idea: 'I think in pictures. Before AI I tried one productivity tool after another and never found the one; a canvas was the only place where thinking felt free. In fall 2024, in a course on the history and future of interaction design, I asked what Vannevar Bush\'s Memex would be in the age of AI: knowledge is a web, not a pile, and the trails between ideas matter as much as the ideas. I designed reading in which a selected word becomes a card, a year and a half before Andrej Karpathy\'s LLM Wiki (April 2026). In late 2025 I began building it, the canvas first. Intent came later, out of the building: when agents can do the work, what is left to us is knowing what we want and why.',
+      ideaMedia: 'the 2024 prototype: selecting "Vannevar Bush" in As We May Think makes a card that AI fills in, and "Memex" inside it becomes a linked card. A code replica of the old card.mp4 (public/media/works/lino/), drawn as a design (it was a rough Figma prototype, never built)',
+      sections: [
+        { title: 'Every idea is an object',
+          did: 'Cards, Links, Images, Sketches, Sheets, Sparks and Decks are each objects of their own, not blocks inside a page. One object can sit on several Canvases and inside other Cards, written once and used again. A Concept Card carries a name, so the word shows up linked wherever it is written.',
+          why: '[waits on Chris] My guess: the 2024 card that grew from a selected word became the Concept Card, and ideas reused across projects should not be copied.',
+          media: 'live, four-up: one Card on two Canvases and inside a third Card; edit it in one place and the others follow. Object types from lino.one/features/keep' },
+        { title: 'Say how two ideas relate',
+          did: 'Drag a line between any two things and name it in your own words: requires, explains, contradicts. Group what belongs together, and the group moves as one.',
+          why: '[waits on Chris] Bush\'s trails, made visible: the connections, not the folders, are how you find things again.',
+          media: 'interactive: drag a line between two cards and type its label; from lino.one/features/understand' },
+        { title: 'The agent reads the same canvas',
+          did: 'Lino AI sees what is on the Canvas, and what you point at with @ or a selection. It answers with chips that open your own things and numbers that open the pages it read. It can read files, the web and your calendar, and build Sparks.',
+          why: 'A chat starts from an empty box every time, and you carry the context. Here "this" and "these" already point at something.',
+          media: 'live: a question over three cards, the answer with chips and source numbers (lino.one/features/understand, recall)' },
+        { title: 'Every change is a proposal',
+          did: 'Whatever Lino AI does arrives as one proposal: what it will create, reuse or edit, row by row. Apply it, revise it in plain words, or undo it later from the same card. Anything marked Hide from AI is never shown to the model.',
+          why: '[waits on ask 1]',
+          media: 'interactive: the proposal card from lino.one (Create Card · 4, Reuse Artifact · 3, Create Table · 1), tick rows, Apply, then Undo' },
+        { title: 'From a card to a company',
+          did: 'Fall 2024: the course prototype, designed, not built. November 2025: a whiteboard for notes, no AI. January 2026: the first builds (0.1). May 2026: the agent, then Sparks and Sheets. Summer 2026: the agent rebuilt and a local database under everything. September 2026: Boulesis, and 1.0 on the 21st. October: the web app and shared Canvases. December: a new first run, and other AI apps can use your Lino. Along the way the agent was torn down and built again, far simpler. Many smaller turns in the UX and the user journey are left out.',
+          why: 'Building the agent taught me that the simpler its frame, the better: give the model an environment, context and tools, and it does the rest in its loop. The design happens in those, in saving tokens and avoiding mistakes; privacy, permissions and safety are the other half. The field was arriving at the same view, with Claude Code, Codex and the open-source pi.',
+          media: 'a timeline drawn in code from the public changelog and roadmap: versions as ticks, each phase with a small replica of what the canvas looked like then (old screenshots only where nothing else is left)' },
+      ],
+      tryIt: 'Free to download for macOS (Apple silicon; Intel Mac and Windows in beta), or open app.lino.one in a browser. New accounts get 7 days of Pro. lino.one',
+      info: [['Role', 'Founder: product, design and engineering, solo'], ['Years', '2024 prototype; 2025 – now'], ['Platform', 'macOS, Windows (beta), web'], ['Status', 'Released September 2026; 1.2.6, December 2026'], ['Company', 'Boulesis, founded 2026'], ['Site', 'lino.one'], ['Writing', 'Intent Engineering (Medium, June 2026)'], ['Code', 'Private; community Skills on GitHub (lino-skills)']],
+    },
   },
   'justjazz': {
     // From the code (GitHub/JustJazz, its README and commit log), the site (justjazz.gochris.work), and Chris's answers, December 18, 2026.
@@ -265,15 +322,66 @@ export const facts: Record<string, Facts> = {
       // Out, as Chris asked (2026-12-19): the photo wall and the manga.
     },
   },
+
   'rethinking-rabbit-r1': {
-    origin: { kind: 'course', why: 'Its maker liked Rabbit R1 for its wheel and button, and saw AI used only as ask, then answer. History and Future of Interaction Design, Carnegie Mellon, fall 2024.' },
+    // Sources: the current detail page (src/content/details/rethinking-rabbit-r1.md), legacy/works.js, the old images, and the
+    // Figma file YsZ5FjZWKdmdTpIgsEyiEF ("Prototype Final Project - Rethink Rabbit R1"): Rationale (207 slides at 1920×1080),
+    // Scenario1 (learn Japanese before a trip, 38 frames) and Scenario2 (explore Tokyo, 29 frames), both clickable prototypes at
+    // 1280×720, and Design (the R1's boot, lock and home screens, settings). Chris keeps from the current page: the wheel opener
+    // (the UI rebuilt in code), the ask-answer paradigm, and the to-scale size drawing (December 19, 2026).
+    // The Rationale page holds three decks: the plan (November 4, 2024), a check-in (November 13) and the final presentation
+    // (December 2). Prior art there: Kay's "wheels for the mind" (from his Quora answer), the conversation model by Dubberly Design
+    // Office and Paul Pangaro after Pask, Pangaro on Pask's Musicolour (1950s), and Walkcast. The over-reliance argument cites recent
+    // research; check the sources on the slide before quoting. Its last slides are Future Steps: trust, privacy, human control.
+    origin: { kind: 'course', why: 'Its maker liked Rabbit R1 for its wheel and button, and saw AI used only as ask, then answer. History and Future of Interaction Design, Carnegie Mellon, fall 2024: the course\'s final project, after the Playground OS sprint, though about the same size, two to three weeks. Done alone.' },
+    // Input, Memorize, Stimulate: its maker's own summary, inspired by Pask's Conversation Theory (Chris).
     made: 'Interaction and interface design for an existing device, Rabbit R1 (screen, wheel, button, camera). No hardware made.',
     handed: 'A concept: an interaction model and two prototyped stories.',
     met: 'On a small device held in the hand and turned with a wheel, out in a city.',
     need: 'In 2024, AI devices worked as ask, then answer. The work proposes a conversation that offers what the user did not think to ask: a need users had not voiced.',
     means: 'The device existed. Memory across weeks, context from many channels and suggestions made unasked were not reliable in 2024.',
     state: 'Concept with prototyped stories.',
-    ask: ['Are the two stories a clickable prototype, a video, or screens?'],
+    page: {
+      // December 19, 2026. Chris keeps from the current page: the wheel opener, the ask-answer paradigm, the size drawing; the rest is
+      // left to this page (kept: Rabbit's plans keynote, the R1 anatomy, Pask's model, the loop, Tokyo). No Future Steps section (Chris).
+      // Process Visualization and the Memory Switch were ahead of their time, not common ground in 2024 (Chris): each gets its own section and dated footnote.
+      intro: 'A concept for talking with AI on a small device, Rabbit R1, by conversation instead of ask, then answer. It remembers, shows what it draws on, and turns its wheel through what you could do, not one answer. Two stories prototyped in Figma: learning Japanese before a trip, and a free afternoon in Tokyo. A course project, fall 2024.',
+      hero: 'Keep: the wheel opener (WheelOpener), the R1 rebuilt in code, one answer, then the wheel turning through the others. Principle: one answer, or many.',
+      idea: 'In 2024 Rabbit R1 was one of the first AI devices. It answered, ordered food and rides, played music: things a phone does better. What I loved was its wheel and its button. And I saw that we used AI one way: ask, then wait. I called it A–A, Ask–Answer or Ask–Act. It answers what you ask, but never shows you what you did not think to ask; and research was finding it leads to over-reliance.',
+      ideaMedia: 'Keep: the ask-answer paradigm figure (ask-answer.webp: providing input, waiting for output). Principle: the shape of every exchange in 2024.',
+      sections: [
+        { title: 'What\'s missing is conversation',
+          did: 'Ordering pizza shows the gap. With the R1 you hold the button and say "order me a pepperoni pizza"; with a friend you talk: are you hungry, what about half and half, the new place. A conversation is a loop: an iteration, a collaboration, after Pask, as Dubberly and Pangaro drew it.',
+          why: 'Conversation gives back agency and possibilities: you decide, and you hear options you did not ask for.',
+          media: 'Code: the same order two ways, side by side: one line to the R1 and one reply, against a short back-and-forth with a friend that ends somewhere neither started. Then Pask\'s model (pask.webp) as the source.' },
+        { title: 'Input, Memorize, Stimulate',
+          did: 'My own summary of a conversation, after Pask: Input sets a goal and picks the channels that give it context; Memorize turns what it learns into a language you share; Stimulate encourages the new, with more possibilities to act on.',
+          why: 'Three steps a device can actually do, one per part of the R1.',
+          media: 'Code: the loop (from loop.webp) redrawn, each step lighting as the exchange goes round.' },
+        { title: 'Too small to scroll on',
+          did: 'The R1\'s screen is 2.88 inches. Too small to consume on or to make on, so I used it for glances: small surprises in an ordinary day.',
+          why: 'You carry it like a toy and look at it, not into it.',
+          media: 'Keep: the to-scale drawing (Sizes): an iPad, a phone, the R1.' },
+        { title: 'You see what it draws on*',
+          did: 'Vision, GPS, voice and memory sit on the screen as widgets, linked as they feed what it says, each lighting up in turn (Process Visualization and Fluid Widgets).',
+          why: 'If it answers from your context, you should see which context. In 2024 this was not common ground: "context engineering" became a term only in June 2025.',
+          media: 'The real Figma frames played (as Playground OS): the widgets lighting in turn. Footnote with the date.' },
+        { title: 'You choose how much it remembers*',
+          did: 'A tab at the edge of the screen slides between short and long memory, and sets how far back it reaches: off, a day, a week, two weeks, a month (Memory Switch).',
+          why: 'Memory is what lets a conversation build a shared language. In 2024 chatbots did not remember past chats; Gemini, ChatGPT and Claude began to in 2025. If it remembers, you should set how much.',
+          media: 'The real frames: the memory tab sliding out, the range moving. Footnote with the dates.' },
+        { title: 'The wheel turns through possibilities',
+          did: 'Double-press the button and the wheel turns through ways to take an answer: do it, don\'t, do it better, what if you chose to (Possibility Wheel). Long-press for Curiosity Mode. Stop on one to hear more.',
+          why: 'Stimulate, on the device\'s own hardware: the wheel was what made the R1 different.',
+          media: 'The real frames of the wheel, played; the button presses drawn on the device.' },
+        { title: 'A free afternoon in Tokyo',
+          did: 'Two stories, each a clickable prototype. Before the trip, it teaches Japanese from what the camera sees (お茶, コーヒー). In Tokyo it knows the weather, where you are and when you meet a friend, and starts the conversation: nearby museums, an alley of lanterns.',
+          why: 'It speaks first, from context, and you answer with the wheel.',
+          media: 'The Scenario 2 frames played as a sequence; Scenario 1 as a shorter one.' },
+      ],
+      tryIt: 'Both prototypes are still public in Figma: Learn Japanese before a trip, and Explore a new city.',
+      info: [['Role', 'Concept, interaction and UX design, solo'], ['Course', 'History and Future of Interaction Design, Carnegie Mellon University, with Paul Pangaro'], ['Year', 'Fall 2024'], ['Tool', 'Figma'], ['Status', 'Design concept, not built']],
+    },
   },
   'playground-os': {
     // From the old page, legacy/works.js, the old images and GIFs, the Figma prototype (still public), and Chris's answers, December 19, 2026.
@@ -339,7 +447,7 @@ export const facts: Record<string, Facts> = {
   't1': {
     origin: { kind: 'internship', why: 'An exploration of AI earphones during an internship at Veryloving, Inc., summer 2024.' },
     made: 'A physical product: an earphone case with a screen, and a magnetic dock that turns it into a desk robot. Form and interaction designed.',
-    handed: 'A concept: renders and two iterations.',
+    handed: 'A concept in renders and animations. Two directions were explored; the first, lower in fidelity, is left off the page. The case itself went through several versions.',
     met: 'Carried in a pocket, held in the hand, set on a desk.',
     need: 'People already carried earphones and talked to assistants. A companion with a face on the case was a new proposal.',
     means: 'Small screens, earphones and voice assistants existed in 2024; no earphone case carried a screen and an assistant.',
@@ -393,7 +501,7 @@ export const facts: Record<string, Facts> = {
   'hill-making': {
     origin: { kind: 'own', why: 'A piled stone hill in a park near home was its maker\'s favourite place as a child; old garden owners used such hills to let out their feelings. A personal project, solo, fall 2023.' },
     made: 'A responsive space in a piled stone hill: stones with skin and pulse sensors on an Arduino, a small model that sorts four feelings, and generated images (TouchDesigner) and music (ChatGPT, Stable Audio).',
-    handed: 'A spatial design of the hill, and a working sensing stone.',
+    handed: 'An analysis of piled stone hills as five kinds of space, a working sensing stone, the system installed in a real stone hill, and a demo video filmed there.',
     met: 'Touched and walked through, in the caves of one stone hill.',
     need: 'Nobody asked for a garden that reads feelings. The work asks how an old place for letting out feelings could answer them.',
     means: 'The sensors and generators were off the shelf in 2023. Reading feelings from skin and pulse is unreliable.',
@@ -480,7 +588,7 @@ export const facts: Record<string, Facts> = {
     origin: { kind: 'own', why: 'Unfinished towers across China, where buyers moved in without doors, water, power or gas. A personal project, solo, fall 2022.' },
     made: 'An architectural and urban proposal: structures hung between unfinished towers, grown where residents need them.',
     handed: 'Drawings of a proposal set in 2030.',
-    met: 'Walked through and lived in, at one real estate of unfinished towers.',
+    met: 'As designed: lived in, between the towers of one unfinished estate. Seen only as drawings.',
     need: 'Residents of unfinished estates lived without water, power or gas: a real need. The proposal answers it with a city its people build themselves.',
     means: 'In 2022, self-growing structures, sensor-led planning and a city run as a DAO did not exist.',
     state: 'Proposal only.',

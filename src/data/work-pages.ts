@@ -1,8 +1,8 @@
 // The new long work pages, one scroll each, after humansize's: an intro and a hero, the idea, a few sections (one design
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
-export type Media = { src: string; poster?: string; alt: string; caption?: string; phone?: boolean; bare?: boolean; small?: boolean; tiny?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame; bare: no card behind, square corners (a picture with see-through gaps); small: this one picture at the text's width; tiny: this one picture smaller still, about half the text's width
-export type PageSection = { title: string; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; mediaNarrow?: boolean; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'piko-arms' | 'piko-taps' | 'piko-system' | 'witness-rooms' | 'witness-memory' | 'witness-capture' | 'witness-tiers' | 'witness-profile' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
+export type Media = { src: string; poster?: string; alt: string; caption?: string; captionUrl?: string; phone?: boolean; bare?: boolean; small?: boolean; tiny?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame; bare: no card behind, square corners (a picture with see-through gaps); small: this one picture at the text's width; tiny: this one picture smaller still, about half the text's width
+export type PageSection = { title: string; bullets?: string[]; groupTitle?: string; heading?: 'chapter' | 'topic' | 'detail'; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; mediaNarrow?: boolean; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'piko-arms' | 'piko-taps' | 'piko-system' | 'witness-rooms' | 'witness-memory' | 'witness-capture' | 'witness-tiers' | 'witness-profile' | 'rabbit-pizza' | 'rabbit-loop' | 'rabbit-sizes' | 'rabbit-process' | 'rabbit-memory' | 'rabbit-wheel' | 'rabbit-alley' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -17,8 +17,9 @@ export type WorkPage = {
   intro: string;
   hero: Media;
   // Pictures drawn in code that open the page, in order, in place of the hero: the concept, then the product in use.
-  opening?: ('witness-log' | 'bold-devices' | 'bold-wall' | 'risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage')[];
+  opening?: ('witness-log' | 'bold-devices' | 'bold-wall' | 'risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage' | 'rabbit-opener')[];
   sections: PageSection[];
+  // a link to the work's own website (on gochris.work) is drawn as the main button; every other link is secondary
   tryIt?: { text: string[]; code?: string; links: { label: string; url: string }[] };
   info: [string, string, string?][]; // label, value, link
   // After the info, as humansize's Process: how it was made, told in rows. A row of one is wide, or narrow if said;
@@ -38,40 +39,48 @@ export const pages: Record<string, WorkPage> = {
   // From the old page's wording and the old site's pictures; nothing new drawn.
   'hill-making': {
     title: 'Hill Making',
-    reel: [`${HM}/painting.webp@1.2`, `${HM}/trees.webp@.6`, `${HM}/stone.webp@.6`], // the painting with its glowing rock; a generated tree; the sensing stone taken apart
+    reel: [`${HM}/painting.webp@1.1`, `${HM}/trees.webp@.72`, `${HM}/clouds.webp@.72`, `${HM}/cave-tall.webp@.72`, `${HM}/stone-white.webp@.6`], // the painting with its glowing rock; three generated projections of one size (a tree, clouds, the cave wall cropped to match); the sensing stone taken apart
     years: 'Fall 2023',
-    intro: 'A piled stone hill that feels with you. Stones that read your skin and pulse, and answer with pieces of a landscape painting, in light and sound around you.',
+    intro: 'As a child, I loved getting lost inside a miniature mountain in a park near home. Years later, I built an installation inside one. Rest your hand on a stone and a Chinese landscape painting unfolds around you in light and sound.',
     hero: { src: `${HM}/painting.webp`, alt: 'A Chinese landscape painting in grey, with a glowing green rock at its centre' },
     sections: [
       {
-        title: 'My favourite place as a child',
+        title: 'A mountain in a garden',
         text: [
-          'As a child, a stone hill in the park was my favourite place. I wandered up and down the rocks, through high platforms and caves, getting lost and then suddenly finding my way. For the old garden owners, who walked their gardens alone, these hills were where feelings could be let out.',
+          'In China we call these mountains jiashan (假山). Garden builders pile rocks into peaks and ridges, leaving just enough room between them for paths, tunnels and sometimes whole caves.',
+          'They share a long history with shanshui (山水), the Chinese tradition of landscape painting. The word means “mountains and water.” In a painting, your eye might follow a path into the mountains until it disappears behind a rock. **In a garden, you can follow it with your feet.**',
+          'For centuries, scholars retreated to gardens like these to clear their minds. Looking back, I think of the jiashan as an ancient kind of healing space. I’d felt it as a child without knowing what to call it.',
         ],
       },
       {
-        title: 'Five kinds of space',
+        title: 'What changed in those few steps?',
         text: [
-          'I broke the hills down into five kinds of space: cave, gorge, cliffside, tunnel and platform. Each asks for its own behaviour. In a cave you explore, rest, seek help or sit still; along a gorge or a cliffside you stroll and climb; on a platform you talk, show off and help others. Landscape painters drew the same spaces, and each carries a motif: the cave a womb, the gorge the sky, the cliffside migration, the tunnel connection, the platform achievement.',
-          'So a walk through a hill is a run of feelings as much as of spaces, and those feelings are what the stones listen for.',
+          'One moment I’d be tucked away in a cave. A few steps later I’d find myself on a high platform, looking out over the park. I wanted to understand how such a short walk could change the way I felt.',
+          'I studied rock gardens in Suzhou and Yangzhou, tracing the paths and breaking them down into five kinds of space. A cave gives you somewhere to pause. A gorge or a cliffside draws you along. A tunnel leads you through to the other side, and a platform gives you room to gather.',
+          'I paired each space with a scene from a landscape painting and looked at what people did there. That led me back to the cave. What might happen in that moment when you stop walking?',
         ],
         media: [{ src: `${HM}/types.webp`, alt: 'A table of the five spaces: a photo of each in a Suzhou or Yangzhou garden, a diagram of what people do there, a landscape painting of it, and its motif', caption: 'Each space: a real one, what people do in it, a painting of it, and its motif.' }],
       },
       {
-        title: 'A stone that reads how you feel',
+        title: 'A hand on the rock',
         text: [
-          'Inside the Sensus Stone, GSR and PPG sensors on an Arduino measure your skin and pulse, and a small model sorts the signal into burnout, stress, calmness or stimulation.',
+          '**The hill had changed how I felt. Could the way I felt change the hill?**',
+          'Chinese scholars and artists once shaped the hills they wandered through. *Hill Making* was my way of joining that tradition with light and sound.',
+          'I wanted to start with a gesture that already belonged there. In a narrow passage, you reach out to steady yourself against the rock.',
+          'So I built a stone that could sense the hand resting on it. An Arduino inside tracks your pulse and measures how easily your skin conducts electricity.',
+          'I used those signals to make a rough guess at four states I called burnout, stress, calm and stimulation. A pulse can’t tell me how someone feels, but it could give the landscape a starting point.',
         ],
         mediaRows: [1, 1],
         media: [
-          { src: `${HM}/stone.webp`, alt: 'The stone’s parts laid out, and an exploded diagram with a pulse sensor, LED ring, conductor plate and Arduino' },
+          { src: `${HM}/stone-white.webp`, alt: 'The stone’s parts laid out, and an exploded diagram with a pulse sensor, LED ring, conductor plate and Arduino' },
           { src: `${HM}/test.webp`, alt: 'From raw signal to pre-processing to a small classifier with four feelings, above a photo of the stone wired to a laptop', caption: 'The stone, and testing it with a laptop.' },
         ],
       },
       {
-        title: 'Each feeling answers with a piece of a painting',
+        title: 'Clouds on the cave wall',
         text: [
-          'Each feeling calls up one element of a landscape painting, as generated visuals and music around you. Mountains broaden the heart, for burnout; clouds let thoughts drift, for stress; water stills the heart, for calm; trees bring sprouting minds, for stimulation. TouchDesigner makes the images; ChatGPT and Stable Audio make the sound.',
+          'I went back to the paintings for the hill’s reply. For stress, I chose clouds. I wanted to give a restless thought somewhere to drift. I used TouchDesigner to animate the clouds and projected them onto the uneven rock, with music to accompany them.',
+          'For burnout, I chose mountains to open up the view. For calm, water. For stimulation, trees sending out new shoots.',
         ],
         mediaRows: [1, 2],
         media: [
@@ -81,10 +90,10 @@ export const pages: Record<string, WorkPage> = {
         ],
       },
       {
-        title: 'Strangers in the same cave',
+        title: 'Two people, one landscape',
         text: [
-          'When two visitors touch the stones, their music and visuals overlap. A space that once held one person’s feelings becomes a way to meet.',
-          'I installed it in a real stone hill, and filmed it there: the demo is linked below.',
+          'When a second person touches another stone, the two soundtracks and images overlap. **What you see on the wall now belongs to both of you.**',
+          'I installed the piece in a real rock garden and filmed it there. In the storyboard below, I imagined what might happen next. Two strangers notice the change and start talking.',
         ],
         media: [{ src: `${HM}/visit.webp`, alt: 'A storyboard: visitors touch the stones, and two strangers end up talking' }],
       },
@@ -94,15 +103,16 @@ export const pages: Record<string, WorkPage> = {
   // A light page, like Aurora House: the old page's wording and pictures, nothing new drawn.
   'vive-towers': {
     title: 'Vive Towers',
-    reel: [`${VT}/tower.webp@1.2`, `${VT}/garden.webp@.62`, `${VT}/spaces.webp@.62`], // the tower in its lattice; residents farming between towers; the spaces hung between them
+    reel: [`${VT}/tower.webp@1.2`, `${VT}/spaces.webp@.8`, `${VT}/story.webp@.7`], // tower, shared spaces, residents’ comic
     years: 'Fall 2022',
-    intro: 'Towers left unfinished across China, and the people who moved in anyway. A speculative design for 2030, in which they finish the city themselves.',
+    intro: 'What happens when construction stops but people move in anyway? In 2022, I drew a possible future for an unfinished housing estate in China. In my version of 2030, the residents decide what gets built next.',
     hero: { src: `${VT}/tower.webp`, alt: 'A concrete tower wrapped in a soft, see-through lattice with gardens and platforms' },
     sections: [
       {
-        title: 'Towers the money never finished',
+        title: 'Life between unfinished towers',
         text: [
-          'Across China, towers stand unfinished, their money run dry. Some buyers moved in anyway, with no doors or windows, no water, power or gas. They wash with rainwater, light their rooms with battery lamps, farm the empty lots and cook together.',
+          'Across China, some buyers moved into unfinished apartments without doors, running water or electricity. They collected rainwater, lit rooms with battery lamps and cooked together.',
+          'Look at the vegetable plot in the photograph. The towers stood unfinished, yet the people living there had already begun to shape the space between them.',
         ],
         media: [
           { src: `${VT}/garden.webp`, alt: 'Residents digging a vegetable plot between the towers' },
@@ -110,31 +120,32 @@ export const pages: Record<string, WorkPage> = {
         ],
       },
       {
-        title: 'A city its people finish',
+        title: 'Who gets to finish the estate?',
         text: [
-          'In 2030, an experiment lets them finish the city themselves. Digital nomads, remote workers, artists and farmers move in and run it together, as a decentralized autonomous organization.',
+          'I imagined an estate run by its residents. Sensors could suggest where a new space might be useful. Residents could also propose one themselves, and neighbours could spend tokens to support it. A proposal would need enough support before construction could begin.',
+          'In the comic below, one resident spends a token on an emergency exit. Elsewhere, a crowd gathers for a party. What would a building look like if it could respond to both kinds of request?',
         ],
         media: [{ src: `${VT}/story.webp`, alt: 'A comic: a resident spends a token on an emergency exit, and a soft structure grows between the towers for a party' }],
       },
       {
-        title: 'Grown like slime mould',
+        title: 'Drawing the routes',
         text: [
-          'The structure grows like slime mould, where people need it. Sensors and residents’ profiles suggest a space; residents propose their own; others agree by spending tokens. Nothing is built until enough of them agree.',
+          'I used a slime mould simulation to explore how to connect the places people wanted to reach. I marked points on the towers and let the simulation trace paths between them. Those paths became the starting point for a structure suspended in the gaps.',
         ],
         media: [{ src: `${VT}/growth.webp`, alt: 'From the original elevation to hubs, sensors and seeds; a flow from residents’ data to proposals and a consensus vote; then the needs mingle, a slime mould simulation runs, and its trail becomes the dynamic spaces', caption: 'From a standard tower to the spaces grown on it.' }],
       },
       {
-        title: 'Everything the towers never got',
+        title: 'A garden above the ground',
         text: [
-          'A theater, an auditorium, sky restaurants, a vertical farm, a school, a playground, even a small theme park, hung between the towers in a lattice of soft, see-through panels that keeps adjusting.',
+          'In one drawing, the idea of a shared vegetable plot grows into a vertical farm. In other drawings, the same framework holds classrooms, a playground and a theatre. Each drawing shows a different way the same towers could grow.',
         ],
         media: [{ src: `${VT}/spaces.webp`, alt: 'Four elevations of the towers, wrapped in a lattice that holds a theater, farms, restaurants, classrooms and a playground' }],
       },
       {
-        title: 'A lattice that keeps adjusting',
+        title: 'What could move',
         mediaNarrow: true,
         text: [
-          'The lattice is a flexible, transparent material, with panels and connectors that change their angle and shape, so it has no fixed centre or edge. Radar and sensors read the weather and the residents, and it adjusts to them.',
+          'I drew translucent panels joined by connectors that could pivot. In the proposal, sensors would pick up changes in the weather and how people used the spaces, and the panels would shift in response.',
         ],
         media: [
           { src: `${VT}/lattice.webp`, alt: 'Close-ups of the lattice: transparent nodes and panels that turn, a column of panels facing incoming radar, and arms that adjust where they meet a pipe', caption: 'The lattice: its material and form, what moves it, and what it is for.' },
@@ -147,56 +158,58 @@ export const pages: Record<string, WorkPage> = {
   // animation of the case's versions as the process. No sections: Chris wants no process text.
   't1': {
     title: 'T1',
-    reel: [`${T1}/open.webp@1.2`], // only the opening clip, as an animated webp (the reel shows no video)
+    reel: [`${T1}/open.webp@1.2`, `${T1}/iterations.webp@.9`],
     years: 'Summer 2024',
-    intro: 'An earphone case with a screen and a face, and a magnetic dock that turns it into a small robot on the desk. A concept for AI earphones, from my design internship at Glance.',
+    intro: 'What would a voice assistant look like if it lived in your earbud case? I designed T1 during a summer internship to explore that idea. I gave the assistant half the screen for a face and left the other half for the album cover. Slide the screen up and the earbuds are right underneath.',
     hero: { src: `${T1}/open.mp4`, poster: `${T1}/open-poster.jpg`, alt: 'A grey earphone case with a screen showing a smiling face and a song; its lid slides open and the earbuds come out' },
     sections: [],
-    info: [['Role', 'Design intern: concept, interaction and form'], ['Company', 'Glance'], ['Year', 'Summer 2024'], ['Status', 'Concept']],
-    process: [{ narrow: true, media: [{ src: `${T1}/iterations.webp`, alt: 'Four versions of the case, one after another: the screen and buttons move until the screen stands upright on one side', caption: 'The case, version by version.' }] }],
+    info: [['Role', 'Design intern: concept, interaction and form'], ['Company', 'Veryloving, Inc.'], ['Year', 'Summer 2024'], ['Status', 'Concept']],
+    process: [{ narrow: true, media: [{ src: `${T1}/iterations.webp`, alt: 'Four versions of the case, one after another: the screen and buttons move until the screen stands upright on one side', caption: 'Four studies of the case, exploring where the screen and buttons should go.' }] }],
   },
   // A short page: an architecture-school project (map-facts.ts, 'aurora-house'), told in the old page's words.
   'aurora-house': {
     title: 'Aurora House',
     reel: [`${AH}/house.webp@1.6`, `${AH}/ar.webp@.7`, `${AH}/team.webp@.62`], // the house; the facade through AR; the team on the bare foundation
     years: '2021 – 2022',
-    intro: 'Two zero-energy homes and a courtyard, for Solar Decathlon China 2021. The design came from Denmark; the pandemic kept its designers away, so we adapted it and built it ourselves, in under 20 days.',
+    intro: 'Four trucks brought two homes to a building site in Zhangjiakou, China. Our team had the structures up and the solar panels in place in under 20 days. I led the interior design group for Aurora House, our entry in Solar Decathlon China 2021.',
     hero: { src: `${AH}/house.webp`, alt: 'Aurora House: a timber-clad house under a slatted roof, a field of orange flowers in front' },
     sections: [
       {
-        title: 'Without the designers',
+        title: 'A change of plans',
         text: [
-          'My school, Soochow University, joined the Technical University of Denmark for Solar Decathlon China 2021. They drew the first design. Then the pandemic kept them from coming to China, and we had to adapt the design to China and build it on our own.',
+          'Our partners at the Technical University of Denmark drew the original plans. When the pandemic kept them from travelling to China, our team at Soochow University took on the job of adapting the design and building it on site.',
+          'My work extended beyond the interiors. I helped revise the floor plan, develop the facade, source materials and put the house together.',
         ],
         media: [{ src: `${AH}/team.webp`, alt: 'Seen from above, the team waves from a bare concrete foundation', caption: 'Our team on the foundation, before the modules arrived.' }],
       },
       {
-        title: 'Two homes from a factory',
+        title: 'How wide is a truck?',
         text: [
-          'Two homes, of 80 and 60 m², are joined by a 35 m² courtyard under a bamboo roof. Two technical cores serve the kitchens and baths with water, power and heating. The square plans use space well and keep energy and transport costs low.',
-          'The homes are steel modules, made in a factory with their insulation and pipes already inside, and no wider than a truck can carry: 3.6 m. Four trucks brought the whole structure.',
+          'The width of a truck set a limit on what we could draw. Each steel module had to fit on the back of one, so we had 3.6 metres to work with.',
+          'That summer, I spent many days working alongside the team in the factory to understand how the modules were made. The modules left the factory with insulation and pipes already inside. Together they formed two homes, one of 80 square metres and one of 60. Between them, a bamboo roof sheltered a shared courtyard.',
         ],
         media: [{ src: `${AH}/system.webp`, alt: 'Module design with two technical cores, and the structure: cast-in-situ foundation, steel modules, bamboo roof', caption: 'The modules, the two cores, and the structure.' }],
       },
       {
-        title: 'Up in under 20 days',
+        title: 'Five angles, one wall',
         text: [
-          'The modules were made in factories in July 2021. On site, they were hoisted on August 24 and 25; the bamboo facade went on by September 3, the roof trusses by September 4, the solar panels on September 6, and ventilation and heating two days later. Interior and landscape followed the next summer, before the competition.',
-        ],
-        media: [{ src: `${AH}/steps.webp`, alt: 'The construction in nine steps, July 2021 to August 2022, each with a drawing and two site photos', caption: 'From the factory to the finished house, July 2021 to August 2022.' }],
-      },
-      {
-        title: 'AR showed where every tile went',
-        text: [
-          'Our team designed the facade: bamboo tiles at five angles, from 15° to 75°, mostly for how it looks, and also for how it performs. Building it meant checking the drawings for every tile. Through a HoloLens 2, the model lay over the wall, each tile coloured by its angle, so no one had to measure, mark or look up a drawing.',
-          'On the bamboo roof, the same overlay showed where the build had drifted from the design, by over ten centimetres in places, before the error could add up.',
+          'Our team designed the facade with bamboo tiles set at five angles, from 15° to 75°. The pattern was easy to see in the drawing. Standing at the wall, how would you know which way to tilt the next tile?',
+          'Through a HoloLens 2 headset, we could see the drawing overlaid on the wall, with a different colour for each angle. On the roof, the same overlay revealed where the bamboo had drifted more than ten centimetres from the plan.',
         ],
         media: [{ src: `${AH}/ar.webp`, alt: 'A facade seen through AR, tiles overlaid in green, red and purple by angle, as two workers install them', caption: 'Assisted construction with AR, on a HoloLens 2.' }],
       },
       {
-        title: 'A year later, the competition',
+        title: 'From cranes to solar panels',
         text: [
-          'We put the house up in summer 2021; the pandemic pushed the competition to August 2022. The house passed the 48-hour zero-energy challenge and won an Excellence Award for its overall score. I led the interior design group, and was named Best Future Designer and an Outstanding Participant Student.',
+          'On August 24 and 25, cranes lifted the modules onto the foundations. By September 8, the bamboo facade, roof trusses, solar panels, heating and ventilation were in place.',
+          'We came back the following summer to finish the interiors and landscaping.',
+        ],
+        media: [{ src: `${AH}/steps.webp`, alt: 'The construction in nine steps, July 2021 to August 2022, each with a drawing and two site photos', caption: 'From the factory to the finished house, July 2021 to August 2022.' }],
+      },
+      {
+        title: 'The 48-hour test',
+        text: [
+          'The pandemic pushed the competition back to August 2022. Aurora House passed the 48-hour zero-energy challenge and won an Excellence Award for its overall score. I received the Best Future Designer and Outstanding Participant Student awards.',
         ],
         media: [{ src: `${AH}/awards.webp`, alt: 'Three trophies: 48 Hours Zero Energy Challenge, Overall Scores Excellence Award, Best Future Designer', caption: 'The team’s two awards, and mine.' }],
       },
@@ -207,69 +220,85 @@ export const pages: Record<string, WorkPage> = {
   'banana-exoskeleton': {
     title: 'Banana Exoskeleton',
     years: 'Spring 2025',
-    intro: 'A 3D-printed case that bends to fit the banana inside. Banana cases come in one shape; bananas do not. For a course at Carnegie Mellon in spring 2025, I collected 1,382 banana shapes, sorted them into six kinds, and bent a compliant ring to fit three of them.',
+    intro: 'My bananas kept getting bruised in my backpack. The plastic cases I found were all molded to one particular curve. So I designed a 3D-printed case that bends to fit the banana I happen to have that morning.',
     hero: { src: `${B}/hero.webp`, alt: 'An orange 3D-printed case of ribs and spines wrapped around a ripe banana' },
     reel: [`${B}/hero.webp@1.2`, `${B}/dataset.webp@.8`, 'fig:banana-fit@.55', 'fig:banana-case@.6'], // in the order of the work: the case on a real banana; the dataset played fast (an animated webp, its blue ground cut away: the reel shows no video); the ring fitting short and straight bananas; from lines to ribs, three in one; the last two live
     process: [
       { media: [{ src: `${B}/to-3d-joined.webp`, alt: 'Three steps: the ring squeezed by hand, a chain of the same units bent to a banana outline, and the printed case held in a hand', caption: 'The ring, the ring bent to an outline, the case.' }] },
-      { media: [{ src: `${B}/cases.webp`, alt: 'Three white printed cases, ribs on a curved spine, each bent to a different banana shape', caption: 'The three scaled-down cases, one for each chosen cluster.' }] },
+      { media: [{ src: `${B}/cases.webp`, alt: 'Three white printed cases, ribs on a curved spine, each bent to a different banana shape', caption: 'A case for each of the three groups I chose.' }] },
     ],
     sections: [
       {
         title: 'The idea',
         text: [
-          'My bananas kept going soft at the bottom of my backpack. Banana cases exist, but each one is a single plastic curve, and a banana that fits it is rare enough to post about: someone did, and the top reply said the case sets unrealistic standards for bananas.',
-          'The course had just taught compliant mechanisms, parts that move by bending instead of hinges. So, half as a joke, the question was: can one case, or a few, fit any banana? The name says the rest: an exoskeleton for a banana.',
+          'On Reddit, someone had posted a photo of a banana that actually fit their case. Apparently this was an occasion worth documenting.',
+          'The gist of the top reply was “The case set unrealistic standards for bananas.” Were we body-shaming bananas now? (´•ω•`)',
+          'We’d just learned about compliant mechanisms in a class at Carnegie Mellon. These are structures that move because the material itself bends. Half joking, I wondered, **could I make one case that fit every banana?**',
         ],
-        media: [{ src: `${B}/reddit.webp`, alt: 'A banana lying in a yellow plastic banana case that happens to fit it', caption: 'The photo from the Reddit post: a banana that fits its case.' }],
+        mediaAfter: 1,
+        media: [{ src: `${B}/reddit.webp`, alt: 'A banana lying in a yellow plastic banana case that happens to fit it', caption: 'The banana that fit. From the Reddit post.' }],
       },
       {
-        title: 'Bend, not hinge',
+        title: 'A banana in two dimensions',
         text: [
-          'I printed seven compliant mechanisms from the 3D-printing community and tried them by hand, then chose The Ring by BØDEX: a circle of identical units that squeezes into new shapes. Each unit can bend in and out only so far. I reduced the ring to points and edges, with the angle at each point as the thing that changes.',
-          'It had to bend far enough for many bananas, its shape had to be something an optimizer could change, its parameters easy to compute, and it should break into simple, identical units.',
+          'I had to figure out where the case needed to bend. A banana starts out pointing down, then turns upward as it grows. Most of that curve lies in one plane.',
+          'That meant I could start with a side view. If I could get a flat loop to follow the outline of a banana, I could work out how to wrap it around the fruit later.',
+        ],
+        mediaNarrow: true,
+        media: [{ src: `${B}/bunch.webp`, alt: 'A bunch of green bananas still on the plant, each curving upward', caption: 'Photo by Forest and Kim Starr, CC BY 3.0.' }],
+      },
+      {
+        title: 'How far could a ring bend?',
+        text: [
+          'I wanted to feel how easily these structures bent, so I printed seven designs I found online and tried them by hand. One was a ring I could squeeze into a long, narrow loop.',
+          'What I liked about the ring was that the same little piece repeated all the way around it. I could draw it on the computer as a loop of straight lines and change the angle where each pair met.',
+          'Each piece could only bend so far. How much would I need it to bend for a banana?',
         ],
         figure: 'banana-ring',
-        mediaAfter: 2, // the photo of the ring first, then the close-up of one joint under it
+        mediaAfter: 1,
         media: [
-          { src: `${B}/ring.mp4`, poster: `${B}/ring-poster.jpg`, alt: 'A printed ring of identical cells held in two hands, round, then squeezed into a new shape, and round again', caption: 'The Ring by BØDEX, round, then squeezed.' },
+          { src: `${B}/ring.mp4`, poster: `${B}/ring-poster.jpg`, alt: 'Two hands squeeze a printed ring into a new shape and let it spring back', caption: 'The Ring · Model uploaded by BØDEX on MakerWorld', captionUrl: 'https://makerworld.com/en/models/167337-the-ring-compliant-mechanism#profileId-183720' },
         ],
       },
       {
-        title: 'A dataset of bananas',
+        title: '1,382 bananas',
         text: [
-          'A banana grows down first, pulled by gravity, then each finger turns up toward the light, so it bends one way, in one plane. That made the problem smaller: a 3D fit becomes a 2D one, and an outline is enough.',
-          'No dataset of banana shapes existed, so I built one: photos of single bananas from alamy, iStock and Google Images, cut out with YOLO and edge detection, 1,382 left after duplicates. For each, the code finds the outline, the back and the belly, the centreline and the widest cross-section, then turns it to lie like the rest and scales it so the widest is 100.',
+          'That depended on which banana I had in mind. I couldn’t find a collection of banana outlines to try the ring on, so I made one.',
+          'I gathered photos from Alamy, iStock and Google Images, then used YOLO and edge detection to trace each banana. After removing duplicates, I had 1,382 outlines.',
+          'Which curve should I measure, the banana’s back or its belly? I used both. I wrote a program to trace a line halfway between them and measure the thickness along it. Then I used the widest point as a common scale. With the bananas all facing the same way, I could lay one outline over another and see where their curves differed.',
         ],
         figure: 'banana-steps',
-        mediaAfter: 2, // why it curves (a bunch on the plant) beside the dataset played fast, then the steps the code takes on one banana
-        media: [{ src: `${B}/bunch.webp`, alt: 'A bunch of green bananas still on the plant, every finger curving upward', caption: 'On the plant, every finger turns up. Photo: Forest and Kim Starr, CC BY 3.0.' }, { src: `${B}/dataset.webp`, alt: 'Cut-out bananas flicking past one after another, each a different shape', caption: 'The dataset, played fast.' }],
+        mediaAfter: 2,
+        mediaNarrow: true,
+        media: [{ src: `${B}/dataset.webp`, alt: 'Cut-out bananas flicking past one after another, each a different shape', caption: 'A quick look through the collection.' }],
       },
       {
-        title: 'Six shapes, three cases',
+        title: 'Do bananas come in sizes?',
         text: [
-          'Three numbers describe each banana: how much the centreline curves, where it curves most, and how long it is for its width. K-Means split the bananas into six clusters: short and straight, short and curved, long and straight, long and slightly curved, long and curved in the middle, and four odd ones. Xinyi aligned the outlines in each cluster so they overlap, and I took the three that differ most for the cases.',
-          'One case cannot fit every banana, but a few unlike each other can cover the range.',
+          'I measured how much each banana curved, where it bent the most and how long it was relative to its width. I used K-means to group them by those three measurements.',
+          'Five of the six groups were easy to name. There were short, straight bananas, long ones that bent in the middle, and so on. Then there was a group of just four bananas. I called them the odd ones.',
+          'Xinyi Luo lined up the outlines within each group so we could see how closely they overlapped. I picked three groups with very different shapes to see what a case for each would look like.',
         ],
         figure: 'banana-shapes',
       },
       {
-        title: 'Fitting the ring',
+        title: 'Fitting ten bananas at once',
         text: [
-          'The ring starts as a circle of 24 points around ten of a cluster’s outlines. Each step moves every point downhill on an energy: stay close to the outlines, and never cut into a banana; pull the edges tight and keep the ring smooth; push every angle to 90° or more and every edge to between 35 and 85 units. These are penalties, not hard rules: on the long, slightly curved bananas one corner ends at 81°.',
-          'The limits are the mechanism’s: a unit can only bend so far, and the edges stay near one length, so whatever shape the ring ends in can still be printed as the same chain of units.',
+          'I didn’t want to end up back on Reddit with a case that fit exactly one banana. So I laid the ring around ten overlapping outlines from the same group.',
+          'I started with 24 points in a circle. I gave the ring a penalty for leaving gaps, a much heavier one for cutting into a banana, and another for bending more sharply than the printed pieces could manage.',
+          'Then I used gradient descent. At each step, the program worked out which way to nudge each point to bring the total penalty down. After each nudge, it recalculated those directions for the new shape. The animation below replays all 100 steps.',
         ],
         figure: 'banana-fit',
       },
       {
-        title: 'From outline to case',
+        title: 'Back to three dimensions',
         text: [
-          'In Grasshopper the outline becomes a case, fully parametric: ribs grow in two rows from a spine along the back, and the spine on the belly slides, so the case opens, takes the banana and bends with it.',
-          'I printed one case at full size, in orange, and it holds a real banana. The three cluster cases were printed smaller, because the course ran out of printing time.',
+          'The flat loop gave me two curves to work with. In Grasshopper, I turned the curve along the banana’s back into a flexible spine and grew two rows of ribs from it. The spine along the belly slides so the ribs can open and close around the fruit.',
+          'With the ribs wrapped around it, the banana had its own exoskeleton.',
         ],
         figure: 'banana-case',
         media: [
-          { src: `${B}/fit.mp4`, poster: `${B}/fit-poster.jpg`, alt: 'Two hands open a white printed case, put a printed banana in and close it', caption: 'A scaled-down case, with a printed banana.' },
+          { src: `${B}/fit.mp4`, poster: `${B}/fit-poster.jpg`, alt: 'Two hands open a white printed case, put a printed banana in and close it', caption: 'Testing the fit with a 3D-printed banana.' },
         ],
       },
     ],
@@ -279,7 +308,7 @@ export const pages: Record<string, WorkPage> = {
   'justjazz': {
     title: 'JustJazz',
     years: 'December 2026',
-    intro: 'A jazz quartet plays in the browser, and one of the instruments is yours. Press any key: the band listens, makes room, and answers with your own phrase, changed. Anyone can sit in on a jazz show and feel the fun of improvising.',
+    intro: 'JustJazz is a jazz show you can join right on a web page. Pick up the trumpet and play a few notes on your computer keyboard. You might hear the piano play your melody back with a new ending. By the end of the tune, the whole band could be playing a melody you started. I wanted people who’ve never played an instrument to know what it feels like to improvise with a band.',
     hero: { src: '/media/works/justjazz/band.mp4', alt: '' }, // unused: the opening replaces it
     opening: ['justjazz-stage'],
     reel: ['fig:justjazz-stage@1', 'fig:justjazz-window@.62', 'fig:justjazz-angel@.42'], // the page as it is, live, with a visitor playing; the window on the street; the angel, who is the model
@@ -287,75 +316,99 @@ export const pages: Record<string, WorkPage> = {
       {
         title: 'The idea',
         text: [
-          'In May I went to New Orleans and spent four nights in a row in jazz bars. I came home loving jazz. Its soul, to me, is the live show: the improvising, and how the players fit together without a word.',
-          'I hardly play an instrument and cannot read music. I wanted someone like me to feel that magic: whatever you press sounds good, the band always takes it up, and what you play, even your applause, changes where the tune goes next.',
-          'I built it in two days, and spent most of them learning how jazz players improvise and play together, until I understood the trick of it. Then I put that into the band.',
+          'In May I went to New Orleans and spent four nights in a row in jazz bars. I came home loving jazz.',
+          'I can barely play an instrument, and I can’t read music. Before that trip, the first thing that came to mind when I heard the word jazz was Louis Armstrong singing “What a Wonderful World.” What I saw in those bars felt like magic. Someone would play a few notes, another player would pick them up, and suddenly the whole band was going somewhere new. Nobody had said a word.',
+          'I started learning the basics of jazz. As I learned how musicians improvise together, I kept coming back to those little exchanges. One day it struck me. What if I played a melody and my computer played something back? A jazz band seemed like the perfect place to try it.',
+          'I built JustJazz in two days. I wanted someone like me to feel a little of that magic from inside the band.',
         ],
       },
       {
         title: 'Drawn like an old cartoon',
         text: [
-          'One of the first things I settled: everything is drawn by code in one crayon line, four instruments and no players, swaying and stretching with what they play.',
-          'I wanted to take the expertise and the complexity out of music. Early cartoons like Tom and Jerry and Mickey Mouse came to mind at once, with their exaggerated instruments.',
+          'One of the first things I decided was that the instruments should look like they’d stepped out of a 1930s cartoon. I wanted people to feel they could play before they knew anything about music. Those wildly exaggerated instruments came to mind right away.',
+          'I drew all four in code, each in a single crayon line. I left out the musicians. The instruments do the swaying and stretching themselves.',
         ],
         figure: 'justjazz-band',
       },
       {
-        title: 'Any key sounds good',
+        groupTitle: 'Four tricks to help anyone play jazz',
+        title: '1. Any key sounds good',
+        heading: 'topic',
         text: [
-          'In jazz every chord has a scale of its own: seven notes that sit well over it. Four of them are the chord itself and sound at rest; the other three lead back to them. Players who know the chords stay among those notes without thinking, and the chords change every bar or two.',
-          'So a key here is not a fixed note. It is a place in the scale of the chord sounding now: the same key plays an F over one chord and an F sharp over the next, and the name on it changes. The keys of the chord are solid, the others faint. Right is higher, and so is up. The first key you press already fits.',
-          'Hold Shift for a note a little off, on purpose. Jazz has a way with those too: keep holding it, and the piano moves to a nearby chord the note belongs to, so the odd note sounds meant.',
+          'The first secret is the chord. A chord is a group of notes played together. If the pianist plays a C major chord, for example, I can play C, E and G on the trumpet in any order and fit right in. An experienced player knows those notes by feel and can weave other notes in between.',
+          'I wanted that freedom on my first try. So I gave each key a place in a seven-note scale that fits the current chord. The chords often change every bar or two, and the keys change with them. The same key might play F one moment and F sharp the next.',
+          'I drew the keys like steps, from short to tall as the notes go up. They run from left to right on the computer keyboard too. The solid keys play notes in the chord. The fainter ones give you a way to wander between them.',
+          'Of course, sometimes you want a little friction. Hold Shift to play a note that sounds slightly off. Hold it long enough and the piano changes chords to make it fit.',
         ],
         figure: 'justjazz-keys',
       },
       {
-        title: 'Always taken up',
+        title: '2. The band picks up your melody',
+        heading: 'topic',
         text: [
-          'Stop for most of a beat, and your phrase is over. The band answers it in one of fourteen ways, all of them below (I brainstormed them with AI). Some change your line, some take a piece of it, some are about who answers, and some leave you room.',
-          'This is what I heard in New Orleans: someone plays a line, and the others pick it up. Here, whatever you play, someone answers it.',
+          'This was the idea that started it all. In New Orleans, I’d heard one musician play a line and another pick it up. Now that I could find my way around the chords, how could I get a computer to play along with me?',
+          'I thought of the patterns musicians pick up over years of rehearsing and playing together. They reminded me of the tricks writers use. Repeat a phrase with a twist. Turn a question into an answer. Bring back a line from much earlier.',
+          'My first thought was to ask an LLM to write the next phrase, just as it might write the next sentence in a story. But could I count on it to finish before the next beat? **Music never waits.**',
+          'Then I realized how much of a musical answer I could work out with simple math. Say I play three notes going up. Keep the timing, turn each upward step into a downward one, and suddenly my question has an answer.',
+          'I came up with fourteen ways to respond. The band waits for a pause long enough to suggest you’ve finished a phrase. At first I had it pick a response at random and fit it to the chord and the beat. To my surprise, it sounded pretty good.',
         ],
         figure: 'justjazz-answers',
       },
       {
         title: 'A model that only chooses',
+        heading: 'detail',
         text: [
-          'Fourteen answers, but which one? That is all a model decides here. Rules write every note, from your phrase and the chord of the moment; a small decision model only picks.',
-          'A decision model is not a chat model: it writes nothing back. It is given a situation in plain words and a list of options, each with a line on when it fits, and it returns a weight for each. JustJazz uses perplexity/pplx-decider-flash-v1.2, through OpenRouter. Its options are the fourteen answers above, and their lines are the last column of that table.',
-          'A quarter of a beat after you stop, the page puts what it heard into a few lines of words, for the model to read: what your phrase was like, where the music is, how you took the last answers, what you clapped for. The rules first strike out the answers that cannot fit, and the model weighs the rest. On the site, the angel at the start of the line is the model: she looks up while she thinks, and her halo marks the answer she picked.',
-          'She has a second and a half. If she is late, the rules weigh the answers themselves, so the music never waits. I put the same situations to six decision models and kept the one that was quick and chose well. A thousand questions cost about half a cent.',
+          'That left a much smaller job for AI. Which of those fourteen responses would sound best right now?',
+          'When you pause, JustJazz sends a small decision model a description of your phrase, where the band is in the tune and how you’ve reacted to earlier replies. The code rules out moves that won’t fit. The model scores the rest, and the band uses those scores to pick a move. The code still writes every note.',
+          'A multiple-choice question like this is quick and cheap to answer. At the rates I tested, a thousand decisions cost about half a cent.',
+          'The little angel looks up while the model thinks. Her halo marks the choice. If the model takes more than a second and a half, the band makes its own choice and plays on.',
         ],
         figure: 'justjazz-model',
       },
       {
-        title: 'You change the tune',
+        title: '3. You change the tune',
+        heading: 'topic',
         text: [
-          'A jazz tune is a few bars of chords played round and round. The band plays its melody, the head, then each player takes a turn at a solo over the same chords, and the head comes back to close it.',
-          'Here the head is made up on the spot, from one small idea. Play a few notes while the band comes in, and they become that idea. A note or two over the head is an ornament, and the band plays on; a note at the end of your phrase turns the next two bars towards it. What you played comes back in the solos, taken further, and in the head at the end.',
-          'Clap, and whoever played the line you just heard goes on with it. It comes back later in the tune, a little different each time.',
+          'I could play a line and get a reply. But it still felt like ping-pong. **I wanted it to feel like dancing.** A small move on my part should change where we both go next.',
+          'In many jazz tunes, the band plays a melody called the head. The musicians take turns improvising over the same chords, then come back to that melody at the end. What if you got to write the head?',
+          'Try playing a few notes as the band comes in. JustJazz builds the melody around them. Listen for those notes in the solos and again when the band comes back together at the end.',
+          'You can steer the tune with applause too. Clap after a line you like and the musician who played it will take it a little further. You might hear it again later, in a slightly different form.',
         ],
         figure: 'justjazz-form',
       },
       {
-        title: 'How it got better',
+        title: '4. The band can play all night',
+        heading: 'topic',
         text: [
-          'It played on the first afternoon. After that, almost every change was about sounding more like a band, each one a piece of jazz I had just learned.',
+          'By then the band could keep going on its own, like a wind-up toy. Sometimes it sounded like one too.',
+          'I wanted something closer to a self-driving car. I could take the wheel whenever I felt like it, but if I sat back and listened, the ride should still be worth taking.',
+          'So I put together a whole evening of music. The band shuffles through seven styles, from swing and blues to bossa nova and funk. Each tune gets an introduction and an ending. The room breaks into applause, and the next number begins.',
+        ],
+      },
+      {
+        title: 'How it got better',
+        heading: 'detail',
+        text: [
+          'The first version was playing by the end of the first afternoon. I spent much of the remaining time listening for the moments when it sounded mechanical.',
+          'I gave each instrument a turn in the spotlight. For each tune, the band invents a little musical idea, a motif, or borrows one from you. The challenge was getting a solo to go somewhere. I had the player introduce the idea, stretch it, then bring it to a satisfying close.',
+          'I gave the trumpet room to breathe and let the swing get lazier as the tempo slowed. A couple of notes from you could slip into the melody as an ornament. Even the last note of your phrase could steer the next two bars.',
         ],
         figure: 'justjazz-iterate',
       },
       {
-        title: 'Design details',
+        title: 'How do you get someone to fall in love with jazz?',
+        heading: 'chapter',
         text: [
-          'See what became of your notes. Someone who cannot read music would not hear that the tune changed because of them, so it has to be seen, on the line under the band. Every kind of mark on it means one thing. Your notes are solid; what the band made of them is hollow, with a dotted thread back to yours; what it plays of its own is only a thin line. A note played off is crooked, and the piano\'s colour spreads under it when it changes the chord. A halo marks what the model chose, a heart what you clapped for, and a few words say what the band did.',
-          'Whoever has the floor stands out: a light falls on it, it steps forward and grows, the others step back, and it moves with every note, throwing out notes, stars and hearts in its own colour. The scribble on the floor under it turns that colour too, the same colour as its notes on the line, so you can tell who is playing which line.',
-          'A window on the street. In New Orleans many bands play right by the window, and more than once that is how I was drawn in. Here people walk by in time with the band, and the better it plays, the more of them stop to listen, and for longer: a reward you can see. The window also gives the flat page some depth, and says that you are inside. It is drawn in line, like the angel, with no colour of its own. After dark a street lamp stutters on, while a blues is on it rains, and now and then a cat jumps onto the sill.',
-          'Music for when nobody plays. That was in my first notes on the idea. The page opens with the band already playing, with no start screen, and left alone it plays the whole evening. The cup at the top right makes it music to work or eat by: the keys are put away, two lamps hang low, there is no applause, no drum solo and nothing loud, the tunes are twice as long, and the piano leads from one into the next. Play a note, and you are on stage again.',
+          'I wanted a first-time player to be able to say, “Wait, that was mine.” On the line below the stage, your notes are solid. When the band builds on them, its notes are hollow. A dotted line leads all the way back to what you played, even if you missed the connection by ear.',
+          'I wanted you to find your way around the band as easily as you could move up and down the keys. Each instrument has a colour. When the trumpet steps into the spotlight, the floor beneath it turns yellow. So do its notes and the keys it plays. You can follow a solo without reading a note of music.',
+          'In New Orleans, I’d stop at a window to listen, then find myself walking into the bar. I drew a window behind the band and put you on the other side of it. As the playing picks up, more people on the street stop to listen and stay a little longer. You can see yourself drawing a crowd.',
+          'I ended up with something I could use even when I was busy. Click the coffee cup and the keys disappear. The drums soften, the applause dies away and the piano carries one tune into the next while you work or eat. Play a note and you’re back onstage.',
         ],
         figure: 'justjazz-details',
       },
     ],
     tryIt: {
-      text: ['JustJazz is free, with nothing to install. Open it and press any key, or tap the keys on a phone. Add ?tune=blues to the address to begin with a blues.'],
+      text: ['JustJazz is free. Choose an instrument and play a few notes on your keyboard, or tap the keys on your phone.'],
       links: [{ label: 'Join the show', url: 'https://justjazz.gochris.work' }, { label: 'Source', url: 'https://github.com/c-hri-sw-u/JustJazz' }],
     },
     info: [
@@ -461,14 +514,14 @@ export const pages: Record<string, WorkPage> = {
     title: 'Piko',
     reel: ['/media/works/piko/apart.webp@1', '/media/works/piko/caught-reel.webp@.8', '/media/works/piko/happy-reel.webp@.5'], // the puppet beside its skeleton; caught scrolling, worn; happy clapping (both animated webps: the reel shows no video)
     years: 'Spring 2025',
-    intro: 'Piko is a koala that sits on your chest and notices when you start doomscrolling. It wiggles, makes a small sad sound, and waits for your excuse. A team prototype for a course at Carnegie Mellon in spring 2025; I led the team of four and built its body.',
-    hero: { src: '/media/works/piko/apart.webp', alt: 'Piko laid out on a wooden table: the koala hand puppet, a power bank, and the white printed skeleton with its camera, computers and cables', caption: 'The puppet, the power bank, and the skeleton that goes inside.' },
+    intro: 'Piko is a koala you wear on your chest. Pick up your phone and it might wiggle, make a sad little sound and wait for your excuse. I led a team of four at Carnegie Mellon to build this prototype. My job was to figure out how to make a hand puppet come alive without a hand inside.',
+    hero: { src: '/media/works/piko/caught.mp4', poster: '/media/works/piko/caught-poster.jpg', alt: 'A student scrolls a phone with Piko worn on the chest; the koala wiggles, and the phone goes down' },
     sections: [
       {
         title: 'The idea',
         text: [
-          'Three things were in the air that year. Wearable devices had been imagined for decades, yet the Apple Watch had looked almost the same for ten years. AI companions were the craze, and most were played with for a week, then left on a shelf. Labubu was everywhere, but it does not know who you are.',
-          'Put together: a companion worn on the body is closer to you and with you all day. It senses more, so it can help with more and read the moment better. A wearable device, an AI companion and a fashion item, in one.',
+          'In the spring of 2025, everyone seemed to be talking about AI companions. Meanwhile, I kept seeing Labubu dolls clipped to people’s bags. I started imagining a world where everyone had an AI pet of their own, one they’d pick out and wear as part of an outfit.',
+          '**Piko was our first attempt to bring one of those pets to life.** In our early sketches, we tried perching it on a shoulder and hanging it from a shirt. We settled on a little koala that hangs from your neck and rests against your chest.',
         ],
         mediaNarrow: true, // two tall sketches: at the text's width
         media: [
@@ -477,11 +530,11 @@ export const pages: Record<string, WorkPage> = {
         ],
       },
       {
-        title: 'It catches you doomscrolling',
+        title: 'When Piko catches you scrolling',
         text: [
-          'A camera under its chin looks down at your hands. When a hand stays near a phone for two or three seconds, Piko shakes and makes a sad sound.',
-          'Tap its head and give your excuse in five seconds; Gemini judges it, strictly or not. A good reason gets a shy nod and thirty seconds of peace; a bad one, more anger. Three sad answers in a row, and it sends a kind note instead.',
-          'Screen-time limits and notifications are easy to wave away. A creature you wear answers with feelings, not numbers, and it does not judge.',
+          'What would it feel like to have Piko pay attention to you throughout the day? We chose one familiar moment to try it out on — reaching for your phone.',
+          'I could swipe away a screen time reminder without a second thought. I wondered how I’d feel if I had to explain myself to a disappointed koala.',
+          'A camera under Piko’s chin spots the phone in your hand. After a few seconds, Piko wiggles and lets out a sad squeak.',
         ],
         mediaNarrow: true, // one square photo: at the text's width
         media: [
@@ -489,10 +542,11 @@ export const pages: Record<string, WorkPage> = {
         ],
       },
       {
-        title: 'One tap to talk, two for quiet',
+        title: 'One tap to explain, two for quiet',
         text: [
-          'It works on a desk or on you. One tap: talk to it. Two taps: quiet mode, where it still notices, but only sends a note to your phone. One tap there shares your news, and it claps if the news is good.',
-          'Among people, a koala shaking on your chest is too much. Quiet mode keeps it useful without making a scene.',
+          'Tap its head once and you have five seconds to explain. If Piko buys your excuse, it nods and gives you thirty seconds of peace. Otherwise, it shakes harder.',
+          'The more expressive I made Piko, the more awkward it could be to wear in public. A koala shaking on your chest attracts attention from everyone around you.',
+          'So we gave it a quiet mode. Tap twice on its head and it still notices your phone, but the reminder arrives as a private message. Sometimes the most useful thing those little arms can do is stay still.',
         ],
         figure: 'piko-taps',
         mediaNarrow: true, // one square photo: at the text's width, not the wide one
@@ -501,42 +555,56 @@ export const pages: Record<string, WorkPage> = {
         ],
       },
       {
-        title: 'Four moods, four sounds',
+        title: 'How much movement makes a personality?',
         text: [
-          'I designed its moods and its behaviors: a curious tilt of the head, happy clapping, a shy greeting, an angry shake, each with its own sound, played low. My teammates scripted them into each moment.',
-          'It has no face that moves and, most of the time, no words. The head, the arms and a sound have to say everything.',
+          'Piko’s smile was fixed. I wanted a tilt of the head to look curious, a clap to feel joyful, a wave to seem shy and a shake to show anger.',
+          'Each gesture raised a question about the skeleton. Could the arms move together? Could Piko turn its head while keeping its arms still? Those decisions would determine how many servos I needed. Choosing a model meant finding one small enough to fit inside the puppet and strong enough to move it.',
+          'I settled on two degrees of freedom. One servo turns the head, and a second drives both arms together. I paired each gesture with a quiet sound, and my teammates worked them into the interaction.',
         ],
         media: [
           { src: '/media/works/piko/mood-1.mp4', poster: '/media/works/piko/mood-1-poster.jpg', alt: 'Piko on a desk, tilting its head, curious', caption: 'Curious.' },
           { src: '/media/works/piko/mood-2.mp4', poster: '/media/works/piko/mood-2-poster.jpg', alt: 'Piko on a desk, clapping its arms, happy', caption: 'Happy.' },
           { src: '/media/works/piko/mood-3.mp4', poster: '/media/works/piko/mood-3-poster.jpg', alt: 'Piko on a desk, turning its head and waving, shy', caption: 'Shy.' },
           { src: '/media/works/piko/mood-4.mp4', poster: '/media/works/piko/mood-4-poster.jpg', alt: 'Piko on a desk, shaking its head and arms, angry', caption: 'Angry.' },
-          { src: '/media/works/piko/caught.mp4', poster: '/media/works/piko/caught-poster.jpg', alt: 'A student scrolls a phone with Piko worn on the chest; the koala wiggles, and the phone goes down', caption: 'Caught scrolling.' },
         ],
-        mediaRows: [4, 1],
+        mediaRows: [4],
       },
       {
-        title: 'A skeleton inside a puppet',
+        title: 'A skeleton from scratch',
         text: [
-          'I chose a koala because it is cute, and a hand puppet because the hand already has a way in: no holes to cut.',
-          'I designed and 3D-printed the skeleton inside, every part over and over: fitting the koala and the electronics, joining the parts, holding the gears so they turn and mesh, opening it easily for repairs, strong but light, and printed in a direction that does not snap.',
-          'It had to move its head and arms, hold two small computers, and survive being worn and opened every day.',
+          'How could I fit all that movement inside a hand puppet?',
+          'We picked a koala because we liked its face. I picked a hand puppet because it already had a way in. I could slip a whole skeleton through the opening at the bottom and take it out again for repairs.',
+          'The puppet gave me a fixed amount of space. Inside it, I had to fit two small computers, a camera, a speaker and two motors, then leave enough room for the head to turn and the arms to swing.',
+          '**I designed the skeleton from scratch and 3D-printed hundreds of versions of its parts.**',
+          'The frame had to be light enough to hang around someone’s neck and stiff enough to keep the gears lined up as the arms moved. Even the way I laid a part on the printer bed mattered. The same shape could snap along a layer line if I printed it in the wrong direction.',
+        ],
+        mediaAfter: 1,
+        mediaRows: [1, 2],
+        mediaLast: 1,
+        media: [
+          { src: '/media/works/piko/apart.webp', alt: 'Piko laid out on a wooden table: the koala hand puppet, a power bank, and the white printed skeleton with its camera, computers and cables', caption: 'The puppet, the power bank, and the skeleton that goes inside.' },
+          { src: '/media/works/piko/skeleton.webp', alt: 'The assembled skeleton, rendered on black: the head on top, the arms on their track, the frame for the computers below', caption: 'The head, the track for the arms and the frame for the two computers.' },
+          { src: '/media/works/piko/parts.webp', alt: 'Rendered parts on black: generations of printed pieces laid out, and the skeleton pulled apart', caption: 'Successive versions of the parts and an exploded view of the assembly.' },
+        ],
+      },
+      {
+        title: 'What it takes to clap',
+        text: [
+          'To get both paws to meet in a clap, I mounted each arm on one of two interlocking gears. A single servo could then swing the arms in opposite directions. The timing worked, but the arms wobbled.',
+          'I added a curved track to steady each arm as it swung. That took up precious space inside the puppet. Then I realized I could build the tracks right into the servo housing and let one part do both jobs.',
+          'Every time I changed a part, I had to get back inside to test it. So I designed the whole assembly to come apart and go back together, over and over.',
         ],
         figure: 'piko-arms',
-        mediaAfter: 2, // the skeleton and its parts, after the paragraph on designing it; the arms after
-        media: [
-          { src: '/media/works/piko/skeleton.webp', alt: 'The assembled skeleton, rendered on black: the head on top, the arms on their track, the frame for the computers below', caption: 'The skeleton.' },
-          { src: '/media/works/piko/parts.webp', alt: 'Rendered parts on black: generations of printed pieces laid out, and the skeleton pulled apart', caption: 'Its printed parts, and the skeleton apart.' },
-        ],
       },
       {
-        title: 'Two tiny computers',
+        title: 'How Piko works',
         text: [
-          'One Raspberry Pi Zero hears, sees and talks to Gemini; the other moves the head and arms, because sound and servos clashed on one board. The camera\'s frames go to a laptop to find the phone, since the Pi was too slow.',
-          'The limits of a semester show: cloud calls add delay, the camera is always on, and free conversation was cut for time.',
+          'From under Piko’s chin, the camera looks down at your hands. We fine-tuned YOLOv8 on images taken from that angle so it could spot a phone in your hand. The model ran on a laptop connected to Piko’s camera feed.',
+          'The diagram traces three paths through the system. Piko notices the phone and wiggles. Tap once and your spoken excuse goes to Gemini. Tap twice and reminders go quietly to your phone.',
+          'Along the way, we found that playing sounds interfered with the motors on a single Raspberry Pi Zero, so we gave the servos a board of their own.',
         ],
         figure: 'piko-system',
-        media: [{ src: '/media/works/piko/dataset.webp', alt: 'A grid of dark photos of a hand holding a phone, seen from above, each phone boxed', bare: true, caption: 'What the laptop learned from: hands holding phones, seen from where Piko sits, each phone boxed.' }],
+        media: [{ src: '/media/works/piko/dataset.webp', alt: 'A grid of dark photos of a hand holding a phone, seen from above, each phone boxed', bare: true, caption: 'Our training images from Piko’s point of view, with a box around each phone.' }],
       },
     ],
     info: [['Role', 'Team lead: concept, hardware, skeleton design and printing, servos and taps, moods and behaviors'], ['Team', 'Ashveen Banga, Leo Liu, Narayan Ashanahalli'], ['Course', 'Building User-Focused Sensing Systems, Carnegie Mellon University'], ['Instructors', 'Mayank Goel, Yuvraj Agarwal'], ['Year', 'Spring 2025'], ['Video', 'youtu.be/TZLEKZw-F2s', 'https://youtu.be/TZLEKZw-F2s']],
@@ -548,65 +616,99 @@ export const pages: Record<string, WorkPage> = {
         { src: '/media/works/piko/fan-5.webp', alt: 'A student dances with arms raised, Piko on the chest' },
       ] },
     ],
-  },  'space-self-log': {
+  },
+  'space-self-log': {
     title: 'Witness',
+    thumb: '/media/works/space-self-log/cover.jpg', // the map's picture: the rooms plan, still, with a pie of what was done in each room and the counts beside it, so it reads as data
     reel: ['fig:witness-log@1', '/media/works/space-self-log/device-side.webp@.6', 'fig:witness-rooms@.8'], // a day of its log replayed; the iPhone on its mount; the rooms of the study, by count and by activity
     years: 'Spring 2026',
-    intro: 'Witness lets a personal AI agent see the physical world. An iPhone on my chest took frames through the day, and the agent learned my habits from them, rightly and wrongly. My master\'s thesis at Carnegie Mellon, spring 2026, built and lived with alone.',
+    intro: 'Could my personal AI agent understand me better if it could see how I spend my day? I built Witness to find out. It turns images from a wearable camera into notes about my daily routines and adds them to the agent’s memory. For my master’s thesis at Carnegie Mellon, I lived with Witness for three weeks to see what it picked up on and where it got me wrong.',
     hero: { src: '/media/works/space-self-log/frame.webp', alt: 'A blurred frame from the chest camera' },
     opening: ['witness-log'],
     sections: [
       {
         title: 'The idea',
         text: [
-          'In early 2026, personal agents like OpenClaw took off. They ran on your own computer and came to know you bit by bit as you chatted with them, yet all they knew of you was your digital life: what you typed, your inbox, your calendar, your files. Nothing I typed said that my coffee goes cold once I start working.',
-          'OpenClaw kept what it knew about you in plain markdown files, and read them before it acted. By then, vision models could turn a photo into a few sentences. So anything that could write a note could teach it: sight could be added without rebuilding the agent.',
+          'In early 2026, OpenClaw took off. It was a personal AI agent you could run on your own computer. What excited me was the idea that the longer I lived with it, the better it would get to know me.',
+          'It could read my calendar, search my files and remember our conversations. But everything it knew about me came from my digital life. How would it ever know that my coffee goes cold once I start working?',
+          'I wondered what it could do with a glimpse of the rest of my day. An empty hour on my calendar might find me halfway through cooking dinner. If my agent could see that, would it know to hold off on a message until I was back at my desk?',
+          'OpenClaw kept its memories in a folder of plain text files. A vision model could already describe a photograph in a few sentences. What if I let a camera add notes to that same folder?',
         ],
         figure: 'witness-memory',
       },
       {
-        title: 'An iPhone on my chest',
+        title: 'Giving it eyes',
         text: [
-          'An off-the-shelf iPhone 13 on a neck mount, running a capture app I wrote in Swift. I wore it on my head first. It saw what I looked at, but I never forgot it was there. On my chest it saw a little less, and I stopped noticing it.',
+          'I wanted to give my agent a first-person view of my day. So I wore an iPhone 13 on my chest, where I could soon forget it was there.',
+          'I wanted to catch the moments when something happened. Sending the vision model a picture every second would quickly get expensive and slow it down. At my desk, a hundred nearly identical pictures might tell it little more than one.',
+          'But if I spaced the pictures too far apart, I might miss a quick trip to the kitchen. So I used adaptive sampling. The camera adjusted how often it took pictures based on motion and sound.',
+          'At a quiet desk, the camera took a frame every twelve seconds. When I stood up or someone spoke, it took one every two seconds, then gradually slowed down. From each scene it kept the clearest frames that showed something new.',
         ],
+        mediaAfter: 1,
         mediaNarrow: true,
         media: [
           { src: '/media/works/space-self-log/device-side.webp', alt: 'The iPhone on a grey neck mount, from the side', caption: 'The iPhone on its neck mount.', tiny: true },
         ],
-      },
-      {
-        title: 'It looks again when something changes',
-        text: [
-          'Motion and sound tell the camera when to pay attention. At a still desk it takes a frame every twelve seconds; when I stand up or someone speaks, every two, then it eases back. Of each scene it keeps only the sharp, different frames.',
-        ],
         figure: 'witness-capture',
       },
       {
-        title: 'Thousands of frames become one page',
+        title: '157 hours, 39 lines',
         text: [
-          'A vision model writes a note for each scene. Through the day the notes are folded into insights, and every so often the insights are summarized, on their own, into a profile of me. The agent reads them at the start of every chat, searches them when I ask, and on a schedule speaks first.',
-          'I lived with it for three weeks: one to tune it, two to simply wear it. It kept 157 hours of frames, March 22 to April 30, 2026.',
+          'Adaptive sampling helped me decide when to look. I still had to decide **what was worth remembering.**',
+          'A cup of coffee on my desk might mean very little on its own. But if I kept leaving it untouched whenever I got absorbed in work, that might tell my agent something about me. How could it pick up on a habit like that without going through 157 hours of images every time we talked?',
+          'The core of Witness was the pipeline I built to turn those images into three kinds of memory.',
+          '**What happened?** A vision model wrote a short note for each scene. The agent could search roughly 2,700 notes whenever it needed a specific detail.',
+          '**What mattered today?** As the notes came in, the system updated a daily summary. At the start of a chat, the agent could catch up on the last two days.',
+          '**What kept happening?** Each night, the system used the day’s summary to update a profile of my habits. That profile was short enough for the agent to read every time it replied.',
+          'By April 30, that version of me was **39 lines long**.',
         ],
         figure: 'witness-tiers',
       },
       {
+        title: 'How I tested Witness',
+        text: [
+          'I kept a journal of my days and compared it with the notes and summaries Witness wrote to the agent’s memory files. Where did our accounts agree? What had it missed or misunderstood?',
+          'I also talked to my agent through a messaging app. I wanted to see whether knowing what I’d been doing away from my computer made our conversations any more useful.',
+        ],
+      },
+      {
         title: 'Where my life happens',
         text: [
-          'Mapped on the plan of my apartment: mostly the desk, then the kitchen; the dining table and the living room sat nearly empty. Trained as an architect, I had never had this map: a home as it is lived in, not as it was drawn.',
+          'I also wanted to see which parts of my day showed up most often in the logs. I counted the entries by room and activity, then plotted the results on a floor plan of my apartment.',
+          'More than half of those entries landed in my home office. The kitchen came next. The living room and dining area barely registered.',
+          'The camera paid more attention when things changed, so counting notes couldn’t tell me how many hours I spent in each room. What I could see was a route I kept tracing late at night. Desk, kitchen, a snack and a drink, back to the desk.',
         ],
         figure: 'witness-rooms',
       },
       {
-        title: 'What living with it taught me',
+        title: 'Things I never told it',
         text: [
-          'It noticed things I had never put into words. My drink follows my work: espresso when I switch to design, tea while I read logs. I set a cup by the keyboard, then forget it until I stop. Late at night: desk, kitchen, a snack, a drink, back to the desk.',
-          'One afternoon I was gone for hours. When I came back, it asked if I had been climbing. I had not said a word; it put together the gap in its record, the rhythm of my weeks and the climbing questions I had once asked it. It was right.',
-          'Another day it messaged me that I was cleaning the refrigerator coils. I was only reorganizing my fridge. Summarized again and again, the misread moment became a habit of mine in its profile, with a count, and nothing in the profile led back to the frame it came from.',
-          'Treat what it sees as a guess, until it sees it again or I confirm it. Let every line of the profile lead back to the frames behind it, so a wrong one can be found and undone. No one reviews 157 hours of frames: correction has to come by talking. When it speaks first, it has to remember what it already said. And off should be obvious; I took it off for video calls, since the people around me never agreed to be seen.',
-          'Seeing was the easy part. The hard part is deciding which moments matter to you.',
+          'The agent noticed that what I drank seemed to follow what I was working on. Espresso when I switched to design. Tea when I sat down to read logs. And that cup by my keyboard? I’d forget about it until I stopped working.',
+          'One afternoon I was away for hours. When I got back, the agent asked if I’d been climbing.',
+          'I had. It had pieced together a gap in the record, the rhythm of my week and a few questions I’d once asked about climbing.',
+          '**It had guessed right about something it hadn’t seen.**',
+        ],
+      },
+      {
+        title: 'A habit I never had',
+        text: [
+          'Another day, it got something wrong while I was right in front of the fridge. The agent sent me a message about cleaning the refrigerator coils. I was rearranging the contents of my fridge.',
+          'That would have been easy enough to correct in a chat. Then I found the same mistake in my profile.',
+          'After several rounds of summarizing, cleaning the coils had become evidence of a pattern of home maintenance. The profile even gave the pattern a count. Six of the last seven sessions.',
+          'I could read that number, but I couldn’t follow it back to the frame that started it all. How was I supposed to fix a memory if I couldn’t see where it came from?',
         ],
         figure: 'witness-profile',
-        mediaAfter: 3, // the profile right after the misread, before the lessons
+        mediaAfter: 3,
+      },
+      {
+        title: 'What I would design differently',
+        bullets: [
+          'I’d link each claim in my profile to the notes and images behind it so I could see how the agent reached that conclusion.',
+          'I’d build a feedback loop into the pipeline. If I said, “I was just rearranging the fridge,” the agent would immediately correct its memory and update every summary that carried the mistake forward.',
+        ],
+        text: [
+          'Witness picked up on habits I’d never mentioned. It also misread plenty of what it saw. But my biggest takeaway came when I read through the 39 lines of my profile. Even when a detail was accurate, I often wondered what good it would do my agent to know it. If it knew I drank tea while reading logs, how would that change the way it helped me?',
+        ],
       },
     ],
     info: [['Role', 'Research, system design and engineering, solo'], ['Thesis', 'Master of Advanced Architectural Design, Carnegie Mellon University'], ['Advisors', 'Jeremy Ficca, Paul Pangaro'], ['Year', 'Spring 2026'], ['Method', 'Research through design: a week of calibration, then two weeks of autoethnography'], ['Built with', 'Swift (iOS capture app), Python (server and monitors), OpenClaw, vision models via OpenRouter'], ['Video', 'https://www.youtube.com/watch?v=NEK2SAGsXAc']],
@@ -619,54 +721,58 @@ export const pages: Record<string, WorkPage> = {
 
   'bread-reader': {
     title: 'Bread Reader',
-    thumb: '/media/works/space-self-log/cover.jpg', // the map's picture: the rooms plan, still, with a pie of what was done in each room and the counts beside it, so it reads as data
     years: 'Fall 2024',
-    intro: 'How much data is in a slice of bread? To a scanner, about two megabytes. To Bread Reader, a poem of 150 bytes. It is a machine made from a $10 toaster nobody claimed and a ten-year-old handheld scanner: push a slice down, and it reads the pores as words, writes a poem around them, reads it aloud and prints it. Made for Waste Machines, a studio on electronic waste at Carnegie Mellon, fall 2024.',
+    intro: 'How much data is in a slice of bread? To a scanner, about two megabytes. To Bread Reader, a 150-byte poem. When visitors pushed the lever down, a language model turned words hidden in their slice into a poem. A voice read it aloud through my laptop speakers.',
     hero: { src: '/media/works/bread-reader/machine.webp', alt: 'Bread Reader at the exhibition, from above: a stripped toaster wired to a handheld scanner along its side, a slice in its slot, another slice on the table' },
     reel: ['/media/works/bread-reader/machine.webp@1', '/media/works/bread-reader/letter.webp', 'fig:bread-decode'], // the machine, what it prints (the slice in letters, its poem, the name; redrawn from the print template), the slice read as data, live
     sections: [
       {
         title: 'The idea',
         text: [
-          'The studio took discarded electronics apart to see how they are made to be thrown away. Two of the things I brought back looked alike: a two-bay NAS, its drives standing in two slots, and a two-slice toaster. So I imagined them trading places: a toaster that takes hard drives, and a machine that reads bread.',
-          'Data is consumed like bread, every day, without a thought for where it comes from. I wanted to turn it the other way: take the plainest thing on the breakfast table, read data out of it, and make that data into something worth keeping. A poem is only a few bytes, and it can last for centuries.',
+          'In the fall of 2024, I took a studio called Waste Machines at Carnegie Mellon. We collected discarded electronics and studied how they became waste. For our final project, we had to use what we’d collected to make a work of **Discursive Design** — an object that would get people talking about e-waste.',
+          'I started to wonder about the files we leave behind on old hard drives. Could data itself be a kind of e-waste?',
+          'Among the things we’d collected were hard drives, a network storage device (a NAS) and a $10 toaster. The NAS had two slots for the drives, just like the two slots for bread in the toaster. I imagined swapping what went into them. What if I could toast a hard drive and read a slice of bread?',
+          'By then, large language models were everywhere. The same stuff I’d been thinking of as waste was also what fed these models. Data was their daily bread.',
+          'So why not make breakfast for a language model? Looking at a slice of bread, I could almost believe the data was already there. Each slice had its own pattern of tiny holes, like a message written in code.',
         ],
         figure: 'bread-slices',
       },
       {
-        title: 'Scanning bread like making toast',
+        title: 'One push, three jobs',
         text: [
-          'I first planned the reader inside the NAS, with the laser parts of a broken scanner on a rail; they could not be hacked. It went into the toaster instead, with an old handheld scanner along its side.',
-          'Push the lever, and foil on it triggers the scan. Pulleys turn the scanner\'s roller, so it thinks it is rolling over a page. A button at the bottom ends it.',
-          'Everyone knows what to do with a toaster: drop a slice in, push the lever down. Taking over the scanner\'s power, button and motion means a visitor does only that.',
+          'What I liked about the toaster was how common it was. So many people push that lever down every morning that I could invite them to take part without saying a word. I just had to figure out how to scan a slice of bread in that one familiar motion.',
+          'I strapped an old handheld scanner to the side of the toaster and wrapped the lever in aluminum foil. The foil conducts electricity, so I could use it as a touch sensor. The scan started the moment a visitor touched the lever.',
+          'The tricky part was that the scanner only reads while its roller is turning. Normally, I’d roll it across a page. Here the bread moved past the scanner, but the roller stayed still.',
+          'I used pulleys to turn the roller as the lever went down. At the bottom, the lever pressed a button to end the scan. **As far as the scanner knew, it had just rolled across a page.**',
         ],
         figure: 'bread-scanner',
-        mediaAfter: 1, // the whole machine, then its lever at work, after the paragraph that says what it is made of
+        mediaAfter: 2,
         mediaRows: [1, 1],
         media: [{ src: '/media/works/bread-reader/side.webp', alt: 'The finished machine on a desk: a stripped toaster with a slice standing in its slot, the foil-wrapped lever on its side, blue bands round its pulleys, the handheld scanner strapped along it, and a bag of bread beside it', caption: 'The machine: the toaster, its foil-wrapped lever, and the scanner strapped along its side.' }, { src: '/media/works/bread-reader/lever.mp4', poster: '/media/works/bread-reader/lever-poster.jpg', alt: 'Close-up of the machine\'s side: a hand presses the foil-wrapped lever down, and the blue bands turn the pulleys and the scanner\'s roller', caption: 'Pushing the lever turns the scanner\'s roller.' }],
       },
       {
-        title: 'Bread is data',
+        title: 'How could I find a word in bread?',
         text: [
-          'The scan is turned grey and shrunk until each cell is one value. Cells much lighter or darker than the rest are blanked: the background, and the pores. The edge becomes ///. Each shade becomes a letter, darkest A to lightest Z.',
-          'The letters around each pore form a set. A word from 5,000 common English words is kept if all its letters come from the set. No two slices give the same words.',
+          'I was learning to code at the time, and this became my own little exercise in data cleaning. I had two megabytes of pixels. What could I keep that would make one slice read differently from the next?',
+          'I decided to use each hole as a starting point for a word. I turned the scan into a small grid of gray squares and filtered out the background and the holes themselves. Then I gave each remaining square a letter, from A for the darkest shade to Z for the lightest.',
+          'That left me with a handful of letters around each hole. I wrote a program to look through 5,000 common English words and keep the ones it could spell with those letters.',
         ],
         figure: 'bread-decode',
       },
       {
-        title: 'Then the bread speaks',
+        title: 'What the model got for breakfast',
         text: [
-          'The fourteen words from that slice, ON to BELL, go in their order to GPT-3.5 with a few rules: keep the order, do not change the words, keep lines short, no title.',
-          'In 2024, bringing a language model into art was in fashion, and I wanted to try it. It also fit the machine: one machine reads the bread, and another translates what it read for people. What it writes is a surprise to whoever pushed the slice in.',
-          'At the start I also thought of other forms, a melody for one. But a melody needs to be continuous to sound good. Words are discrete, and so are the pores.',
-          'The found words are set in capitals. OpenAI\'s text-to-speech reads the poem aloud, and it is printed on the spot, under the slice drawn in characters.',
+          'The slice above gave me fourteen words. One of them, as luck would have it, was FEED.',
+          'I wanted to hear how much of the bread would survive in the poem. So I asked GPT-3.5 to use every word exactly as my program found it, in the same order, and fill in the gaps with short lines of verse. I used capitals so visitors could spot the words their slice had contributed.',
         ],
         figure: 'bread-poem',
       },
       {
-        title: 'Every slice, a different poem',
+        title: 'Then the toaster spoke',
         text: [
-          'At the exhibition on December 10, 2024, visitors pushed in their slices and took home their bread and its poem. The poems went up on a board, each with its slice.',
+          'I wanted visitors to hear what their slice had to say while they were still standing at the toaster. I was amazed at how natural text-to-speech had started to sound in 2024. I used OpenAI’s voice to read the poem through my laptop speakers.',
+          'At the exhibition, everything from the first touch of the foil to the last line of the poem ran automatically. Visitors could also print their poem and take it home, with a portrait of their slice drawn in letters and symbols above it.',
+          'Every time I post something online, I make a little more of the data that can end up feeding a language model. What I liked about the toaster was that, for once, **I could see my own hand feeding it.**',
         ],
         media: [{ src: '/media/works/bread-reader/wall.webp', alt: 'Printed poems pinned to a board, each with the slice of bread it came from', caption: 'Poems from the show, each with its slice.' }, { src: '/media/works/bread-reader/show.webp', alt: 'The stand at the exhibition, in the dark: the poster Bread Is Data lit by a lamp, the machine with a slice in it, a bag of bread, and a visitor, face blurred, bending over the laptop', caption: 'The stand at the exhibition, December 10, 2024.' }],
       },
@@ -702,58 +808,68 @@ export const pages: Record<string, WorkPage> = {
     icon: '/media/works/risee/app-icon-mac.png',
     reel: ['fig:risee-quick@.62', 'fig:risee-orbit', 'fig:risee-screen@1', 'icon@.42'], // the page's own figures, live
     years: '2025 – now',
-    intro: 'A menu bar app for the text you select. Select words anywhere on your Mac, press ⇧⌥Space, and your actions appear in rings around them. What you look up stays on screen, so you see it again.',
+    intro: 'Select text anywhere on your Mac and bring up Risee. It puts a ring of LLM-powered tools around your selection. You can translate the text, get an explanation, polish the wording, and more. I originally designed Risee for people who switch between languages. The words you look up stay on screen so you see them again. The name Risee blends “re-see” and “rise”.',
     opening: ['risee-orbit', 'risee-screen'],
     hero: clip('hero', 'A sentence selected in an article; the quick panel opens beside it with its rings of actions and languages, and translates it'),
     sections: [
       {
         title: 'The idea',
         text: [
-          'English is not my first language, and the same jobs came up every day: understand this paragraph, phrase that sentence better, remember this new word. In 2024 I made a set of Poe bots for them, each a prompt I wrote once: one for reading English, one for writing it, one for translating, and a few more later.',
-          'Translation apps still looked words up on their own; a language model could read the whole sentence. But each bot lived in its own chat, and what I learned was scattered across them. I wanted my prompts on any text, wherever I came across it, and one place that kept what I had looked up.',
+          'English is not my first language. When I read, I often want to know what a word means in a particular sentence. When I write, I want to know if there’s a more natural way to say something.',
+          'In 2024, I turned the prompts I used most into a few bots on Poe, one for reading, one for writing, and one for translation. Each had its own chat. Every time I needed help, I had to leave what I was reading or writing and switch to the right bot. Later, if I wanted to revisit a word, I had to remember which chat I’d seen it in.',
+          'That gave me the idea for Risee. What if I could bring all those tools right to the text I was working on? And what if the words I looked up stayed in sight as I kept reading?',
         ],
         figure: 'risee-idea',
       },
       {
-        title: 'Every tool is an action',
+        title: 'From a prompt to an Action',
         text: [
-          'An action is a short prompt that tells Risee what to do with your text: translate, summarize, polish, explain, draft a reply, turn notes into an email. To add one, you write in a sentence what it should do.',
-          'Each result shows the prompt behind it, and runs on the model you pick.',
+          'Looking at my prompts on Poe, I noticed how little they changed from one request to the next. That gave me a rule for the first version of Risee. Whenever I found myself asking an LLM to do the same task over and over, I could turn it into a little tool. I called it an Action.',
+          'Take translation. I wrote the prompt once and left two blanks in it: “Translate [selected text] into [target language].” Risee fills in the first blank with whatever I select. The model can tell what language it’s in, so the only language I need to choose is the one I want to read.',
+          'Translation was just one Action. Whenever I selected text, I had two choices to make. What did I want to do with it, and in which language?',
         ],
         figure: 'risee-actions',
       },
       {
         title: 'Two rings around your words',
         text: [
-          'Select text in any app and press ⇧⌥Space. The quick panel opens at the cursor with the text in it. Actions sit on the inner ring and languages on the outer, so you choose without looking away from the text.',
-          'Translation apps ask for two languages, from and to. Risee asks for neither. During setup you pick your own language and the ones you are learning, and those fill the outer ring. Risee detects the language of the text and puts the likely one first: your own language when the text is in another, the ones you are learning when it is already in yours.',
-          'The keyboard works the same on both rings. ⌥ and the arrow keys move along the actions, Return picks one and moves to the languages, Return again runs it, and Esc goes back. With a mouse, it is one click on each ring.',
-          'The rings follow the edge of the box, so they fit a single word or a whole paragraph.',
+          'Two choices. But how quickly could I make them? I wanted to look up a word without losing my place or breaking my train of thought.',
+          'First, I wanted Risee to open right where I was reading. In any app, I select a word and press ⇧⌥Space. Risee opens at my cursor.',
+          'In the third version of Risee, I gave each choice a ring — Actions on the inner ring, languages on the outer ring.',
+          'With the rings in place, I can navigate both without taking my hands off the keyboard: hold ⌥, use the arrow keys to pick an Action, and press Return. Risee uses the selected text and the languages I use most, including my native language, to guess which language I want. The outer ring rotates to line it up with my Action, so I can see the pair at a glance. If the guess is right, I just press Return again.',
+          'Only after I’d worked out how it all fit together did I realize how cool those two rings looked moving around my words.',
         ],
         figure: 'risee-rings',
       },
       {
         title: 'See which words match',
         text: [
-          'Select part of the original or the result, and the matching part lights up on the other side. In a translation you see which words became which; after a summary or a polish, where each part came from and what changed.',
-          'A language model does the matching, so it works for every action, even when the words do not map one to one. One click saves the pair as a bookmark.',
+          'Whatever Action I chose, I often found myself looking back and forth between the original and the result. How did this word get translated? Which paragraphs did this sentence in the summary come from? How did Risee rephrase this part of my draft?',
+          'A word can turn into a phrase, and several paragraphs can become a single sentence. It occurred to me that I could ask the LLM to trace those connections, too.',
+          'Now I can select text on either side and see the corresponding passage light up on the other. One click saves the pair as a bookmark.',
+          '**I ask with a click. The model answers with a highlight.**',
         ],
         figure: 'risee-match',
       },
       {
         title: 'The eyes',
         text: [
-          'The eye panel floats on screen with your latest words and phrases. Your own language is blurred, so you read the new word first, try to recall it, then hover to check.',
-          'Drag it to an edge and it folds into a pair of eyes. Point at them and the words open again; move away and they fold back.',
+          'The first time I look up a word, I want the answer right away. The next time I see it, **I want a moment to remember it myself.**',
+          'So I took the answer I’d just highlighted and blurred it. A small floating panel keeps the words and phrases I’ve looked up in sight, with the translations in my native language blurred until I hover over them.',
+          'When I drag the panel to the edge of the screen, it folds into a pair of eyes. I hover over them to see my words again, and they fold back up when I move away.',
+          'The panel stays on screen as I work. Every so often, a word catches my eye. I get the repetition I need to remember it without ever sitting down to study.',
+          'That’s the “re-see” in Risee.',
         ],
         figure: 'risee-eyes',
       },
       {
         title: 'Less, each time',
         text: [
-          'I have built Risee four times: an Electron prototype in March 2025, a Swift app that summer, Electron again in January 2026 to try the rings, and Swift again in December 2026, smaller and in the menu bar. With AI, rebuilding had become cheap, and I stopped trying to cover other platforms.',
-          'Each version lost something. The Swift app sent review cards on a schedule, and an early build wrote me a story every day from the words I had just learned. Using them, I found that people wanted a handy tool that stays out of the way, not another task. The story idea became [Lifeo](work:lifeo).',
-          'The Electron version had accounts and a server; the new one has neither. The source is public, you bring your own key and model, and your history stays on your Mac.',
+          'From March 2025 to the end of 2026, I built Risee four times. It took all four versions to learn how to get out of my own way.',
+          'At one point, Risee sent me review cards on a schedule. I also tried having it write me a story every day using the words I’d looked up. I’d set out to make it easier to read, and somehow I’d given myself homework.',
+          'I wanted to see those words again without having to set aside time to study them. So I replaced the scheduled reviews with that little pair of eyes at the edge of my screen.',
+          'I was learning Electron and Swift, and I kept switching between them as I rebuilt Risee. Most recently, I rewrote it in Swift and open-sourced it.',
+          'My friends and I still use it every day.',
         ],
         figure: 'risee-versions',
       },
@@ -776,7 +892,7 @@ export const pages: Record<string, WorkPage> = {
     title: 'Nightshift',
     icon: '/media/works/nightshift/app-icon-mac.png',
     years: 'December 2026 – now',
-    intro: 'A Mac app that puts two DJ decks in the notch, for whatever is already playing. Pick the app that is playing, such as Spotify, Apple Music or YouTube in a browser, and its sound goes through the decks, so you can scratch it, loop it and mix one song into the next.',
+    intro: 'Nightshift lets you DJ with the music you’re already listening to on your Mac. Two decks slide out of the notch at the top of your screen. Pick your music source, whether it’s Spotify, Apple Music, or a browser playing YouTube. You can scratch, loop a beat, and mix one song into the next.',
     opening: ['nightshift-screen'],
     reel: ['fig:nightshift-screen@1', 'fig:nightshift-touch@.5', 'icon@.42'], // the page's own figures, live
     hero: { src: '/media/works/nightshift/app-icon-mac.png', alt: '' }, // unused: the opening replaces it
@@ -784,49 +900,55 @@ export const pages: Record<string, WorkPage> = {
       {
         title: 'The idea',
         text: [
-          'I had long been curious about what DJs do. Then I watched Club Kid, where a ten-year-old boy who loves music becomes a DJ and picks the name Nightshift. DJing was not as far out of reach as I had thought, and I wanted to try it myself.',
-          'But professional DJ software is hard to get into, and it wants music of its own, a library of tracks bought for it. Most of us already have our music, in the player we use every day, where all we can do is choose and skip. I wanted the decks where the music already was: something to play with while I work, and to bring out when friends come over.',
+          'I loved watching DJs at work. Both hands flying across the decks, and somehow it all sounded good. I wanted to know what that felt like.',
+          'I recently watched a film called Club Kid, about a ten-year-old boy who becomes a DJ and calls himself Nightshift. Watching him, I thought, maybe I could give it a try too.',
+          'The professional DJ software I looked at felt intimidating. Before I could even get my hands on the music, I’d have to put together a separate library of tracks. I just wanted to play around with whatever I was listening to while I worked, or try a few tricks when friends came over.',
         ],
         figure: 'nightshift-idea',
       },
       {
         title: 'The trackpad is the record',
         text: [
-          'Rest two fingers on the trackpad over a record and it stops. Swipe up and down, and it scratches. Lift them, and the motor brings it back up to speed.',
-          'Two fingers on a trackpad already feel like a hand on a record, and every MacBook has one, so there is no controller to buy. The other hand is on the keys, as on a real deck: hold D or → to cut the sound, O to loop, Y to sync, B to backspin.',
+          'Watching a DJ scratch a record, I recognized the back-and-forth motion. I did it every day with two fingers on my MacBook’s trackpad.',
+          'In Nightshift, I hover over a record and rest two fingers on the trackpad to stop it. I slide them up and down to scratch, then lift them to let the music pick up speed again.',
+          'With my other hand, I hold D to cut the sound and release it to bring it back. Now both hands are busy.',
         ],
         figure: 'nightshift-touch',
       },
       {
         title: 'Out of the notch',
         text: [
-          'The decks live in the notch. Rest the pointer on it and they drop down; move away and they tuck back in. A Mac without a notch gets a small island in the same place.',
-          'Closed, the notch still shows what is going on: on the left a record turning with the song, on the right the level, or how long until the deck comes in. It is always there, so I can play a little at any moment.',
+          'Most of the time, though, I’m listening while I work. When a song makes me want to play along for a few seconds, I want the decks within reach and out of the way.',
+          'That’s when I thought of the notch.',
+          'I hover over it and the decks drop down. When I move away, they tuck back in, leaving a spinning record on the left and a level meter or countdown on the right.',
         ],
         figure: 'nightshift-notch',
       },
       {
         title: 'It borrows one app\'s sound',
         text: [
-          'Pick the app that is playing, and macOS hands its sound to Nightshift and mutes the original. The decks play it through a mixer and out to your speakers. Pause the player and the decks pause with it.',
-          'There is no virtual sound card to install and no new player to learn: the music stays in the app and the library you already have. The last four minutes stay in memory, and are never saved or sent.',
+          'From the start, I wanted to DJ with whatever was already playing on my Mac, no matter which app it came from. How could I get that sound onto the decks?',
+          'macOS lets me route the sound from one app through Nightshift and mute the original output. I can start a song in my music player and use the decks to cut the bass with EQ, sweep a filter, or add echo.',
+          'To loop a beat or scratch it, I need to be able to go back to it. So Nightshift keeps the last four minutes of audio in memory.',
+          'My music player keeps moving forward. Under my fingers, the music can go either way.',
         ],
         figure: 'nightshift-tap',
       },
       {
         title: 'A minute behind',
         text: [
-          'Nightshift began as a scratch tool. Two days in, I learned that mixing, one song into the next, is the core of a DJ\'s work, and mixing became where the app starts.',
-          'A player hands over one song at a time, and a mix needs two. So the decks play a minute behind the player. When the player moves on, the next song waits on the other deck at its first beat, while the first still has its last minute to play. That minute is the time to mix.',
-          'Because the next seconds are already in memory, a deck can run faster than the player, and the beats can be lined up: SYNC matches the tempo, and the waveforms show a drop before you hear it. If you do nothing, the next deck starts by itself when the song ends.',
+          'I could go back and scratch a beat, but how could I speed up a song if I was already playing the latest audio my music player had sent me?',
+          'Mixing raised the same question. I needed the beginning of the next song while I was still playing the end of this one.',
+          'So I gave my music player a one-minute head start.',
+          'Now I have a minute of music ahead of me in memory, so I can speed up without immediately catching up to the player. By the time the player starts the next song, I still have a minute left on the first deck. As the new song comes in, I can cue it up on the second deck, match the tempos, and mix the two together.',
         ],
         figure: 'nightshift-minute',
       },
     ],
     tryIt: {
-      text: ['Nightshift is free and open source. Try the decks in your browser first, with a short tour of a first mix. On a Mac, download it or install it with Homebrew; it needs macOS 14.2 or later.'],
+      text: ['Nightshift is free and open source. Try the decks in your browser first, with a short tour of a first mix. On a Mac, download it from the site or install it with Homebrew; it needs macOS 14.2 or later.'],
       code: 'brew install --cask c-hri-sw-u/nightshift/nightshift',
-      links: [{ label: 'Try it in your browser', url: 'https://nightshift.gochris.work' }, { label: 'Download', url: 'https://github.com/c-hri-sw-u/Nightshift/releases/latest' }],
+      links: [{ label: 'Try it in your browser', url: 'https://nightshift.gochris.work' }, { label: 'Source', url: 'https://github.com/c-hri-sw-u/Nightshift' }],
     },
     info: [
       ['Role', 'Design and development, solo'],
@@ -838,32 +960,148 @@ export const pages: Record<string, WorkPage> = {
       ['Site', 'nightshift.gochris.work', 'https://nightshift.gochris.work'],
     ],
   },
+  // From the outline in map-facts.ts ('rethinking-rabbit-r1'). The R1's screens are rebuilt in code from the Figma file (Rabbit*). Draft.
+  'rethinking-rabbit-r1': {
+    title: 'Rethinking Rabbit R1',
+    years: 'Fall 2024',
+    intro: 'The Rabbit R1 is a pocket-sized AI assistant. Hold down a button, ask it a question and it talks back. After the initial buzz, I soon stopped hearing about it. But it got me thinking about how we interact with AI. I wondered what it could do for me when I didn’t quite know what to ask. In 2024, I redesigned the R1’s interface and the logic behind its conversations.',
+    hero: { src: '/media/works/rethinking-rabbit-r1/tokyo.webp', alt: 'The R1 screen: a dialogue about the first day of a trip in Tokyo, linked to weather, GPS and schedule widgets' },
+    reel: ['fig:rabbit-opener@1.2', 'fig:rabbit-loop@.8'], // the R1 with its wheel of replies, live and turnable (its other screens are the same device again); the loop of Input, Memorize, Stimulate, each step lighting
+    opening: ['rabbit-opener'],
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'When I saw what Rabbit had planned for the R1, I kept thinking I could already do most of it on my phone. Order food, call a ride, play music. What I loved about the little orange box was the scroll wheel under my thumb and the button on its side.',
+          'At the time, most of my exchanges with AI followed a pattern I called A–A. Ask–Answer if I had a question, Ask–Act if I wanted something done. Either way, I had to come up with the request.',
+          'With a friend, I can start with a vague idea and figure out what I want as we talk. **Could I design that part of the conversation into the R1?**',
+        ],
+        mediaRows: [2],
+        media: [
+          { src: '/media/works/rethinking-rabbit-r1/keynote.webp', alt: 'On stage, a wall lists the R1 features shipped in summer 2024, in development and planned', caption: 'Rabbit’s plans for the R1, summer 2024.' },
+          { src: '/media/works/rethinking-rabbit-r1/anatomy.webp', alt: 'The R1 in a hand, labelled: touch screen, camera, wheel, button, mic and speaker, GPS and other sensors', caption: 'The scroll wheel and the side button on the original R1.' },
+        ],
+      },
+      {
+        title: 'Maybe pepperoni?',
+        text: [
+          'My professor, Paul Pangaro, used a pizza order to explain this difference. In my sketch, the R1 offers three pizzas. I pick pepperoni, and dinner is on its way.',
+          'With a friend, “maybe pepperoni” is just the beginning. They want mushrooms. I hate mushrooms. We settle on half and half, and now I’m hearing about a local place I didn’t know existed.',
+        ],
+        figure: 'rabbit-pizza',
+      },
+      {
+        title: 'What changed while we talked?',
+        text: [
+          'We’d worked out what we wanted over the course of the conversation. I recognized that back-and-forth in a diagram by Dubberly Design Office and Paul Pangaro, based on Gordon Pask’s Conversation Theory. Each turn changes what the other person brings to the next.',
+        ],
+        media: [
+          { src: '/media/works/rethinking-rabbit-r1/pask.webp', alt: 'Gordon Pask’s hand-drawn diagram of two participants exchanging descriptions', caption: 'Gordon Pask’s Conversation Theory, 1976.', small: true },
+        ],
+      },
+      {
+        title: 'Input, Memorize, Stimulate',
+        text: [
+          'What I took from Pask was that a conversation changes both sides as it unfolds. To design for that kind of exchange, I traced what would have to happen between one turn and the next.',
+          '**Input → Memorize.** I started with the idea of a goal from Conversation Theory. Depending on what I wanted to do, the R1 would draw on my location, my calendar or what the camera saw to build context. I was designing for this in 2024, months before the term “context engineering” caught on.',
+          '**Memorize → Stimulate.** In Conversation Theory, people develop a shared language through repeated exchanges. For the R1 to learn what I meant over time, it would need memory. My thinking in 2024 was that I should have a say in how it used that memory. So I designed a switch to control how far back it could look.',
+          '**Stimulate → Input.** I took another idea from Conversation Theory — a conversation can introduce new possibilities and prompt action. That’s what intrigued me about the R1’s scroll wheel. Instead of stopping at a single answer, I could turn the wheel to explore what else I might do. My choice would become the next input.',
+          'That’s how I arrived at my model of conversation for the R1 — **Input, Memorize, Stimulate**.',
+        ],
+        figure: 'rabbit-loop',
+      },
+      {
+        title: 'A glance at a time',
+        text: [
+          'How much of that back-and-forth could I fit on the R1’s tiny screen? At 2.88 inches, I had to decide what deserved a permanent place, what could come and go, and what could wait until I asked for it.',
+          '**Input.** I wanted to see at a glance what the R1 was basing its answers on. I gave each source its own little tile. Weather, location and calendar tiles appear only when they’re relevant. Dotted lines and moving arrows show how information flows from one tile to another and into the conversation.',
+          '**Memorize.** The one thing I always wanted within reach was the memory slider on the left edge. I could switch from long to short memory the moment a conversation got personal. In 2024, context windows were tight, so being selective also left more room for what mattered right then.',
+          '**Stimulate.** When I’m ready for an answer, a double press of the side button brings up a list of possibilities. I curved the list around the right edge of the screen so the options scroll past the pointer as I turn the wheel beside them.',
+        ],
+        figure: 'rabbit-sizes',
+        mediaAfter: 1,
+      },
+      {
+        groupTitle: 'A trip to Japan in four scenes',
+        title: '1. A rainy day at home',
+        heading: 'topic',
+        text: [
+          'I’m home, getting ready for a trip to Japan. It’s pouring outside, and the R1 suggests I spend the afternoon learning a little Japanese.',
+          'I decide to give it a go. I want to pick up where I left off the next time we practice, so I slide the switch to Long Memory.',
+        ],
+        figure: 'rabbit-memory',
+      },
+      {
+        title: '2. My first afternoon in Tokyo',
+        heading: 'topic',
+        text: [
+          'Now I’m in Tokyo. The R1 tells me it’s sunny and I’m free until six.',
+          'I can follow the dotted lines from the underlined words back to the forecast and my calendar. A map has joined them now that the R1 is suggesting places nearby.',
+        ],
+        figure: 'rabbit-process',
+      },
+      {
+        title: '3. Where should I go?',
+        heading: 'topic',
+        text: [
+          'I’ve got a few hours to spare and no particular destination in mind.',
+          'I double-press the button. As I turn the wheel, one place comes into focus while the others stay in sight. I can stop at Omotesando Hills, tap to read about it, or keep turning.',
+        ],
+        figure: 'rabbit-wheel',
+      },
+      {
+        title: '4. What if I just want to wander?',
+        heading: 'topic',
+        text: [
+          'I could keep spinning that wheel all afternoon and still be choosing from a list. So I tried holding the button down instead. Now it’s the R1’s turn to ask a question.',
+          'I tell it I’d rather wander. I have a whole week for sightseeing. “What catches your eye right now?” it asks.',
+          'I point the camera down a narrow alley. There are lanterns and signs everywhere. As we talk, I start wondering how a tiny shop on a street full of tiny shops gets anyone to notice it.',
+          'When the wheel comes back, one of the suggestions is to follow the lanterns and signs. **I’d started the afternoon wondering where to go. Now I knew what to look for.**',
+        ],
+        figure: 'rabbit-alley',
+      },
+    ],
+    tryIt: {
+      text: ['Try the two original Figma prototypes.'],
+      links: [
+        { label: 'Learn Japanese before a trip', url: 'https://www.figma.com/proto/YsZ5FjZWKdmdTpIgsEyiEF/Prototype-Final-Project---Rethink-Rabbit-R1?node-id=6204-452&scaling=scale-down&content-scaling=fixed&page-id=6114%3A115&starting-point-node-id=6204%3A483' },
+        { label: 'Explore a new city', url: 'https://www.figma.com/proto/YsZ5FjZWKdmdTpIgsEyiEF/Prototype-Final-Project---Rethink-Rabbit-R1?node-id=6211-2493&scaling=scale-down&content-scaling=fixed&page-id=6211%3A2410&starting-point-node-id=6211%3A2489' },
+      ],
+    },
+    info: [['Role', 'Concept, interaction and UX design, solo'], ['Course', 'History and Future of Interaction Design, Carnegie Mellon University, with Paul Pangaro'], ['Year', 'Fall 2024'], ['Tool', 'Figma'], ['Status', 'Design concept, not built']],
+  },
   // From the outline in map-facts.ts ('playground-os'). The kitchen is the Figma prototype's own frames, played with its Smart Animate (PlaygroundRun).
   'playground-os': {
     title: 'Playground OS',
     reel: ['/media/works/playground-os/frames/program-02.webp@1.25', '/media/works/playground-os/sketch-white.webp@.55'], // the program over the counter, the whole frame with its header (the moment 1-9 shows); the playground sketch it all came from (1-5 is see-through: on white here, so A's dark map can show it)
     years: 'Fall 2024',
-    intro: 'A concept for an operating system made for creating, not consuming. Its parts come from a playground: space, materials, tools and equipment. Shown in a kitchen, in XR: it sees you are making dinner, shows what other cooks made, and with an AI assistant helps you build a small program from blocks others made. A course project, fall 2024.',
+    intro: 'Inspired by Alan Kay’s vision for the Dynabook, I imagined an operating system that would make creating things as easy as consuming them. Playground OS works like a children’s playground. Anyone can take apart a tool someone else made, put the pieces together in a new way and share the result for the next person to build on.',
     hero: { src: '/media/works/playground-os/frames/program-02.webp', alt: 'In the kitchen, a program of blocks over the counter: a camera, an Ingredient Inspector, Chinese recipes and a Smart Filter, wired together; you ask about spicy dishes and the assistant answers' }, // the whole frame, header and all, of the moment 1-9 shows (1-9 stays the cover, first in the reel)
     sections: [
       {
         title: 'The idea',
         text: [
-          'The assignment was to take a piece of prior art, grow a new idea from it and prototype it, in a week or two. I took Alan Kay’s 1972 paper, “A Personal Computer for Children of All Ages”, and its drawing of two children on the grass, learning physics as they played a game.',
-          'Kay saw the Dynabook less as a box than as something that helps you grow, and that you grow with. Fifty years later we had the tablet, and mostly we watched, scrolled and bought on it. I asked what a computer would be like if it worked like a playground, where children make things without being taught.',
+          'In 2024, I had a week or two to take an idea from the history of interaction design and prototype something new. I chose a drawing from Alan Kay’s 1972 paper, “A Personal Computer for Children of All Ages.”',
+          'Two kids are sitting on the grass with their Dynabooks, learning physics as they play a game. What struck me was how familiar the computers looked. Fifty years later, tablets looked a lot like the ones Kay drew. But so much of what I saw people doing on them came down to watching, scrolling and shopping.',
+          'Kay imagined a computer that would help you grow and grow with you. I wanted to design an operating system around that ambition. What would it take for someone who’d never written a line of code to make a tool of their own? (This was a few months before Andrej Karpathy coined the term “vibe coding.”)',
         ],
         mediaRows: [2],
         media: [
           { src: '/media/works/playground-os/dynabook-children.webp', alt: 'Kay’s drawing: two children sit on the grass, each with a Dynabook, playing a game together', caption: 'A Personal Computer for Children of All Ages, Alan C. Kay, 1972.' }, // 1-6 with its printed caption cut off
-          { src: '/Assets/Works/Playground OS/1-1.webp', alt: 'A diagram of Kay’s idea: personal computing is computation and responsiveness, displaying and sensing; something that helps you grow and that you grow with; so an environment, with effective undo to encourage you to explore, and effective help', caption: 'What I took from Kay: an environment, with undo and help.' },
+          { src: '/Assets/Works/Playground OS/1-1.webp', alt: 'A diagram of Kay’s idea: personal computing is computation and responsiveness, displaying and sensing; something that helps you grow and that you grow with; so an environment, with effective undo to encourage you to explore, and effective help', caption: 'My notes on Kay’s vision of a computer as a place to learn and experiment.' },
         ],
       },
       {
-        title: 'A playground, not a desktop',
+        title: 'Why a playground?',
         text: [
-          'Each part of a playground became a part of the OS. The space became the community: a safe place to explore and build together. Materials like sand and sticks became data, shaped and undone. Tools like a shovel became functions, to get materials and use them. Equipment like a slide became programs, built before or left unfinished, ready to use or change. And nature, the trees, grass and insects you watch and copy, is the real world itself, seen through the OS.',
-          'Kay asked for good undo, so you dare to try, and good help. A playground already gives both: sand can always be smoothed again, and what others built is there to learn from. The dock carries the four: Space, Materials, Tools, Equipments.',
+          'What stayed with me about Kay’s vision was the kind of place a computer could be. Somewhere I’d feel free to experiment because I could always start over, with other people’s work right there to learn from.',
+          'That made me think of a playground. If my sandcastle collapses, I can smooth the sand over and try again. And right beside me, another kid might have figured out how to make a tunnel.',
+          'I sketched a playground and worked out what I’d put in the dock. I’d need a shared space to find other people’s work. Data would be my sand, and functions would be the tools I used to shape it. For the playground equipment, I used programs. A whole program someone else had built could become a single block in mine.',
+          'I designed the blocks so I could pull them apart and put them back together as often as I liked. That was my version of smoothing over the sand.',
+          'One part of my sketch didn’t need a place in the dock. The trees, grass and insects were already there to explore. I wanted the world around me to be part of the operating system, too.',
         ],
+        mediaAfter: 2,
+        mediaLast: 1,
         mediaRows: [1, 1],
         media: [
           { src: '/Assets/Works/Playground OS/1-5.webp', small: true, alt: 'A pencil sketch of a playground among trees, its parts labelled: space, nature, materials, tools and equipments' },
@@ -871,40 +1109,59 @@ export const pages: Record<string, WorkPage> = {
         ],
       },
       {
-        title: 'An AI assistant* that starts from where you are',
+        groupTitle: 'Making a recipe app in four scenes',
+        title: '1. What’s for dinner?',
+        heading: 'topic',
         text: [
-          'The OS speaks through an AI assistant, and it reads the room first. In the kitchen it says it looks like you are making dinner, remembers you like trying new things, and asks what you will cook tonight.',
-          '* What is now called an agent. In fall 2024 there were AI assistants; Anthropic’s “Building effective agents” came out that December, Operator and Claude Code in early 2025.',
+          'For my Figma prototype, I imagined making dinner in XR. My kitchen counter becomes the workspace.',
+          'The AI assistant can see I’m getting dinner ready and remembers I like trying new things. It brings up the Vietnamese dishes I looked at last time.',
+          '“I have no idea what to cook, but not Vietnamese this time.”',
+          'So it suggests I take a look at what people in the Cooking Community have been making lately.',
         ],
         figure: 'playground-context',
       },
       {
-        title: 'What the spark asks of you',
-        text: ['Each line from the assistant starts with a spark, and its colour says, before you read a word, what the line asks of you. Yours start with your face.'],
+        title: 'A cue to reply',
+        heading: 'detail',
+        text: [
+          'While I’m cooking, I want to know at a glance when the assistant is waiting for me. I gave each message a little spark whose color tells me whether to respond, keep reading or look for a key suggestion.',
+        ],
         figure: 'playground-spark',
       },
       {
-        title: 'What others made here',
-        text: ['Over the counter float what the cooking community made. You join #Chinese Dishes and ask whether anyone has made a program to pick a recipe from what you have.'],
+        title: '2. Has anyone made a tool for this?',
+        heading: 'topic',
+        text: [
+          'I open the Space tab and browse the Cooking Community. A few dishes look so good that I join the Chinese Dishes group.',
+          'Then I look down at my counter. Which of these dishes can I actually make with what I have? I ask the assistant if anyone’s built a program that can tell me.',
+          '“Not yet.” But someone has made an Ingredient Inspector that can recognize ingredients in a photo. That gives me a place to start.',
+        ],
         figure: 'playground-community',
       },
       {
-        title: 'Build it with the assistant',
+        title: '3. Building my own recipe finder',
+        heading: 'topic',
         text: [
-          'The assistant finds the blocks: Ingredient Inspector under Equipments, a Camera and a Smart Filter under Tools, the Chinese recipes under Materials, each made by someone else and used for a few credits. Wired together, the camera feeds the inspector, and its ingredients meet the recipes in the filter. Worried about spice, you ask; it suggests your health data and preferences, and they join through a second filter.',
+          'I decide to build the missing tool myself. The assistant helps me find the pieces. I borrow the Ingredient Inspector from Equipments, pick up a camera and a Smart Filter from Tools, and find a collection of Chinese recipes in Materials.',
+          'Putting them together is a form of visual programming. I draw a line from the camera to the inspector, then connect the ingredients it recognizes and the recipe collection to the filter. Now I can find recipes that match what’s on the counter.',
+          'I want the program to take my health history into account, too. In the prototype, I bring up one concern — some of these dishes might be too spicy for me. The assistant suggests using my health data and food preferences. I add a second filter and wire those in, too.',
+          '**The first filter knows what’s in my kitchen. The second knows something about me.**',
         ],
         figure: 'playground-build',
       },
       {
-        title: 'Run it, then give it back',
-        text: ['It runs on the counter: the inspector marks each ingredient, the filters pass, and it suggests stir-fried vegetables with chicken, about thirty minutes, right for a quick dinner. Then you save and publish it as Personalized Recipe Advisor, for the next person, and a cooking tutorial opens over the counter.'],
+        title: '4. A recipe for me, a tool for everyone',
+        heading: 'topic',
+        text: [
+          'I run the program and get stir-fried vegetables with chicken. Thirty minutes, just what I was hoping for. I save my program as Personalized Recipe Advisor, publish it in the community and open a video tutorial so I can cook along.',
+          'I came here looking for one recipe. Along the way, I built a tool out of pieces other people had shared. **The next person can use it as it is, or take it apart and make something of their own.**',
+        ],
         figure: 'playground-run',
       },
       {
-        title: 'One OS, shown in XR',
+        title: 'Beyond XR',
         text: [
-          'The OS is meant for any device: a phone, a tablet, a laptop, glasses or a headset, a watch or a ring. The kitchen is shown in XR because there the interface sits over the real place: the room itself becomes the playground, and the camera can see what is on the counter.',
-          'Kay drew the Dynabook in more than one form too, in the early seventies. Apple Vision Pro had just come out the year I made this, and smart glasses since have only made it easier to imagine.',
+          'Kay sketched the Dynabook as a tablet, a pair of glasses and even a wristwatch. I imagined Playground OS taking different forms too, depending on where I was and what I wanted to make.',
         ],
         mediaRows: [2],
         media: [

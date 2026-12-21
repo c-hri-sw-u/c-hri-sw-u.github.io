@@ -1,8 +1,4 @@
-// The scoring sheet behind the map. Every work is scored on anchored criteria, 0–4, as of the year it
-// was made, not today. Direction (where it sits) and curation (whether it goes on the map) are kept apart:
-// how finished or how open a work is never moves it.
-//
-// Read at /lab/scores (dev only), which shows the rubric, every score and what follows from it.
+// Current selection flags and legacy scoring reference. See docs/lab-map.md for Lab coordinates and glyphs.
 
 export type Criterion = { key: string; name: string; zh: string; short: string; weight: number; anchors: [string, string, string, string, string] };
 
@@ -63,7 +59,8 @@ export const TONE: Criterion[] = [
 type Row = Record<string, number | null>;
 // pick: on the map unless it says otherwise. 'list' = only in the full list of works; { into } = shown as part of another work.
 // detail: 'light' = on the map, but its page stays short (pictures and a few lines, no story).
-export type Pick = 'list' | { into: string };
+// Reserve works participate in calibration but stay off the displayed map.
+export type Pick = 'reserve' | 'list' | { into: string };
 export type Work = { year: number; s: Row; why: string; pick?: Pick; detail?: 'light' };
 export const onMap = (w: Work) => !w.pick;
 
@@ -73,10 +70,10 @@ export const works: Record<string, Work> = {
   'lino-app':       { year: 2025, s: { substance: 0, encounter: 0, deliverable: 0, place: 0, demand: 1, framing: 1, scenario: 1, tech: 1, feasible: 1, conditions: 0, done: 3, open: 4, craft: null, play: 1 }, why: 'AI canvas: people already keep notes and links; a small team, today’s models.' },
   'lino-site':      { year: 2026, s: { substance: 0, encounter: 0, deliverable: 0, place: 0, demand: 0, framing: 0, scenario: 0, tech: 0, feasible: 0, conditions: 0, done: 4, open: 4, craft: null, play: 1 }, pick: { into: 'lino-app' }, why: 'A product website.' },
   'boulesis-site':  { year: 2026, s: { substance: 0, encounter: 0, deliverable: 0, place: 0, demand: 0, framing: 0, scenario: 0, tech: 0, feasible: 0, conditions: 0, done: 4, open: 4, craft: null, play: 1 }, pick: 'list', why: 'A company website.' },
-  'lifeo':          { year: 2025, s: { substance: 0, encounter: 1, deliverable: 0, place: 1, demand: 1, framing: 1, scenario: 0, tech: 1, feasible: 1, conditions: 0, done: 2, open: 1, craft: null, play: 1 }, why: 'Context translation for people abroad; used out in the city. 2025 models could do it.' },
+  'lifeo':          { year: 2025, s: { substance: 0, encounter: 1, deliverable: 0, place: 1, demand: 1, framing: 1, scenario: 0, tech: 1, feasible: 1, conditions: 0, done: 2, open: 1, craft: null, play: 1 }, why: 'Context translation for people abroad; used out in the city. 2025 models could do it.', pick: 'reserve' },
   'justjazz':       { year: 2026, s: { substance: 0, encounter: 0, deliverable: 0, place: 0, demand: 2, framing: 1, scenario: 1, tech: 1, feasible: 0, conditions: 0, done: 4, open: 4, craft: null, play: 3 }, why: 'Playing with a band without knowing music: a want few serve. Rules and a small model, in a browser.' },
   'nightshift':     { year: 2026, s: { substance: 0, encounter: 0, deliverable: 0, place: 0, demand: 1, framing: 1, scenario: 0, tech: 1, feasible: 0, conditions: 1, done: 4, open: 4, craft: null, play: 2 }, why: 'DJ decks for whatever is playing; macOS audio taps made it possible. Needs a habit of mixing.' },
-  'bold':           { year: 2026, s: { substance: 0, encounter: 1, deliverable: 0, place: 2, demand: 1, framing: 0, scenario: 0, tech: 2, feasible: 1, conditions: 0, done: 2, open: 2, craft: null, play: 2 }, why: 'Climbers already log routes; rebuilding one in 3D from one photo is research-grade.' },
+  'bold':           { year: 2026, s: { substance: 0, encounter: 1, deliverable: 0, place: 2, demand: 1, framing: 0, scenario: 0, tech: 2, feasible: 1, conditions: 0, done: 2, open: 2, craft: null, play: 2 }, pick: 'reserve', why: 'Climbers already log routes; rebuilding one in 3D from one photo is research-grade.' },
   'lino':           { year: 2024, s: { substance: 0, encounter: 0, deliverable: 0, place: 0, demand: 1, framing: 1, scenario: 2, tech: 2, feasible: 1, conditions: 1, done: 2, open: 1, craft: null, play: 0 }, pick: { into: 'lino-app' }, why: 'The first Lino: knowledge management with agents, when agents only just worked.' },
   'space-self-log': { year: 2026, s: { substance: 1, encounter: 2, deliverable: 1, place: 1, demand: 2, framing: 2, scenario: 2, tech: 2, feasible: 1, conditions: 3, done: 3, open: 1, craft: null, play: 0 }, why: 'A phone worn on the chest feeds an agent. It ran for two weeks; living filmed all day is the hard part.' },
   // Digital · Speculative
@@ -88,13 +85,13 @@ export const works: Record<string, Work> = {
   'recurv':         { year: 2024, s: { substance: 3, encounter: 3, deliverable: 2, place: 1, demand: 1, framing: 0, scenario: 1, tech: 1, feasible: 1, conditions: 0, done: 2, open: 1, craft: null, play: 1 }, pick: 'list', why: 'EMG feedback for recovery, a 7-day summer-camp concept: a known need, sensors that exist.' },
   't1':             { year: 2024, s: { substance: 3, encounter: 3, deliverable: 2, place: 0, demand: 1, framing: 1, scenario: 2, tech: 1, feasible: 2, conditions: 1, done: 2, open: 1, craft: null, play: 1 }, detail: 'light', why: 'AI earphones; similar products reached the market months later.' },
   'banana-exoskeleton': { year: 2025, s: { substance: 4, encounter: 3, deliverable: 3, place: 1, demand: 1, framing: 2, scenario: 0, tech: 1, feasible: 0, conditions: 0, done: 3, open: 1, craft: null, play: 4 }, why: 'One case for every banana: playful, but a real problem, 3D printed.' },
-  'hill-making':    { year: 2023, s: { substance: 4, encounter: 4, deliverable: 3, place: 3, demand: 3, framing: 3, scenario: 2, tech: 1, feasible: 2, conditions: 1, done: 3, open: 2, craft: null, play: 3 }, why: 'A rockery that answers the body’s emotions: sensors off the shelf, a need almost no one has.' },
+  'hill-making':    { year: 2023, s: { substance: 4, encounter: 4, deliverable: 4, place: 3, demand: 3, framing: 3, scenario: 2, tech: 1, feasible: 2, conditions: 1, done: 4, open: 2, craft: null, play: 3 }, why: 'A rockery that answers the body’s emotions: sensors off the shelf, a need almost no one has.' },
   // Physical · Speculative
   'more-dance':     { year: 2024, s: { substance: 2, encounter: 3, deliverable: 3, place: 1, demand: 2, framing: 3, scenario: 3, tech: 2, feasible: 2, conditions: 2, done: 2, open: 1, craft: null, play: 3 }, pick: 'list', why: 'Collect sounds on paper strips, an AI makes music of them: asks what AI music is for.' },
   'piko':           { year: 2025, s: { substance: 3, encounter: 4, deliverable: 2, place: 1, demand: 2, framing: 3, scenario: 3, tech: 2, feasible: 3, conditions: 2, done: 3, open: 2, craft: null, play: 2 }, why: 'A puppet companion that senses and cares: a vision of companionship.' },
   'bread-reader':   { year: 2024, s: { substance: 3, encounter: 3, deliverable: 3, place: 2, demand: 4, framing: 4, scenario: 3, tech: 1, feasible: 1, conditions: 2, done: 3, open: 2, craft: null, play: 4 }, why: 'Toast that holds stories: discursive design, built with hacked parts.' },
   'parade-with-gods': { year: 2023, s: { substance: 3, encounter: 4, deliverable: 2, place: 4, demand: 2, framing: 4, scenario: 3, tech: 0, feasible: 2, conditions: 4, done: 2, open: 1, craft: null, play: 3 }, pick: 'list', why: 'Fieldwork, then a fanciful proposal: package the village like Disneyland.' },
-  'vive-towers':    { year: 2022, s: { substance: 4, encounter: 4, deliverable: 3, place: 4, demand: 2, framing: 3, scenario: 4, tech: 4, feasible: 3, conditions: 4, done: 2, open: 1, craft: null, play: 3 }, why: 'An unfinished estate remade by robots and new tech it did not have.' },
+  'vive-towers':    { year: 2022, s: { substance: 4, encounter: 4, deliverable: 3, place: 4, demand: 2, framing: 3, scenario: 4, tech: 4, feasible: 3, conditions: 4, done: 2, open: 1, craft: null, play: 3 }, why: 'An unfinished estate finished by its residents, with a structure that grows where they agree.' },
 };
 
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4; // so thirds that add up to a whole land on .5, not just under it

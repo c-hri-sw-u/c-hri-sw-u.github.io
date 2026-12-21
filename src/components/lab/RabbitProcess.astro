@@ -1,0 +1,49 @@
+---
+import RabbitDevice from './RabbitDevice.astro';
+import RabbitTokyo from './RabbitTokyo.astro';
+// Process Visualization, as the prototype plays it: the first moments of the Tokyo story (Scenario2, frames 0-3),
+// rebuilt in code on the R1 (RabbitDevice). Placed in UI1's own coordinates, read from the file: the dialogue card,
+// Weather, GPS and Schedule, the dotted connectors between them, the memory tab at the left edge.
+// What moves is what the prototype moves: each new line fades in and the earlier ones dim to half; on the third, the lines
+// scroll up under the Dialogue pill (Smart Animate, 0.6 s). The connectors are a component whose arrow crosses the gap in
+// two 0.3 s steps, from under one card to under the next: Weather to GPS 0.8 s into each frame, and in the third frame the
+// three into the dialogue at 1.6 s. Underlined words are the prototype's own (wavy): the words drawn from context.
+// The weather photo is cut from the frame's export (screen/weather.webp); the map lines are the file's own vectors.
+const S = '/media/works/rethinking-rabbit-r1';
+const label = 'The R1 screen on a sunny day in Tokyo. Lines appear in a Dialogue card: it is a perfect sunny day; it is the first day of your trip, and before 6 PM you are free; there are famous spots not far from you. Below, Weather, GPS and Schedule cards are joined to it by dotted lines, and small arrows run along them into the dialogue.';
+---
+<RabbitDevice kind="process" label={label}>
+  <RabbitTokyo />
+</RabbitDevice>
+
+<style is:inline>
+  .r1fig[data-kind='process'] .r1-l { opacity: 0 }
+</style>
+
+<script is:inline>
+  (window.__r1kinds || (window.__r1kinds = {})).process = {
+    end: 10.4,
+    setup: fig => {
+      const easeOut = p => 1 - (1 - p) * (1 - p), clamp = x => Math.max(0, Math.min(1, x));
+      // three frames, each held as the prototype holds it, with 0.6 s between them
+      const F = [0, 2.2, 6.0], T = .6;
+      const fade = (t, at) => easeOut(clamp((t - at) / T));
+      // an arrow's run across its gap: two 0.3 s steps, 0 to 16 to 32
+      const run = (t, at) => 16 * easeOut(clamp((t - at) / .3)) + 16 * easeOut(clamp((t - at - .3) / .3));
+      const ats = { 'w-g': F.map(f => f + T + .8), 'w-d': [F[2] + T + 1.6], 'g-d': [F[2] + T + 1.6], 's-g': [F[2] + T + 1.6] };
+      const lines = [...fig.querySelectorAll('.r1-l')], box = fig.querySelector('.r1-lines');
+      const arrows = Object.fromEntries([...fig.querySelectorAll('.r1-conn')].map(c => [c.dataset.id, c.querySelector('.r1-arrow')]));
+      return t => {
+        // each line fades in with its frame; the one before dims to half; the third scrolls them up
+        lines.forEach((l, i) => { l.style.opacity = (fade(t, F[i]) * (1 - .5 * (i < 2 ? fade(t, F[i + 1]) : 0))).toFixed(3); });
+        box.style.transform = `translateY(${-35 * fade(t, F[2])}px)`;
+        for (const [id, list] of Object.entries(ats)) {
+          const at = [...list].reverse().find(a => t >= a), el = arrows[id], on = at != null && t <= at + .6;
+          el.style.opacity = on ? 1 : 0;
+          if (on) el.style.transform = `translateX(${run(t, at).toFixed(2)}px)`;
+        }
+      };
+    },
+  };
+  window.__r1scan && window.__r1scan();
+</script>

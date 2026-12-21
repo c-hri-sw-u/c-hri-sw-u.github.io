@@ -1,5 +1,7 @@
 # Yixi (Chris) Wu · personal site
 
+Lab redesign (development only) · [Map rules and maintenance](docs/lab-map.md) · [Work page workflow](docs/work-pipeline.md)
+
 Built with [Astro](https://astro.build) and deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`
 (Settings → Pages → Source must be **GitHub Actions**).
 

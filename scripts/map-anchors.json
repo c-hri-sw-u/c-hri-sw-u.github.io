@@ -1,0 +1,72 @@
+{
+  "substance": [
+    "The work is software, a digital interface or an app designed for an ordinary computer, phone or web browser.",
+    "The work adds a new software interface to an existing dedicated device or uses purchased equipment in a specific setup.",
+    "Custom software and a specially fabricated electronic device are equally important to the design.",
+    "The main design is a physical machine or object with moving parts, electronics or embedded software.",
+    "The work is a material object, building or landscape designed through its structure, form and materials."
+  ],
+  "deliverable": [
+    "The deliverable is a digital file, interface design, app download, source code or website.",
+    "The deliverable is a digital experience for use with a specific existing device.",
+    "The deliverable is a working physical prototype of a device.",
+    "The deliverable is an installation or a collection of fabricated objects.",
+    "The team constructed a building or completed work on a physical site."
+  ],
+  "encounter": [
+    "People use an app on a screen through a browser, keyboard, mouse or touchscreen.",
+    "People use a screen while performing a task in a specific setting outdoors or indoors.",
+    "People hold and manipulate a physical object with their hands.",
+    "People wear equipment on the body or move their whole body to operate it.",
+    "People enter a building, walk through a space or live inside it."
+  ],
+  "place": [
+    "The digital experience works anywhere on a computer, phone or browser.",
+    "The activity suits certain everyday settings but can move between locations.",
+    "The activity requires access to a particular type of environment or equipment.",
+    "An installation is designed around the spatial features of a particular kind of site.",
+    "The work occupies a single fixed architectural site that people enter."
+  ],
+  "demand": [
+    "Customers already pay for products that meet this everyday need.",
+    "People already use tools to do this task and encounter a practical difficulty.",
+    "Some people experience a difficulty for which they lack a suitable solution.",
+    "The designer imagines an unfamiliar desire that few people have expressed.",
+    "The project invents a fictional need to provoke a debate."
+  ],
+  "framing": [
+    "The design solves an existing practical problem in an everyday task.",
+    "The design introduces a new approach to a familiar activity.",
+    "The design combines a practical use with an exploratory proposal.",
+    "The proposal asks how people might behave in an imagined situation.",
+    "The work critiques social practices and raises questions through a symbolic gesture."
+  ],
+  "scenario": [
+    "The design fits people's existing everyday habits with current tools.",
+    "A small change to an existing routine could happen next year.",
+    "The proposal imagines new uses of technology a few years in the future.",
+    "The scenario assumes people have changed how they live and interact.",
+    "The imagined society operates under fundamentally different rules."
+  ],
+  "tech": [
+    "Existing products, tools and components already performed the required tasks.",
+    "The maker combined available software and hardware in a new way.",
+    "The design relied on emerging research methods and experimental technology.",
+    "The required technology was unreliable and struggled to perform the task.",
+    "The concept simulates capabilities that did not exist at the time."
+  ],
+  "feasible": [
+    "One person could implement the design using available tools in a few weeks.",
+    "A small team could build the system in a few months.",
+    "Developing the complete product would require a company and years of work.",
+    "Construction and deployment require substantial funding and specialist resources.",
+    "The full proposal was impossible to implement with the technology of the time."
+  ],
+  "conditions": [
+    "The design works with existing services, equipment and everyday habits.",
+    "Users need to make a small adjustment to their routine.",
+    "The proposal requires a new shared platform, standard or policy.",
+    "The proposal depends on widespread social acceptance of new behaviour.",
+    "The proposal requires a different system of governance and a transformed world."
+  ]
+}

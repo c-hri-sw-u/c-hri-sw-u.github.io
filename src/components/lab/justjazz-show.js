@@ -49,12 +49,17 @@ export function scaleTo(fig, page, width) {
 /** Run `step(dt)` once a frame while the figure is in sight (always on the map's reel, docs/work-pipeline.md 7.4). */
 export function whileSeen(fig, step) {
   let before = performance.now() / 1000, visible = false;
-  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(fig);
+  new IntersectionObserver((entries) => { visible = entries.at(-1).isIntersecting; }).observe(fig);
   const frame = () => {
+    // A transient drawing error must not cancel every subsequent frame.
+    requestAnimationFrame(frame);
     const wall = performance.now() / 1000, dt = Math.max(0, Math.min(0.05, wall - before));
     before = wall;
-    if (visible || fig.closest('.fs, .zoomer')) step(dt); // on the reel it may never be reported seen: asked every frame
-    requestAnimationFrame(frame);
+    // The reel reparents figures without reliably notifying IntersectionObserver.
+    // A closed reel still contains .fs, but drawing at 0×0 erases the canvas.
+    if (!visible && !fig.closest('.fs, .zoomer')) return;
+    if (!fig.isConnected || !fig.clientWidth || !fig.clientHeight) return;
+    step(dt);
   };
   requestAnimationFrame(frame);
 }

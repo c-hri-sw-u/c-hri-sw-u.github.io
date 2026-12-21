@@ -2,6 +2,8 @@
 
 这份文档记录 2026 年 12 月重做地图和详情页时摸索出来的整套做法。Risee 是第一件从头走到尾的作品，用来当样板。之后一件一件过作品，都照这份走；每件做完，把新学到的补进来。
 
+改写已有详情页前，先读 [Risee 右栏的 Chris 共改笔记](http://localhost:4321/lab/b/scores#chris-risee)（源文在 `src/data/page-readings.ts` 的 Risee 条目）。两份读后感记录的是改稿前的印象，最终取舍看 Chris 栏和现有正文。借用判断方法，每篇按自己的材料选择结构。另见 [Witness](http://localhost:4321/lab/b/scores#chris-space-self-log) 与 [Piko](http://localhost:4321/lab/b/scores#chris-piko) 各自的 Chris 笔记、[Nightshift 的叙事顺序和技术数字](http://localhost:4321/lab/b/scores#chris-nightshift) 与 [JustJazz 的图解、模型分工和标题层级](http://localhost:4321/lab/b/scores#chris-justjazz)。
+
 和 `docs/detail-pages.md` 的关系：那份写的是旧的一屏一句详情页。其中**事实与时间**、**措辞**两节的规矩仍然适用。叙事结构、媒体、动效这几部分，以这份为准。
 
 所有东西都只在开发服务器上，不会部署：
@@ -16,7 +18,7 @@ A 是深色（墨），B 是浅色（铅笔）。**每一步都要在两种风�
 
 | 阶段 | 做什么 | 产出 |
 | --- | --- | --- |
-| 1. 收集 | 入选、评分、事实卡、问作者、查最新来源 | `map-scores.ts`、`map-facts.ts` |
+| 1. 收集 | 入选、事实卡、查证、评分、图形 | [Lab 地图维护规范](lab-map.md) |
 | 2. 叙事 | 写页面大纲：开头、The idea、四五节、Try it、Info | `map-facts.ts` 的 `page` |
 | 3. 素材 | 按媒体种类规划配图，用代码复刻真实界面，做成会动的图 | `src/components/lab/<Work>*.astro` |
 | 4. 成页 | 正文写进 `work-pages.ts`，接上配图 | `/lab/{a,b}/works/<id>` |
@@ -29,10 +31,14 @@ A 是深色（墨），B 是浅色（铅笔）。**每一步都要在两种风�
 
 | 什么 | 文件 |
 | --- | --- |
-| 评分表：分数、为什么、是否入选、图标 | `src/data/map-scores.ts` |
-| 事实卡和页面大纲 | `src/data/map-facts.ts` |
+| 入选、预备、合并、短页及历史评分对照 | `src/data/map-scores.ts` |
+| X 命题日期和分数、Y 分数 | `src/data/map-at-conception.ts`、`src/data/map-weighted.ts` |
+| 图形、结案、作者手选 | `src/data/ability-studies.ts`、`src/lib/studyShape.ts` |
+| 现行坐标与语义距离 | `src/lib/labMap.ts`、`src/lib/localMds.ts`、`src/data/map-projections.json` |
+| 评分页精简事实卡 | `src/data/map-cards.ts` |
+| 原始资料、访谈问题和页面大纲 | `src/data/map-facts.ts` |
 | 查看评分和大纲的页面 | `src/pages/lab/[style]/scores.astro` |
-| 地图和 reel（位置、图标、编号都从上面两个文件算） | `src/pages/lab/[style].astro` |
+| Lab 地图、编号和 reel | `src/pages/lab/[style].astro` |
 | 作品的名字、日期 | `src/content/works/<id>.md` |
 | 详情页的正文、图标、reel 列表 | `src/data/work-pages.ts` |
 | 详情页模板 | `src/pages/lab/[style]/works/[id].astro` |
@@ -53,37 +59,34 @@ A 是深色（墨），B 是浅色（铅笔）。**每一步都要在两种风�
 结果写在 `map-scores.ts` 的 `pick` 字段：
 
 - 不写：上地图。
+- `'reserve'`：预备项，暂不上地图，参与本轮坐标和图形分类校准。
 - `'list'`：只进"全部作品"列表。
 - `{ into: 'id' }`：并进另一件作品。
 - `detail: 'light'`：上地图，但只配简短页面（比如 T1）。
 
-## 2. 评分
+## 2. 评分与作品图形
 
-每件作品按细则打分，每项 0–4，每一档都有文字锚点（写在评分页最下面）。
+以 [Lab 地图维护规范](lab-map.md) 为准。该文档包含六项评分锚点、图形矩阵、16 件作品定稿表、重算命令和验收步骤。
 
-- **位置**由分数算出：
-  - Digital ↔ Physical：材料占 60%（Substance、Deliverable），体验占 40%（Encounter、Place）。只靠体验，一件作品推不过中线。
-  - Grounded ↔ Speculative：由需求（Demand、Framing、Scenario）和技术条件（Tech、Feasible、Conditions）算出。
-- **图标**也从分数来，不手选：
-  - 形状看 Substance 和 Place；
-  - 实心还是空心看 Done；
-  - 倾斜看 Play。
-- **编号**：字母是阶段，数字是入选作品按开始时间排的先后。
-- **每个分数都要能指到事实卡里的某一句。** 指不到，要么事实卡缺了内容，要么分数打偏了。
+- X 根据核心设计命题最早形成时的前提、运行逻辑、外部条件评分。Y 根据设计对象的物质性、身体参与和空间依赖评分。两轴权重均为 50% / 30% / 20%。Local MDS 近邻系数 0.1。
+- 图形由复杂度、创造方式、设计重心决定。填充取决于是否结案，倾斜只由作者手选。编号字母代表阶段，数字按入选作品的开始时间排序。
+- 每个分数都要有事实依据。评分页首幅对照的右图对应 Lab，旧表保留用于回顾。
 
 ## 3. 事实卡
+
+原始资料和大纲保存在 `map-facts.ts`。评分页使用 `map-cards.ts` 的精简卡，写明设计对象、实际交付和今天能体验的内容。更新项目时同步核对两份资料。地图向量取 `origin.why`、Made、Handed、Met、Need、Means，排除 State、来源标签、待确认问题和大纲。
 
 每件作品一张卡，七行，每行对应一组评分维度：
 
 | 行 | 写什么 | 对应 |
 | --- | --- | --- |
-| Origin | 来源类型（own、course、competition、internship、thesis），再写一两句当时是什么让它开始的 | Demand |
-| Made of | 由什么构成：代码、买来的设备、自制设备、实物、建筑 | Substance |
-| Handed over | 最后交出去的是什么 | Deliverable |
-| Met | 别人在哪里、怎么接触到它 | Encounter、Place |
-| Need | 回应什么需求，当时是否已经有人有这个需求 | Demand、Framing、Scenario |
-| Means | 当时有什么技术、缺什么、依赖什么前提 | Tech、Feasible、Conditions |
-| State | 做到了哪一步，别人现在能体验到什么 | Done、Open |
+| Origin | 来源类型（own、course、competition、internship、thesis），再写一两句当时是什么让它开始的 | Premise 与时间依据 |
+| Made of | 由什么构成：代码、买来的设备、自制设备、实物、建筑 | Materiality |
+| Handed over | 最后交出去的是什么 | 实际交付范围，辅助判断体量 |
+| Met | 别人在哪里、怎么接触到它 | Embodiment、Situatedness |
+| Need | 回应什么需求，当时是否已经有人有这个需求 | Premise、Logic |
+| Means | 当时有什么技术、缺什么、依赖什么前提 | Conditions |
+| State | 做到了哪一步，别人现在能体验到什么 | 完成与访问情况，另行确认是否结案 |
 
 写卡的规矩：
 
@@ -99,14 +102,14 @@ A 是深色（墨），B 是浅色（铅笔）。**每一步都要在两种风�
 怎么问：
 
 - **一个问题只问一件事，并且能直接回答。** "为什么 12 月又改回 Swift？"比"说说 Risee 的历程"好。
-- **把自己的推断写出来，让作者确认或推翻。** 比如问"做成环形，是因为工具来到了眼睛已经在看的地方？"作者给出了真正的原因：环绕待处理文字的一圈圈选项是个好比喻，而且动起来很酷。
+- **把自己的推断写出来，让作者确认或推翻。** 比如问"做成环形，是因为工具来到了眼睛已经在看的地方？"后来作者补充，两个选择各占一圈，外圈旋转让预选语言对齐工具，方便直接确认。操作逻辑确定之后，才发现动起来很酷。
 - **问字段本身。** 比如还在运营的作品"有没有结束时间"：答案是写 Present，或者 `2025 – now`。
 - **作者的原话尽量保留**，翻成英文后放进事实卡或大纲。
 - 答完把问题从 `ask` 里删掉，相关的行改成定稿。
 
 ## 5. 查最新的来源
 
-写大纲之前，先找这件作品**现在**最权威的来源，事实卡和分数都按它校正。
+写大纲之前，先找这件作品**现在**最权威的来源，据此校正版本、状态和可访问性。历史命题按当时证据评分，避免倒推。
 
 - **官网**：代表最新版本，功能划分以它为准。
 - **源码**：功能细节和逻辑以它为准，比官网还准。
@@ -483,7 +486,8 @@ reel: ['fig:risee-quick@.62', 'fig:risee-orbit', 'fig:risee-screen@1', 'icon@.42
 
 **收集**
 - [ ] 入选结果写进 `pick`
-- [ ] 打完分，写好 `why`
+- [ ] 按地图规范核对命题时间、六项分数及依据、图形、结案与作者手选
+- [ ] 更新精简卡，必要时重算向量，核对 Lab 地图和轮播
 - [ ] 事实卡七行起草，不知道的写进 `ask`
 - [ ] 作者回答完，`ask` 清空
 - [ ] 查过官网、源码、仓库、发布、安装渠道，State、Open、日期已校正

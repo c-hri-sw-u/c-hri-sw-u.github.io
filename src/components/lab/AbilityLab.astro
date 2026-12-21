@@ -1,0 +1,117 @@
+---
+import { studies as drafts, complexity as matrix } from '../../data/ability-studies';
+import { works } from '../../data/map-scores';
+const {titles}=Astro.props;
+const axes=[
+ ['Breadth',['Single','Dual','Three or more']],
+ ['Scope',['Object / study','Product / flow','Linked systems']],
+ ['Creativity',['Integration','Reframing','Invention']],
+ ['Focus',['System','Human']],
+] as const;
+---
+<section id="abilities">
+  <h2>Ability studies</h2>
+  <p class="lead">Equal area · Breadth and scope set the point count. Creativity sets depth. Focus sets rounding. Select a work to inspect the frozen v1 baseline.</p>
+  <details><summary>How complexity sets points</summary>
+    <p>Count fields where the maker made independent design decisions. Tools, subject matter and assumed technologies are excluded. Scope follows the work actually designed.</p>
+    <table><thead><tr><th>Scope / Breadth</th>{axes[0][1].map(t=><th>{t}</th>)}</tr></thead>
+      <tbody>{axes[1][1].map((t,i)=><tr><td>{t}</td>{matrix[i].map(n=><td>{n}</td>)}</tr>)}</tbody>
+    </table>
+  </details>
+  <div class="bench">
+    <div class="gallery">
+      {Object.entries(drafts).map(([id,v])=><button data-sketch={id} data-values={v.slice(0,5).join(',')} data-made={v[5]}>
+        <svg viewBox="-24 -24 48 48"><path/></svg>
+        <span>{id==='lino-app'?'Lino':titles[id]??id}{works[id].pick==='reserve'?' †':''}</span>
+        <small class="code"></small>
+        <svg viewBox="-24 -24 48 48" class="tiny"><path/></svg>
+      </button>)}
+    </div>
+    <aside>
+      <div class="sample"><svg viewBox="-24 -24 48 48"><path/></svg><div><strong></strong><p></p></div></div>
+      {axes.map(([name,opts])=><label>{name}<select class="axis">{opts.map(o=><option>{o}</option>)}</select></label>)}
+      <div class="flags"><label><input type="checkbox" class="closed"/> Closed</label><label><input type="checkbox" class="pick"/> Personal Pick</label></div>
+      <button class="reset">Reset this study</button>
+    </aside>
+  </div>
+  <div class="strip"><b>18 px</b>{Object.keys(drafts).map(id=><svg data-mini={id} viewBox="-24 -24 48 48"><path/></svg>)}</div>
+  <p class="lead">† Reserve · Solid means closed, outline means ongoing. Lino, BOLD and Lifeo are marked ongoing. Only your Personal Picks tilt. Changes to picks stay in this browser. Other edits reset on reload.</p>
+</section>
+<style>
+ #abilities{max-width:1350px;--accent:#087366}
+ :global([data-style=a]) #abilities{--accent:#72d6c6}
+ details{max-width:540px}summary{cursor:pointer;color:var(--accent)}
+ .bench{display:grid;grid-template-columns:2fr minmax(330px,1fr);gap:22px;margin-top:18px}
+ .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+ button,select{color:inherit;background:var(--bg);border:1px solid var(--line);font:inherit;border-radius:6px;padding:6px}
+ button{cursor:pointer}
+ button:hover,button[aria-pressed=true]{background:var(--mark);border-color:var(--accent)}
+ .gallery button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;min-height:99px}
+ svg{width:64px;display:block;overflow:visible}
+ svg.tiny,.strip svg{width:18px}
+ .tiny{position:absolute;right:6px;top:6px}
+ aside{padding:14px;border:1px solid var(--line);border-radius:8px}
+ .sample{display:flex;align-items:center;gap:12px;min-height:145px}
+ .sample svg{width:110px;flex:none;color:var(--accent)}
+ .sample p,small{color:var(--dim);font-size:11px}
+ aside>label{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-top:1px solid var(--line);padding:4px 0}
+ small{text-align:right}
+ input{accent-color:var(--accent)}
+ .flags{display:flex;gap:12px;margin:8px 0}.code{font-size:10px;text-align:center}.gallery button{padding-bottom:10px}
+ .reset{margin-top:6px}
+ .strip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0}
+ .strip{padding:14px;background:var(--mark);border-radius:6px}
+ @media(max-width:1000px){.bench{grid-template-columns:1fr}}
+ @media(max-width:620px){.gallery{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script>
+import { studyShape } from '../../lib/studyShape';
+import { complexity, personalPicks } from '../../data/ability-studies';
+const lab=document.querySelector<HTMLElement>('#abilities')!;
+const buttons=Array.from(lab.querySelectorAll<HTMLButtonElement>('[data-sketch]'));
+const axes=Array.from(lab.querySelectorAll<HTMLSelectElement>('.axis'));
+const closedBox=lab.querySelector<HTMLInputElement>('.closed')!;
+const pick=lab.querySelector<HTMLInputElement>('.pick')!;
+const key=(id:string)=>'ability-study:v1:pick:'+id;
+const initial=(b:HTMLButtonElement)=>b.dataset.values!.split(',').map(Number);
+const values=buttons.map(initial);
+let active=0;
+function render(){
+ buttons.forEach((b,i)=>{
+   const id=b.dataset.sketch!;
+   const v=values[i].slice();
+   const closed=Boolean(v[4]);
+   const override=localStorage.getItem(key(id));
+   const tilt=override===null ? personalPicks.has(id) : override==='1';
+   const points=complexity[v[0]][v[1]];
+   b.querySelector('.code')!.textContent=points+' · '+axes[2].options[v[2]].text+' · '+axes[3].options[v[3]].text;
+   if(i===active){pick.checked=tilt;closedBox.checked=closed}
+   b.setAttribute('aria-pressed',String(i===active));
+   const paths=[...b.querySelectorAll('path'),lab.querySelector<SVGPathElement>(`[data-mini="${id}"] path`)!];
+   if(i===active)paths.push(lab.querySelector<SVGPathElement>('aside path')!);
+   const d=studyShape(points,v[2],Boolean(v[3]));
+   for(const path of paths){
+     path.setAttribute('d',d);
+     path.setAttribute('transform',tilt?'skewX(-15)':'');
+     path.setAttribute('fill',closed?'currentColor':'none');
+     path.setAttribute('stroke','currentColor');
+     path.setAttribute('stroke-linejoin','round');
+     path.setAttribute('stroke-width',String((closed?0:path.closest('.strip,.tiny')?2.8:1.4)));
+   }
+ });
+ axes.forEach((s,j)=>{s.selectedIndex=values[active][j]});
+ lab.querySelector('aside strong')!.textContent=buttons[active].querySelector('span')!.textContent;
+ lab.querySelector('aside p')!.textContent=buttons[active].dataset.made!;
+}
+buttons.forEach((b,i)=>b.onclick=()=>{active=i;render()});
+axes.forEach((s,j)=>s.onchange=()=>{values[active][j]=s.selectedIndex;render()});
+closedBox.onchange=()=>{values[active][4]=Number(closedBox.checked);render()};
+pick.onchange=()=>{
+ const k=key(buttons[active].dataset.sketch!);
+ if(pick.checked===personalPicks.has(buttons[active].dataset.sketch!))localStorage.removeItem(k);
+ else localStorage.setItem(k,pick.checked?'1':'0');
+ render();
+};
+lab.querySelector<HTMLButtonElement>('.reset')!.onclick=()=>{values[active]=initial(buttons[active]);localStorage.removeItem(key(buttons[active].dataset.sketch!));render()};
+render();
+</script>

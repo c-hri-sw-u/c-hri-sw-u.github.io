@@ -1,0 +1,126 @@
+---
+import LabPlayBar from './LabPlayBar.astro';
+// Input, Memorize, Stimulate: its maker's own diagram (loop.webp, 1600 x 872), redrawn on its own coordinates. A
+// conversation goes round three points: Input selects channels (context, toward a goal), Memorize processes and
+// transforms (a shared language), Stimulate encourages novelty (action, more possibilities), and back to Input. A dot goes
+// round the loop, and each step lights as the dot reaches it; the rest waits, dimmed. Both goals light at the end of a turn.
+const O = '#f47c3c';
+// arrowhead at (x, y), pointing from (fx, fy)
+const head = (x: number, y: number, fx: number, fy: number, s = 16) => {
+  const a = Math.atan2(y - fy, x - fx), p = (d: number) => `${(x - s * Math.cos(a + d)).toFixed(1)} ${(y - s * Math.sin(a + d)).toFixed(1)}`;
+  return `M${p(.45)} L${x} ${y} L${p(-.45)}`;
+};
+const arrow = (x1: number, y1: number, x2: number, y2: number, s = 14) => `M${x1} ${y1} L${x2} ${y2} ${head(x2, y2, x1, y1, s)}`;
+---
+<figure class="lp" aria-label="A loop of three steps. Input, toward a goal, selects channels for context. Memorize processes and transforms what it learns into a shared language. Stimulate encourages novelty, toward action, providing more possibilities. They exchange round the loop, toward a goal.">
+  <svg viewBox="0 0 1600 872" aria-hidden="true">
+    <!-- Input: a goal at its left, channels selected for context -->
+    <g class="lp-step" data-step="0">
+      <path class="o" d="M395 558 L681 523" stroke={O} />
+      <path class="o" d={arrow(720, 543, 908, 667, 20)} stroke={O} />
+      <path class="k" d={arrow(215, 561, 143, 561)} />
+      <path class="k" d={arrow(720, 720, 720, 793)} />
+      <text class="big" x="245" y="576" fill={O}>Input</text>
+      <text class="mid" x="720" y="636" fill={O} text-anchor="middle">Select</text>
+      <text class="mid" x="720" y="686" fill={O} text-anchor="middle">Channels</text>
+      <text class="lab" x="70" y="574" text-anchor="middle">Goal</text>
+      <text class="lab" x="720" y="843" text-anchor="middle">Context</text>
+    </g>
+    <!-- Memorize: process and transform into a shared language; the exchange back up -->
+    <g class="lp-step" data-step="1">
+      <path class="o" d="M946 681 L1128 692" stroke={O} />
+      <path class="o" d={arrow(933, 648, 578, 312, 20)} stroke={O} />
+      <path class="k" d={arrow(1020, 447, 1093, 447)} />
+      <text class="big" x="1148" y="710" fill={O}>Memorize</text>
+      <text class="mid" x="890" y="428" fill={O} text-anchor="middle">Process</text>
+      <text class="mid" x="890" y="478" fill={O} text-anchor="middle">&amp; Transform</text>
+      <text class="lab" x="1127" y="432">Shared</text>
+      <text class="lab" x="1127" y="480">Language</text>
+      <text class="lab" x="0" y="0" transform="translate(645 433) rotate(43.5)">Exchange</text>
+    </g>
+    <!-- Stimulate: encourage novelty toward action, providing more possibilities -->
+    <g class="lp-step" data-step="2">
+      <path class="o" d="M537 296 L1128 205" stroke={O} />
+      <path class="o" d={arrow(555, 325, 668, 495, 20)} stroke={O} />
+      <path class="k" d={arrow(378, 438, 305, 438)} />
+      <path class="k" d={arrow(1251, 162, 1251, 90)} />
+      <text class="big" x="1148" y="218" fill={O}>Stimulate</text>
+      <text class="mid" x="495" y="426" fill={O} text-anchor="middle">Encourage</text>
+      <text class="mid" x="495" y="476" fill={O} text-anchor="middle">Novelty</text>
+      <text class="lab" x="215" y="452" text-anchor="middle">Action</text>
+      <text class="lab" x="1251" y="56" text-anchor="middle">Providing More Possibilities</text>
+    </g>
+    <!-- the goal the loop heads for -->
+    <g class="lp-step" data-step="3">
+      <path class="k" d={arrow(1380, 262, 1468, 398)} />
+      <path class="k" d={arrow(1380, 635, 1470, 500)} />
+      <text class="lab" x="1530" y="462" text-anchor="middle">Goal</text>
+    </g>
+    <circle cx="681" cy="523" r="11" fill={O} />
+    <circle cx="946" cy="681" r="11" fill={O} />
+    <circle cx="537" cy="296" r="11" fill={O} />
+    <circle class="lp-dot" r="15" fill={O} />
+  </svg>
+  <LabPlayBar />
+</figure>
+
+<style is:inline>
+  .lp { margin: 0 auto; max-width: 760px }
+  .lp svg { display: block; width: 100%; height: auto; overflow: visible; font-family: Inter, 'Helvetica Neue', Arial, sans-serif }
+  .lp path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+  .lp path.o { stroke-width: 4 }
+  .lp path.k { stroke: var(--fg); stroke-width: 2 }
+  .lp text { fill-opacity: 1 }
+  .lp .big { font-size: 46px; font-weight: 700 }
+  .lp .mid { font-size: 29px; font-weight: 600 }
+  .lp .lab { font-size: 38px; fill: var(--fg) }
+  .lp-step { opacity: .22; transition: opacity .5s }
+  .lp-step.on { opacity: 1 }
+  .lp-dot { opacity: 0 }
+</style>
+
+<script is:inline>
+  (() => {
+    const done = window.__lpdone || (window.__lpdone = new WeakSet());
+    // the dot's path round the loop: Input to Memorize, Memorize to Stimulate, Stimulate back to Input
+    const P = [[681, 523], [946, 681], [537, 296], [681, 523]];
+    const start = fig => {
+      if (done.has(fig) || !fig.querySelector('.lab-bar')) return; done.add(fig);
+      const steps = [...fig.querySelectorAll('.lp-step')], dot = fig.querySelector('.lp-dot');
+      // each step: the dot travels 1.2 s to the next point, the step lights and holds 2 s; after the third, the goal
+      const LEG = 3.2, END = 3 * LEG + 2.2;
+      const ease = p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p);
+      const play = fig.querySelector('.lab-play'), bar = fig.querySelector('.lab-bar'), fill = fig.querySelector('.lab-bar i');
+      let t = 0, playing = true, visible = false, last = null;
+      const draw = () => {
+        const leg = Math.min(2, Math.floor(t / LEG)), u = t - leg * LEG;
+        // step i lights while the dot is on its leg (the step's own channels, from its point to the next)
+        steps.forEach((s, i) => s.classList.toggle('on', i < 3 ? (t >= .3 && Math.floor(t / LEG) === i) : t >= 3 * LEG));
+        const p = ease(Math.min(1, Math.max(0, (u - .4) / 1.2))), [a, b] = [P[leg], P[leg + 1]];
+        const done3 = t >= 3 * LEG;
+        dot.setAttribute('cx', done3 ? P[0][0] : a[0] + (b[0] - a[0]) * p);
+        dot.setAttribute('cy', done3 ? P[0][1] : a[1] + (b[1] - a[1]) * p);
+        dot.style.opacity = t >= .3 ? 1 : 0;
+        if (done3) steps.slice(0, 3).forEach(s => s.classList.add('on'));
+        if (fill) fill.style.width = `${t / END * 100}%`;
+      };
+      const setPlay = on => { playing = on; if (play) { play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); } };
+      if (play) play.addEventListener('click', () => setPlay(!playing));
+      const seek = ev => { const r = bar.getBoundingClientRect(); t = Math.max(0, Math.min(.999, (ev.clientX - r.left) / r.width)) * END; draw(); };
+      if (bar) { bar.addEventListener('pointerdown', ev => { bar.setPointerCapture(ev.pointerId); seek(ev); bar.onpointermove = seek; }); bar.addEventListener('pointerup', () => { bar.onpointermove = null; }); }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = END - .01; setPlay(false); draw(); return; }
+      draw();
+      new IntersectionObserver(en => { visible = en[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+      const tick = now => {
+        requestAnimationFrame(tick);
+        const dt = last == null ? 0 : Math.min(100, now - last); last = now;
+        if (!(visible || fig.closest('.fs, .zoomer')) || !playing) return;
+        t += dt / 1000; if (t >= END) t = 0;
+        draw();
+      };
+      requestAnimationFrame(tick);
+    };
+    const scan = () => document.querySelectorAll('figure.lp').forEach(start);
+    scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  })();
+</script>
