@@ -71,6 +71,9 @@ const { style, id } = Astro.params as { style: 'a' | 'b'; id: string };
 const p = pages[id];
 // Set the first mention in the introduction as a work title. Later mentions stay roman.
 const firstTitle = p.intro.indexOf(p.title);
+// Articles inside the page: which one each section belongs to (-1: before the first, always shown)
+const entries = p.sections.flatMap(s => s.entry ?? []);
+const entryOf = p.sections.map((_, i) => p.sections.slice(0, i + 1).filter(s => s.entry).length - 1);
 const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
 ---
 <!doctype html>
@@ -138,9 +141,12 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     header .years { color: var(--dim); font-size: 14px }
     .intro { max-width: var(--col); margin: 56px auto 0; font-size: 17px }
     figure { margin: 0 auto }
+    .media-placeholder { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 16 / 9; margin: 32px auto; padding: 20px; background: #c6c6c3; color: #40403e; border-radius: 10px; font-size: 14px; text-align: center }
     .shots { max-width: var(--wide); margin: 56px auto 0; display: grid; gap: 16px }
     /* An iPhone screen in Apple's iPhone 18 Pro frame (from BOLD's site): the opening is 1206 x 2622 at (72, 69) in 1350 x 2760 */
     .shot.bare { background: none; border-radius: 0 }
+    /* Show only the desk on the right of the magazine scan. */
+    .memex-desk { display: block; width: 100%; overflow: hidden; border-radius: clamp(4px, 1vw, 10px) }
     .shot.phone { position: relative; width: min(300px, 70vw); aspect-ratio: 1350 / 2760; margin: 0 auto; background: none; border-radius: 0 }
     .shot.phone img { position: absolute; left: 5.333%; top: 2.5%; width: 89.333%; height: 95%; object-fit: cover; border-radius: 13% / 6%; background: #000 }
     .shot.phone::after { content: ''; position: absolute; inset: 0; background: url(/media/works/bold/iphone-18-pro.png) center / 100% 100% no-repeat; pointer-events: none }
@@ -193,7 +199,16 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     }
     main .interaction-hint { text-align: center; color: var(--dim); font-size: 13px; margin: 10px auto 0 }
     figcaption { color: var(--dim); font-size: 13px; text-align: center; margin-top: 10px }
+    #boulesis-note { font-size: 13px; line-height: 1.5; color: var(--dim); margin-top: 1.5em }
+    #lino-name strong { font-weight: 700; text-emphasis: filled dot; text-emphasis-position: under right; -webkit-text-emphasis: filled dot; -webkit-text-emphasis-position: under; }
+    .text p[id] { scroll-margin-top: 90px }
     section { margin-top: 120px }
+    /* the articles' tabs: small pills, the open one filled */
+    .entries { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 120px }
+    .entries button { border: 0; padding: 6px 14px; border-radius: 999px; font: 500 13px/1.4 Inter, system-ui, sans-serif; background: none; color: var(--dim); cursor: pointer }
+    .entries button:hover { color: var(--fg) }
+    .entries button[aria-pressed='true'] { background: var(--chip); color: var(--fg) }
+    .entries + section { margin-top: 56px }
     section h2 { text-align: center; font-size: 15px; font-weight: 500; margin: 0 0 32px }
     [data-style='b'] section h2 { font: 700 30px/1 Caveat, cursive }
     section.supporting { margin-top: 56px }
@@ -202,6 +217,10 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     [data-style='b'] section .group-title { font-size: clamp(32px, 5vw, 42px) }
     section > h3 { margin: 0 auto 24px; text-align: center; font-size: 16px; font-weight: 500; text-wrap: balance }
     [data-style='b'] section > h3 { font: 700 27px/1.1 Caveat, cursive }
+    .evolution { position: relative }
+    .evolution > h3 { width: fit-content; max-width: calc(100% - 56px) }
+    .evolution > .shots { max-width: var(--col) }
+    .evolution-path { position: absolute; inset: 0 auto auto 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
     .text { max-width: var(--col); margin: 0 auto }
     .text ul { padding-inline-start: 1.25em; margin: 0 0 1.5em }
     .text li + li { margin-top: .75em }
@@ -246,38 +265,44 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       </div>
     </figure>}
 
-    {p.sections.map(s => {
+    {p.sections.map((s, i) => {
       /* mediaAfter: the pictures go between paragraphs (after that many), the drawn figure after all the text */
-      const cut = s.mediaAfter ?? s.text.length, para = t => <p>{t.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(work:[a-z0-9-]+\))/).map(bit => { if (bit.startsWith("**")) return <strong>{bit.slice(2, -2)}</strong>; if (/^\*[^*]+\*$/.test(bit)) return <em>{bit.slice(1, -1)}</em>; const m = bit.match(/^\[([^\]]+)\]\(work:([a-z0-9-]+)\)$/); return m ? <a href={pages[m[2]] ? `/lab/${style}/works/${m[2]}` : `/works/${m[2]}`}>{m[1]}</a> : bit; })}</p>;
+      const cut = s.mediaAfter ?? s.text.length, para = t => <p id={s.anchors?.[s.text.indexOf(t)]}>{t.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\((?:(?:work:|#)[a-z0-9-]+|https:\/\/[^\s)]+)\))/).map(bit => { if (bit.startsWith("**")) return <strong>{bit.slice(2, -2)}</strong>; if (/^\*[^*]+\*$/.test(bit)) return <em>{bit.slice(1, -1)}</em>; const link = bit.match(/^\[([^\]]+)\]\((#[a-z0-9-]+|https:\/\/[^\s)]+)\)$/); if (link) return <a href={link[2]}>{link[1]}</a>; const m = bit.match(/^\[([^\]]+)\]\(work:([a-z0-9-]+)\)$/); return m ? <a href={pages[m[2]] ? `/lab/${style}/works/${m[2]}` : `/works/${m[2]}`}>{m[1]}</a> : bit; })}</p>;
       /* mediaRows: the pictures in rows of those sizes (a row of 2 a pair, of 3 a strip); else one row of them all */
       const rows = (s.mediaRows ?? [s.media?.length ?? 0]).reduce((acc, n) => { const at = acc.reduce((x, r) => x + r.length, 0); acc.push((s.media ?? []).slice(at, at + n)); return acc; }, []);
       const shots = s.media && rows.map(row => (
             <div class:list={['shots', { two: row.length === 2, steps: row.length > 2, four: s.mediaRows && row.length === 4, narrow: s.mediaNarrow }]}>
               {row.map(m => (
                 <figure class:list={[{ small: m.small, tiny: m.tiny }]}>
-                  <div class:list={['shot', { phone: m.phone, bare: m.bare }]}>
+                  {m.src === '/media/works/lino/memex.webp' ? <svg class="memex-desk" viewBox="741 3 848 574" role="img" aria-label={m.alt}><image href={m.src} width="1600" height="584" /></svg> : <div class:list={['shot', { phone: m.phone, bare: m.bare }]}>
                     {isVideo(m) ? <video src={m.src} poster={m.poster} muted loop playsinline preload="metadata" aria-label={m.alt}></video> : <img src={m.src.replace('{style}', style)} alt={m.alt} loading="lazy" />}
-                  </div>
+                  </div>}
                   {m.caption && <figcaption>{m.captionUrl ? <a href={m.captionUrl} style="color:inherit">{m.caption}</a> : m.caption}</figcaption>}
                 </figure>
               ))}
             </div>
           ));
-      return (
-      <section class:list={{ supporting: s.heading === 'detail' }}>
+      return (<>
+      {s.entry && entryOf[i] === 0 && <div class="entries" role="group" aria-label="Articles">{entries.map((name, n) => <button type="button" aria-pressed={n === 0 ? 'true' : 'false'}>{name}</button>)}</div>}
+      <section class:list={{ supporting: s.heading === 'detail', evolution: s.evolution }} data-entry={entryOf[i] < 0 ? undefined : entryOf[i]} hidden={entryOf[i] > 0}>
+        {s.evolution && p.sections[i + 1]?.evolution && <svg class="evolution-path" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="0.7" stroke-linejoin="round"><path /></svg>}
         {s.groupTitle && <h2 class="group-title">{s.groupTitle}</h2>}
         {s.heading === 'detail' ? <h4>{s.title}</h4>
           : s.heading === 'topic' ? <h3>{s.title}</h3>
           : <h2 class:list={{ 'group-title': s.heading === 'chapter' }}>{s.title}</h2>}
         {s.figure !== 'justjazz-details' && <div class="text">
           {s.bullets && <ul>{s.bullets.map(item => <li>{item}</li>)}</ul>}
-          {s.text.slice(0, cut).map(para)}
+          {s.text.slice(0, cut).map((t, i) => <>
+            {para(t)}
+            {s.placeholdersAfter?.[i + 1] && <div class="media-placeholder">{s.placeholdersAfter[i + 1]}</div>}
+          </>)}
         </div>}
         {/* mediaLast: that many rows of pictures go after the later paragraphs instead */}
         {s.mediaAfter != null && (s.mediaLast ? shots.slice(0, -s.mediaLast) : shots)}
         {s.figure === 'rabbit-sizes' && <div class="context"><RabbitSizes /></div>}
-        {s.mediaAfter != null && s.figure !== 'bold-fix' && s.figure !== 'witness-profile' && <div class="text later">{s.text.slice(cut).map(para)}</div>}
+        {s.mediaAfter != null && s.figure !== 'bold-fix' && s.figure !== 'witness-profile' && <div class="text later">{s.text.slice(cut, s.mediaLastAfter).map(para)}</div>}
         {s.mediaAfter != null && s.mediaLast && shots.slice(-s.mediaLast)}
+        {s.mediaLastAfter != null && <div class="text later">{s.text.slice(s.mediaLastAfter).map(para)}</div>}
         {/* BOLD's fixes come after the paragraph about fixing, the one after the camera */}
         {s.figure === 'bold-fix' && <><div class="text later">{s.text.slice(cut, cut + 1).map(para)}</div><div class="context"><BoldFix /></div><div class="text later">{s.text.slice(cut + 1).map(para)}</div></>}
         {s.figure === 'witness-profile' && <><div class="context"><WitnessProfile /></div><div class="text later">{s.text.slice(cut).map(para)}</div></>}
@@ -329,7 +354,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'rabbit-alley' && <div class="context"><RabbitAlley /></div>}
         {s.mediaAfter == null && shots}
       </section>
-      );
+      </>);
     })}
 
     {p.tryIt && (
@@ -338,7 +363,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         <div class="text">
           {p.tryIt.text.map(t => <p>{t}</p>)}
           {p.tryIt.code && <code>{p.tryIt.code}</code>}
-          <div class="links">{p.tryIt.links.map(l => <a href={l.url} class:list={[{ main: new URL(l.url).hostname.endsWith('.gochris.work') }]}>{l.label}</a>)}</div>
+          <div class="links">{p.tryIt.links.map(l => <a href={l.url} class:list={[{ main: new URL(l.url).hostname.endsWith('.gochris.work') || l.url === 'https://www.lino.one' }]}>{l.label}</a>)}</div>
         </div>
       </section>
     )}
@@ -365,6 +390,27 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     )}
   </main>
   <script is:inline>
+    // Follow the live heading positions as fonts, images and line breaks change.
+    document.querySelectorAll('.evolution-path').forEach(svg => {
+      const from = svg.parentElement, to = from.nextElementSibling;
+      const draw = () => {
+        const box = from.getBoundingClientRect();
+        const a = from.querySelector('h3').getBoundingClientRect();
+        const b = to.querySelector('h3').getBoundingClientRect();
+        const rail = Math.max(-8, from.querySelector('.text').getBoundingClientRect().left - box.left - 52);
+        const y = a.top + a.height / 2 - box.top;
+        const end = b.top + b.height / 2 - box.top;
+        const right = from.previousElementSibling?.classList.contains('evolution');
+        const start = right ? a.right - box.left + 10 : a.left - box.left - 10;
+        const x = right ? b.right - box.left + 10 : b.left - box.left - 10;
+        const tip = right ? 7 : -7;
+        svg.querySelector('path').setAttribute('d',
+          `M${start} ${y} H${right ? box.width - rail : rail} V${end} H${x} m${tip} -5 l${-tip} 5 ${tip} 5`);
+      };
+      const observer = new ResizeObserver(draw);
+      [from, to, from.querySelector('h3'), to.querySelector('h3')].forEach(el => observer.observe(el));
+    });
+
     // Pairs of pictures: once both shapes are known, give each its aspect ratio so the pair shares one height.
     document.querySelectorAll('.shots.two').forEach(row => {
       const figs = [...row.children];
@@ -375,6 +421,16 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       figs.forEach(f => { const m = f.querySelector('img, video'); m.addEventListener('load', fit); m.addEventListener('loadedmetadata', fit); if (m.tagName === 'IMG') m.loading = 'eager'; });
       fit();
     });
+  </script>
+  <script is:inline>
+    // The articles' tabs show one article at a time; the rest of the page stays.
+    (() => {
+      const tabs = [...document.querySelectorAll('.entries button')];
+      tabs.forEach((tab, n) => tab.addEventListener('click', () => {
+        tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
+        document.querySelectorAll('[data-entry]').forEach(s => { s.hidden = Number(s.dataset.entry) !== n; });
+      }));
+    })();
   </script>
   <script is:inline>
     // Back goes where you came from: the map as you left it, or the work page that linked here. Remembered per work, so

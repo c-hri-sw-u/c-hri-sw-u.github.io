@@ -2,7 +2,9 @@
 // decision each), how to try it, and the info. Drafted from the outline in map-facts.ts; every sentence must stand on
 // that work's fact card. Shown only in the lab for now, at /lab/a/works/<id> and /lab/b/works/<id>.
 export type Media = { src: string; poster?: string; alt: string; caption?: string; captionUrl?: string; phone?: boolean; bare?: boolean; small?: boolean; tiny?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame; bare: no card behind, square corners (a picture with see-through gaps); small: this one picture at the text's width; tiny: this one picture smaller still, about half the text's width
-export type PageSection = { title: string; bullets?: string[]; groupTitle?: string; heading?: 'chapter' | 'topic' | 'detail'; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; mediaNarrow?: boolean; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'piko-arms' | 'piko-taps' | 'piko-system' | 'witness-rooms' | 'witness-memory' | 'witness-capture' | 'witness-tiers' | 'witness-profile' | 'rabbit-pizza' | 'rabbit-loop' | 'rabbit-sizes' | 'rabbit-process' | 'rabbit-memory' | 'rabbit-wheel' | 'rabbit-alley' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
+export type PageSection = { title: string; evolution?: boolean; anchors?: Record<number, string>; placeholdersAfter?: Record<number, string>; entry?: string; bullets?: string[]; groupTitle?: string; heading?: 'chapter' | 'topic' | 'detail'; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; mediaLastAfter?: number; mediaNarrow?: boolean; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'piko-arms' | 'piko-taps' | 'piko-system' | 'witness-rooms' | 'witness-memory' | 'witness-capture' | 'witness-tiers' | 'witness-profile' | 'rabbit-pizza' | 'rabbit-loop' | 'rabbit-sizes' | 'rabbit-process' | 'rabbit-memory' | 'rabbit-wheel' | 'rabbit-alley' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
+// entry: this section begins an article; a row of small tabs above the first one switches between articles, and only the
+// part between the sections before it and Try it changes.
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
   title: string;
@@ -19,7 +21,7 @@ export type WorkPage = {
   // Pictures drawn in code that open the page, in order, in place of the hero: the concept, then the product in use.
   opening?: ('witness-log' | 'bold-devices' | 'bold-wall' | 'risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage' | 'rabbit-opener')[];
   sections: PageSection[];
-  // a link to the work's own website (on gochris.work) is drawn as the main button; every other link is secondary
+  // a link to the work's own website (on gochris.work, or lino.one's front page) is drawn as the main button; every other link is secondary
   tryIt?: { text: string[]; code?: string; links: { label: string; url: string }[] };
   info: [string, string, string?][]; // label, value, link
   // After the info, as humansize's Process: how it was made, told in rows. A row of one is wide, or narrow if said;
@@ -35,7 +37,263 @@ const VT = '/media/works/vive-towers';
 const HM = '/media/works/hill-making';
 const clip = (name: string, alt: string, caption?: string): Media => ({ src: `${R}/site/${name}.mp4`, poster: `${R}/site/${name}-poster.jpg`, alt, caption });
 
+const L = '/media/works/lino-app';
+
 export const pages: Record<string, WorkPage> = {
+  'lino-app': {
+    title: 'Lino',
+    icon: `${L}/app-icon.webp`,
+    years: '2024 – now',
+    intro: 'Lino is an infinite canvas for thinking things through with AI. You can spread out everything you’ve collected, draw connections and work with an agent on the same notes and sketches. The work you do to make sense of a subject also helps the agent understand you, even when you take a project elsewhere. I started Lino in a class at Carnegie Mellon. Today I design and build it on my own and run the company behind it.',
+    hero: { src: `${L}/hero.mp4`, poster: `${L}/hero-poster.jpg`, alt: 'A musician gathers references for a live show and asks Lino AI to build a visual from them.' },
+    sections: [
+      {
+        title: 'The idea',
+        text: [
+          'I’d wanted to make my own note-taking app for a long time, probably four or five years. I’ve always loved Steve Jobs’s definition of creativity. “Creativity is just connecting things.”',
+          'I’m almost obsessive about keeping the things I collect in a form I can use again. If a passage makes me stop reading, I want to keep the passage itself, where it came from and the thought it sparked. I want all three within reach when I’m working on something entirely different years later.',
+          'The part that kept bothering me was that I had to remember what I’d saved in order to look it up. **How many connections was I missing simply because it never occurred to me to look?**',
+          'In 1945, Vannevar Bush imagined the Memex, a desk that could hold everything you’d ever read and let you follow trails from one idea to another. In many ways it was an intellectual ancestor of personal knowledge bases, knowledge graphs and even the Web.',
+          'Nearly 80 years later, I got to reimagine that desk for a class. With an LLM reading along, perhaps the desk itself could pick up a trail I’d forgotten.',
+          'In my 2024 Figma prototype, I could bring up Lino from the menu bar while reading Bush’s essay. Selecting his name gave me a card about him. Selecting “Memex” in that card gave me [a second card on the canvas](#lino-canvas), linked to the first. I wanted to be able to take [either card into another project](#lino-objects) and have [the connection come with it](#lino-connections).',
+          'By the end of 2025, after three semesters of programming and HCI, I couldn’t wait any longer. I started building Lino.',
+        ],
+        mediaAfter: 4,
+        mediaRows: [1, 1],
+        mediaLast: 1,
+        mediaLastAfter: 6,
+        media: [
+          { src: '/media/works/lino/memex.webp', small: true, alt: 'A cutaway drawing of the Memex desk.', caption: 'The Memex, as imagined by Vannevar Bush in “As We May Think” (1945).' },
+          { src: `${L}/prototype-card.webp`, small: true, alt: 'Cards for Vannevar Bush and the Memex in my Figma prototype.', caption: 'My 2024 Lino prototype' },
+        ],
+      },
+      {
+        entry: 'One year in',
+        groupTitle: 'How Lino found its purpose',
+        title: 'A canvas for thinking',
+        evolution: true,
+        anchors: { 0: 'lino-canvas' },
+        placeholdersAfter: {
+          1: 'Early Lino · Markdown cards, images and links',
+          2: 'Following a link · Switching pages vs. reading side by side',
+          8: 'Lino · A canvas with cards, images, links, sketches and tables',
+        },
+        heading: 'topic',
+        text: [
+          'The first working version of Lino brought most of what I’d sketched a year earlier to life. The canvas itself was surprisingly simple, with just Markdown cards, images and links.',
+          'In other note-taking apps, following a link usually meant losing sight of the passage that had sent me there. In Lino I could put the two passages side by side and keep both in view as I followed the next link.',
+          'The following semester, I started taking my lecture notes in Lino. I could zoom in on the concept we were discussing, then pull back far enough to see how it fit with something we’d covered weeks earlier. **For the first time, I felt like I had the whole course at my fingertips.**',
+          'Before long, I was finding more and more things I couldn’t quite express with cards, images and links alone. I needed new tools to get my thoughts down.',
+          'At my desk, I’d reach for a sheet of paper to jot down a passing thought or open my sketchbook to work out how something might look. For the first time, I found myself reaching for different tools in Lino, too.',
+          'I called the things I could make or collect in Lino **artifacts**. What interested me was how each one helped me think through a different aspect of the same problem. A sketch could show me how a design might work, a table how it compared with the alternatives.',
+          'That’s how I came to think of them as **mind tools**. Lino was becoming an open space to think in, with a collection of mind tools within reach.',
+          'And each time I started a new project, I could draw on everything I’d made and collected, with the connections between ideas still intact. All along, I’d been building a **visual personal knowledge base**.',
+        ],
+      },
+      {
+        title: 'A shared workspace for humans and AI',
+        evolution: true,
+        heading: 'topic',
+        text: [
+          'In the Figma prototype I’d imagined AI suggesting things worth connecting, choosing the kind of relationship between them and even writing the label on the line. When I started building the agent in the spring of 2026, I wanted to see how far we could get working side by side on an idea that was still taking shape.',
+          'I have a whole Space in Lino for learning whatever happens to catch my interest, right down to the history of Godzilla. I also use it to research episodes of a music podcast. I can ask the agent to look things up and make cards for me. Once the cards are on the table, I can put two of them together, add a thought of my own and ask the agent to follow up on the connection.',
+          'I find it surprisingly hard to explain in a chat what I’m getting at. Sometimes it’s much easier to point to two cards on the canvas. The agent can see them both, too.',
+          'Often, the reason I couldn’t explain an idea to the agent was that I hadn’t quite worked it out myself. I was starting to appreciate just how much I needed that space to think.',
+          'With a single sentence I could ask an agent to draft an entire essay. Figuring out what I actually wanted to say might still take me a week. **I was the bottleneck.**',
+          'I began to think that if AI could eventually handle all the execution, software designed for humans would have one job left. **Help us think.**',
+          'Sometimes I’m happy to get a finished draft in one go. But when I care about what I’m writing, I want a hand in every turn it takes. Halfway down the page I might write a sentence that finally captures what’s been bothering me. Suddenly I know what the whole essay should be about.',
+          'In [an essay I wrote in June 2026](https://medium.com/@gochris/intent-engineering-42af3438bdc5), I called this process **Intent Engineering**. It’s the work of turning an intuition into a direction you can act on, then revising that direction as you see what you’ve made.',
+          'Lino and its mind tools seemed almost tailor-made for it. I could give an idea **breadth** by laying it beside something from another field, or explore it in **depth** by tracing a connection back to its source. And that sentence halfway down the page could move to the center of my canvas, with everything else rearranged around it. That’s what I meant by letting intent **flow**.',
+        ],
+      },
+      {
+        title: 'A source of personal context for AI agents',
+        evolution: true,
+        heading: 'topic',
+        anchors: { 7: 'lino-name', 8: 'boulesis-note' },
+        text: [
+          'Suppose I take that one sentence into another app and ask an agent there to help me finish the essay. I know why it matters. The agent sees a sentence.',
+          'Back on my canvas there’s the passage that got me thinking, the argument I tried first and the note where I worked out why it fell short. I’d put them there for my own benefit.',
+          '**The work I’d done to understand a subject could also help an agent understand me.**',
+          'I’d assumed I had to build a place where I could finish everything I started in Lino. Now I wanted to take that understanding with me, whether I was writing somewhere else or starting a design project in Claude Code.',
+          'In December I released [Connectors](https://www.lino.one/docs/lino-ai/connectors) in beta on desktop. They let me give other AI apps access to my notes and decide separately for each one whether it can write back.',
+          'With every new agent I let into Lino, I come back to the same question. After working with it, do I have a clearer sense of what I want to make and why?',
+          '**Lino is built for humans.** That belief is why I named my company [Boulesis](https://boulesis.one).[¹](#boulesis-note) For me, the name is a reminder that the intent behind what we create is ours.',
+          'When I started, Lino was short for **LI**nk + **NO**te. Now it stands for **L**et **IN**tent **O**ut.',
+          '¹ In Aristotle’s ethics, the Greek word *boulēsis* (βούλησις) means [“wish”](https://academic.oup.com/book/4884/chapter-abstract/147263167) — a desire for an end we see as good.',
+        ],
+      },
+      {
+        groupTitle: 'Designing for the way we think',
+        title: 'Designing for less distraction',
+        heading: 'topic',
+        text: [
+          'One principle guided me from the start. **Keep the cognitive load of using Lino as low as possible.**',
+          'In a lecture, the professor might say something that reminds me of a concept from weeks earlier. By the time I’ve found the old note and drawn an arrow, I’ve missed the next sentence.',
+          'If I’ve already referenced the old card in today’s notes, why should I have to draw a line to it as well?',
+          'I borrowed an idea from [[backlinks]]. A little number in the top right corner of each card tells me how many things it’s connected to. I call it the **Related Badge**. As soon as I reference the old card, I can open its badge and find today’s notes there. An image I include in my notes gets the same link back to them.',
+          'Sometimes drawing a line is how I work out that two ideas belong together. Even then, all I want to decide is what connects to what. Lino figures out which side of each card the line meets and where it bends.',
+        ],
+        placeholdersAfter: { 5: 'Cards and their connections on a Lino canvas' },
+      },
+      {
+        title: 'One object, multiple contexts',
+        heading: 'topic',
+        anchors: { 0: 'lino-objects' },
+        text: [
+          'I’ve always had trouble deciding where an idea belongs. Take the Memex. It belongs in my notes on the history of computing just as much as it belongs in my research for Lino.',
+          'So I separated **what something is from where it appears**. Every **artifact** exists independently of the canvases it appears on. Each time I put it on a canvas, I get an **instance** of it.',
+          'The Memex can be a small entry on a timeline in one place and take up half the canvas in another. If I correct the date on either card, I’ve corrected it everywhere.',
+          'I can also take it off my timeline and keep it in my research. That’s why **Remove** takes the card off this canvas, while **Delete** erases it everywhere.',
+        ],
+        placeholdersAfter: { 4: 'The contents are shared. Size and position belong to each canvas.' },
+      },
+      {
+        title: 'Connections that travel with an idea',
+        anchors: { 0: 'lino-connections' },
+        heading: 'topic',
+        text: [
+          'A line on a whiteboard belongs to the drawing. But the moment I write “proposed” on the line from Vannevar Bush to the Memex, I’m saying something about the two things at either end.',
+          'So I attached the relationship to the artifacts. Bring those two cards together on another canvas and **the line draws itself.** Even if I bring just Bush’s card, its Related Badge gives me a way back to the Memex.',
+        ],
+        placeholdersAfter: { 2: 'The layout changes. The relationship stays with the two cards.' },
+      },
+      {
+        title: 'Why the canvas needed a Side Panel',
+        heading: 'topic',
+        text: [
+          'For all the room I had on an infinite canvas, I kept wanting a little space beside it. Whenever I zoomed in far enough to read a long card, I lost sight of the connections around it.',
+          'The **Side Panel** lets me open the card at full size and keep the canvas in view. I can also browse the **Artifacts** gallery for a sketch I remember making, even if I’ve forgotten where I put it.',
+          'On desktop I can read an article in the **Browser** or preview a PDF from **Files** beside my notes. When I find a passage I want to keep, I can drag it straight onto the canvas.',
+          'The panel works in the other direction, too. I can write “Send the sketch on Friday” beside the sketch. Come Friday, **Schedule** gathers it up with tasks from all my other cards. Checking it off there checks it off in the original note.',
+        ],
+        placeholdersAfter: { 4: 'A long card open in the Side Panel, with the canvas still in view' },
+      },
+      {
+        title: 'Making your own mind tools',
+        heading: 'topic',
+        text: [
+          'A sketch needs a pen. A table needs rows and columns. But once I step back onto the canvas, I can connect the sketch to the table exactly as I’d connect two cards. That gave me a common language for adding new mind tools.',
+          'For a while I was choosing what to build by asking what lots of people would find useful. Then I started wondering about the opposite extreme. What if one person needed a tool for thirty seconds?',
+          'Take an equation in a set of lecture notes. It might take just one drag of a slider to understand what changing a coefficient does to the curve. Who’s going to build an app for that?',
+          'I made **Sparks** so the agent could build that little interactive tool on the spot. A Spark is an artifact, too. It can sit beside the equation and stay connected to it long after those thirty seconds are up.',
+          '**I could leave the choice of what counts as a mind tool to the person doing the thinking.**',
+        ],
+        placeholdersAfter: { 5: 'A Spark beside an equation, with a slider that changes the curve' },
+      },
+      {
+        groupTitle: 'Designing for humans and agents',
+        title: 'How an agent sees a canvas',
+        heading: 'topic',
+        text: [
+          'I’d put a great deal of effort into making a canvas easy to take in at a glance. Then I had to design it for a collaborator who couldn’t glance at it.',
+          'Think of the research for a podcast episode. To find a particular interview, I might recognize the title of a card, or remember that I put it next to a record cover. To check what the musician actually said, I need to open the interview.',
+          'The agent needs both views, too. Reading every word of every interview just to find one of them would be slow and expensive. And in my early experiments with smaller models, giving them too little to go on led to mistakes.',
+          'So I gave the agent a way to look around before it starts reading. The agent can get an overview of what’s on the canvas, where each thing sits and how it connects to the rest. It can then open individual artifacts in full. A canvas can also carry a short note for the agent about what we’re working on and where we left off.',
+          'For a person, I’d put a little number on a card. For a model, I was deciding how much information a tool should return. I enjoyed how familiar that decision felt.',
+        ],
+      },
+      {
+        title: 'Letting the agent choose its next step',
+        heading: 'topic',
+        text: [
+          'My first agent got more complicated every time I tried to make it better. I was anticipating all the different routes it might take through a task and trying to decide the next step for it.',
+          'Even a request as simple as checking a quote can go a few different ways. The interview might be right there on the canvas. A card might contain only a link to it. Or I might already have saved the transcript somewhere else in Lino.',
+          'In the summer of 2026, I rebuilt the agent around a much simpler loop. Give the model a place to start and tools to explore it. Let it choose one, see what comes back and decide what to do next.',
+          'The work shifted to designing those tools. Searching across my collection has to find an interview even if I’ve taken it off every canvas. Opening a link has to let the agent read past the preview. And if it starts chasing the wrong lead, I need to be able to steer it mid-reply.',
+          'I shipped the rebuilt agent in September with Lino 1.0. By then I was quite comfortable letting it find its own way through my notes. I felt differently about letting it rewrite them.',
+        ],
+      },
+      {
+        title: 'Who gets to change my notes?',
+        heading: 'topic',
+        text: [
+          'I’d happily let the agent collect a dozen references while I’m writing. I’d be much less happy if I came back to find it had tidied up the paragraph I was struggling with. Sometimes the awkward bit is exactly where I’m still working out what I think.',
+          'I drew a distinction between adding something new and changing my work. New cards can go straight into my Inbox. In Manual mode, proposed edits to my own writing come back together at the end of the reply. I can keep a correction to a date and leave a rewrite of my opening paragraph unchecked.',
+          'I also kept the two kinds of undo separate. I can undo the agent’s changes from its reply without undoing the work I did while it was busy.',
+          'Some early users got me thinking about what happens long after I’ve accepted an edit. Months later, when I’ve forgotten the conversation, will I remember which words were mine?',
+          'When I recognize a paragraph in my own notes, I tend to assume I’ve thought it through. These days I might have written the first half and barely skimmed the second.',
+          'In code, Git can tell me who changed a line. I wanted a similar cue while reading, so Lino can show me which words came from AI, even within a paragraph we wrote together.',
+          '**I wanted to know which ideas I still owed a little thought.**',
+        ],
+        placeholdersAfter: { 3: 'New cards go to the Inbox. In Manual mode I can accept a date correction and skip a rewrite.' },
+      },
+      {
+        groupTitle: 'Learning from users',
+        title: 'The cost of a new way of working',
+        heading: 'topic',
+        text: [
+          '“Why didn’t you tell me that earlier?”',
+          'I heard some version of this more often than I care to admit. Someone would get stuck, I’d demonstrate an interaction I was particularly pleased with, and in a few seconds it would all make sense. I found that incredibly frustrating. I couldn’t be there to give everyone the demo.',
+          'Take navigation. I thought I’d done my friends a favor by sparing them the trouble of deciding where a file belonged. They wanted to know where their file was.',
+          'I’d been thinking about the freedom to put something in several places. They were looking for the reassurance of being able to find it in one.',
+          'I’d put Spaces, my name for groups of canvases, in a strip down the side of the window. After watching friends try to get around, I went back to a familiar sidebar that shows the canvases in each Space.',
+          'I finally understood what *Don’t Make Me Think* meant for Lino. I’d been asking people to understand my whole idea about objects and contexts just to get back to yesterday’s work.',
+        ],
+      },
+      {
+        title: 'When a little more is clearer',
+        heading: 'topic',
+        text: [
+          'I had one fairly obvious advantage over everyone trying Lino for the first time. I knew where I’d put everything.',
+          'To me, a control that stayed hidden until I needed it was one less distraction. To someone who’d never seen it, there was no reason to go looking. **With less on the screen, they had more to figure out.**',
+          'I still wanted the lowest possible cognitive load. Now I had to think about the first five minutes as carefully as I’d thought about the next five years.',
+          'I’ve redesigned Lino’s onboarding five or six times. One gave people a checklist of things to try. Deciding what to put at the top turned out to be quite humbling.',
+          'One of the things people loved most was dragging a passage straight out of an article and onto the canvas. It had seemed like such a small detail to me. People could also build an entire mini app with Sparks, yet many had a hard time thinking of one they needed.',
+          'It makes sense to me now. To try Sparks you have to dream up a use for a tool you’ve just met. The person reading an article already knows which sentence they want to keep.',
+          'I now try to get people to that first useful moment with as little teaching as possible. In version 1.2, I built the welcome canvas around just five terms. The rest can wait. A hint points out the Inbox when you first encounter it and retires once you’ve used it. You can carry on working the whole time.',
+        ],
+      },
+      {
+        groupTitle: 'From a product to a company',
+        title: 'Finding the first users',
+        heading: 'topic',
+        text: [
+          'I founded Boulesis in July 2026 and released Lino 1.0 that September. I was the designer, the developer and the person putting up flyers at a university.',
+          'Getting Lino into people’s hands has been harder than anything I’ve built.',
+          'When someone gets stuck using a design I’m proud of, at least I know what to do with the disappointment. I go back to my computer, take the thing apart and build it again. I’ve done that more times than I can count.',
+          'It took me longer to recognize when a redesign wouldn’t help. I’d taken it for granted that lots of people would feel the relief I felt when I could finally see a whole course spread out in front of me. Quite a few would much rather read a document from top to bottom.',
+          'That was hard to hear. I’d been looking for students and designers. Two people in the same class can have entirely different ideas of what a good set of notes looks like.',
+        ],
+      },
+      {
+        title: 'Learning to introduce Lino',
+        heading: 'topic',
+        text: [
+          'On a flyer I had about as long as it took someone to walk past. The words I’d found useful while building Lino were almost useless here. “Artifact” and “instance” would have cost me a paragraph each.',
+          'Eventually I got it down to six words.',
+          '**Your notes, your ideas, your AI.**',
+          'The word doing the most work is the one that appears three times. By the time I get to “your AI,” I’ve already said what makes it yours.',
+          'I can put those six words on a flyer. I still have to find the people who’ll stop to read it. That’s the part of running a company I’m struggling with most.',
+        ],
+      },
+      {
+        groupTitle: 'Where Lino is heading',
+        title: 'What belongs in Lino',
+        heading: 'topic',
+        text: [
+          'One of the best reactions I ever got in a demo was to a feature I’ve since taken out. People loved watching AI turn what they’d been working on into an image.',
+          'I’d let Lino grow in too many directions. To decide what to keep, I went back to the question I’d asked about sketches and tables. What kind of thinking does this make easier? For now, I’ve set image generation aside.',
+          'I still want to make Lino my favorite place to work. I can read an article almost anywhere, yet I keep choosing to read in Lino. I can pull out a passage, leave a thought beside it while it’s fresh and go on reading. A year from now, I’ll have some idea why I stopped there.',
+          'The better agents get, the more I want to give them access to that collection. A passage I saved for a podcast might have something to do with a design I’m working on a year later. I’d love an agent to notice the connection while I’m still trying to put my finger on it.',
+          'I want Lino to be the place people think of when they hear **Intent Engineering**. For me, it often starts with a sentence. I know why I stopped to save it. What I can’t predict is what I’ll make with it.',
+        ],
+      },
+    ],
+    tryIt: {
+      text: ['Lino is free to start. Download it for your Mac, try the beta for Windows, or open it in your browser.'],
+      links: [{ label: 'Get Lino', url: 'https://www.lino.one' }, { label: 'Read the essays', url: 'https://www.lino.one/blog' }],
+    },
+    info: [
+      ['Role', 'Founder. Product, design and engineering, solo'],
+      ['Years', '2024 sketch, 2025 – now'],
+      ['Platform', 'macOS, web, Windows (beta)'],
+      ['Status', 'Released September 2026'],
+      ['Company', 'Boulesis, founded July 2026'],
+      ['Essay', 'Intent Engineering', 'https://www.lino.one/blog/intent-engineering'],
+      ['Site', 'lino.one', 'https://www.lino.one'],
+    ],
+  },
   // From the old page's wording and the old site's pictures; nothing new drawn.
   'hill-making': {
     title: 'Hill Making',
