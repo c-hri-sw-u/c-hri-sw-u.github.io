@@ -62,9 +62,10 @@
   .wrooms.what .wr-key { opacity: 1 }
   .wrooms .wr-key span { display: inline-flex; align-items: center; gap: 5px }
   .wrooms .wr-key i { width: 8px; height: 8px; border-radius: 2px; display: inline-block }
-  .wrooms figcaption { margin-top: 20px }
-  .wrooms .c2, .wrooms.what .c1 { display: none }
-  .wrooms.what .c2 { display: inline }
+  .wrooms figcaption { display: grid; margin-top: 20px }
+  .wrooms figcaption > span { grid-area: 1 / 1 }
+  .wrooms .c2, .wrooms.what .c1 { visibility: hidden }
+  .wrooms.what .c2 { visibility: visible }
   @media (max-width: 700px) {
     .wrooms .wr-grid { grid-template-columns: 1fr; gap: 24px }
     .wrooms .rm text { display: none }

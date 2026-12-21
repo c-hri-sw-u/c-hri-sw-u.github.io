@@ -1,4 +1,5 @@
 ---
+import LabCaption from './LabCaption.astro';
 // Two tiny computers: the system, redrawn in lines from the team's diagram. Pi A has the speaker, the mic, the button
 // and the camera; it streams the camera to a laptop, which finds the phone and the hand and answers over MQTT. A tap
 // sends what was said to Gemini in the cloud; two taps send a note to the phone through Pushover. Pi A tells Pi B
@@ -8,7 +9,7 @@
 <figure class="pksys" aria-label="Piko's system in lines. Pi A, with the speaker, mic, button and camera, streams the camera to a laptop that finds the phone and the hand and answers. One tap sends speech to Gemini in the cloud; two taps send a note to the phone. Pi A tells Pi B how to move, and Pi B drives the servos.">
   <svg class="ps-draw" viewBox="40 0 874 372" aria-hidden="true"></svg>
   <div class="ps-tabs" role="group" aria-label="Paths"><button type="button">Caught<i></i></button><button type="button">Tap once<i></i></button><button type="button">Tap twice<i></i></button></div>
-  <figcaption class="ps-say"></figcaption>
+  <LabCaption class="ps-say" />
 </figure>
 
 <style is:inline>
@@ -40,7 +41,7 @@
 
 <script is:inline>
   (() => {
-    const fig = document.querySelector('figure.pksys'), svg = fig.querySelector('.ps-draw'), say = fig.querySelector('.ps-say');
+    const fig = document.querySelector('figure.pksys'), svg = fig.querySelector('.ps-draw');
     const tabs = [...fig.querySelectorAll('.ps-tabs button')];
     // a Pi Zero, as lines: the board, its row of pins, the chip
     // a Pi Zero, as lines: the board, its row of pins, the chip; w wide
@@ -98,6 +99,8 @@
       [['tap', 'One tap on its head.'], ['hear', 'The mic hears your excuse.'], ['ask', 'Pi A sends it to Gemini…'], ['back', '…which judges it.'], ['speak', 'Piko answers with a sound…'], ['move', '…and a move.'], ['drive', 'A nod, or more anger.']],
       [['tap', 'Two taps on its head: quiet mode.'], ['push', 'When it catches you now, Pi A only sends a note to your phone.']],
     ];
+    const intro = 'Three paths through the two computers.';
+    const say = fig.querySelector('.ps-say').reserve([intro, ...PATHS.flat().map(step => step[1])]);
     const STEP = 1500;
     let timers = [], raf = null, auto = true, started = false, t0 = 0;
     const clear = () => { svg.querySelectorAll('.on').forEach(e => e.classList.remove('on')); dot.setAttribute('opacity', 0); };
@@ -119,7 +122,7 @@
       bar();
     };
     tabs.forEach((b, i) => b.addEventListener('click', () => { auto = false; started = true; play(i); }));
-    tabs[0].classList.add('on'); say.textContent = 'Three paths through the two computers.';
+    tabs[0].classList.add('on'); say.textContent = intro;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const go = () => { if (!started) { started = true; play(0); } };
     if (fig.closest('.fs, .zoomer')) go(); else new IntersectionObserver(e => { if (e[0].isIntersecting) go(); }, { threshold: .3 }).observe(fig);

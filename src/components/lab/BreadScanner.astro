@@ -1,4 +1,5 @@
 ---
+import LabCaption from './LabCaption.astro';
 import data from './bread/decode-data.json';
 // Why turning the roller is enough: how a handheld scanner (the Wolverine PASS-100 in the machine) makes a picture, in
 // two states to switch between (a third, the roller held still, is left out: not sure enough what it records). Its maker's account: the scanner builds the picture from its roller's turning; if the
@@ -17,7 +18,7 @@ const rows = data.grid.match(new RegExp(`.{${data.cols}}`, 'g'));
     <g class="bs-card"></g>
   </svg></div></div>
   <div class="bs-tabs" role="group" aria-label="Show"><button type="button" data-m="0">Rolled over a page<i></i></button><button type="button" data-m="2">In the toaster<i></i></button></div>
-  <figcaption class="bs-say"></figcaption>
+  <LabCaption class="bs-say" />
   <script type="application/json" class="bs-rows" set:html={JSON.stringify(rows)}></script>
 </figure>
 
@@ -57,7 +58,7 @@ const rows = data.grid.match(new RegExp(`.{${data.cols}}`, 'g'));
   .bscan .bs-tabs button { position: relative; overflow: hidden; padding: 5px 12px 6px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
   .bscan .bs-tabs button.on { background: var(--chip); color: var(--fg) }
   .bscan .bs-tabs i { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(0) }
-  .bscan .bs-say { min-height: 2.8em; max-width: 560px; margin: 22px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; transition: opacity .25s }
+  .bscan .bs-say { min-height: 2.8em; max-width: 560px; margin: 22px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }
   @media (max-width: 640px) { .bscan .bs-say { font-size: 13px } }
 </style>
 
@@ -218,8 +219,9 @@ const rows = data.grid.match(new RegExp(`.{${data.cols}}`, 'g'));
     };
 
     // The three states in turn; a tab shows its state from the start; the line under the tab fills as it plays
-    const tabs = [...fig.querySelectorAll('.bs-tabs button')], say = $('.bs-say');
+    const tabs = [...fig.querySelectorAll('.bs-tabs button')];
     const MODES = tabs.map(b => +b.dataset.m);
+    const say = $('.bs-say').reserve(MODES.map(m => SAY[m]));
     const setMode = m => { mode = m; t = 0; tabs.forEach(b => b.classList.toggle('on', +b.dataset.m === m));
       say.style.opacity = 0; setTimeout(() => { say.textContent = SAY[mode]; say.style.opacity = 1; }, 150); draw(); };
     tabs.forEach(b => b.addEventListener('click', () => setMode(+b.dataset.m)));

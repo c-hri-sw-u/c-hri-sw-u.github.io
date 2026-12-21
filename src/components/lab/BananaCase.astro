@@ -1,4 +1,5 @@
 ---
+import LabCaption from './LabCaption.astro';
 import fit from './banana/fit.json';
 // From outline to case: how the fitted ring becomes the printed case, on a short stretch of it (a part, not the whole).
 // The stretch is the back of cluster 4's ring as the optimizer left it (fit.json, the same run as BananaFit).
@@ -41,7 +42,7 @@ const SAY = [
   <div class="bc-tabs" role="group" aria-label="Step">
     {TABS.map(t => <button type="button">{t}<i></i></button>)}
   </div>
-  <figcaption class="bc-say"></figcaption>
+  <LabCaption class="bc-say" />
 </figure>
 
 <style is:inline>
@@ -63,7 +64,7 @@ const SAY = [
   .bncase .bc-tabs button { position: relative; overflow: hidden; padding: 5px 12px 6px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
   .bncase .bc-tabs button.on { background: var(--chip); color: var(--fg) }
   .bncase .bc-tabs i { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(0) }
-  .bncase .bc-say { min-height: 2.8em; max-width: 520px; margin: 18px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; transition: opacity .25s }
+  .bncase .bc-say { min-height: 2.8em; max-width: 520px; margin: 18px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }
   @media (max-width: 640px) { .bncase .bc-tabs button { font-size: 12px; padding: 4px 9px 5px } .bncase .bc-say { font-size: 13px } .bncase .bc-ang text { font-size: 13px } }
 </style>
 
@@ -124,7 +125,7 @@ const SAY = [
         el2.setAttribute('d', 'M' + q.map(v => v.map(w => w.toFixed(1)).join(' ')).join('L')); }); });
       tabs.forEach((b, j) => { b.classList.toggle('on', j === si); b.querySelector('i').style.transform = `scaleX(${auto && j === si ? clamp(t / LEN[j]).toFixed(3) : 0})`; });
     };
-    const say = $('.bc-say'); let said = -1;
+    const say = $('.bc-say').reserve(D.say); let said = -1;
     const sayNow = () => { if (said === si) return; said = si; say.style.opacity = 0; setTimeout(() => { say.textContent = D.say[si]; say.style.opacity = 1; }, 150); };
     const go = i => { si = i; t = 0; sayNow(); draw(); };
     tabs.forEach((b, j) => b.addEventListener('click', () => { auto = false; go(j); }));

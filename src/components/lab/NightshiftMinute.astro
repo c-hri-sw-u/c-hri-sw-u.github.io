@@ -1,4 +1,5 @@
 ---
+import LabCaption from './LabCaption.astro';
 import LabPlayBar from './LabPlayBar.astro';
 // A minute behind, told in steps on one clock. Built on the README's "A minute to mix" (docs/images/source/
 // pictures.html): three rows against time, the player's, Deck A's, Deck B's. What it adds is the order, a step at a time,
@@ -24,7 +25,7 @@ import LabPlayBar from './LabPlayBar.astro';
     <g class="nm-now"><line /><text class="nm-nowt"></text></g>
   </svg></div>
   <LabPlayBar />
-  <figcaption class="nm-say"></figcaption>
+  <LabCaption class="nm-say" />
 </figure>
 
 <style is:inline>
@@ -50,7 +51,7 @@ import LabPlayBar from './LabPlayBar.astro';
   .nsminute .nm-twor { stroke: var(--ink); stroke-width: 2; stroke-linecap: round } .nsminute .nm-twot { fill: var(--ink); font-size: 13px; font-weight: 600 }
   .nsminute .nm-mixr { fill: var(--ink); opacity: .08 } .nsminute .nm-mixt { fill: var(--ink); font-size: 13px; font-weight: 600; text-anchor: middle }
   .nsminute :is(.nm-two, .nm-mix, .nm-pitch, .nm-tie, .nm-tiel) { transition: opacity .4s }
-  .nsminute .nm-say { min-height: 2.8em; max-width: 560px; margin: 22px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; transition: opacity .25s }   /* the controls belong to the drawing; the words stand apart under both */
+  .nsminute .nm-say { min-height: 2.8em; max-width: 560px; margin: 22px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }   /* the controls belong to the drawing; the words stand apart under both */
   @media (max-width: 640px) { .nsminute .nm-name { font-size: 20px } .nsminute .nm-sub, .nsminute .nm-tick { font-size: 15px }
     .nsminute :is(.nm-twot, .nm-mixt) { font-size: 17px } .nsminute .nm-tiel { font-size: 15px } .nsminute .nm-nowt { font-size: 16px } .nsminute .nm-say { font-size: 13px } }
 </style>
@@ -159,7 +160,7 @@ import LabPlayBar from './LabPlayBar.astro';
     };
 
     // One run of the clock, no stops: the words follow where it is; a button pauses it, the bar under it jumps
-    const say = $('.nm-say'), play = $('.lab-play'), bar = $('.lab-bar'), fill = $('.lab-bar i');
+    const say = $('.nm-say').reserve(STEPS.map(s => s.say)), play = $('.lab-play'), bar = $('.lab-bar'), fill = $('.lab-bar i');
     const sayAt = () => { let i = 0; STEPS.forEach((S, j) => { if (t >= S.from) i = j; }); if (i === si && say.textContent) return; si = i;
       say.style.opacity = 0; setTimeout(() => { say.textContent = STEPS[si].say; say.style.opacity = 1; }, 150); };
     let playing = true, hold = 0;

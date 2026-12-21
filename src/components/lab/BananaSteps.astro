@@ -1,4 +1,5 @@
 ---
+import LabCaption from './LabCaption.astro';
 import steps from './banana/steps.json';
 // A dataset of bananas: what the code does to one photo, step by step, so it can be laid over all the others.
 // From scripts/banana-steps-data.py, which ran the project's own geometry code (BananaBrain/banana_cluster_6.py,
@@ -34,7 +35,7 @@ const d = (pts: number[][], close = false) => 'M' + pts.map(p => p.join(' ')).jo
   <div class="bs-tabs" role="group" aria-label="Step">
     {STEPS.map((s, i) => <button type="button" class:list={{ on: i === 0 }}>{s}<i></i></button>)}
   </div>
-  <figcaption class="bs-say"></figcaption>
+  <LabCaption class="bs-say" />
   <script type="application/json" class="bs-data" set:html={JSON.stringify({ outline: steps.outline, back: steps.back, belly: steps.belly, centerline: steps.centerline, widest: steps.widest, diameter: steps.diameter, fit: steps.fit, align: steps.align, others: steps.others.map(o => ({ ...o.align, cluster: o.cluster })) })}></script>
 </figure>
 
@@ -58,7 +59,7 @@ const d = (pts: number[][], close = false) => 'M' + pts.map(p => p.join(' ')).jo
   .bnsteps .bs-tabs button { position: relative; overflow: hidden; padding: 5px 12px 6px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
   .bnsteps .bs-tabs button.on { background: var(--chip); color: var(--fg) }
   .bnsteps .bs-tabs i { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(0) }
-  .bnsteps .bs-say { min-height: 2.8em; max-width: 520px; margin: 18px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; transition: opacity .25s }
+  .bnsteps .bs-say { min-height: 2.8em; max-width: 520px; margin: 18px auto 0; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center }
   @media (max-width: 640px) { .bnsteps .bs-tabs button { font-size: 12px; padding: 4px 9px 5px } .bnsteps .bs-l { font-size: 22px } .bnsteps .bs-lwide { font-size: 20px } .bnsteps .bs-laxis { font-size: 19px } .bnsteps .bs-say { font-size: 13px } }
 </style>
 
@@ -150,7 +151,7 @@ const d = (pts: number[][], close = false) => 'M' + pts.map(p => p.join(' ')).jo
       const sh = [D.fit.from[0] - c4[0], D.fit.from[1] - c4[1]];
       D.others.forEach(A => { A.to = [A.to[0] + sh[0], A.to[1] + sh[1]]; }); D.align.to = [home[0] + sh[0], home[1] + sh[1]]; }
 
-    const say = $('.bs-say'); let said = -1;
+    const say = $('.bs-say').reserve(SAY); let said = -1;
     const sayNow = () => { if (said === si) return; said = si; say.style.opacity = 0; setTimeout(() => { say.textContent = SAY[si]; say.style.opacity = 1; }, 150); };
     const go = i => { si = i; t = 0; sayNow(); draw(); };
     tabs.forEach((b, j) => b.addEventListener('click', () => { auto = false; go(j); }));

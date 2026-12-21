@@ -1,0 +1,24 @@
+---
+interface Props { class: string }
+---
+<figcaption class:list={['lab-caption', Astro.props.class]}>
+  <script is:inline>
+    // Lay out every alternative in one cell. Only the current caption is exposed to readers.
+    document.currentScript.parentElement.reserve = function (texts) {
+      for (const text of new Set(texts)) {
+        const size = document.createElement('span');
+        size.textContent = text;
+        size.setAttribute('aria-hidden', 'true');
+        this.append(size);
+      }
+      const current = document.createElement('span');
+      this.append(current);
+      return current;
+    };
+  </script>
+</figcaption>
+<style is:global>
+  .lab-caption { display: grid; grid-template-columns: minmax(0, 1fr) }
+  .lab-caption > span { grid-area: 1 / 1; align-self: start; transition: opacity .25s }
+  .lab-caption > [aria-hidden] { visibility: hidden; user-select: none }
+</style>

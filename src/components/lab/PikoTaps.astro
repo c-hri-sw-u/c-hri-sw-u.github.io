@@ -1,4 +1,5 @@
 ---
+import LabCaption from './LabCaption.astro';
 // One tap to talk, two for quiet: the koala itself (koala.webp, the real puppet cut out), small, with what each tap
 // does, under two tabs as BananaCase's. Tap once: caught scrolling, it shakes; a tap, five seconds to give the excuse,
 // and the verdict. Tap twice: quiet mode; caught again, it stays still and a note goes to the phone; one tap there
@@ -24,7 +25,7 @@
     </div>
   </div>
   <div class="pt-tabs" role="group" aria-label="Taps"><button type="button">Tap once<i></i></button><button type="button">Tap twice<i></i></button></div>
-  <figcaption class="pt-say"></figcaption>
+  <LabCaption class="pt-say" />
 </figure>
 
 <style is:inline>
@@ -69,7 +70,7 @@
 <script is:inline>
   (() => {
     const fig = document.querySelector('figure.pktaps'), $ = s => fig.querySelector(s);
-    const koala = $('.pt-koala'), sound = $('.pt-sound'), bubble = $('.pt-bubble'), verdict = $('.pt-verdict'), note = $('.pt-note'), say = $('.pt-say');
+    const koala = $('.pt-koala'), sound = $('.pt-sound'), bubble = $('.pt-bubble'), verdict = $('.pt-verdict'), note = $('.pt-note');
     const tabs = [...fig.querySelectorAll('.pt-tabs button')];
     let timers = [], auto = true, started = false, start = 0, raf = null;
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -78,21 +79,32 @@
     const clean = () => { sound.textContent = ''; bubble.classList.remove('on'); verdict.innerHTML = ''; note.classList.remove('on'); move(null); };
     // five seconds of listening, drawn faster, then what was said
     const listen = then => { for (let n = 5; n >= 1; n--) later((5 - n) * 380, () => { sound.textContent = 'listening ' + n; }); later(5 * 380, () => { sound.textContent = ''; then(); }); };
+    const lines = {
+      caught: 'Caught scrolling: it shakes, makes a sad sound, and waits.',
+      once: 'One tap: five seconds to give your excuse.',
+      judge: 'Gemini judges the excuse.',
+      again: 'Caught again.',
+      quiet: 'Two taps: quiet mode, for when there are people around.',
+      note: 'Caught scrolling: it stays still, and only sends a note to the phone.',
+      news: 'In quiet mode, one tap shares news.',
+      intro: 'Tap its head: once to talk, twice for quiet.',
+    };
+    const say = $('.pt-say').reserve(Object.values(lines));
     const sad = text => { clean(); sound.textContent = '♪ sad sound'; move('shake'); say.textContent = text; };
     const hear = text => { bubble.textContent = text; bubble.classList.add('on'); };
     // each tab: [ms, step] on its own clock, and its length
     const ONCE = [
-      [0, () => sad('Caught scrolling: it shakes, makes a sad sound, and waits.')],
-      [1700, () => { sound.textContent = ''; ring(1); say.textContent = 'One tap: five seconds to give your excuse.'; listen(() => hear('I’m talking with my group about our project.')); }],
-      [4400, () => { verdict.innerHTML = '<b>Accepted.</b> A shy nod, and thirty seconds of peace.'; move('nod'); say.textContent = 'Gemini judges the excuse.'; }],
-      [7000, () => sad('Caught again.')],
+      [0, () => sad(lines.caught)],
+      [1700, () => { sound.textContent = ''; ring(1); say.textContent = lines.once; listen(() => hear('I’m talking with my group about our project.')); }],
+      [4400, () => { verdict.innerHTML = '<b>Accepted.</b> A shy nod, and thirty seconds of peace.'; move('nod'); say.textContent = lines.judge; }],
+      [7000, () => sad(lines.again)],
       [8400, () => { sound.textContent = ''; ring(1); listen(() => hear('Just one more cat video.')); }],
-      [11100, () => { verdict.innerHTML = '<b>Not accepted.</b> It shakes again, angrier.'; move('shake'); say.textContent = 'Gemini judges the excuse.'; }],
+      [11100, () => { verdict.innerHTML = '<b>Not accepted.</b> It shakes again, angrier.'; move('shake'); say.textContent = lines.judge; }],
     ], ONCE_LEN = 13800;
     const TWICE = [
-      [0, () => { clean(); ring(2); say.textContent = 'Two taps: quiet mode, for when there are people around.'; }],
-      [1700, () => { note.classList.add('on'); say.textContent = 'Caught scrolling: it stays still, and only sends a note to the phone.'; }],
-      [4600, () => { note.classList.remove('on'); ring(1); say.textContent = 'In quiet mode, one tap shares news.'; listen(() => hear('My exams are over!')); }],
+      [0, () => { clean(); ring(2); say.textContent = lines.quiet; }],
+      [1700, () => { note.classList.add('on'); say.textContent = lines.note; }],
+      [4600, () => { note.classList.remove('on'); ring(1); say.textContent = lines.news; listen(() => hear('My exams are over!')); }],
       [7300, () => { verdict.innerHTML = '<b>Good news.</b> Happy clapping.'; move('hop'); }],
     ], TWICE_LEN = 10000;
     const play = i => {
@@ -114,7 +126,7 @@
       if (tapT) { clearTimeout(tapT); tapT = null; play(1); }
       else tapT = setTimeout(() => { tapT = null; play(0); }, 300);
     });
-    tabs[0].classList.add('on'); say.textContent = 'Tap its head: once to talk, twice for quiet.';
+    tabs[0].classList.add('on'); say.textContent = lines.intro;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const go = () => { if (!started) { started = true; play(0); } };
     if (fig.closest('.fs, .zoomer')) go(); else new IntersectionObserver(e => { if (e[0].isIntersecting) go(); }, { threshold: .3 }).observe(fig);
