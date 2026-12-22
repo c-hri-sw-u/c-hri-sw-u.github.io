@@ -4,3 +4,7 @@ dist/
 
 # Screenshots of other people's sites, for reference only (scripts/capture-visual-ref.mjs)
 design/visual-ref/**/*.png
+
+# The trees server: local database and secrets
+.wrangler/
+.dev.vars

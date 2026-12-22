@@ -21,6 +21,7 @@ npm run build    # static site in dist/
 - `scripts/make-home-media.sh`: rebuilds the small homepage media in `public/media/home` from `public/Assets` (needs ffmpeg).
 - `public/`: copied to the site as is: `Assets/` (source images), `icon/` and `media/`.
 - Risee's product page lives at https://risee.gochris.work, from the `website` branch of the Risee repo. `/Risee` and other spellings are sent there by `public/404.html`.
+- `server/trees/`: the small server that keeps the trees visitors plant on the map. How to run and deploy it: `server/trees/README.md`.
 - `legacy/`: the original site (its map, work pages, Contact and their scripts), kept as an archive. It is not served, so none of its pages has a route.
 
 # Icon System Design Rules for Portfolio Website
