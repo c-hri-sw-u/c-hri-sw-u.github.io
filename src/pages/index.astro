@@ -264,8 +264,8 @@ const PT = (() => {
       /* It only opens where the introduction can show: on the cross, at rest. Elsewhere the chevron folds away and the links close up. */
       .reach { transition: translate .45s cubic-bezier(.3,.7,.3,1), opacity .4s, visibility .4s } body:not([data-level='1']) .reach { opacity: 0; visibility: hidden } /* the links come and go with the signature: off the first level, both step away */
       body[data-level='1']:is(.hot, .full) .reach { translate: 0 calc(-1 * var(--skip, 0px)) } /* the introduction steps back: close up under the name */
-      /* In ink, underlined as Lino is in the introduction: a fine line in A, a wavy one in B; pointed at, they take the orange */
-      .reach a { color: var(--fg); text-decoration: underline 1px var(--dim); text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s }
+      /* In the introduction's grey, underlined as Lino is in the introduction: a fine line in A, a wavy one in B; pointed at, they take the orange */
+      .reach a { color: var(--dim); text-decoration: underline 1px; text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s }
       .reach a:is(:hover, :focus-visible) { color: var(--now); text-decoration-color: currentColor; outline: none }
       [data-style='b'] .reach a { text-decoration-style: wavy }
       /* Small drawings, at the top right: pointing at one tips it and writes its name underneath.
