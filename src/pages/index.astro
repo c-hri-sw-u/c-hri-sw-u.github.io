@@ -1454,27 +1454,36 @@ const PT = (() => {
       kiwiWalking = true;
       const x0 = parseFloat(kiwi.style.left), y0 = parseFloat(kiwi.style.top);
       const hx = +kiwi.dataset.hx || 10, hy = +kiwi.dataset.hy || 16; // home: where the layout set it down
-      // It never sets foot on a work: where the works stand now (folded or unfolded), and their names when shown,
-      // are measured each time, and every step of the way is checked. If it stands on one (the map unfolded
-      // over it), it looks further afield until it finds open ground; if there is none, it stays.
+      // It never sets foot on a work, on the page's words and buttons (the introduction and its links, the corner,
+      // the cross) or on the other drawings: where they all stand now, and the works' names when shown, are
+      // measured each time, and every step of the way is checked. If it stands on one (the map unfolded
+      // over it), it takes the shortest way off; if there is no open ground, it stays.
       const at = kiwi.offsetParent.getBoundingClientRect(), kr = kiwi.getBoundingClientRect();
       const kw = kr.width / 2 + 8, kh = kr.height / 2 + 8;
-      const sel = body.classList.contains('full') ? '.node, .node .nm' : '.node';
-      const works = [...document.querySelectorAll(sel)].map(el => el.getBoundingClientRect()).filter(b => b.width);
+      const sel = '.node, .who, .who *, .corner button, .pill, .walker, .hint, .pt, #ufo, .sl, .book' + (body.classList.contains('full') ? ', .node .nm' : '');
+      const taken = [...document.querySelectorAll(sel)].map(el => el.getBoundingClientRect()).filter(b => b.width);
       const clear = (x, y) => {
         const cx = at.left + x * at.width / 100, cy = at.top + y * at.height / 100;
-        return works.every(b => b.right < cx - kw || cx + kw < b.left || b.bottom < cy - kh || cy + kh < b.top);
+        return taken.every(b => b.right < cx - kw || cx + kw < b.left || b.bottom < cy - kh || cy + kh < b.top);
       };
       const steps = 8;
       const pathClear = (x1, y1) => { for (let n = 1; n <= steps; n++) if (!clear(x0 + (x1 - x0) * n / steps, y0 + (y1 - y0) * n / steps)) return false; return true; };
       let x1 = null, y1 = null;
-      for (let reach = 1; reach <= 4 && x1 === null; reach++) {
-        const rx = 5 * reach, ry = 4 * reach, out = !clear(x0, y0); // stuck on a work: any way off it will do
+      const stuck = !clear(x0, y0);
+      if (stuck) { // the open ground nearest to it
+        let near = Infinity;
+        for (let x = 3; x <= 97; x++) for (let y = 3; y <= 97; y++) {
+          const d = Math.hypot((x - x0) * at.width, (y - y0) * at.height);
+          if (d < near && clear(x, y)) { near = d; x1 = x; y1 = y; }
+        }
+      }
+      for (let reach = 1; !stuck && reach <= 4 && x1 === null; reach++) {
+        const rx = 5 * reach, ry = 4 * reach;
         for (let i = 0; i < 24; i++) {
           const x = Math.min(hx + rx, Math.max(hx - rx, x0 + (Math.random() * 2 - 1) * rx));
           const y = Math.min(hy + ry, Math.max(hy - ry, y0 + (Math.random() * 2 - 1) * ry));
           if (x < 3 || x > 97 || y < 3 || y > 97) continue;
-          if (out ? clear(x, y) : pathClear(x, y)) { x1 = x; y1 = y; break; }
+          if (pathClear(x, y)) { x1 = x; y1 = y; break; }
         }
       }
       if (x1 === null) { kiwiWalking = false; return; }
