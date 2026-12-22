@@ -255,8 +255,7 @@ const PT = (() => {
       body:not([data-level='1']) .who > :not(.reach) { opacity: 0; transition: opacity .4s }
       body[data-level='3'] .who { z-index: 31 }
       .who { pointer-events: none } .who :is(a, button) { pointer-events: auto } /* the block itself catches nothing: on a phone it lies over the back button */
-      .reach { display: flex; align-items: center; color: var(--dim) }
-      .reach a + a::before { content: '·'; display: inline-block; width: 20px; text-align: center; color: var(--dim) }
+      .reach { display: flex; align-items: center; gap: 18px }
       /* Folded by default: the name, then straight to the links. The chevron opens the two lines between. */
       .who > span { display: block; overflow: hidden; max-height: 0; opacity: 0; margin-bottom: 0;
         transition: max-height .45s cubic-bezier(.3, .8, .3, 1), margin .45s cubic-bezier(.3, .8, .3, 1), opacity .3s }
@@ -265,8 +264,10 @@ const PT = (() => {
       /* It only opens where the introduction can show: on the cross, at rest. Elsewhere the chevron folds away and the links close up. */
       .reach { transition: translate .45s cubic-bezier(.3,.7,.3,1), opacity .4s, visibility .4s } body:not([data-level='1']) .reach { opacity: 0; visibility: hidden } /* the links come and go with the signature: off the first level, both step away */
       body[data-level='1']:is(.hot, .full) .reach { translate: 0 calc(-1 * var(--skip, 0px)) } /* the introduction steps back: close up under the name */
-      .reach a { color: var(--dim); text-decoration: none; transition: color .2s }
-      .reach a:hover, .reach a:focus-visible { color: var(--fg) }
+      /* In ink, underlined as Lino is in the introduction: a fine line in A, a wavy one in B; pointed at, they take the orange */
+      .reach a { color: var(--fg); text-decoration: underline 1px var(--dim); text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s }
+      .reach a:is(:hover, :focus-visible) { color: var(--now); text-decoration-color: currentColor; outline: none }
+      [data-style='b'] .reach a { text-decoration-style: wavy }
       /* Small drawings, at the top right: pointing at one tips it and writes its name underneath.
          In pencil they wobble; in ink they are quieter until pointed at. */
       [data-style='b'] .corner { filter: url(#pencil) }
@@ -1590,12 +1591,22 @@ const PT = (() => {
       const hy = Math.min(.7, (parseFloat(cs.getPropertyValue('--reach')) + 70) / H);
       const pts = nodes.map(n => [(n.dataset.x - 50) / 50, (n.dataset.y - 50) / 50]);
       const rMax = Math.max(...pts.map(([x, y]) => Math.hypot(x, y)));
-      return pts.map(([x, y]) => {
+      return below(pts.map(([x, y]) => {
         const r = Math.hypot(x, y) || 1e-6, ux = x / r, uy = y / r;
         const b = 1 / Math.hypot(ux / hx, uy / hy);
         const r2 = b + (1 - b) * r / rMax;
         return [50 + ux * r2 * 50, 50 + uy * r2 * 50];
-      });
+      }));
+    }
+    // On a phone the links run across the top of the map: the upper half is drawn in towards the middle until its
+    // highest mark (and the copies that slide up out of Lino's) stands clear under them.
+    const phone = matchMedia('(max-width: 700px)');
+    function below(pts) {
+      if (!phone.matches) return pts;
+      const top = (whoEl.getBoundingClientRect().bottom + 22 - map.offsetTop) / map.clientHeight * 100, high = Math.min(...pts.map(p => p[1]));
+      if (high >= top) return pts;
+      const k = (50 - top) / (50 - high);
+      return pts.map(([x, y]) => [x, y < 50 ? 50 - (50 - y) * k : y]);
     }
     function truePlaces() {
       const W=map.clientWidth,H=map.clientHeight;
@@ -1651,7 +1662,7 @@ const PT = (() => {
       const marks = pts.map(([x,y]) => rect(x-17,y-19,34,38));
       marks.push(rect(W/2-27,H/2-32,54,64));
       if (!full) {
-        for (const button of document.querySelectorAll('.pill:not([hidden]), #back')) {
+        for (const button of document.querySelectorAll('.pill:not([hidden]), #back' + (phone.matches ? ', .corner button, .sig, .reach a' : ''))) { // a phone's photos reach the top edge: off the buttons, the name and the links
           if (getComputedStyle(button).pointerEvents === 'none') continue;
           const r = button.getBoundingClientRect();
           marks.push(rect(r.left-map.offsetLeft-4,r.top-map.offsetTop-4,r.width+8,r.height+8));
