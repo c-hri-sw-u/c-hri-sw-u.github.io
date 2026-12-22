@@ -305,10 +305,10 @@ const PT = (() => {
          Folding, they slide back and the capsule comes back around them. */
       body.full .pill { background: var(--bg) !important; color: var(--dim) } /* the page colour: the capsule fades into the page but still keeps the axis lines off the word */
       body.full .pill:hover { color: var(--fg) }
-      body.full .pill[data-at='up'] { transform: translateY(calc(var(--edge-top, var(--m)) - 50vh)) translateY(42%) scale(.84) } /* 42%: half of .84, so the scaled label, not its box, keeps the margin */
-      body.full .pill[data-at='down'] { transform: translateY(calc(50vh - var(--m))) translateY(-42%) scale(.84) }
-      body.full .pill[data-at='left'] { transform: translateX(calc(var(--m) - 50vw)) translateX(42%) scale(.84) }
-      body.full .pill[data-at='right'] { transform: translateX(calc(50vw - var(--m))) translateX(-42%) scale(.84) }
+      body.full .pill[data-at='up'] { transform: translateY(calc(var(--m) - 50cqh)) translateY(42%) scale(.84) } /* 42%: half of .84, so the scaled label, not its box, keeps the margin */
+      body.full .pill[data-at='down'] { transform: translateY(calc(50cqh - var(--m))) translateY(-42%) scale(.84) }
+      body.full .pill[data-at='left'] { transform: translateX(calc(var(--m) - 50cqw)) translateX(42%) scale(.84) }
+      body.full .pill[data-at='right'] { transform: translateX(calc(50cqw - var(--m))) translateX(-42%) scale(.84) }
       body.full .hint { left: auto; right: var(--m); bottom: var(--m); text-align: right } /* clear of Physical, at the bottom edge */
       body.full .node { pointer-events: auto; opacity: 1 }
       body.full .node .g { opacity: 1; transform: scale(1.15) }
@@ -382,7 +382,7 @@ const PT = (() => {
       [data-style='b'] .cap-t.now .l1::after { opacity: 1; border-color: var(--now); transform: rotate(-2deg); z-index: -1; background: var(--bg) } /* paper-filled: it covers the copies behind it */
       [data-style='a'] .mk.now:not([aria-current]) { opacity: 1 }
 
-      .cross { position: fixed; inset: 0; z-index: 2; pointer-events: none }
+      .cross { position: fixed; inset: 0; z-index: 2; pointer-events: none; container-type: size } /* its children measure from it (cqh, cqw): on a phone 100vh runs on under the browser's bars, this box doesn't */
       .cross > * { pointer-events: auto }
       .walker { position: absolute; left: 50%; top: 50%; width: var(--walker); height: var(--walker); translate: -50% -50%; transition: transform .3s }
       .walker img { position: absolute; inset: 0; width: 100%; height: 100%; filter: var(--walker-filter); opacity: 0 }
@@ -771,7 +771,9 @@ const PT = (() => {
         [data-style='b'] .pill { font-size: 28px }
         .node .thumb { width: 64px; left: 10px; top: -26px }
         [data-style="b"] .node .thumb { width: 76px; height: 66px; top: -36px; padding: 3px 3px 9px }
-        :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw; --edge-top: 62px } /* equal, so the axes cross where the figure stands; Digital stays under the name */
+        :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw } /* equal, so the axes cross where the figure stands */
+        .who { transition: opacity .4s, visibility .4s }
+        body.full .who { opacity: 0; visibility: hidden } /* unfolded, the top edge is Digital's: the name and the links step away */
         .node .nm { display: none }
         .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: 6px; gap: 12px; margin-left: -6px } .who { display: block } /* a phone has no room beside the name: the links stay under it */ [data-style='b'] .reach :is(a, .plant) { width: 26px; height: 26px }
         .hint { display: none }
