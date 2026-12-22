@@ -1,4 +1,5 @@
 ---
+import '../styles/touch.css';
 // The homepage: the map, folded into a cross of buttons (design/redesign.md). Two styles on one address: a, dark, the map as a
 // star chart; b, pencil on paper. A first visit follows the system's light or dark; the button at the top right changes it,
 // and the choice is kept in the browser (localStorage 'style'). /reel/<id> renders this page too, open at that work.
@@ -771,13 +772,9 @@ const PT = (() => {
         .node .thumb { width: 64px; left: 10px; top: -26px }
         [data-style="b"] .node .thumb { width: 76px; height: 66px; top: -36px; padding: 3px 3px 9px }
         :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw } /* equal, so the axes cross where the figure stands */
-        /* The pencil filter is redrawn on every frame the map moves: too much for a phone, so it waits until the map settles */
-        [data-style='b'] body.gliding :is(.lines, .node .g, .walker, .deco, .pill) { filter: none }
-        .who { transition: opacity .4s, visibility .4s }
-        body.full .who { opacity: 0; visibility: hidden } /* unfolded, the top edge is Digital's: the name and the links step away */
         .node .nm { display: none }
-        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: -8px } .reach a { padding: 10px 0 } /* taller to the finger than to the eye */
-        body:is(.full, :not([data-level='1'])) .hint, .hint .h-cross { display: none } .hint .h-phone { display: inline } /* on the cross only */
+        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: -8px } .reach a { padding: 10px 0; text-decoration: none } /* taller to the finger than to the eye; no introduction beside them here, so no underline to tell them apart */
+        body:not([data-level='1']) .hint, .hint .h-cross { display: none } .hint .h-phone { display: inline } /* on the cross only */
         .def { bottom: calc(var(--m) + 24px) } [data-style='b'] :is(.hint, .def) { font-size: 18px } /* what is lit, above how to go on */
         .node.l .thumb { right: 10px }
         .zone { top: calc(var(--m) + 104px) } /* the label sits under back on a phone */
@@ -789,11 +786,11 @@ const PT = (() => {
         body[data-level='3'] .caption, [data-style='b'] body[data-level='3'] .caption { bottom: var(--m) } /* no hint on a phone */
         [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--m) + 6px) } /* B's underline reaches 6px under its box */
         button.arrow { display: none !important }
-        /* A phone's map is narrow: the drawings shrink and, while the map is folded, step back behind the cross. */
+        /* A phone's map is narrow: it never unfolds, and the drawings shrink and step back behind the cross. */
         [data-style='b'] :is(.pt, .sl, .kiwi, .ufo, .book) { scale: .7 }
-        [data-style='b'] body:not(.full) .deco { opacity: .45 }
-        [data-style='b'] body:not(.full) { --glyph-o: .4 }
-        [data-style='b'] body:not(.full) .lines .trail { opacity: .55 }
+        [data-style='b'] body .deco { opacity: .45 }
+        [data-style='b'] body { --glyph-o: .4 }
+        [data-style='b'] .lines .trail { opacity: .55 }
       }
       /* The entrance, after humansize.de's: the figure stands alone, big, trying on its hats; then it settles to its size,
          the four directions come out of it, and the rest of the page arrives around them. Any key or click skips it. */
@@ -962,7 +959,7 @@ const PT = (() => {
     <div class="fuse" id="fuse" aria-hidden="true"><svg class="bridge"><path pathLength="1" /></svg></div>
     <svg class="sketch" id="sketch" aria-hidden="true"><path pathLength="1" /></svg>
     {DIRS.map(d => <button class="pill" data-k={d.k} data-at={d.at}>{d.label}</button>)}
-    <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · space, enter or the figure for the whole map</span><span class="h-full">Click a work to open · space, enter or the figure folds the map</span><span class="h-phone">Tap a direction, or the figure for the whole map</span></p>
+    <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · space, enter or the figure for the whole map</span><span class="h-full">Click a work to open · space, enter or the figure folds the map</span><span class="h-phone">Tap a direction, or the figure for all works</span></p>
     <p class="def" id="def" aria-live="polite"></p>
   </main>
 
@@ -1083,8 +1080,9 @@ const PT = (() => {
     }
 
     // Level 1: four directions. Level 2: the other axis. Level 3: the reel.
+    const wholeLabel = () => phone.matches ? 'See all works' : 'Unfold the whole map';
     function level1() {
-      walker.setAttribute('aria-label', 'Unfold the whole map');
+      walker.setAttribute('aria-label', wholeLabel());
       first = null; second = null; body.dataset.level = '1';
       const at = { D: 'up', V: 'right', P: 'down', R: 'left' };
       for (const p of pills) { p.hidden = false; p.dataset.at = at[p.dataset.k]; p.textContent = NAME[p.dataset.k]; p.classList.remove('picked', 'fused', 'chosen'); p.style.transform = ''; p.tabIndex = 0; }
@@ -1251,8 +1249,8 @@ const PT = (() => {
       if (!fromHistory && history.state?.reel) return history.back();   // the popstate below closes it
       if (!fromHistory) history.replaceState(null, '', mapUrl());
       reel.hidden = true;
+      if (phone.matches) return level1(); // a phone has only the cross to go back to
       if (scopeKeys && !scopeKeys.length) { level1(); unfold(); return; } // every work: back to the whole map
-      if (phone.matches) return level1();
       body.dataset.level = '2'; light(scope()); arm();
     }
     // A reel of what is lit, opened at one work: every work, a half, or a quarter; newest first.
@@ -1343,8 +1341,9 @@ const PT = (() => {
     track.addEventListener('click', e => { const p = e.target.closest('.slide :is(img, .fs):not(.fig *)'); if (p) zoom(p); }); // a picture comes up large; the caption opens the work
     let settle;
     track.addEventListener('scroll', () => {
+      if (reel.hidden) return; // closed while it still glided: it has no width, so no page to name
       if (aim === null) { const i = wrap(Math.round(track.scrollLeft / track.clientWidth) - off()); if (i !== at) show(i); } // a swipe: follow it
-      clearTimeout(settle); settle = setTimeout(() => { aim = null; const q = Math.round(track.scrollLeft / track.clientWidth), i = wrap(q - off()); if (i !== at) show(i);
+      clearTimeout(settle); settle = setTimeout(() => { aim = null; if (reel.hidden) return; const q = Math.round(track.scrollLeft / track.clientWidth), i = wrap(q - off()); if (i !== at) show(i);
         if (off() && (q === 0 || q === list.length + 1)) seat(at); }, 120); // on a copy: step to the real page
     }, { passive: true });
 
@@ -1484,13 +1483,6 @@ const PT = (() => {
       const r = walker.getBoundingClientRect(), mid = r.left + r.width / 2;
       if (Math.abs(e.clientX - mid) > 6) turn(e.clientX < mid ? 'l' : 'r');
     }, { passive: true });
-
-    // Without hover (phones), the halves light in turn until the first touch.
-    if (matchMedia('(hover: none)').matches) {
-      let t = 0; const order = ['D', 'V', 'P', 'R'];
-      const tour = setInterval(() => { if (body.dataset.level === '1' && !isFull()) light([order[t++ % 4]]); }, 1800);
-      addEventListener('pointerdown', () => { clearInterval(tour); if (body.dataset.level === '1') light(null); }, { once: true });
-    }
 
     // Pencil lines move a little, a few times a second (B only).
     // The map's inhabitants, as on the map page (src/scripts/home.ts), the kiwi without its lines.
@@ -1646,7 +1638,7 @@ const PT = (() => {
     function glide(to, ms = 750) {
       cancelAnimationFrame(flight);
       if(reduce) return place(to);
-      body.classList.add('gliding'); // a phone drops the pencil filter until the map settles
+      body.classList.add('gliding'); // the pencil holds still until the map settles
       const from = shown ?? to, t0 = performance.now();
       const ease = t => 1 - Math.pow(1 - t, 3);
       const step = now => {
@@ -1748,9 +1740,15 @@ const PT = (() => {
         offset('caption',caption.x+3-x-lx,caption.y+3-y-ly);
       }
     }
+    // A window narrowed to a phone's width with the map unfolded folds it.
+    phone.addEventListener('change', () => {
+      if (phone.matches && isFull()) fold();
+      else if (body.dataset.level === '1' && !isFull()) walker.setAttribute('aria-label', wholeLabel());
+    });
     document.fonts.ready.then(fitNames);
     addEventListener('resize',fitNames);
     function unfold() {
+      if (phone.matches) return openScope(items.at(-1).id, []); // too narrow for the whole map: every work in the reel instead, newest first
       if (body.dataset.level !== '1') { if (body.dataset.level === '3') reel.hidden = true; level1(); }
       body.classList.add('full'); light(null);
       walker.setAttribute('aria-label', 'Fold the map');
@@ -1760,7 +1758,7 @@ const PT = (() => {
     }
     function fold() {
       body.classList.remove('full');
-      walker.setAttribute('aria-label', 'Unfold the whole map');
+      walker.setAttribute('aria-label', wholeLabel());
       arm();
       glide(cleared());
     }
@@ -2157,12 +2155,12 @@ const PT = (() => {
       if (id) openAt(id, false);   // the address says where: it wins over what was kept
       requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('boot')));
       if (!id && st) {
-        if (st.full) unfold();
+        if (st.level === '3' && st.scope && st.id) openScope(st.id, st.scope, false);
+        else if (phone.matches) {} // the cross, as it already is
+        else if (st.full) unfold();
         else if (st.first && OTHER[st.first]) {
-          if (!phone.matches) level2(st.first);
-          if (st.level === '3' && st.scope && st.id) openScope(st.id, st.scope, false);
-          else if (phone.matches) level1();
-          else if (st.second) { second = st.second; light(scope()); arm(); }
+          level2(st.first);
+          if (st.second) { second = st.second; light(scope()); arm(); }
         }
       }
     }

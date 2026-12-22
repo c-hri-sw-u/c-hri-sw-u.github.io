@@ -1,0 +1,3 @@
+/* On every page: two quick taps are two taps, not a zoom; two fingers still zoom.
+   On each element, as touch-action is not inherited. What is dragged sets its own, which wins over this. */
+* { touch-action: manipulation }
