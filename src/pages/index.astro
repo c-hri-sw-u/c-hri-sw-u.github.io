@@ -770,10 +770,12 @@ const PT = (() => {
         .node .thumb { width: 64px; left: 10px; top: -26px }
         [data-style="b"] .node .thumb { width: 76px; height: 66px; top: -36px; padding: 3px 3px 9px }
         :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw } /* equal, so the axes cross where the figure stands */
+        /* The pencil filter is redrawn on every frame the map moves: too much for a phone, so it waits until the map settles */
+        [data-style='b'] body.gliding :is(.lines, .node .g, .walker, .deco, .pill) { filter: none }
         .who { transition: opacity .4s, visibility .4s }
         body.full .who { opacity: 0; visibility: hidden } /* unfolded, the top edge is Digital's: the name and the links step away */
         .node .nm { display: none }
-        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: 2px } .reach a { padding: 10px 0 } /* taller to the finger than to the eye */
+        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: -8px } .reach a { padding: 10px 0 } /* taller to the finger than to the eye */
         .hint { display: none }
         .node.l .thumb { right: 10px }
         .zone { top: calc(var(--m) + 104px) } /* the label sits under back on a phone */
@@ -1562,7 +1564,7 @@ const PT = (() => {
     });
 
     const root = document.documentElement, turb = document.getElementById('turb'); let seed = 1;
-    setInterval(() => { if (root.dataset.style === 'b') turb.setAttribute('seed', String((seed = (seed % 3) + 1))); }, 180);
+    setInterval(() => { if (root.dataset.style === 'b' && !body.classList.contains('gliding')) turb.setAttribute('seed', String((seed = (seed % 3) + 1))); }, 180);
 
     // Change the style in place: the level, the lit half and the unfolded map stay as they are.
     // The choice is kept, so every page opens in it from then on.
@@ -1628,12 +1630,13 @@ const PT = (() => {
     function glide(to, ms = 750) {
       cancelAnimationFrame(flight);
       if(reduce) return place(to);
+      body.classList.add('gliding'); // a phone drops the pencil filter until the map settles
       const from = shown ?? to, t0 = performance.now();
       const ease = t => 1 - Math.pow(1 - t, 3);
       const step = now => {
         const t = ease(Math.min(1, (now - t0) / ms));
         place(from.map(([x, y], i) => [x + (to[i][0] - x) * t, y + (to[i][1] - y) * t]));
-        if (t < 1) flight=requestAnimationFrame(step);
+        if (t < 1) flight=requestAnimationFrame(step); else body.classList.remove('gliding');
       };
       flight=requestAnimationFrame(step);
     }
