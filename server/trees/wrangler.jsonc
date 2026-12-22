@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-01",
   "vars": { "ORIGINS": "https://gochris.work" },
   "d1_databases": [
-    // database_id: from `wrangler d1 create trees`; the zeros are enough for running it locally
-    { "binding": "DB", "database_name": "trees", "database_id": "00000000-0000-0000-0000-000000000000" }
+    // made with `wrangler d1 create trees`; not a secret
+    { "binding": "DB", "database_name": "trees", "database_id": "6a8d58ff-d76d-48cf-b780-21f30717f23a" }
   ]
 }
