@@ -10,7 +10,7 @@ const srcs = Array.from({ length: N }, (_, i) => `/media/works/bread-reader/slic
 ---
 <figure class="bslices" aria-label="Twenty-seven slices of bread pass by, one after another: white, brown, sourdough, each with a different pattern of holes.">
   <div class="bs-view"><div class="bs-track">
-    {[0, 1].map(k => srcs.map((s, i) => <img src={s} style={`--bs-k: ${K[i]}`} alt="" loading="eager" decoding="async" aria-hidden={k ? 'true' : undefined} />))}
+    {[0, 1].map(k => srcs.map((s, i) => <img data-src={s} style={`--bs-k: ${K[i]}`} alt="" decoding="async" aria-hidden={k ? 'true' : undefined} />))}
   </div></div>
   <figcaption class="bs-say">Slices made with an image generator for the demo video: every crumb a different pattern of pores.</figcaption>
 </figure>
@@ -28,6 +28,9 @@ const srcs = Array.from({ length: N }, (_, i) => `/media/works/bread-reader/slic
   (() => {
     const fig = document.querySelector('figure.bslices'), track = fig.querySelector('.bs-track');
     const imgs = [...track.children], half = imgs.length / 2;
+    // all the slices together (the loop is measured from their widths), when the figure is a screen or so away
+    const near = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { near.disconnect(); imgs.forEach(im => { im.src = im.dataset.src; }); } }, { rootMargin: '1200px 0px' });
+    near.observe(fig);
     // the width of one set of slices, measured from layout: the second set starts where the first ends
     const loopW = () => imgs[half].offsetLeft - imgs[0].offsetLeft;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

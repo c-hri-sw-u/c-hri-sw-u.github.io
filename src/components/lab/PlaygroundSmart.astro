@@ -51,10 +51,10 @@ const src = (f: string) => `/media/works/playground-os/frames/${f}.webp`;
 <figure class="pgsmart" aria-label={label} data-segs={JSON.stringify(segs)} data-end={t} data-crop={crop.join(',')} data-frames={list.map(s => src(s.f)).join(',')}>
   <div class="ps-view" style={`aspect-ratio:${cw} / ${ch}`}>
     <div class="ps-stage">
-      <img class="ps-base" src={src('default')} alt="" />
+      <img class="ps-base" data-src={src('default')} alt="" />
       <div class="ps-dock ps-dock-a"></div><div class="ps-dock ps-dock-b"></div>
       <div class="ps-units"></div>
-      {list.map((s, i) => <img class="ps-frame" src={src(s.f)} alt="" style={i === 0 ? 'opacity:1' : ''} decoding="sync" />)}
+      {list.map((s, i) => <img class="ps-frame" data-src={src(s.f)} alt="" style={i === 0 ? 'opacity:1' : ''} decoding="sync" />)}
       {vi >= 0 && <svg class="ps-video" viewBox="0 0 1800 1013" data-i={vi} aria-hidden="true">
         <line x1="1366" y1={vy(1366)} x2="1734" y2={vy(1734)} stroke="rgba(255,255,255,.4)" stroke-width="4" stroke-linecap="round" />
         <line x1="1366" y1={vy(1366)} x2={VX} y2={vy(VX)} stroke="#fff" stroke-width="4" stroke-linecap="round" />
@@ -92,9 +92,10 @@ const src = (f: string) => `/media/works/playground-os/frames/${f}.webp`;
       const play = fig.querySelector('.lab-play'), bar = fig.querySelector('.lab-bar'), fill = fig.querySelector('.lab-bar i');
       const fit = () => { const k = view.clientWidth / cw; stage.style.transform = `scale(${k}) translate(${-cx}px, ${-cy}px)`; };
       new ResizeObserver(fit).observe(view); fit();
-      // preload every frame, so a transition never waits on a picture
-      frames.forEach(f => { const im = new Image(); im.src = f; im.decode().catch(() => {}); });
-      imgs.forEach(im => im.decode && im.decode().catch(() => {}));
+      // every frame comes at once, so a transition never waits on a picture, but only when the figure is a screen or so away
+      const fetchAll = () => fig.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); im.decode().catch(() => {}); });
+      const near = new IntersectionObserver(en => { if (en.some(e => e.isIntersecting)) { near.disconnect(); fetchAll(); } }, { rootMargin: '1200px 0px' });
+      if (fig.closest('.fs, .zoomer')) fetchAll(); else near.observe(fig);
       let cur = null, els = [];
       const vid = fig.querySelector('.ps-video'), vi = vid ? +vid.dataset.i : -1;
       const build = s => {
