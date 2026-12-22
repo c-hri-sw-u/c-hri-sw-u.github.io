@@ -72,5 +72,5 @@ export const links = {
   playground: '/playground/', // with the slash, the page's own address
   email: 'cwu14932@gmail.com',
   medium: 'https://medium.com/@gochris',
-  linkedin: 'https://www.linkedin.com/in/yixi-chris-wu-8b115b30a/',
+  linkedin: 'https://www.linkedin.com/in/yixi-chris-wu/',
 };

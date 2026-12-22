@@ -2,6 +2,7 @@
 import '../../styles/touch.css';
 import { getCollection, getEntry } from 'astro:content';
 import '../../styles/detail.css';
+import Reach from '../../components/Reach.astro';
 import { pages } from '../../data/work-pages';
 import { glyph } from '../../lib/glyph';
 import Desk from '../../components/Desk.astro';
@@ -168,6 +169,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <span><small>Next</small>{nextWork.data.listTitle}</span>
         </a>
       )}
+      <div class="me r"><b>Yixi (Chris) Wu</b><Reach /></div>
     </div>
   </section>
 </main>

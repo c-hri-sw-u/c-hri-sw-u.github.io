@@ -1,5 +1,7 @@
 ---
 import '../../styles/touch.css';
+import Signature from '../../components/Signature.astro';
+import Reach from '../../components/Reach.astro';
 // The new long work page, one scroll, after humansize's: back, title, intro, hero; then sections, each a small title,
 // a few paragraphs and their media; then how to try it, and the info. The style is the
 // visitor's own, as on the map (index.astro). Works with no long page keep their older one ([older].astro).
@@ -291,7 +293,19 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     .links a.main { background: var(--fg); color: var(--bg) }
     dl.info { max-width: var(--col); margin: 0 auto; display: grid; grid-template-columns: 110px 1fr; gap: 6px 16px; font-size: 14px }
     dl.info dt { color: var(--dim) } dl.info dd { margin: 0 }
+    /* Whose work it is, at the end: the signature, the way back to the map, and the links under it as there, but in full ink */
+    main:has(+ .me) { padding-bottom: 0 }
+    .me { display: grid; justify-items: center; gap: 14px; margin-top: 120px; padding: 0 var(--m) 96px }
+    .me .sig { display: block; width: 190px; line-height: 0; transition: opacity .2s } .me .sig:hover { opacity: .7 }
+    .me .sig svg { display: block; width: 100%; overflow: visible } .me .sig :is(path, circle) { stroke: var(--fg); stroke-width: 2.3 }
+    [data-style='a'] .me { --now: #e98c5c } [data-style='b'] .me { --now: #c2562e } /* the map's orange */
+    [data-style='b'] .me .sig svg { filter: url(#pencil) }
+    .me .reach { display: flex; gap: 24px; font-size: 15px }
+    .me .reach a { padding: 8px 0; text-decoration: underline 1px; text-underline-offset: 4px; transition: color .2s }
+    [data-style='b'] .me .reach a { text-decoration-style: wavy }
+    .me .reach a:is(:hover, :focus-visible) { color: var(--now); outline: none }
     @media (max-width: 640px) {
+      .me { margin-top: 88px; padding-bottom: 72px }
       .shots.two, .shots.steps { grid-template-columns: 1fr }
       .shots.steps.four { grid-template-columns: 1fr 1fr }
       section { margin-top: 88px }
@@ -471,6 +485,10 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       </section>
     )}
   </main>
+  <footer class="me">
+    <a class="sig" href="/" aria-label="Yixi (Chris) Wu, to the map"><Signature /></a>
+    <Reach />
+  </footer>
   <script is:inline>
     for (const attr of ['poster', 'src']) document.querySelectorAll(`main [data-${attr}*="{style}"]`).forEach(el => el.setAttribute(attr, el.getAttribute(`data-${attr}`).replace('{style}', document.documentElement.dataset.style)));
   </script>

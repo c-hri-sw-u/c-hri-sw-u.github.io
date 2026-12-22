@@ -319,6 +319,11 @@ html.js .scene.on .inventory li { opacity: 1; transform: none }
 .colophon dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: .02em; color: var(--dim) }
 .colophon dd { margin: 0; font-size: 18px; font-weight: 300; line-height: 1.45 }
 .colophon dd a { text-underline-offset: 3px; text-decoration-thickness: 1px }
+/* Whose work it is, and the links, as at the end of the long pages */
+.me { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px 24px; font-family: var(--font-name); font-size: 14px }
+.me b { font-weight: 500 }
+.me .reach { display: flex; gap: 20px }
+.me .reach a { padding: 8px 0; text-underline-offset: 4px; text-decoration-thickness: 1px }
 .next { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; padding: 14px 22px; border: 1px solid var(--line); border-radius: 999px; font-size: 18px; transition: border-color .2s }
 .next:hover { border-color: currentColor }
 .next > span:last-child { text-align: left }
