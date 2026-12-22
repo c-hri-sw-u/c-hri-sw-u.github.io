@@ -15,7 +15,7 @@ export type WorkPage = {
   // picture's path becomes a or b. '…@1.2' sets a picture's size by hand (else its place in the list decides: the
   // cover 1, then .9, .82…; its shape does the rest).
   reel?: string[];
-  thumb?: string; // the map's small picture, when the reel's first still would not say what the work is ({style} as in the reel)
+  thumb?: string; // the map's small picture, when the reel's first still would not say what the work is. One picture for both styles, the light one: no {style} here
   icon?: string; // the app's own icon as it ships (on macOS: the rounded square with its margin), above the title
   years: string;
   intro: string;
@@ -510,7 +510,7 @@ export const pages: Record<string, WorkPage> = {
         figure: 'bold-ai',
       },
     ],
-    thumb: '/media/works/bold/thumb-{style}.webp', // the home screen on the Duo in its frame, centred on a clear 4:3 so the map's crop leaves it whole (the stones alone do not say it is an app)
+    thumb: '/media/works/bold/thumb-b.webp', // the home screen on the Duo in its frame, centred on a clear 4:3 so the map's crop leaves it whole (the stones alone do not say it is an app)
     reel: ['fig:bold-devices@1', '/media/works/bold/look/stones.png@.6', 'icon@.42'], // the home screen on an iPhone and an iPhone Duo; the look, other grey holds with marker (the site's hero stones, not the home screen's); the icon
     info: [['Role', 'Design and development, solo'], ['Years', 'December 2026 – now'], ['Platform', 'iPhone, iOS 18 or later; foldables too'], ['Status', 'In progress; not yet installable'], ['Made with', 'SwiftUI, three.js, Node, Python'], ['Code', 'Private'], ['Site', 'bold.gochris.work', 'https://bold.gochris.work']],
   },

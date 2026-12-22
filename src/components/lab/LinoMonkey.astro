@@ -1,0 +1,31 @@
+---
+// Lino AI's monkey on the map's reel: a day at its desk, then as a ghost (Halloween), then in its Christmas hat, and round again.
+// Rendered from the app's own 3D monkey (Lino-lab, docs/~feature_docs/monkey-3d), its poses and loops, in the app's tall frame.
+const L = '/media/works/lino-app';
+---
+<div class="lmonkey" role="img" aria-label="Lino AI's monkey types, has an idea and drinks its coffee; a sheet falls on it and it is a ghost; then a Santa hat lands on its head and it writes a list, listens to music and gives a thumbs up.">
+  {['a', 'b'].map(s => <video class={`lm-${s}`} data-src={`${L}/monkey-${s}.mp4`} poster={`${L}/monkey-${s}-poster.webp`} width="780" height="860" muted loop playsinline preload="none"></video>)}
+</div>
+
+<style is:global>
+  .lmonkey { aspect-ratio: 780 / 860; background: #fff; overflow: hidden } [data-style='a'] .lmonkey { background: #2e2e2e } /* the canvas in the dark app */
+  .lmonkey video { display: block; width: 100%; height: 100%; margin: 0; border-radius: 0; background: none }
+  [data-style='a'] .lm-b, [data-style='b'] .lm-a { display: none }
+</style>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('.lmonkey').forEach(box => {
+    const pair = [...box.querySelectorAll('video')];
+    // Moving a video in the page stops it, and the reel moves its figures: so look now and then whether it should be playing,
+    // rather than start it once. Only the page's own style is ever loaded, and only once its work is on screen.
+    setInterval(() => {
+      const on = !document.hidden && !still.matches && !!box.closest('.slide.in, .zoomer') && box.getClientRects().length > 0;
+      const now = pair[document.documentElement.dataset.style === 'a' ? 0 : 1], other = pair[now === pair[0] ? 1 : 0];
+      if (!other.paused) { const t = other.currentTime; other.pause(); if (!now.src) now.src = now.dataset.src!; now.currentTime = t; } // the other style: go on from the same moment
+      if (!on) { if (!now.paused) now.pause(); return; }
+      if (!now.src) now.src = now.dataset.src!;
+      if (now.paused) now.play().catch(() => {});
+    }, 250);
+  });
+</script>

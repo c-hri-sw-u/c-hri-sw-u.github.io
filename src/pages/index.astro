@@ -36,9 +36,10 @@ import RabbitOpener from '../components/lab/RabbitOpener.astro';
 import RabbitLoop from '../components/lab/RabbitLoop.astro';
 import { linoAlts } from '../data/lino-en';
 import LinoSpark from '../components/lab/LinoSpark.astro';
+import LinoMonkey from '../components/lab/LinoMonkey.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'lino-spark': LinoSpark, 'rabbit-opener': RabbitOpener, 'rabbit-loop': RabbitLoop, 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'nightshift-light': NightshiftLightReel, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
+const FIGS = { 'lino-spark': LinoSpark, 'lino-monkey': LinoMonkey, 'rabbit-opener': RabbitOpener, 'rabbit-loop': RabbitLoop, 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'nightshift-light': NightshiftLightReel, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 
@@ -77,6 +78,8 @@ const OPEN: Record<string, { label: string; url: string }> = {
 };
 // What I am working on now. It carries one sign everywhere, an orange mark and the word "now": on the map at every level, and in the reel.
 const NOW = 'lino-app';
+// Pinned works come first in every reel that holds them, in this order; the rest follow, newest first.
+const PINNED = ['lino-app'];
 // Shared with Coordinate Studies. Keep margins around the landmarks and labels.
 const coords = Object.fromEntries(projection.points.map(({id},i) => [
   id, labPositions[i].map(value=>50+value/4)
@@ -106,12 +109,15 @@ const items = works.map(w => {
     href: newPages[w.id] ? `/works/${w.id}` : d ? `/works/${w.id}` : (w.data.legacyUrl ?? '#'), // the new long page, where there is one
     open: OPEN[w.id],
     now: w.id === NOW,
+    pin: PINNED.includes(w.id) ? PINNED.indexOf(w.id) : null,
   };
 });
 // The path through time, as on the map: whole within a stage, dashed where it crosses into the next.
 const steps = (cross: boolean) => items.slice(1).map((b, i) => [items[i], b]).filter(([a, b]) => (a.stage !== b.stage) === cross).map(([a, b]) => `M${a.x} ${a.y}L${b.x} ${b.y}`).join('');
 const path = steps(false), pathX = steps(true);
 const walkFrames = Array.from({ length: 9 }, (_, i) => `/icon/walking/walking-${i + 1}.svg`);
+// The figure, for the hints: in outline, with a cursor on it, since it is there to be clicked. The cursor is solid, as the heads of the arrows beside it are.
+const MAN = `<svg class="man" viewBox="0 0 19 20" role="img" aria-label="the figure"><g transform="translate(-4.6 -4.1) scale(.0232)"><path d="M 732 564 L 636 528 L 576 417 C 572 412 571 410 568 407 L 561 399 C 536 374 501 371 469 385 L 301 442 C 287 446 276 460 273 474 L 259 607 C 255 628 273 650 294 653 L 298 653 C 319 653 337 639 337 618 L 348 514 L 412 492 C 401 517 390 542 383 560 C 369 593 369 636 387 671 L 276 929 C 266 954 276 986 301 997 C 306 998 310 999 312 999 C 314 999 316 999 319 999 C 341 999 365 986 373 965 L 455 779 C 504 868 561 972 561 975 C 572 993 590 1004 608 1004 C 615 1004 626 1001 633 997 C 658 983 668 950 654 925 C 650 918 565 757 508 661 L 558 550 L 576 582 C 579 593 590 596 597 600 L 707 643 C 711 643 718 646 722 646 C 739 646 754 636 761 618 C 764 596 754 571 732 564 M 561 364 C 604 364 640 328 640 285 C 640 242 604 206 561 206 C 519 206 483 242 483 285 C 483 328 519 364 561 364"/></g><path class="cur" d="M10.6 10.4L18.2 13.7L14.9 15L13.6 18.3Z"/></svg>`;
 const DIRS = [
   { k: 'D', label: 'Digital', at: 'up' },
   { k: 'V', label: 'Speculative', at: 'right' },
@@ -232,19 +238,20 @@ const PT = (() => {
       body:not([data-level='1']) .who > :not(.reach) { opacity: 0; transition: opacity .4s }
       body[data-level='3'] .who { z-index: 31 }
       .who { pointer-events: none } .who :is(a, button) { pointer-events: auto } /* the block itself catches nothing: on a phone it lies over the back button */
-      .reach { display: flex; align-items: center; gap: 18px }
+      .reach { display: flex; align-items: center; gap: 14px }
       /* Folded by default: the name, then straight to the links. The chevron opens the two lines between. */
       .who > span { display: block; overflow: hidden; max-height: 0; opacity: 0; margin-bottom: 0;
         transition: max-height .45s cubic-bezier(.3, .8, .3, 1), margin .45s cubic-bezier(.3, .8, .3, 1), opacity .3s }
       .who.open > span { max-height: 6em; opacity: 1; margin: 12px 0 10px }
       .who.measuring > span { transition: none !important }
       /* It only opens where the introduction can show: on the cross, at rest. Elsewhere the chevron folds away and the links close up. */
-      .reach { transition: translate .45s cubic-bezier(.3,.7,.3,1), opacity .4s, visibility .4s } body:not([data-level='1']) .reach { opacity: 0; visibility: hidden } /* the links come and go with the signature: off the first level, both step away */
-      body[data-level='1']:is(.hot, .full) .reach { translate: 0 calc(-1 * var(--skip, 0px)) } /* the introduction steps back: close up under the name */
-      /* In the introduction's grey, underlined as Lino is in the introduction: a fine line in A, a wavy one in B; pointed at, they take the orange */
-      .reach a { color: var(--dim); text-decoration: underline 1px; text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s }
-      .reach a:is(:hover, :focus-visible) { color: var(--now); text-decoration-color: currentColor; outline: none }
-      [data-style='b'] .reach a { text-decoration-style: wavy }
+      .reach { transition: translate 0s .4s, opacity .4s, visibility .4s } body:not([data-level='1']) .reach { opacity: 0; visibility: hidden } /* the links come and go with the signature: off the first level, both step away */
+      body[data-level='1']:is(.hot, .full) .reach { translate: 0 calc(-1 * var(--skip, 0px)); transition-delay: 0s } /* the introduction steps back: close up under the name. No motion, so it does not catch the eye while you go over the filters: it leaves at once, and is back .4s after the last one, not in the gaps between them */
+      /* Every link at the top left is the same, Lino in the introduction and the row under it: written by hand like the name above, a step stronger than the introduction's grey; pointed at, orange and underlined (a fine line in A, a wavy one in B) */
+      .who :is(.reach a, a.lino) { color: var(--link); text-decoration: none; font: 700 1.3em/1 Caveat, cursive; transition: color .2s }
+      .who a.lino { line-height: 0 } /* larger letters, the same lines */
+      .who :is(.reach a, a.lino):is(:hover, :focus-visible) { color: var(--now); text-decoration: underline 1px; text-underline-offset: 4px; outline: none }
+      [data-style='b'] .who :is(.reach a, a.lino):is(:hover, :focus-visible) { text-decoration-style: wavy }
       /* Small drawings, at the top right: pointing at one tips it and writes its name underneath.
          In pencil they wobble; in ink they are quieter until pointed at. */
       [data-style='b'] .corner { filter: url(#pencil) }
@@ -259,7 +266,7 @@ const PT = (() => {
       [data-style='a'] .corner button:is(:hover, :focus-visible) :is(.ic, svg) { opacity: 1 }
       .corner .plant .t { left: auto; right: -20px; translate: 0 2px } .corner .plant:is(:hover, :focus-visible, .saying) .t { translate: 0 5px } /* its longer words run to the left, clear of the edge */
       .corner .change .t { left: auto; right: -6px; translate: 0 2px } .corner .change:is(:hover, :focus-visible) .t { translate: 0 5px } /* kept clear of the edge */
-      .who > span { transition: opacity .35s }
+      .who > span { transition: opacity 0s .4s }
   
       :root { --m: 24px; --mt: 7vh; --mb: 7vh; --mx: 6vw } /* --m: the one margin everything at the window's edge keeps (the name, the buttons, the hint, the arrows, the unfolded labels); --mt/--mb/--mx: the map's own margins, where the axes end */
       .map { position: fixed; inset: var(--mt) var(--mx) var(--mb) }
@@ -272,10 +279,15 @@ const PT = (() => {
       .node .nm small { font-size: .85em; opacity: .6 }
       .walker { background: none; border: 0; padding: 0; cursor: pointer }
       .walker:focus-visible { outline: none } /* no ring on the figure, ever */
+      .man { height: 1.6em; margin: -.4em 0 -.4em .2em; vertical-align: .04em; overflow: visible; stroke-linejoin: round }
+      .man path { fill: var(--bg); stroke: currentColor; stroke-width: 103; paint-order: stroke } /* the line runs outside the body, so it stays hollow this small */
+      .man .cur { fill: currentColor; stroke: var(--bg); stroke-width: 2.4 }
+      [data-style='b'] .man { height: 1.25em; vertical-align: .2em }
+      .h-phone .man { margin-right: -.3em } .h-phone .cur { display: none } /* tapped, not clicked */
       .hint .h-full, .hint .h-phone, body.full .hint .h-cross { display: none }
       body.full .hint .h-full { display: inline }
       /* Unfolded: the buttons step away, every work is marked and can be opened. */
-      body.full .who > span { opacity: 0; pointer-events: none }
+      body:is(.hot, .full) .who > span { opacity: 0; pointer-events: none; transition-delay: 0s }
       /* The four capsules are the map's axis labels: unfolding, they slide out from beside the figure to the edges
          of the window, and their ground fades into the page's on the way, so at the edge only the word is left, a size smaller.
          Folding, they slide back and the capsule comes back around them. */
@@ -310,17 +322,18 @@ const PT = (() => {
       body.full.picking .node:not(.pick) :is(.g svg, .nm),
       body.hot.picking .node.on:not(.pick) :is(.g svg, .nm, .thumb) { opacity: .3 }
       .node.pick .thumb { opacity: 1; transform: rotate(var(--r)) }
+      /* Unfolded, the map shows its photos one after another along the path: each mark is a work, and opens */
+      body.full:not(.picking) .node.peek .thumb { opacity: 1; transform: rotate(var(--r)) } body.full .node.peek { z-index: 4 } body.full:not(.picking) .node.peek .nm { background: var(--bg); box-shadow: 0 0 0 3px var(--bg); border-radius: 2px }
       /* Full-map labels can sit over a photo. Back just the text without changing its measured size. */
       .node.pick .nm { color: var(--fg); background: var(--bg); box-shadow: 0 0 0 3px var(--bg); border-radius: 2px }
       body.full .node .nm small { display: none } /* unfolded, the names alone: cleaner */
-      /* Lit works can be opened: unfolded, all of them; folded, the ones the directions picked. Each is a 44px target, whatever its mark. */
-      body[data-level='2']:not(.full) .node.on { pointer-events: auto; cursor: pointer }
+      /* Each work is a 44px target, whatever its mark. */
       .node::before { content: ''; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50% }
       .node .g { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; opacity: var(--glyph-o); transition: opacity .4s, transform .4s }
       .node .g svg { width: 100%; height: 100%; overflow: visible; display: block }
       .node .thumb { position: absolute; left: 14px; top: -34px; width: 92px; aspect-ratio: 4 / 3; object-fit: cover;
         opacity: 0; transform: translateY(8px) rotate(var(--r)) scale(.9); transition: opacity .45s, transform .55s cubic-bezier(.2, .8, .2, 1); pointer-events: none }
-      body[data-level='2'] .node.on .thumb, body.full .node.pick .thumb { pointer-events: auto }
+      body.full .node.pick .thumb { pointer-events: auto }
       .node.l .thumb, .node.l .nm { left: auto; right: 14px }
       .node.l .nm { text-align: right }
       .node .nm { position: absolute; left: 14px; top: 26px; white-space: nowrap; font-size: 12px; color: var(--dim); opacity: 0; transition: opacity .4s }
@@ -348,10 +361,7 @@ const PT = (() => {
       body[data-level='1']:not(.full) .node.now { pointer-events: auto }
       body[data-level='1']:not(.full, .hot) .node.now .nm { display: block; opacity: 1; color: var(--fg); translate: calc(50% + 14px) -8px }
       body[data-level='1']:not(.full, .hot) .node.now .thumb { translate: calc(100% + 58px) 0 } /* on the open side, clear of the name at the top left */
-      .who a.lino { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s }
-      .who a.lino:is(:hover, :focus-visible) { color: var(--fg); outline: none }
-      [data-style='b'] .who a.lino { text-decoration-style: wavy }
-      body:is(.full, :not([data-level='1'])) .who a.lino { visibility: hidden } /* the introduction is away: its link too */
+      body:is(.hot, .full, :not([data-level='1'])) .who a.lino { visibility: hidden } /* the introduction is away: its link too */
       /* In the reel its capsule is edged in orange: A a fine line, B a drawn oval */
       [data-style='a'] .cap-t.now .l1 { box-shadow: inset 0 0 0 1px rgba(233,140,92,.55) }
       [data-style='a'] .cap-t.now:has(.site:is(:hover, :focus-visible)) .l1 { box-shadow: none } /* joined to the site's button: the shape behind carries it */
@@ -367,10 +377,7 @@ const PT = (() => {
       .walker .f.on { opacity: 1 }
       /* Turning round, the way a drawn figure does: it faces the other way at once (no paper-thin moment, no
          double image), and its body settles out of a slight pivot, narrower and a touch lower for a moment. */
-      /* Inset the drawing to 62% without competing with the turn animation for scale. */
-      .walker .face { position: absolute; inset: var(--figure-inset, 0) }
-      body[data-level='2'] .walker:is(:hover, :focus-visible),
-      body[data-level='2'].picking .walker { --entry: 1; --figure-inset: 19% }
+      .walker .face { position: absolute; inset: 0 }
       body.full.picking .walker { --entry: 1 }
       .walker::before {
         content: ''; position: absolute; inset: 24% 29% 20%; pointer-events: none;
@@ -391,12 +398,7 @@ const PT = (() => {
       .pill[data-at='down'] { transform: translateY(var(--reach)) }
       .pill[data-at='left'] { transform: translateX(calc(-1 * var(--reach-x))) }
       .pill[data-at='right'] { transform: translateX(var(--reach-x)) }
-      /* Back sits where its arrow points: walk into Grounded (←) and back is on the right, where → is. */
       .back { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; pointer-events: none; transition: opacity .3s, top .4s }
-      .back[data-at='up'] { transform: translateY(calc(-1 * var(--reach))) }
-      .back[data-at='down'] { transform: translateY(var(--reach)) }
-      .back[data-at='left'] { transform: translateX(calc(-1 * var(--reach-x))) }
-      .back[data-at='right'] { transform: translateX(var(--reach-x)) }
       .back:focus { outline: none } .back:focus-visible { outline: 1px dashed var(--dim); outline-offset: 4px }
       body:not([data-level='1']) .back { opacity: 1; pointer-events: auto }
       body[data-level='3'] .back { top: calc(var(--m) + 22px); transform: none; z-index: 30 } /* centred, so its top keeps the margin, as on the work pages */
@@ -421,7 +423,7 @@ const PT = (() => {
       [data-style='b'] .kp { animation-name: kp, kp-b }
       @keyframes kp-b { 0%, 45% { color: #c2562e } 100% { color: var(--fg) } }
       [data-style='b'] button.arrow.kp, [data-style='b'] .back.kp { animation-name: kp } /* drawn strokes: the spring alone */
-      .kno > svg, .walker.kno .face { animation: kno .3s ease-out } /* nothing further that way: a small shake (of what's inside, since the button itself is centred by translate) */
+      .kno > svg { animation: kno .3s ease-out } /* nothing further that way: a small shake (of what's inside, since the button itself is centred by translate) */
       @keyframes kno { 25% { margin-left: -5px } 50% { margin-left: 5px } 75% { margin-left: -2px } 100% { margin-left: 0 } }
       /* and the figure takes a little hop with each step on the map */
       .walker.hop .face { animation: hop .3s cubic-bezier(.3,.7,.4,1) }
@@ -514,6 +516,14 @@ const PT = (() => {
          in their own marks, joined in the order the pages turn; a ring marks the one shown and walks to the next as you turn.
          Click a mark to go to that work. (No capsule, no row of dots: the small map says which one and how many.) */
       .caption { position: absolute; z-index: 2; left: 50%; bottom: 7vh; translate: -50% 0; display: flex; gap: 16px; align-items: center; white-space: nowrap }
+      /* A phone has no arrows: a dot a page stands where the desktop says which keys turn it, and the mark on them goes with the finger.
+         A: the mark is a capsule. B: a pencil ring, as on the small map. A work I am on now has its orange. */
+      .dots { display: none; --step: 14px; position: absolute; z-index: 2; left: 50%; bottom: var(--foot); translate: -50% 0; height: 6px; pointer-events: none }
+      .dots i { flex: none; width: var(--step); height: 6px; display: grid; place-items: center } .dots i::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--dim); opacity: .55 }
+      .dots i.now::before { background: var(--now); opacity: .9 }
+      .dots b { position: absolute; left: calc(var(--step) / 2); top: 3px; width: 18px; height: 6px; margin: -3px 0 0 -9px; border-radius: 99px; background: var(--fg); transition: background-color .2s, border-color .2s } .dots b.now { background: var(--now) }
+      [data-style='b'] .dots i::before { background: var(--fg); opacity: .4 } [data-style='b'] .dots i.now::before { background: var(--now); opacity: .9 }
+      [data-style='b'] .dots b { width: 14px; height: 13px; margin: -6.5px 0 0 -7px; background: none; border: 1.4px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45% } [data-style='b'] .dots b.now { border-color: var(--now) }
       .mini { position: relative; flex: none; width: 112px; height: 72px }
       .mini svg.mt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
       .mini .tr { fill: none; stroke: var(--dim); stroke-width: 1; opacity: .5 }
@@ -570,51 +580,59 @@ const PT = (() => {
       [data-style='b'] :is(.cap-t .l1, .caption a.site):is(:hover, :focus-visible)::after { opacity: 1; transform: rotate(-3deg) }
       [data-style='b'] .cap-t:has(.site:is(:hover, :focus-visible)) .l1::after { opacity: 1; border-style: dashed; transform: rotate(2deg) }
       .caption a { color: var(--dim); text-decoration: none }
-      .where { position: absolute; z-index: 2; top: calc(var(--m) + 22px); left: calc(50% + 36px); translate: 0 -50%; margin: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; color: var(--fg) }
-      .where i { font-style: normal; color: var(--dim) }
-      /* Drawn as the picked direction is on the cross: what you chose, held lightly. A: the hollow capsule; B: the dashed oval. */
-      [data-style='a'] .where { border-radius: 99px; padding: 11px 18px; font-size: 14px; line-height: 18px; box-shadow: inset 0 0 0 1px #2c2c2c; color: #7a7a7a }
-      [data-style='a'] .where i { color: #4a4a4a }
-      [data-style='b'] .where { font: 700 26px/1 Caveat, cursive; left: calc(50% + 40px); padding: 4px 10px; filter: url(#pencil) }
-      [data-style='b'] .where::after { content: ''; position: absolute; inset: -6px -12px; border: 1.6px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; transform: rotate(2deg) }
+      /* Where you are, and the way to change it: one shape for one direction, two that overlap for two, and what the reel holds
+         is the overlap, counted. A: capsules that melt together; B: pencil ovals that cross. Pressed, it opens the cross below it. */
+      .where { position: absolute; z-index: 3; top: calc(var(--m) + 22px); left: calc(50% + 36px); translate: 0 -50%; --wx: 18px; --wy: 11px; --wn: 14px }
+      .where-b { position: relative; display: flex; align-items: center; margin: 0; padding: 0; border: 0; background: none; color: var(--fg); white-space: nowrap; cursor: pointer; outline: none; font: 400 14px/18px Inter, system-ui, sans-serif }
+      .where-b > :is(span, b) { position: relative; font-weight: inherit }
+      .where-b > span { padding: var(--wy) var(--wx) } .where-b > span:empty { display: none }
+      .where-b.both > .w1 { padding-right: var(--wn) } .where-b.both > .w2 { padding-left: var(--wn) }
+      .where-b:not(.both) > b { display: none }
+      .where-b > b { min-width: 10px; text-align: center; font-size: .86em }
+      .where-b > div { position: absolute; inset: 0; pointer-events: none }
+      .where-b i { position: absolute; top: 0; bottom: 0; border-radius: 99px; transition: left .5s cubic-bezier(.3, .8, .3, 1), width .5s cubic-bezier(.3, .8, .3, 1), opacity .3s, background-color .2s }
+      .where-b:not(.both) .over .r { opacity: 0 }
+      [data-style='a'] .where-b .under { filter: url(#goo) } [data-style='a'] .where-b .under i { background: #1b1b1b }
+      [data-style='a'] .where-b .over i { background: rgba(255, 255, 255, .09) }
+      [data-style='a'] .where-b:is(:hover, :focus-visible, [aria-expanded='true']) .under i { background: #333 }
+      [data-style='b'] .where { left: calc(50% + 28px); --wx: 22px; --wy: 8px; --wn: 18px }
+      [data-style='b'] .where-b { font: 700 26px/1 Caveat, cursive; filter: url(#pencil) } [data-style='b'] .where-b > b { color: var(--dim); font-size: .74em }
+      [data-style='b'] .where-b .over i { border: 1.3px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: 2deg } [data-style='b'] .where-b .over .r { rotate: -2deg }
+      [data-style='b'] .where-b:is(:hover, :focus-visible, [aria-expanded='true']) .over i { border-width: 1.8px }
+      /* The panel is the work pages' contents (WorkRail.astro), its rows set as the cross: every work in the middle, where the figure stands */
+      .where-panel { --line: #dddbd2; --chip: #efede4; position: absolute; top: calc(100% + 12px); left: 0; box-sizing: border-box; width: 344px; padding: 14px; display: grid; grid-template: '. up .' 'left mid right' '. down .' / 1fr auto 1fr; gap: 12px 0; justify-items: center;
+        border-radius: 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 16px 48px -16px #0000003d; font: 13px/1.35 Inter, system-ui, sans-serif;
+        opacity: 0; visibility: hidden; translate: 0 -8px; transition: opacity .18s, translate .25s cubic-bezier(.2, .8, .2, 1), visibility 0s .18s }
+      [data-style='a'] .where-panel { --line: #474747; --chip: #1f1f1f }
+      .where-b[aria-expanded='true'] + .where-panel { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s }
+      .where-panel button { margin: 0; padding: 8px 20px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: inherit; cursor: pointer; transition: color .15s, background .15s }
+      .where-panel button { position: relative }
+      .where-panel button:hover { color: var(--fg) } .where-panel button::after { content: ''; position: absolute; inset: -5px 0 } /* taller to the finger than to the eye */ .where-panel button:focus-visible { outline: 2px solid var(--dim); outline-offset: -2px }
+      .where-panel button[aria-pressed='true'] { color: var(--fg) }
+      /* The chosen directions fuse. Point at one from the other axis and the chosen one flows over to it; let go and it draws back; press, and it holds.
+         A: capsules under one goo, a neck running between them. B: drawn ovals, with a pencil line from one to the other. */
+      .where-fuse { position: absolute; inset: 0; pointer-events: none }
+      .where-fuse i { position: absolute; border-radius: 99px; opacity: 0; scale: .7; transition: opacity .25s, scale .35s cubic-bezier(.3, .8, .3, 1), background-color .3s } .where-fuse i.on { opacity: 1; scale: 1 }
+      .where-fuse svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+      .where-fuse path { fill: none; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .5s cubic-bezier(.3, .8, .3, 1), stroke .3s, opacity .1s .4s }
+      .where-fuse path.on { stroke-dashoffset: 0; opacity: 1; transition-delay: 0s }
+      [data-style='a'] .where-fuse { filter: url(#goo3) } [data-style='a'] .where-fuse i { background: #2c2c2c } [data-style='a'] .where-fuse i.sel { background: #404040 }
+      [data-style='a'] .where-fuse path { stroke: #2c2c2c; stroke-width: 14 } [data-style='a'] .where-fuse path.sel { stroke: #404040 }
+      [data-style='b'] .where-fuse { filter: url(#pencil) } [data-style='b'] .where-fuse i { border: 1.5px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: -2deg } [data-style='b'] .where-fuse i.sel { border-style: solid }
+      [data-style='b'] .where-fuse path { stroke: var(--fg); stroke-width: 1.5 }
+      [data-style='b'] .where-panel button { font: 700 21px/18px Caveat, cursive; padding-inline: 18px } /* in B, the cross is written as on the map */
+      @media (prefers-reduced-motion: reduce) { .where-b i, .where-panel, .where-fuse :is(i, path) { transition: none } }
       .caption a:hover { color: var(--fg) }
       .caption .y { color: var(--dim) }
   
       /* —— A: as cool as Humansize —— */
       [data-style='a'] {
-        --bg: #050505; --fg: #f2f2f2; --dim: #7c7c7c; --chip: #161616; --axis: rgba(255,255,255,.12); --trail: rgba(255,255,255,.09);
+        --bg: #050505; --fg: #f2f2f2; --dim: #7c7c7c; --link: #b8b8b8; --chip: #161616; --axis: rgba(255,255,255,.12); --trail: rgba(255,255,255,.09);
         --ink: #e9e9e9; --paper: #050505; --trail-full: rgba(255,255,255,.3); --glyph-o: .32; --walker: 96px; --walker-filter: none; --reach: 112px; --reach-x: 172px;
       }
       [data-style='a'] body.hot .lines .trail { stroke: rgba(255,255,255,.16) }
       [data-style='a'] .pill, [data-style='a'] .back, [data-style='a'] button.arrow { background: #1b1b1b; border: 0; border-radius: 99px; padding: 15px 28px; font-size: 19px; color: #f2f2f2 }
       [data-style='a'] .pill:hover, [data-style='a'] .pill:focus-visible { background: #333; outline: none }
-      /* Level 2 keeps the direction you picked, faintly, where it was: you can see what you chose. */
-      /* The picked direction is the filter in use: it is marked as chosen (A lit, B ringed), not stepped back */
-      /* A: the capsules' backs are drawn on the goo layer, so when you point at the next direction,
-         the picked one flows over to it and the two become one capsule: the quadrant, both directions at once. */
-      .fuse { position: absolute; inset: 0; pointer-events: none; filter: url(#goo); display: none }
-      [data-style='a'] body[data-level='2']:not(.full) .fuse { display: block }
-      .fuse i { position: absolute; left: 50%; top: 50%; translate: -50% -50%; border-radius: 99px; background: #1b1b1b; opacity: 0;
-        transition: transform .5s cubic-bezier(.3, .8, .3, 1), opacity .3s, background .3s }
-      .fuse i.on { opacity: 1 }
-      .fuse i.hot { background: #2c2c2c } /* pointed at */
-      .fuse i.sel { background: #404040 } /* chosen: a step past pointed at */
-      .fuse.snap i { transition: none }
-      [data-style='a'] body[data-level='2']:not(.full) .pill[data-k]:not(.picked) { background: transparent }
-      [data-style='a'] .pill.picked { background: transparent; color: #f2f2f2; transition: color .3s } /* its ground is its blob, lit */
-      [data-style='a'] :is(.pill.picked, .pill.chosen):is(:hover, :focus-visible) { background: transparent; color: #a4a4a4 } /* pressed again, it lets go: the word fades a little as a hint */
-      .bridge, .sketch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
-      .bridge path, .sketch path { fill: none; stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset .5s cubic-bezier(.3, .8, .3, 1) }
-      .bridge path { stroke: #2c2c2c; stroke-width: 19; stroke-linecap: round }
-      .bridge.sel path { stroke: #404040 }
-      .bridge.on path, .sketch.on path { stroke-dashoffset: 0 }
-      .sketch { display: none; filter: url(#pencil) }
-      [data-style='b'] body[data-level='2']:not(.full) .sketch { display: block }
-      .sketch path { stroke: var(--fg); stroke-width: 1.5; stroke-linecap: round }
-      [data-style='b'] .pill.picked { transition: opacity .3s }
-      [data-style='b'] .pill.picked::after { opacity: 1; transform: rotate(2deg) } /* ringed while it is chosen */
-      [data-style='b'] :is(.pill.picked, .pill.chosen):is(:hover, :focus-visible) { opacity: .6 } /* pressed again, it lets go */
-      [data-style='b'] .pill.lit::after { opacity: 1; transform: rotate(-3deg) }
       [data-style='a'] .back, [data-style='a'] button.arrow { width: 44px; height: 44px; padding: 0; display: grid; place-items: center }
       /* A's buttons are solid shapes: pointed at, they light up (as B's get a drawn ring). The capsules go to #333 above;
          the round buttons the same, the quieter chips at the corner a step less. */
@@ -652,7 +670,7 @@ const PT = (() => {
   
       /* —— B: personal and clean, like Sam Peitz: pencil on paper —— */
       [data-style='b'] {
-        --bg: #fbfaf5; --fg: #1d1d1b; --dim: #8b8a84; --chip: #efede4; --axis: #1d1d1b; --trail: rgba(29,29,27,.28);
+        --bg: #fbfaf5; --fg: #1d1d1b; --dim: #8b8a84; --link: #4f4e49; --chip: #efede4; --axis: #1d1d1b; --trail: rgba(29,29,27,.28);
         --ink: #1d1d1b; --paper: #fbfaf5; --trail-full: rgba(29,29,27,.55); --glyph-o: .55; --walker: 84px; --walker-filter: invert(1); --reach: 104px; --reach-x: 150px;
       }
       [data-style='b'] .lines, [data-style='b'] .node .g, [data-style='b'] .walker, [data-style='b'] .deco, [data-style='b'] .pill, [data-style='b'] .back, [data-style='b'] .sig svg { filter: url(#pencil) }
@@ -749,7 +767,7 @@ const PT = (() => {
         [data-style="b"] .node .thumb { width: 76px; height: 66px; top: -36px; padding: 3px 3px 9px }
         :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw } /* equal, so the axes cross where the figure stands */
         .node .nm { display: none }
-        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: -8px } .reach a { padding: 10px 0; text-decoration: none } /* taller to the finger than to the eye; no introduction beside them here, so no underline to tell them apart */
+        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { --wx: 14px; --wy: 8px; --wn: 13px } [data-style='a'] .where-b { font-size: 13px } [data-style='b'] .where { --wy: 8px } [data-style='b'] .where-b { font-size: 22px } .where-panel { left: 50%; translate: -50% -8px } .where-b[aria-expanded='true'] + .where-panel { translate: -50% 0 } .reach { margin-top: -8px } .who .reach a { padding: 10px 0 } /* taller to the finger than to the eye; no introduction beside them here, so no underline to tell them apart */
         body:not([data-level='1']) .hint, .hint .h-cross { display: none } .hint .h-phone { display: inline } /* on the cross only */
         .def { bottom: calc(var(--m) + 24px) } [data-style='b'] :is(.hint, .def) { font-size: 18px } /* what is lit, above how to go on */
         .node.l .thumb { right: 10px }
@@ -759,8 +777,9 @@ const PT = (() => {
         [data-style='b'] .caption { font-size: 24px !important } .caption a.site { width: 38px; height: 38px } .cap-t { --grow: 1.2105 } [data-style='b'] .cap-t { gap: 18px } .site .lb { left: auto; right: 0; top: 100%; translate: 0 2px } .site:is(:hover, :focus-visible) .lb { translate: 0 5px } /* no room beside it: under it, kept clear of the edge as change's is */
         [data-style='a'] .cap-t .l1 { font-size: 16px; gap: 8px; padding: 12px 16px } [data-style='b'] .cap-t .l1 { font-size: 24px; gap: 8px; padding: 4px } [data-style='b'] .caption { gap: 8px } /* tight enough that the longest name leaves the site's button on the screen */
         .mini { width: 84px; height: 56px }
-        body[data-level='3'] .caption, [data-style='b'] body[data-level='3'] .caption { bottom: var(--m) } /* no hint on a phone */
-        [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--m) + 6px) } /* B's underline reaches 6px under its box */
+        :root { --foot: max(var(--m), env(safe-area-inset-bottom)) } .dots { display: flex }
+        body[data-level='3'] .caption, [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--foot) + 20px) } /* the dots in the hint's place */
+        .track.near .slide :is(img, .fs):not(.fig *) { opacity: 1; transform: rotate(var(--r)) } /* the works either side are in already, so a drag shows the next one from its first pixel */
         button.arrow { display: none !important }
         /* A phone's map is narrow: it never unfolds, and the drawings shrink and step back behind the cross. */
         [data-style='b'] :is(.pt, .sl, .kiwi, .ufo, .book) { scale: .7 }
@@ -794,7 +813,7 @@ const PT = (() => {
       }
       body.full .node:not(.pick) .nm { pointer-events: none }
       .map .node .nm { translate: var(--name-x, 0px) var(--name-y, 0px) }
-      .map .node.pick .nm, .map .node.on .nm { translate: var(--caption-x, 0px) var(--caption-y, 0px) }
+      .map .node.pick .nm, .map .node.on .nm, body.full:not(.picking) .map .node.peek .nm { translate: var(--caption-x, 0px) var(--caption-y, 0px) }
       @media (prefers-reduced-motion: no-preference) {
         .map .node .nm { transition: opacity .4s, translate .22s ease-out }
       }
@@ -808,6 +827,7 @@ const PT = (() => {
   <!-- Pencil: lines wobble, and the wobble moves a little, like a flip-book (style B). -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <!-- Goo: blur, then sharpen the edge again, so capsules that touch flow into one (style A). -->
+    <filter id="goo3"><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter> <!-- the goo for small capsules: they keep their round ends -->
     <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter>
     <filter id="goo2" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter> <!-- the goo, with the shapes kept sharp on top (the caption's join) -->
     <filter id="pencil"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter>
@@ -914,10 +934,8 @@ const PT = (() => {
         <span class={`face ${side}`}><img class="still" src="/icon/walking/walking-default.svg" alt="" />{walkFrames.map(src => <img class="f" src={src} alt="" />)}</span>
       ))}
     </button>
-    <div class="fuse" id="fuse" aria-hidden="true"><svg class="bridge"><path pathLength="1" /></svg></div>
-    <svg class="sketch" id="sketch" aria-hidden="true"><path pathLength="1" /></svg>
     {DIRS.map(d => <button class="pill" data-k={d.k} data-at={d.at}>{d.label}</button>)}
-    <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · space, enter or the figure for the whole map</span><span class="h-full">Click a work to open · space, enter or the figure folds the map</span><span class="h-phone">Tap a direction, or the figure for all works</span></p>
+    <p class="hint"><span class="h-cross" id="keys">↑ ↓ ← → to walk · space, enter or <Fragment set:html={MAN} /> for the whole map</span><span class="h-full">Click a work to open · space, enter or <Fragment set:html={MAN} /> folds the map</span><span class="h-phone">Tap a direction, or <Fragment set:html={MAN} /> for all works</span></p>
     <p class="def" id="def" aria-live="polite"></p>
   </main>
 
@@ -925,15 +943,25 @@ const PT = (() => {
   <section class="reel" id="reel" aria-label="Works" hidden>
     <div class="track" id="track"></div>
     <!-- Where you are: the two directions this reel walks, beside the way back. -->
-    <p class="where" id="where"></p>
+    <div class="where" id="where">
+      <button class="where-b" type="button" aria-expanded="false" aria-controls="where-panel">
+        <div class="under" aria-hidden="true"><i class="l"></i><i class="r"></i></div><div class="over" aria-hidden="true"><i class="l"></i><i class="r"></i></div>
+        <span class="w1"></span><b></b><span class="w2"></span>
+      </button>
+      <div class="where-panel" id="where-panel" role="group" aria-label="Show">
+        <div class="where-fuse" aria-hidden="true"><i data-k=""></i><i data-k="D"></i><i data-k="P"></i><i data-k="R"></i><i data-k="V"></i><svg><path pathLength="1" /></svg></div>
+        {[['D', 'Digital', 'up'], ['R', 'Grounded', 'left'], ['', 'All', 'mid'], ['V', 'Speculative', 'right'], ['P', 'Physical', 'down']].map(([k, label, area]) => <button type="button" data-k={k} style={`grid-area: ${area}`}>{label}</button>)}
+      </div>
+    </div>
     <button class="arrow prev" id="prev" aria-label="Previous"><svg class="ar" viewBox="0 0 34 26" aria-hidden="true"><path d="M31 13.4 C23 12.6 14 13.8 5 13" /><path d="M12.5 5.5 C9.5 8.6 7.2 10.8 4.6 13.1 C7.6 15.4 10 17.8 12.8 21" /></svg></button>
     <button class="arrow next" id="next" aria-label="Next"><svg class="ar" viewBox="0 0 34 26" aria-hidden="true"><path d="M31 13.4 C23 12.6 14 13.8 5 13" /><path d="M12.5 5.5 C9.5 8.6 7.2 10.8 4.6 13.1 C7.6 15.4 10 17.8 12.8 21" /></svg></button>
     <div class="caption" id="caption"><div class="mini" id="mini"></div><div class="cap-t" id="capt"></div></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
     <div class="zoomer" id="zoomer"></div>
   </section>
   <div class="figs" aria-hidden="true">{reelFigs.map(k => { const C = FIGS[k]; return <div class="fig" data-fig={k}><C alt={k === 'lino-spark' ? linoAlts[k] : undefined} first={!!reelAt && !!newPages[reelAt]?.reel?.some(m => m.split('@')[0] === `fig:${k}`)} /></div>; })}</div>
 
-  <script define:vars={{ items }}>
+  <script define:vars={{ items, MAN }}>
     const NAME = { D: 'Digital', P: 'Physical', R: 'Grounded', V: 'Speculative' };
     // What each direction means, said once, under the cross while you point at it (or step to it).
     // Up and down: what a work is mostly made of. Left and right: how far it reached past its own time, as it was made
@@ -944,7 +972,6 @@ const PT = (() => {
       const el = document.getElementById('def');
       el.innerHTML = (keys || []).map(k => `<span><b>${NAME[k]}</b> ${DEF[k]}</span>`).join('');
     }
-    const OTHER = { D: ['R', 'V'], P: ['R', 'V'], R: ['D', 'P'], V: ['D', 'P'] };
     const body = document.body;
     const FW = 920, FIG = {};   // the figures drawn for the reel (fig:<name>), at their page width
     // A still copy of a figure, for the reel's copy pages. Its ids are renamed, or the live figure's references
@@ -969,125 +996,47 @@ const PT = (() => {
     const pills = [...document.querySelectorAll('.pill[data-k]')];
     const nodes = [...document.querySelectorAll('.node')];
     const walker = document.getElementById('walker');
-    let first = null, second = null; // the directions picked: the half, then (if any) its quarter
     let scopeKeys = null; // what the open reel holds: [] every work, [k] a half, [k, k2] a quarter
 
     // Light the part of the map a direction (or a quadrant, two letters) stands for; null lights nothing.
     function light(keys) {
-      if (pointedAt && picked) releaseNode(picked);
       body.classList.toggle('hot', !!keys);
       for (const n of nodes) n.classList.toggle('on', !!keys && keys.every(k => n.dataset.v === k || n.dataset.h === k));
       const k = keys?.[keys.length - 1];
       walker.dataset.dir = k ? { D: 'up', P: 'down', R: 'left', V: 'right' }[k] : '';
       // It faces where it last went sideways: Grounded turns it left, Speculative right; up and down keep its facing.
       turn(k === 'R' ? 'l' : k === 'V' ? 'r' : walker.dataset.face || 'r');
-      fuseTo(keys && keys.length === 2 ? keys[1] : null);
       if (keys) fitNames();
-      defLine(keys); // what is lit, pointed at or chosen
+      defLine(keys); // what is lit
     }
 
-    // Level 2: pointing at the next direction joins it to the one you picked, both staying where they are.
-    // The join sweeps through the quadrant they make, round the corner they share.
-    //   A: one goo blob behind each capsule, and a thick goo stroke flows the short way across from the picked one to the next: they melt into one shape.
-    //   B: the picked word comes back to full ink with its oval, and a pencil line is drawn from it to the next one.
-    const fuseEl = document.getElementById('fuse'), bridge = fuseEl.querySelector('.bridge'), sketch = document.getElementById('sketch');
-    const cross = document.querySelector('.cross');
-    const blobs = {};
-    let fuseLevel = null, fusedTo = null;
-    const pillOf = k => pills.find(p => p.dataset.k === k);
-    function slotOf(p) {
-      const cs = getComputedStyle(p), R = parseFloat(cs.getPropertyValue('--reach')), RX = parseFloat(cs.getPropertyValue('--reach-x'));
-      return { up: [0, -R], down: [0, R], left: [-RX, 0], right: [RX, 0] }[p.dataset.at];
-    }
-    function blob(k, [x, y], p, on, hot, sel) {
-      const b = blobs[k] ||= fuseEl.appendChild(document.createElement('i'));
-      b.style.width = p.offsetWidth + 'px'; b.style.height = p.offsetHeight + 'px';
-      b.style.transform = `translate(${x}px, ${y}px)`;
-      b.classList.toggle('on', on); b.classList.toggle('hot', !!hot); b.classList.toggle('sel', !!sel);
-    }
-    function join(svg, P, H, edge, inner) { // a curve from P to H: bowed out through their shared corner, or (inner) straight across, centre to centre
-      const [px, py] = slotOf(P), [hx, hy] = slotOf(H), cx = cross.clientWidth / 2, cy = cross.clientHeight / 2;
-      const across = px !== 0; // P sits left or right: the corner is above or below it
-      const c = inner ? [(px + hx) / 2, (py + hy) / 2] : across ? [px, hy] : [hx, py]; // inner: straight, centre to centre
-      const out = (el, [x, y]) => { // start at the edge of the word facing the corner, not its middle
-        if (!edge) return [x, y];
-        const dx = Math.sign(c[0] - x), dy = Math.sign(c[1] - y);
-        return [x + dx * (el.offsetWidth / 2 + 14), y + dy * (el.offsetHeight / 2 + 8)];
-      };
-      const a = out(P, [px, py]), b = out(H, [hx, hy]);
-      svg.querySelector('path').setAttribute('d', `M${cx + a[0]} ${cy + a[1]} Q${cx + c[0]} ${cy + c[1]} ${cx + b[0]} ${cy + b[1]}`);
-    }
-    function fuseTo(k) {
-      const level = body.dataset.level, P = first && pillOf(first);
-      const live = level === '2' && !isFull() && P;
-      for (const p of pills) p.classList.remove('lit');
-      if (!live) { for (const b of Object.values(blobs)) b.classList.remove('on', 'hot', 'sel'); bridge.classList.remove('on', 'sel'); sketch.classList.remove('on');
-        fuseLevel = level; fusedTo = null; P?.classList.remove('fused'); return; }
-      if (fuseLevel !== '2') { fuseEl.classList.add('snap'); requestAnimationFrame(() => requestAnimationFrame(() => fuseEl.classList.remove('snap'))); }
-      fuseLevel = level;
-      const target = OTHER[first].includes(k) ? k : null;
-      for (const o of OTHER[first]) blob(o, slotOf(pillOf(o)), pillOf(o), true, o === target, o === second);
-      blob(first, slotOf(P), P, true, true, true); // the chosen one is lit, alone or joined
-      P.classList.toggle('fused', !!target);
-      if (target) {
-        const H = pillOf(target); H.classList.add('lit');
-        join(bridge, P, H, false, true); join(sketch, P, H, true);
-      }
-      bridge.classList.toggle('on', !!target); bridge.classList.toggle('sel', !!target && target === second); sketch.classList.toggle('on', !!target);
-      fusedTo = target;
-    }
     function turn(face) {
       if (face !== (walker.dataset.face || 'r')) { walker.classList.remove('turning'); void walker.offsetWidth; walker.classList.add('turning'); }
       walker.dataset.face = face;
     }
 
-    // Level 1: four directions. Level 2: the other axis. Level 3: the reel.
+    // Level 1: the map, folded into four directions or unfolded. Level 3: the reel.
     const wholeLabel = () => phone.matches ? 'See all works' : 'Unfold the whole map';
     function level1() {
       walker.setAttribute('aria-label', wholeLabel());
-      first = null; second = null; body.dataset.level = '1';
-      const at = { D: 'up', V: 'right', P: 'down', R: 'left' };
-      for (const p of pills) { p.hidden = false; p.dataset.at = at[p.dataset.k]; p.textContent = NAME[p.dataset.k]; p.classList.remove('picked', 'fused', 'chosen'); p.style.transform = ''; p.tabIndex = 0; }
+      body.dataset.level = '1';
       light(null); arm();
     }
-    function level2(k) {
-      walker.setAttribute('aria-label', 'Open the selected reel');
-      first = k; second = null; body.dataset.level = '2';
-      const [a, b] = OTHER[k];
-      const vertical = k === 'D' || k === 'P'; // picked up/down: choose left/right next, and the other way round
-      for (const p of pills) {
-        const i = [a, b].indexOf(p.dataset.k);
-        const mine = p.dataset.k === k; // the one just picked stays, faint, where it was
-        p.hidden = i < 0 && !mine;
-        p.classList.toggle('picked', mine); p.tabIndex = mine ? -1 : 0;
-        if (i >= 0) p.dataset.at = vertical ? (i ? 'right' : 'left') : (i ? 'down' : 'up');
-      }
-      document.getElementById('back').dataset.at = { D: 'up', P: 'down', R: 'left', V: 'right' }[OPP[k]];
-      light([k]); arm();
-    }
-    // The directions only choose what is lit; a lit work is the way in. Pressed again, a direction lets go.
-    const scope = () => (isFull() ? [] : [first, second].filter(Boolean));
-    // A direction, from the cross. On a phone it is the only choice: its half opens in the reel at once, newest first,
-    // and back is the cross again. With more room, its half lights up and waits for the second direction or a work.
-    const enter = k => phone.matches ? openScope(walkerTarget([k]), [k]) : level2(k);
-    function pick(k) {
-      if (!first) return enter(k);
-      if (k === first) return level1();
-      second = second === k ? null : k; // the other way: down to its quarter, or back up to the half
-      light(scope()); arm();
-    }
-    // What can be opened: unfolded, every work; folded, the lit ones; on the cross, before any direction, the one I am on now.
-    const canOpen = n => isFull() || (body.dataset.level === '2' && n.classList.contains('on')) || (body.dataset.level === '1' && n.classList.contains('now'));
+    // A direction, from the cross: its half opens in the reel at once, from the first. The second direction is chosen there, on the label.
+    const enter = k => openScope(walkerTarget([k]), [k]);
+    // What can be opened: unfolded, every work; on the cross, the one I am on now.
+    const canOpen = n => isFull() || (body.dataset.level === '1' && n.classList.contains('now'));
     // Only these take the keyboard, as only they take the pointer.
-    function arm() { pills.forEach(p => p.classList.toggle('chosen', !!second && p.dataset.k === second)); nodes.forEach(n => n.tabIndex = canOpen(n) ? 0 : -1); }
+    function arm() { nodes.forEach(n => n.tabIndex = canOpen(n) ? 0 : -1); }
     for (const p of pills) {
-      const preview = () => light(!first ? [p.dataset.k] : p.dataset.k === first ? scope() : [first, p.dataset.k]);
+      const preview = () => light([p.dataset.k]);
       p.addEventListener('mouseenter', () => { if (!isFull()) preview(); });
-      p.addEventListener('mouseleave', () => { if (!isFull()) light(first ? scope() : null); });
+      p.addEventListener('mouseleave', () => { if (!isFull()) light(null); });
       p.addEventListener('focus', preview);
-      p.addEventListener('click', () => { if (isFull()) { fold(); return enter(p.dataset.k); } pick(p.dataset.k); });
+      p.addEventListener('blur', () => { if (!isFull() && body.dataset.level === '1' && !stepping) light(null); });
+      p.addEventListener('click', () => { if (isFull()) fold(); enter(p.dataset.k); });
     }
-    document.getElementById('back').addEventListener('click', () => (body.classList.contains('zoom') ? unzoom() : body.dataset.level === '3' ? closeReel() : second ? pick(second) : level1()));
+    document.getElementById('back').addEventListener('click', () => (body.classList.contains('zoom') ? unzoom() : closeReel()));
 
     // The reel: scattered stills, one work per page, swiped or stepped through.
     const reel = document.getElementById('reel'), track = document.getElementById('track');
@@ -1097,6 +1046,16 @@ const PT = (() => {
     const off = () => (list.length > 1 ? 1 : 0);
     const wrap = i => ((i % list.length) + list.length) % list.length;
     const seat = i => { track.scrollLeft = track.clientWidth * (wrap(i) + off()); };
+    const dots = document.getElementById('dots');
+    function drawDots(ws) { dots.innerHTML = ws.length > 1 ? ws.map(w => `<i${w.now ? ' class="now"' : ''}></i>`).join('') + '<b></b>' : ''; }
+    function moveDots(by = 0) { // where the reel is, in pages; by: pages the nudge has moved it
+      const mark = dots.querySelector('b'); if (!mark || !track.clientWidth) return;
+      const n = list.length, p = track.scrollLeft / track.clientWidth - off() + by;
+      const over = p < 0 ? -p : p > n - 1 ? p - n + 1 : 0, last = p < 0 ? 0 : n - 1; // round the end: it fades out at one side and in at the other
+      const x = !over ? p : over < .5 ? last : n - 1 - last;
+      mark.style.transform = `translateX(calc(var(--step) * ${x}))`; mark.style.opacity = over ? Math.abs(1 - 2 * Math.min(over, 1)) : 1;
+      mark.classList.toggle('now', !!list[Math.round(x)]?.now);
+    }
     function drawMini(ws) {
       const W = mini.clientWidth || 112, H = mini.clientHeight || 72, P = 16; // room for the mark shown (A's disc, B's ring) inside the tile
       const R = ws[0].h === 'R', D = ws[0].v === 'D';
@@ -1156,8 +1115,8 @@ const PT = (() => {
       });
       slide.classList.add('laid');
     }
-    const layAll = () => { if (reel.hidden) return; drawMini(list); show(at); fitZone(); track.querySelectorAll('.slide').forEach(lay); };
-    addEventListener('resize', layAll); document.fonts?.ready.then(layAll);
+    const layAll = () => { if (reel.hidden) return; drawMini(list); show(at); placeWhere(); fitZone(); track.querySelectorAll('.slide').forEach(lay); };
+    addEventListener('resize', () => { layAll(); moveDots(); }); document.fonts?.ready.then(layAll);
     // The capsule and the site's button, joined: in A, blobs behind them under the map's goo with a neck between; in B, a pencil line between their rings
     // The capsule (name and "View project") sits on the page's middle line; the small map and the site's button hang off either side. Kept inside the margins.
     function centreCap() {
@@ -1190,7 +1149,7 @@ const PT = (() => {
     const reelUrl = id => `/reel/${id}` + (scopeKeys ? `?in=${scopeKeys.length ? scopeKeys.join('').toLowerCase() : 'all'}` : '');
     const mapUrl = () => '/';
     function openReel(ws, title, push = true) {
-      if (push) history.pushState({ reel: true, first }, '', reelUrl(ws[0].id));   // the way you walked, for Forward
+      if (push) history.pushState({ reel: true }, '', reelUrl(ws[0].id));
       list = ws; at = 0; body.dataset.level = '3'; reel.hidden = false;
       // The reel goes round: past the last work comes the first again, and before the first the last. A copy of the last
       // stands before the first page and a copy of the first after the last; landing on a copy, the reel steps (unseen)
@@ -1204,43 +1163,129 @@ const PT = (() => {
       track.querySelectorAll('.fs').forEach(s => { const f = FIG[s.dataset.fig]; if (!f) return s.remove(); s.dataset.a = f.dataset.a; f.querySelectorAll('iframe[data-go]').forEach(fr => fr.removeAttribute('src')); s.append(s.closest('.copy') ? still(f) : f); });
       track.querySelectorAll('.slide').forEach(sl => { lay(sl); sl.querySelectorAll('img').forEach(im => im.addEventListener('load', () => lay(sl))); });
       reel.dataset.title = title;
-      document.getElementById('where').innerHTML = title.split(' · ').map(t => `<span>${t}</span>`).join('<i>·</i>');
-      drawMini(ws); seat(0); show(0); fitZone(); track.querySelectorAll('.slide').forEach(lay);
+      drawWhere();
+      drawMini(ws); drawDots(ws); seat(0); moveDots(); show(0); fitZone(); track.querySelectorAll('.slide').forEach(lay);
     }
     function closeReel(fromHistory = false) {
       if (!fromHistory && history.state?.reel) return history.back();   // the popstate below closes it
       if (!fromHistory) history.replaceState(null, '', mapUrl());
       reel.hidden = true;
-      if (phone.matches) return level1(); // a phone has only the cross to go back to
-      if (scopeKeys && !scopeKeys.length) { level1(); unfold(); return; } // every work: back to the whole map
-      body.dataset.level = '2'; light(scope()); arm();
+      openWhere(false);
+      level1(); // the cross
+      if (fromMap && !phone.matches) unfold(false); // or the whole map, if that was the way in
     }
-    // A reel of what is lit, opened at one work: every work, a half, or a quarter; newest first.
-    // The works a reel holds, newest first
-    const reelOf = keys => items.filter(w => keys.every(k => w.v === k || w.h === k)).reverse();
+    // What a reel holds, in its order: the pinned works, then the others, newest first.
+    const reelOf = keys => { const ws = items.filter(w => keys.every(k => w.v === k || w.h === k)).reverse(); return [...ws.filter(w => w.pin !== null).sort((a, b) => a.pin - b.pin), ...ws.filter(w => w.pin === null)]; };
+    // A reel of what is lit, opened at one work: every work, a half, or a quarter.
     function openScope(id, keys, push = true) {
-      if (isFull()) fold();
-      if (keys.length) { level2(keys[0]); second = keys[1] || null; } else level1();
-      scopeKeys = keys;
+      if (body.dataset.level !== '3') { fromMap = isFull() || (!push && !keys.length); if (isFull()) fold(); level1(); } // else the reel only changes what it holds
+      scopeKeys = keys; aim = null;
       openReel(reelOf(keys), keys.length ? keys.map(k => NAME[k]).join(' · ') : 'All works', push);
-      const i = Math.max(0, list.findIndex(w => w.id === id)); seat(i); show(i);
+      const i = Math.max(0, list.findIndex(w => w.id === id)); seat(i); moveDots(); show(i); settleIn();
     }
+    // On a phone, once the page has come in: the works either side take their places, and the first time in a visit the reel
+    // slips a little to the left and back, so the next work shows its edge. Never after you have swiped, or touched it meanwhile.
+    let nearTimer = 0, nudges = [];
+    const swiped = v => { try { return v ? sessionStorage.setItem('swiped', 1) : sessionStorage.getItem('swiped'); } catch { return true; } };
+    function endNudge() { nudges.forEach(a => a.cancel()); nudges = []; }
+    function settleIn() {
+      clearTimeout(nearTimer); endNudge(); track.classList.remove('near');
+      if (!phone.matches) return;
+      nearTimer = setTimeout(() => {
+        track.classList.add('near');
+        if (list.length < 2 || reduce || swiped()) return;
+        nearTimer = setTimeout(nudge, 700);
+      }, 900);
+    }
+    function nudge() {
+      if (reel.hidden || body.classList.contains('zoom') || whereBtn.getAttribute('aria-expanded') === 'true') return;
+      swiped(true);
+      const far = Math.round(track.clientWidth * .2), t = { duration: 1100, easing: 'cubic-bezier(.45, 0, .2, 1)' };
+      const zones = [...track.querySelectorAll('.zone')]; // what is on the pages, not the pages: the snap would follow those and undo it
+      nudges = zones.map(z => z.animate([{ transform: 'none' }, { transform: `translateX(-${far}px)`, offset: .42 }, { transform: `translateX(-${far}px)`, offset: .52 }, { transform: 'none' }], t));
+      const first = nudges[0], tick = () => { if (!nudges.includes(first)) return moveDots(); if (first.playState === 'finished') { nudges = []; return moveDots(); } const m = new DOMMatrix(getComputedStyle(zones[0]).transform); moveDots(-m.e / track.clientWidth); requestAnimationFrame(tick); };
+      tick();
+    }
+    track.addEventListener('pointerdown', () => { clearTimeout(nearTimer); track.classList.add('near'); endNudge(); });
+    // The label: what the reel holds, drawn as a Venn diagram, and the cross it opens, where that is changed in place.
+    // One direction from each axis can stand together; the opposite one takes the other's place; pressed again, one lets go.
+    let fromMap = false; // the reel was opened from the whole map
+    const whereEl = document.getElementById('where'), whereBtn = whereEl.querySelector('.where-b');
+    function openWhere(on) { whereBtn.setAttribute('aria-expanded', String(on)); }
+    function drawWhere() {
+      const ks = scopeKeys || [], up = ks.find(k => k === 'D' || k === 'P'), side = ks.find(k => k === 'R' || k === 'V'), both = up && side;
+      whereBtn.classList.toggle('both', !!both);
+      whereBtn.querySelector('.w1').textContent = NAME[up || side] || 'All works';
+      whereBtn.querySelector('.w2').textContent = both ? NAME[side] : '';
+      whereBtn.querySelector('b').textContent = both ? list.length : '';
+      whereBtn.setAttribute('aria-label', `${ks.map(k => NAME[k]).join(' and ') || 'All works'}, ${list.length} works. Change`);
+      whereEl.querySelectorAll('.where-panel button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k ? ks.includes(b.dataset.k) : !ks.length)));
+      placeWhere();
+    }
+    function placeWhere() { // each shape holds its word and reaches past the count between them
+      const W = whereBtn.offsetWidth, n = whereBtn.querySelector('b'), both = whereBtn.classList.contains('both'), past = document.documentElement.dataset.style === 'a' ? 4 : 14; // A: a shallow overlap, so the goo shows a waist
+      const set = (c, x, w) => whereBtn.querySelectorAll('i.' + c).forEach(i => { i.style.left = x + 'px'; i.style.width = w + 'px'; });
+      const end = both ? n.offsetLeft + n.offsetWidth + past : W, start = both ? n.offsetLeft - past : 0;
+      set('l', 0, end); set('r', start, W - start);
+      fuseWhere();
+    }
+    const fuseBox = whereEl.querySelector('.where-fuse'), neck = fuseBox.querySelector('path');
+    const cell = k => whereEl.querySelector(`.where-panel button[data-k="${k}"]`);
+    function fuseWhere(over) { // over: the direction pointed at, if any
+      const ks = scopeKeys || [], axis = k => 'DP'.includes(k) ? 0 : 1;
+      const held = ks.length ? ks : ['']; // All is one of them: held while no direction is
+      const from = over && !ks.includes(over) ? ks.find(k => axis(k) !== axis(over)) : null; // what it would join
+      const pair = from ? [from, over] : ks.length === 2 ? ks : null;
+      const shown = from ? pair : over !== undefined && !held.includes(over) ? [...held, over] : held; // pointing past a pair: the one it would replace steps back
+      fuseBox.querySelectorAll('i').forEach(i => {
+        const b = cell(i.dataset.k);
+        Object.assign(i.style, { left: b.offsetLeft + 'px', top: b.offsetTop + 'px', width: b.offsetWidth + 'px', height: b.offsetHeight + 'px' });
+        i.classList.toggle('on', shown.includes(i.dataset.k)); i.classList.toggle('sel', held.includes(i.dataset.k));
+      });
+      neck.classList.toggle('sel', !!pair && !from);
+      if (!pair) return neck.classList.remove('on');
+      const [a, b] = pair.map(k => { const c = cell(k); return { x: c.offsetLeft + c.offsetWidth / 2, y: c.offsetTop + c.offsetHeight / 2, w: c.offsetWidth / 2, h: c.offsetHeight / 2 }; });
+      let d = `M${a.x} ${a.y} L${b.x} ${b.y}`; // A: middle to middle, under the capsules
+      if (document.documentElement.dataset.style === 'b') { // B: round the outside, from one oval's edge to the other's
+        const [u, v] = axis(pair[0]) ? [b, a] : [a, b], sx = Math.sign(v.x - u.x), sy = Math.sign(v.y - u.y);
+        const p = [u.x + sx * u.w, u.y], q = [v.x, v.y - sy * v.h], c = [v.x, u.y];
+        const [s, t] = u === a ? [p, q] : [q, p];
+        d = `M${s} Q${c} ${t}`;
+      }
+      const same = neck.dataset.pair === pair.join('') || neck.dataset.pair === pair.toReversed().join(''); // pressed after pointing: it is already there
+      if (!same || !neck.classList.contains('on')) { neck.style.transition = 'none'; neck.classList.remove('on'); neck.setAttribute('d', d); void neck.getBoundingClientRect(); neck.style.transition = ''; neck.dataset.pair = pair.join(''); }
+      else if (neck.dataset.pair === pair.join('')) neck.setAttribute('d', d);
+      neck.classList.add('on');
+    }
+    whereEl.querySelectorAll('.where-panel button').forEach(b => {
+      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') fuseWhere(b.dataset.k); }); b.addEventListener('pointerleave', () => fuseWhere());
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) fuseWhere(b.dataset.k); }); b.addEventListener('blur', () => fuseWhere());
+    });
+    function choose(k) {
+      const now = scopeKeys || [], axis = k === 'D' || k === 'P' ? 'DP' : 'RV';
+      const ks = !k ? [] : [...now.filter(o => !axis.includes(o)), ...(now.includes(k) ? [] : [k])].sort((a, b) => 'DPRV'.indexOf(a) - 'DPRV'.indexOf(b));
+      if (ks.join() === now.join()) return;
+      const cur = list[at], stays = ks.every(o => cur.v === o || cur.h === o); // the work on the page stays if it still belongs
+      openScope(stays ? cur.id : walkerTarget(ks), ks, false);
+    }
+    whereBtn.addEventListener('click', () => openWhere(whereBtn.getAttribute('aria-expanded') !== 'true'));
+    whereEl.querySelector('.where-panel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.k); });
+    addEventListener('pointerdown', e => { if (!whereEl.contains(e.target)) openWhere(false); });
     const scopeOfUrl = () => { const q = new URLSearchParams(location.search).get('in'); if (!q) return null; if (q === 'all') return [];
       const ks = q.toUpperCase().split(''); return ks.length <= 2 && ks.every(k => NAME[k]) ? ks : null; };
-    // Opened straight at a work (its address, or Back and Forward): its quarter, walked as before if that is known,
-    // else left or right first, then up or down
-    function openAt(id, push, walked) { // with no reel named in the address, its quarter
+    // Opened straight at a work (its address, or Back and Forward): the reel its address names,
+    // else its quarter
+    function openAt(id, push) {
       const it = items.find(w => w.id === id); if (!it) return false;
       const ks = scopeOfUrl();
       if (ks && ks.every(k => it.v === k || it.h === k)) { openScope(id, ks, push); return true; } // the address says which reel
-      const [f, s2] = walked === it.v ? [it.v, it.h] : [it.h, it.v];
-      openScope(id, [f, s2], push);
+      openScope(id, [it.v, it.h], push);
       return true;
     }
     const reelId = () => (location.pathname.match(/^\/reel\/([^/]+)/) || [])[1];
     addEventListener('popstate', () => {
       const id = reelId();
-      if (id) { if (body.dataset.level === '3' && list[at]?.id === id) return; openAt(id, false, history.state?.first); }
+      if (id) { if (body.dataset.level === '3' && list[at]?.id === id) return; openAt(id, false); }
       else if (body.dataset.level === '3') closeReel(true);
     });
     const wake = () => [at - 1, at, at + 1].forEach(k => track.children[wrap(k) + off()]?.querySelectorAll('iframe[data-go]:not([src])').forEach(f => { f.src = f.dataset.go; }));
@@ -1307,17 +1352,16 @@ const PT = (() => {
     let settle;
     track.addEventListener('scroll', () => {
       if (reel.hidden) return; // closed while it still glided: it has no width, so no page to name
-      if (aim === null) { const i = wrap(Math.round(track.scrollLeft / track.clientWidth) - off()); if (i !== at) show(i); } // a swipe: follow it
+      if (!nudges.length) moveDots();
+      if (aim === null) { const i = wrap(Math.round(track.scrollLeft / track.clientWidth) - off()); if (i !== at) { swiped(true); show(i); } } // a swipe: follow it
       clearTimeout(settle); settle = setTimeout(() => { aim = null; if (reel.hidden) return; const q = Math.round(track.scrollLeft / track.clientWidth), i = wrap(q - off()); if (i !== at) show(i);
         if (off() && (q === 0 || q === list.length + 1)) seat(at); }, 120); // on a copy: step to the real page
     }, { passive: true });
 
     // Arrow keys walk the figure through the map, one step a press, and the way you came is the way back:
-    //   level 1: ↑ Digital, ↓ Physical, ← Grounded, → Speculative.
-    //   level 2: the two buttons left go on; the arrow opposite the first step walks back to the cross.
+    //   the cross: ↑ Digital, ↓ Physical, ← Grounded, → Speculative.
     //   the reel: ← → turn the pages, ↓ opens the work, ↑ goes back (the back button is at the top).
     // Esc always goes back one. Each press first lights the button it means, so you see where you are going.
-    const OPP = { D: 'P', P: 'D', R: 'V', V: 'R' }, ARROW = { D: '↑', P: '↓', R: '←', V: '→' };
     let stepping = false;
     const backBtn = document.getElementById('back');
     function flash(el, cls = 'kp') { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); el.addEventListener('animationend', () => el.classList.remove(cls), { once: true }); }
@@ -1327,21 +1371,16 @@ const PT = (() => {
       setTimeout(() => { stepping = false; then(); }, reduce ? 0 : 220);
     }
     function step(k, then) { // light the button, let the figure turn and start walking, then go
-      const p = pills.find(p => p.dataset.k === k && !p.hidden);
-      light(first ? [first, k] : [k]);
+      const p = pills.find(p => p.dataset.k === k);
+      light([k]);
       press(p, then, true);
     }
     function walkerTarget(keys) {
-      return items.findLast(w => keys.every(k => w.v === k || w.h === k))?.id;
+      return reelOf(keys)[0]?.id; // the first in its reel
     }
     function activateWalker(at) {
       if (isFull()) return fold();
-      if (body.dataset.level === '1') return at ? at.click() : unfold();
-      if (body.dataset.level !== '2') return;
-      // Start at the focused work, otherwise the newest in the selected direction.
-      const ks = scope();
-      const id = at?.dataset.id ?? walkerTarget(ks);
-      if (id) openScope(id, ks);
+      return at ? at.click() : unfold();
     }
     walker.addEventListener('click', () => activateWalker());
     addEventListener('keydown', e => {
@@ -1356,6 +1395,10 @@ const PT = (() => {
     addEventListener('keydown', e => {
       const k = { ArrowUp: 'D', ArrowDown: 'P', ArrowLeft: 'R', ArrowRight: 'V' }[e.key];
       if (body.classList.contains('zoom')) { if (e.key === 'Escape') unzoom(); return; } // the enlarged picture keeps the keys (a figure may use them)
+      if (whereBtn.getAttribute('aria-expanded') === 'true') { // the label's cross is open: the arrows choose on it
+        if (e.key === 'Escape') { openWhere(false); return whereBtn.focus(); }
+        if (k) { e.preventDefault(); return choose(k); }
+      }
       if (e.key === 'Escape') { if (isFull()) return fold(); if (body.dataset.level !== '1' && !stepping) press(backBtn, () => backBtn.click()); return; }
       if (isFull() || !k) return;
       e.preventDefault();
@@ -1374,12 +1417,6 @@ const PT = (() => {
         if (k === 'P') { const a = caption.querySelector('a'); press(a, () => { location.href = a.href; }); }
         return;
       }
-      if (level === '2') {
-        if (k === OPP[first]) return press(backBtn, level1, true);
-        if (OTHER[first].includes(k)) step(k, () => pick(k));
-        if (k === first) flash(walker, 'kno'); // already as far as it goes that way
-        return;
-      }
       step(k, () => enter(k));
     });
     // The links under the name rise into its place when the name steps back.
@@ -1396,8 +1433,7 @@ const PT = (() => {
     const keysHint = document.getElementById('keys');
     function hint() {
       const level = body.dataset.level;
-      if (level === '1') keysHint.textContent = '↑ ↓ ← → to walk · space, enter or the figure for the whole map';
-      else if (level === '2') keysHint.textContent = `${OTHER[first].map(k => ARROW[k]).join(' ')} to go on · ${ARROW[OPP[first]]} back · space, enter or the figure to open`;
+      if (level === '1') keysHint.innerHTML = `↑ ↓ ← → to walk · space, enter or ${MAN} for the whole map`;
       else keysHint.textContent = '← → to turn the page · ↓ open · ↑ back';
     }
     new MutationObserver(hint).observe(body, { attributes: true, attributeFilter: ['data-level'] });
@@ -1407,17 +1443,8 @@ const PT = (() => {
     // The hats roll only when the figure is the point: during the entrance, and while you point at it.
     // (Not while you explore: then the works are the point, and a busy head would steal from them.)
     let rolling = body.classList.contains('intro'), pointedAt = false;
-    walker.addEventListener('mouseenter', () => {
-      pointedAt = true;
-      if (body.dataset.level !== '2' || isFull()) return;
-      const id = walkerTarget(scope());
-      const target = nodes.find(n => n.dataset.id === id);
-      if (target) pickNode(target);
-    });
-    walker.addEventListener('mouseleave', () => {
-      pointedAt = false;
-      if (picked) releaseNode(picked);
-    });
+    walker.addEventListener('mouseenter', () => { pointedAt = true; });
+    walker.addEventListener('mouseleave', () => { pointedAt = false; });
     setInterval(() => {
       const moving = body.dataset.level === '1' && (rolling || (pointedAt && !body.classList.contains('picking')));
       walker.classList.toggle('moving', moving);
@@ -1569,7 +1596,6 @@ const PT = (() => {
       place(isFull() ? truePlaces() : cleared()); // the buttons' reach differs between styles
       raiseReach(); // the name's size differs too
       seatPlant();
-      fuseTo(fusedTo);
       // the woods and the drawings stay where they are: their layout already holds for both styles
     });
     // The cross stands in a clearing: every work is pushed out from the middle, so nothing sits under a button.
@@ -1741,16 +1767,26 @@ const PT = (() => {
     });
     document.fonts.ready.then(fitNames);
     addEventListener('resize',fitNames);
-    function unfold() {
-      if (phone.matches) return openScope(items.at(-1).id, []); // too narrow for the whole map: every work in the reel instead, newest first
+    function unfold(show = true) { // show: the photos in turn; not when only coming back to the map
+      if (phone.matches) return openScope(walkerTarget([]), []); // too narrow for the whole map: every work in the reel instead, from the first
       if (body.dataset.level !== '1') { if (body.dataset.level === '3') reel.hidden = true; level1(); }
       body.classList.add('full'); light(null);
       walker.setAttribute('aria-label', 'Fold the map');
       nodes.forEach(n => n.tabIndex = 0);
       fitNames();
       glide(truePlaces());
+      if (show) peek();
+    }
+    // Every work's photo comes up for a moment, in the order they were made
+    let peeks = [];
+    function peek() {
+      if (reduce) return;
+      nodes.forEach((n, i) => {
+        peeks.push(setTimeout(() => n.classList.add('peek'), 550 + i * 100), setTimeout(() => n.classList.remove('peek'), 1350 + i * 100));
+      });
     }
     function fold() {
+      peeks.forEach(clearTimeout); peeks = []; nodes.forEach(n => n.classList.remove('peek'));
       body.classList.remove('full');
       walker.setAttribute('aria-label', wholeLabel());
       arm();
@@ -1816,7 +1852,7 @@ const PT = (() => {
       n.addEventListener('mouseenter', preview);
       n.addEventListener('focus', preview);
       n.addEventListener('click', e => { if (!canOpen(n)) return; e.preventDefault(); releaseNode(n);
-        openScope(n.dataset.id, body.dataset.level === '1' && !isFull() ? (phone.matches ? [n.dataset.v] : [n.dataset.v, n.dataset.h]) : scope()); }); // from the cross: its quarter (a phone knows only halves)
+        openScope(n.dataset.id, isFull() ? [] : phone.matches ? [n.dataset.v] : [n.dataset.v, n.dataset.h]); }); // unfolded: every work; from the cross: its quarter (a phone knows only halves)
       n.addEventListener('mouseleave', () => releaseNode(n));
       n.addEventListener('blur', () => releaseNode(n));
     }
@@ -2136,11 +2172,11 @@ const PT = (() => {
     place(cleared()); addEventListener('resize', () => place(isFull() ? truePlaces() : cleared()));
     growWoods();
     level1();
-    // Leaving for a work, the map keeps where you were (the level, the directions, the work in the reel, unfolded or not);
+    // Leaving for a work, the map keeps where you were (the level, the reel and its work, unfolded or not);
     // coming back, it opens there again, once.
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href*="/works/"]'); if (!a || a.classList.contains('node')) return; // a work on the map opens the reel, not its page
-      sessionStorage.setItem('lab-map-state', JSON.stringify({ level: body.dataset.level, first, second, at, full: isFull(), scope: scopeKeys, id: list[at]?.id }));
+      sessionStorage.setItem('lab-map-state', JSON.stringify({ level: body.dataset.level, full: isFull(), scope: scopeKeys, fromMap, id: list[at]?.id }));
     }, true);
     {
       const saved = sessionStorage.getItem('lab-map-state'); sessionStorage.removeItem('lab-map-state');
@@ -2149,13 +2185,8 @@ const PT = (() => {
       if (id) openAt(id, false);   // the address says where: it wins over what was kept
       requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('boot')));
       if (!id && st) {
-        if (st.level === '3' && st.scope && st.id) openScope(st.id, st.scope, false);
-        else if (phone.matches) {} // the cross, as it already is
-        else if (st.full) unfold();
-        else if (st.first && OTHER[st.first]) {
-          level2(st.first);
-          if (st.second) { second = st.second; light(scope()); arm(); }
-        }
+        if (st.level === '3' && st.scope && st.id) { openScope(st.id, st.scope, false); fromMap = !!st.fromMap; }
+        else if (st.full && !phone.matches) unfold(false);
       }
     }
   </script>

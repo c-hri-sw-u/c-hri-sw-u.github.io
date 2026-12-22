@@ -226,6 +226,7 @@ const eye = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/media/wor
     // The clock only runs while the screen is in view
     let clock = 0, last = 0, visible = false;
     const tick = (now) => {
+      if (!stage.getClientRects().length) { last = now; return requestAnimationFrame(tick); } // off the page (the reel holds other works): nothing to measure, so it waits
       if (visible) { clock = (clock + Math.min(50, now - (last || now))) % T.end; render(clock); }
       last = now; requestAnimationFrame(tick);
     };
