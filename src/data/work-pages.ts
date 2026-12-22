@@ -43,6 +43,8 @@ export const pages: Record<string, WorkPage> = {
   'lino-app': {
     title: 'Lino',
     icon: `${L}/app-icon.webp`,
+    thumb: `${L}/window-{style}.webp`,
+    reel: [`${L}/window-{style}.webp@1`, 'fig:lino-spark@1.02', 'icon@.34'], // Lino itself, not what is made in it: its window, light or dark (the monkey without the winter hat of the page's film); its AI's panel with the monkey on it, at work, live; the icon
     years: '2024 – now',
     intro: 'Lino is an infinite canvas for thinking things through with AI. You can spread out everything you’ve collected, draw connections and work with an agent on the same notes and sketches. The work you do to make sense of a subject also helps the agent understand you, even when you take a project elsewhere. I started Lino in a class at Carnegie Mellon. Today I design and build it on my own and run the company behind it.',
     hero: { src: `${L}/hero.mp4`, poster: `${L}/hero-poster.jpg`, alt: 'A musician gathers references for a live show and asks Lino AI to build a visual from them.' },

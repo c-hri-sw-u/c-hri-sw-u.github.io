@@ -1,0 +1,35 @@
+---
+// Lino's own interface for the figures that show a real operation: the canvas's ground, a Card, its number, the pointer.
+// Values are the app's, light and dark. The page takes it once, as it does the pen (LinoPen.astro).
+const page = Astro.locals as { linoUi?: boolean };
+const first = !page.linoUi;
+page.linoUi = true;
+---
+{first && <Fragment>
+<style is:inline>
+  .lui { --canvas: #ededed; --ink: 23 23 23; --card: #f8f8f8; --label: #fff; --edge: #d4d4d4b3; --title: #a3a3a3; --pointed: #dedede; --theme: #3683e7; --chip: color-mix(in srgb, var(--theme), black 15%);
+    --badge-ink: color-mix(in srgb, var(--theme), black 26%); --badge: color-mix(in srgb, var(--theme) 14%, #fff); --badge-hover: color-mix(in srgb, var(--theme) 30%, #fff);
+    /* Wider than the drawn figures, which keep to the text: the real interface has 608 of its own and a ground all round it */
+    --side: min(56px, (100vw - 624px) / 2); margin: 48px calc(-24px - var(--side)); padding: var(--rise, 36px) var(--side); overflow: clip; border-radius: 12px; background: var(--canvas); color: rgb(var(--ink)); font: 14px/20px Inter, system-ui, sans-serif; user-select: none; -webkit-user-select: none }
+  [data-style='a'] .lui { --canvas: #2e2e2e; --ink: 250 250 250; --card: #1b1b1b; --label: #1b1b1b; --edge: #525252b3; --title: #737373; --pointed: #404040; --chip: color-mix(in srgb, var(--theme), white 25%);
+    --badge-ink: color-mix(in srgb, var(--theme), white 52%); --badge: color-mix(in srgb, var(--theme) 26%, #1b1b1b); --badge-hover: color-mix(in srgb, var(--theme) 40%, #1b1b1b) }
+  .lui-card { flex: none; width: 424px; box-sizing: border-box; border: 1px solid rgb(var(--ink) / .12); border-radius: 8px; background: var(--card) }
+  .lui-head { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 8px 0 14px }
+  .lui-head b { display: flex; align-items: center; font-weight: 600; color: var(--title) }
+  /* Its Properties button, always there: after the name, or first in the row when the Card has none */
+  .lui-head b::after { content: ''; width: 14px; height: 14px; margin-left: 23px; background: rgb(var(--ink) / .75); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M12 5h.01M12 12h.01M12 19h.01'/%3E%3C/svg%3E") center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M12 5h.01M12 12h.01M12 19h.01'/%3E%3C/svg%3E") center / contain }
+  .lui-head b:empty::after { margin-left: -3px }
+  .lui-count { position: relative; padding: 4px 8px; border-radius: 6px; background: var(--badge); color: var(--badge-ink); font-size: 12px; font-weight: 500; line-height: 16px; transition: background .15s }
+  .lui .lui-card p { margin: 0; padding: 28px 18px 28px 24px; font: inherit; line-height: 22.75px; color: inherit }
+  .lui-chip { padding: 1.2px 5px; border-radius: 4px; background: rgb(var(--ink) / .09); color: var(--chip); font-weight: 600; white-space: nowrap; transition: background .15s }
+  .lui-chip svg { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; fill: none; stroke: rgb(var(--ink) / .75); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .lui-chip-link { color: inherit; font-weight: 400 }
+  .lui-card em { font-family: Georgia, 'Times New Roman', serif }
+  .lui-cursor { position: absolute; left: 0; top: 0; width: 15px; fill: #111; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; transition: translate .8s cubic-bezier(.4, 0, .2, 1), scale .1s }
+  @media (max-width: 700px) { .lui { margin: 36px 0; padding: 0 } }
+</style>
+<script is:inline>
+  // A spot inside el, x and y as parts of its size, in the coordinates of the board that holds it: where a pointer should go
+  window.linoAt ??= (board, el, x, y) => { x *= el.offsetWidth; y *= el.offsetHeight; for (; el && el !== board; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; } return [x, y]; };
+</script>
+</Fragment>}

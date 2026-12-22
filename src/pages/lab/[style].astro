@@ -30,9 +30,10 @@ import RabbitReplyScreen from '../../components/lab/RabbitReplyScreen.astro';
 import { replies } from '../../components/lab/rabbit-replies';
 import RabbitOpener from '../../components/lab/RabbitOpener.astro';
 import RabbitLoop from '../../components/lab/RabbitLoop.astro';
+import LinoSpark from '../../components/lab/LinoSpark.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'rabbit-opener': RabbitOpener, 'rabbit-loop': RabbitLoop, 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
+const FIGS = { 'lino-spark': LinoSpark, 'rabbit-opener': RabbitOpener, 'rabbit-loop': RabbitLoop, 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 
@@ -62,15 +63,15 @@ const num: Record<string, number> = {};
 { const seen: Record<string, number> = {}; for (const w of works) num[w.id] = seen[w.data.stage] = (seen[w.data.stage] ?? 0) + 1; }
 const details = Object.fromEntries((await getCollection('details')).map(d => [d.id, d.data]));
 
-// Things you can open and use, not only read about.
+// Things you can open and use, not only read about. The label says what is behind the link: a website about the work, or the work itself, running.
 const OPEN: Record<string, { label: string; url: string }> = {
-  'lino-app': { label: 'Download', url: 'https://lino.one' },
-  'lino-site': { label: 'Open site', url: 'https://lino.one' },
-  'boulesis-site': { label: 'Open site', url: 'https://boulesis.one' },
-  risee: { label: 'Open site', url: '/Risee/' },
-  justjazz: { label: 'Play', url: 'https://justjazz.gochris.work' },
-  nightshift: { label: 'Try it', url: 'https://nightshift.gochris.work' },
-  bold: { label: 'Visit site', url: 'https://bold.gochris.work' },
+  'lino-app': { label: 'Visit Lino’s website', url: 'https://lino.one' },
+  'lino-site': { label: 'Visit Lino’s website', url: 'https://lino.one' },
+  'boulesis-site': { label: 'Visit Boulesis’s website', url: 'https://boulesis.one' },
+  risee: { label: 'Visit Risee’s website', url: 'https://risee.gochris.work' },
+  justjazz: { label: 'Play along in your browser', url: 'https://justjazz.gochris.work' },
+  nightshift: { label: 'Try it in your browser', url: 'https://nightshift.gochris.work' },
+  bold: { label: 'Visit BOLD’s website', url: 'https://bold.gochris.work' },
 };
 // Shared with Coordinate Studies. Keep margins around the landmarks and labels.
 const coords = Object.fromEntries(projection.points.map(({id},i) => [
@@ -86,7 +87,7 @@ const isStill = (s: string) => /\.(webp|jpe?g|png|gif)$/i.test(s);
 const items = works.map(w => {
   const d = details[w.id];
   // A new long page picks its own pictures for the reel (moving ones too, as animated images); else the work's stills
-  const np = newPages[w.id], own = np?.reel?.map(m => m.replace('{style}', style).replace(/^icon(?=@|$)/, `icon:${np.icon}`)); // 'icon': the work's own app icon
+  const np = newPages[w.id], own = np?.reel?.map(m => m.replace(/^icon(?=@|$)/, `icon:${np.icon}`)); // 'icon': the work's own app icon
   const media = own ?? [w.data.preview];
   if (!own) for (const sc of d?.scenes ?? []) for (const m of [sc.media ?? []].flat()) if (isStill(m) && !media.includes(m)) media.push(m);
   const [x,y] = coords[w.id];
@@ -102,7 +103,7 @@ const items = works.map(w => {
     glyph: workGlyph(w.id),
     media: media.slice(0, 6),
     thumbTpl: np?.thumb?.includes('{style}') ? np.thumb : undefined, // a picture made in both styles changes with the page
-    thumb: np?.thumb?.replace('{style}', style) ?? media.find(m => !/^(fig|icon):/.test(m))?.split('@')[0] ?? w.data.preview, // the map's small picture is a still one
+    thumb: np?.thumb?.replace('{style}', style) ?? media.find(m => !/^(fig|icon):/.test(m))?.split('@')[0].replace('{style}', style) ?? w.data.preview, // the map's small picture is a still one
     href: newPages[w.id] ? `/lab/${style}/works/${w.id}` : d ? `/works/${w.id}` : (w.data.legacyUrl ?? '#'), // the new long page, where there is one
     open: OPEN[w.id],
   };
@@ -446,6 +447,9 @@ const PT = (() => {
       /* (the slides' rules for pictures, .slide :is(img, .fs), skip the images inside a drawn figure: :not(.fig *)) */
       .fig .orbit .cap { filter: none } /* its faint SVG glow draws wrong under a scaled parent */
       [data-style] .fig .ring { position: static; width: auto; height: auto; translate: none; rotate: none; border: 0; border-radius: 0; background: none; filter: none } /* the small map's ring is not the orbit's */
+      /* Lino's panel, a sheet of its own: laid out 400px wide, as in the app, and enlarged whole to the reel's 920 (on a phone, enlarged, at the phone's width) */
+      .fig .lspark { width: 400px; margin: 0; padding: 0; border-radius: 0; background: none; zoom: 2.3 }
+      @media (max-width: 700px) { .zoomer > .fig .lspark { width: auto; zoom: 1 } }
       .fs { overflow: hidden } .fs > .fig { transform: scale(var(--k)); pointer-events: none }
       [data-style='a'] { --witness-card: #303030 }
       [data-style='b'] { --witness-card: #eeeeee }
@@ -531,7 +535,7 @@ const PT = (() => {
       .site:is(:hover, :focus-visible) .lb { opacity: 1; translate: -50% 5px }
       .site .lb { left: 100%; top: 50%; translate: 4px -50% } .site:is(:hover, :focus-visible) .lb { translate: 10px -50% } /* written as change's is, but beside it, where the line has room */
       [data-style='a'] .site .lb { font: 12px/1 Inter, sans-serif; color: var(--dim) }
-      [data-style='a'] .caption a.site:is(:hover, :focus-visible) { color: #f6b796 } [data-style='b'] .caption a.site:is(:hover, :focus-visible) { color: #c2562e } /* the arrow keeps its colour */
+      [data-style='a'] .caption a.site, [data-style='a'] .caption a.site:is(:hover, :focus-visible) { color: #e98c5c } [data-style='b'] .caption a.site:is(:hover, :focus-visible) { color: #c2562e } /* the arrow keeps its colour */
       [data-style='b'] .site { color: #c2562e } [data-style='b'] .site svg.out { width: 24px; height: 24px; filter: url(#pencil) }
       /* The way in is a capsule the size of the map's (Digital and the rest), joined to the site's button as the map's capsules join */
       .cap-t { position: relative; isolation: isolate; --grow: 1.2727 } /* the site's button: 44 to 56 */
@@ -750,8 +754,8 @@ const PT = (() => {
         .zone { top: calc(var(--m) + 104px) } /* the label sits under back on a phone */
         [data-style='a'] .zone, [data-style='b'] .zone { --zx: var(--m) } /* no arrows */
         .caption { font-size: 14px !important; gap: 12px; white-space: normal; width: max-content; max-width: calc(100% - 2 * var(--m)) }
-        [data-style='b'] .caption { font-size: 24px !important } .caption a.site { width: 38px; height: 38px } .cap-t { --grow: 1.2105 } [data-style='b'] .cap-t { gap: 30px } .site .lb { left: auto; right: 0; top: 100%; translate: 0 2px } .site:is(:hover, :focus-visible) .lb { translate: 0 5px } /* no room beside it: under it, kept clear of the edge as change's is */
-        [data-style='a'] .cap-t .l1 { font-size: 16px; gap: 8px; padding: 12px 20px } [data-style='b'] .cap-t .l1 { font-size: 24px; gap: 8px }
+        [data-style='b'] .caption { font-size: 24px !important } .caption a.site { width: 38px; height: 38px } .cap-t { --grow: 1.2105 } [data-style='b'] .cap-t { gap: 18px } .site .lb { left: auto; right: 0; top: 100%; translate: 0 2px } .site:is(:hover, :focus-visible) .lb { translate: 0 5px } /* no room beside it: under it, kept clear of the edge as change's is */
+        [data-style='a'] .cap-t .l1 { font-size: 16px; gap: 8px; padding: 12px 16px } [data-style='b'] .cap-t .l1 { font-size: 24px; gap: 8px; padding: 4px } [data-style='b'] .caption { gap: 8px } /* tight enough that the longest name leaves the site's button on the screen */
         .mini { width: 84px; height: 56px }
         body[data-level='3'] .caption, [data-style='b'] body[data-level='3'] .caption { bottom: var(--m) } /* no hint on a phone */
         [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--m) + 6px) } /* B's underline reaches 6px under its box */
@@ -1212,7 +1216,7 @@ const PT = (() => {
       unzoom(true);
       const pic = (e, i) => { const [m, sz] = e.split('@'), s = sz ? ` data-s="${sz}"` : ''; // 'picture@1.2': its size set by hand
         if (m.startsWith('icon:')) return `<img class="ic" src="${m.slice(5)}" alt=""${s} style="--i:${i}">`; // an app icon: its own shape, no frame
-        return m.startsWith('fig:') ? `<div class="fs" data-fig="${m.slice(4)}"${s} style="--i:${i}"></div>` : `<img src="${m}" alt=""${s} style="--i:${i}">`; };
+        return m.startsWith('fig:') ? `<div class="fs" data-fig="${m.slice(4)}"${s} style="--i:${i}"></div>` : `<img src="${m.replace('{style}', document.documentElement.dataset.style)}"${m.includes('{style}') ? ` data-tpl="${m}"` : ''} alt=""${s} style="--i:${i}">`; };
       const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="zone">${w.media.map(pic).join('')}</div></article>`;
       track.innerHTML = (ws.length > 1 ? page(ws.at(-1), true) : '') + ws.map(w => page(w)).join('') + (ws.length > 1 ? page(ws[0], true) : '');
       track.querySelectorAll('.fs').forEach(s => { const f = FIG[s.dataset.fig]; if (!f) return s.remove(); s.dataset.a = f.dataset.a; s.append(s.closest('.copy') ? still(f) : f); });

@@ -1,0 +1,217 @@
+---
+// One scene, start to end, in Lino's own interface: a formula on a Card, a wish said to the monkey, the Spark it makes
+// in its reply, put on the canvas beside the formula, the panel closed, and S dragged until the curve moves.
+// The Spark is real: on the canvas its slider is the reader's, and the scene waits while they have it.
+import LinoPen from './LinoPen.astro';
+import LinoUi from './LinoUi.astro';
+const icon = (d: string) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const name = 'Forgetting curve', ask = 'Let me drag S and watch the curve';
+// A Spark's mark: dots on a plate of the opposite colour, nine by nine
+const dots = ['#........', '#........', '.#.......', '.#.......', '..#......', '..##.....', '....##...', '......###', '.........']
+  .flatMap((row, y) => [...row].map((dot, x) => dot === '#' ? `<circle cx="${x + .5}" cy="${y + .5}" r=".43"/>` : '')).join('');
+const mark = `<svg class="lspark-mark" viewBox="-2.1 -2.1 13.2 13.2">${dots}</svg>`;
+---
+<LinoPen />
+<LinoUi />
+<figure class="lui lspark" role="group" aria-label={Astro.props.alt ?? "画布上有一张写着遗忘曲线公式的卡片。点开右下角的 Lino AI，说想拖动 S 看曲线怎么变；它当场做出一个 Spark，加到公式旁边。拖动 S，曲线跟着变，这个滑块你也可以拖。"}>
+  <div class="lspark-board">
+    <div class="lspark-canvas">
+      <div class="lui-card">
+        <div class="lui-head"><b>{name}</b><span class="lui-count">3</span></div>
+        <div class="lspark-note"><div class="lspark-formula"><i>R</i> = <i>e</i><sup>−<i>t</i>/<i>S</i></sup></div>How much of a memory is left after <i>t</i> days. <i>S</i> is how strong the memory is.</div>
+      </div>
+      <div class="lui-card lspark-plan">
+        <div class="lui-head"><b>Review plan</b><span class="lui-count">2</span></div>
+        <div class="lspark-note">Look at a new note again the next day, then after a week, then after a month.</div>
+      </div>
+      <div class="lspark-placed">
+        <div class="lspark-frame"><div class="lspark-page">
+          <div class="lspark-read"><b>37%</b> left after 7 days</div>
+          <div class="lspark-chart"><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path class="lspark-grid" d="M0 0H300M0 50H300M0 100H300M70 0V100M150 0V100M300 0V100"/><path class="lspark-curve"/></svg><i></i></div>
+          <div class="lspark-days"><span>today</span><span>30 days</span></div>
+          <label><span><i>S</i><output>7</output></span><input type="range" min="1" max="30" step="0.1" value="7" aria-label="S" /></label>
+        </div></div>
+        <div class="lspark-badges"><span><Fragment set:html={mark} />{name}</span><span class="lspark-more"><Fragment set:html={icon('M12 5h.01M12 12h.01M12 19h.01')} /></span></div>
+        <span class="lui-count">1</span>
+        <div class="lspark-hint">Double-click to activate</div>
+      </div>
+    </div>
+
+    <div class="lspark-panel" inert aria-hidden="true">
+      <div class="lspark-sheet">
+        <div class="lspark-talk">
+          <div class="lspark-said">{ask}</div>
+          <div class="lspark-reply">Here it is. Drag <i>S</i>, and the curve moves with it.</div>
+          <div class="lspark-block">
+            <div class="lspark-box">
+              <Fragment set:html={mark} />
+              <div class="lspark-page">
+                <div class="lspark-read"><b>37%</b> left after 7 days</div>
+                <div class="lspark-chart"><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path class="lspark-grid" d="M0 0H300M0 50H300M0 100H300M70 0V100M150 0V100M300 0V100"/><path class="lspark-curve"/></svg><i></i></div>
+                <label><span><i>S</i><output>7</output></span><input type="range" min="1" max="30" step="0.1" value="7" tabindex="-1" /></label>
+              </div>
+              <span class="lspark-add"><Fragment set:html={icon('M15 12v6M12 15h6M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM4 16a2 2 0 0 1-2-2V4c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2')} /><em>Add to Canvas</em></span>
+            </div>
+            <div class="lspark-caption"><Fragment set:html={mark} />{name}</div>
+          </div>
+        </div>
+        <div class="lspark-ask">
+          <div class="lspark-field"><span class="lspark-on">📚 A course</span>
+            <div><Fragment set:html={icon('M5 12h14M12 5v14')} /><span class="lspark-type">Type / to use Skills, @ to add Artifacts</span><span class="lspark-send"><Fragment set:html={icon('M14.5 21.7a.5.5 0 0 0 .9 0l6.500-19a.5.5 0 0 0-.6-.6l-19 6.500a.5.5 0 0 0 0 .9l7.900 3.200a2 2 0 0 1 1.100 1.100ZM21.900 2.100 10.900 13.100')} /></span></div>
+          </div>
+          <div class="lspark-under"><Fragment set:html={icon('M3 12a9 9 0 1 0 9-9 9.750 9.750 0 0 0-6.740 2.740L3 8M3 3v5h5M12 7v5l4 2')} /><span>Auto</span></div>
+        </div>
+      </div>
+    </div>
+    <img class="lspark-monkey" src="/media/works/lino-app/monkey.svg" alt="" width="58" height="58" draggable="false" />
+    <svg class="lui-cursor" viewBox="0 0 15 20" aria-hidden="true"><path d="M1 1v15l4-3.600 2.600 6 2.700-1.200L7.700 11.400H13Z" /></svg>
+  </div>
+</figure>
+
+<style is:inline>
+  .lspark { --paper: #fff; --soft: rgb(var(--ink) / .62); --ring: color-mix(in srgb, #3a414d 55%, transparent) }
+  [data-style='a'] .lspark { --paper: #1b1b1b; --ring: color-mix(in srgb, #aeb6c2 45%, transparent) }
+  .lspark-board { position: relative; height: 474px; --k: .68; --pk: .72 }
+  .lspark svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .lspark .lspark-mark { flex: none; border-radius: 22%; background: rgb(var(--ink)); fill: var(--paper); stroke: none }
+  .lspark-canvas { position: absolute; left: 10px; top: 10px; scale: var(--k); transform-origin: 0 0 }
+  .lspark-note { padding: 10px 24px 26px; line-height: 22.75px }
+  .lspark-formula { padding: 4px 0 16px; text-align: center; font: 25px/36px 'Times New Roman', Times, serif }
+  .lspark-formula sup { font-size: 17px; line-height: 0; vertical-align: 10px }
+  .lspark .lui-card i, .lspark-reply i, .lspark-page label i { font-family: 'Times New Roman', Times, serif; font-size: 1.12em }
+  .lspark-plan { position: absolute; left: 440px; top: 236px }
+
+  /* The Spark on the canvas: the 4px paper frame every picture there has, its name over the page until it runs */
+  .lspark-placed { position: absolute; left: 0; top: 206px; width: 424px; height: 424px; visibility: hidden; opacity: 0; scale: .95; transition: opacity .3s, scale .4s cubic-bezier(.2, .9, .3, 1.3), visibility 0s .3s }
+  .lspark.open .lspark-placed { visibility: visible; opacity: 1; scale: 1; transition-delay: 0s }
+  .lspark-frame { box-sizing: border-box; height: 100%; padding: 36px 24px 20px; border: 4px solid var(--card); border-radius: 8px; outline: 1px solid rgb(var(--ink) / .12); outline-offset: -1px; background: var(--paper); transition: box-shadow .25s }
+  .lspark.live .lspark-frame { box-shadow: 0 0 0 3px var(--ring), 0 12px 36px -12px #0003 }
+  .lspark-badges { position: absolute; left: 8px; top: 8px; display: flex; gap: 4px; transition: opacity .15s }
+  .lspark-badges span { display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border-radius: 6px; background: rgb(var(--ink) / .06); font-size: 11px; font-weight: 500 }
+  .lspark-badges .lspark-mark { width: 12px } .lspark-badges .lspark-more { padding: 0 5px } .lspark-more svg { width: 14px; stroke-width: 4 }
+  .lspark-placed > .lui-count { position: absolute; right: 8px; top: 8px; transition: opacity .15s }
+  .lspark.live .lspark-badges, .lspark.live .lspark-placed > .lui-count { opacity: 0 }
+  .lspark-hint { position: absolute; top: calc(100% + 8px); width: 100%; text-align: center; font-weight: 500; color: var(--title); opacity: 0; transition: opacity .15s }
+  .lspark.point .lspark-hint { opacity: 1 }
+
+  /* Its page, the same in the reply and on the canvas */
+  .lspark-page { display: flex; flex-direction: column; height: 100% }
+  .lspark-read { color: var(--soft) } .lspark-read b { margin-right: 4px; font-size: 34px; font-weight: 600; line-height: 44px; letter-spacing: -.02em; color: rgb(var(--ink)); font-variant-numeric: tabular-nums }
+  .lspark-chart { position: relative; flex: 1; min-height: 0; margin-top: 8px }
+  .lspark-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .lspark-chart path { vector-effect: non-scaling-stroke } .lspark .lspark-grid { stroke: rgb(var(--ink) / .1); stroke-width: 1 } .lspark .lspark-curve { stroke: var(--theme); stroke-width: 2.5 }
+  .lspark-chart i { position: absolute; left: 23.333%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--theme); box-shadow: 0 0 0 3px var(--paper) }
+  .lspark-days { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--soft) }
+  .lspark-page label { display: block; margin-top: 12px } .lspark-page label span { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums }
+  .lspark-page input { display: block; width: 100%; height: 40px; margin: -6px 0 -12px; padding: 0; border: 0; appearance: none; -webkit-appearance: none; border-radius: 99px; background: linear-gradient(var(--theme) 0 0) 0 50% / var(--far, 24%) 6px no-repeat, linear-gradient(rgb(var(--ink) / .12) 0 0) 0 50% / 100% 6px no-repeat; cursor: grab }
+  .lspark-page input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--theme) }
+  .lspark-page input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--theme) }
+  .lspark-page input:focus-visible { outline: 2px solid var(--theme); outline-offset: 4px } .lspark-page input:active { cursor: grabbing }
+
+  /* Lino AI's panel, over the canvas's bottom right corner */
+  .lspark-panel { position: absolute; right: 10px; bottom: 10px; width: 400px; height: 590px; scale: var(--pk); transform-origin: 100% 100% }
+  .lspark-sheet { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; padding: 8px; border-radius: 10px; background: var(--paper); box-shadow: 0 0 0 1px rgb(var(--ink) / .1), 0 0 8px 8px var(--canvas); opacity: 0; scale: .94; transform-origin: 100% 100%; transition: opacity .2s, scale .25s cubic-bezier(.2, .8, .3, 1) }
+  .lspark.chat .lspark-sheet { opacity: 1; scale: 1 }
+  .lspark-talk { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding-bottom: 70px }
+  .lspark-said { width: fit-content; margin-left: auto; padding: 8px 10px; border-radius: 6px; background: rgb(var(--ink) / .05); line-height: 22.75px }
+  .lspark-reply { padding: 6px 10px; line-height: 22.75px }
+  .lspark-said, .lspark-reply, .lspark-block { opacity: 0; translate: 0 6px; transition: opacity .25s, translate .25s }
+  .lspark.sent .lspark-said, .lspark.said .lspark-reply, .lspark.work .lspark-block { opacity: 1; translate: 0 }
+  .lspark-block { padding: 0 10px }
+  .lspark-box { position: relative; height: 278px; overflow: hidden; border: 1px solid rgb(var(--ink) / .12); border-radius: 8px; background: linear-gradient(100deg, transparent 35%, rgb(var(--ink) / .07) 50%, transparent 65%) 150% 0 / 250% 100% rgb(var(--ink) / .03); animation: lspark-shimmer 1.4s linear infinite }
+  @keyframes lspark-shimmer { from { background-position: 150% 0 } to { background-position: -50% 0 } }
+  .lspark-box > .lspark-mark { position: absolute; left: calc(50% - 14px); top: calc(50% - 14px); width: 28px }
+  .lspark-box .lspark-page { position: relative; box-sizing: border-box; padding: 12px 18px 16px; background: var(--paper); opacity: 0; transition: opacity .3s }
+  .lspark.made .lspark-box .lspark-page { opacity: 1 }
+  .lspark-add { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--paper); box-shadow: 0 0 0 1px rgb(var(--ink) / .1), inset 0 0 6px color-mix(in srgb, var(--theme) 35%, transparent); opacity: 0; transition: opacity .12s }
+  .lspark-add svg { width: 15px } .lspark.over .lspark-add { opacity: 1 }
+  .lspark-add em { position: absolute; right: calc(100% + 6px); padding: 4px 8px; border-radius: 4px; background: rgb(var(--ink) / .9); color: var(--paper); font: 500 11px/14px Inter, system-ui, sans-serif; white-space: nowrap; opacity: 0; transition: opacity .1s } .lspark.tip .lspark-add em { opacity: 1 }
+  .lspark-caption { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; font-size: 12px; color: var(--title) } .lspark-caption .lspark-mark { width: 12px }
+  .lspark-field { padding: 8px; border-radius: 6px; background: rgb(var(--ink) / .02); box-shadow: 0 0 0 1px rgb(var(--ink) / .08) }
+  .lspark-on { display: inline-block; padding: 1px 8px; border-radius: 4px; background: rgb(var(--ink) / .04); font-size: 13px; color: var(--soft) }
+  .lspark-field div { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 4px } .lspark-field svg { flex: none; display: block; width: 14px }
+  .lspark-type { flex: 1; white-space: nowrap; color: rgb(var(--ink) / .32) } .lspark.typed .lspark-type { color: inherit } .lspark.typing .lspark-type::after { content: ''; display: inline-block; width: 1px; height: 16px; margin-left: 1px; background: rgb(var(--ink)); vertical-align: -3px }
+  .lspark-under { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 2px; font-size: 12px; font-weight: 500; color: var(--title) } .lspark-under svg { width: 14px }
+
+  /* The monkey: in the canvas's corner, and up on the message box while the panel is open */
+  .lspark .lspark-monkey { position: absolute; right: 12px; bottom: 8px; width: 58px; height: 58px; margin: 0; border-radius: 0; background: none; transition: translate .25s cubic-bezier(.2, .8, .3, 1) }
+  .lspark.chat .lspark-monkey { translate: var(--ride) }
+  [data-style='a'] .lspark-monkey { filter: drop-shadow(0 0 8px rgb(255 255 255 / .15)) drop-shadow(0 0 22px rgb(255 255 255 / .16)) }
+  .lspark .lui-cursor { translate: var(--at); transition: scale .1s, opacity .2s; pointer-events: none; stroke-width: 1.5; fill: #111; stroke: #fff }
+  .lspark.press .lui-cursor { scale: .82 } .lspark.mine .lui-cursor { opacity: 0 }
+  /* On the map's reel: the panel alone, always open, its reply already there, the monkey on it */
+  .fig .lspark { --canvas: transparent }
+  .fig .lspark-board { height: 590px; --pk: 1 }
+  .fig .lspark :is(.lspark-canvas, .lui-cursor, .lspark-add) { display: none }
+  .fig .lspark-panel { right: 0; bottom: 0; width: 100% }
+  .fig .lspark-sheet { opacity: 1; scale: 1 }
+  .fig .lspark :is(.lspark-said, .lspark-reply, .lspark-block, .lspark-box .lspark-page) { opacity: 1; translate: 0; transition: none }
+  .fig .lspark-type { color: rgb(var(--ink) / .32) }
+  .fig .lspark .lspark-monkey { translate: var(--ride); transition: none }
+  @media (max-width: 700px) { .lspark-board { height: 640px; --k: .74; --pk: .8 } .lspark-panel { right: 4px } .lspark-plan { display: none } }
+  @media (prefers-reduced-motion: reduce) { .lspark * { transition: none !important; animation: none !important } .lspark .lui-cursor { display: none } }
+</style>
+
+<script is:inline>
+  {
+    const LENGTH = 20000, ASK = 'Let me drag S and watch the curve', EMPTY = 'Type / to use Skills, @ to add Artifacts';
+    const fig = document.querySelector('.lspark'), board = fig.querySelector('.lspark-board'), find = s => board.querySelector(s);
+    // On the map's reel only the panel is shown, always open: its reply already there; the Spark in it is the one that moves, and the reader's
+    const reel = !!fig.closest('.figs, .fs, .zoomer');
+    if (reel) find('.lspark-panel').inert = false;
+    const reply = find('.lspark-panel .lspark-page'), placed = reel ? reply : find('.lspark-placed .lspark-page'), range = placed.querySelector('input'), type = find('.lspark-type');
+    // R = e^(-t/S), over thirty days; the dot and the number are day seven
+    const draw = (page, S) => {
+      const left = t => Math.exp(-t / S);
+      page.querySelector('.lspark-curve').setAttribute('d', 'M' + Array.from({ length: 61 }, (_, i) => `${i * 5} ${(100 - left(i / 2) * 100).toFixed(2)}`).join('L'));
+      page.querySelector('.lspark-chart i').style.top = `${100 - left(7) * 100}%`;
+      page.querySelector('.lspark-read b').textContent = `${Math.round(left(7) * 100)}%`;
+      page.querySelector('output').textContent = Math.round(S);
+      const slider = page.querySelector('input');
+      slider.value = S; slider.style.setProperty('--far', `calc(8px + (100% - 16px) * ${(S - 1) / 29})`);
+    };
+    const smooth = k => k * k * (3 - 2 * k);
+    const between = (t, stops) => { const i = Math.max(1, stops.findIndex(([at]) => t <= at)), [from, a] = stops[i - 1], [to, b] = stops[i], k = smooth(Math.min(1, Math.max(0, (t - from) / (to - from)))); return [].concat(a).map((v, n) => v + ([].concat(b)[n] - v) * k); };
+    const strength = t => between(t, reel ? [[0, 7], [1500, 7], [4500, 2], [5500, 2], [10500, 22], [12000, 22], [16000, 7], [LENGTH, 7]] : [[0, 7], [12100, 7], [13700, 2], [14000, 2], [16400, 22], [LENGTH, 22]])[0];
+    let path = [], own = null, held = false, shown = null;
+    const measure = () => {
+      const css = getComputedStyle(board), k = +css.getPropertyValue('--k'), pk = +css.getPropertyValue('--pk'), canvas = find('.lspark-canvas'), panel = find('.lspark-panel');
+      const onCanvas = (el, x, y) => { const [a, b] = linoAt(canvas, el, x, y); return [canvas.offsetLeft + a * k, canvas.offsetTop + b * k]; };
+      const onPanel = (el, x, y) => { const [a, b] = linoAt(panel, el, x, y); return [panel.offsetLeft + panel.offsetWidth * (1 - pk) + a * pk, panel.offsetTop + panel.offsetHeight * (1 - pk) + b * pk]; };
+      const monkey = find('.lspark-monkey'), home = [monkey.offsetLeft + 30, monkey.offsetTop + 32], lift = -(find('.lspark-ask').offsetHeight + 8) * pk;
+      board.style.setProperty('--ride', `-4px ${lift}px`);
+      const ridden = [home[0] - 4, home[1] + lift], send = onPanel(find('.lspark-send'), .5, .5), add = onPanel(find('.lspark-add'), .5, .55), middle = onCanvas(find('.lspark-placed'), .55, .5), rest = [home[0] - 90, home[1] - 70];
+      const thumb = S => { const w = range.offsetWidth; return onCanvas(range, (8 + (w - 16) * (S - 1) / 29) / w, .6); };
+      // While the slider is held the pointer is wherever its thumb is
+      path = { stops: [[0, rest], [700, home], [1300, home], [3300, send], [3900, send], [5000, [add[0] - 60, add[1] + 90]], [6300, [add[0] - 60, add[1] + 90]], [7000, add], [7900, add], [8900, ridden], [9300, ridden], [10300, middle], [11200, middle], [11900, thumb(7)], [12100, thumb(7)], [16400, thumb(22)], [16700, thumb(22)], [17500, [thumb(22)[0] + 46, thumb(22)[1] + 34]], [LENGTH, [thumb(22)[0] + 46, thumb(22)[1] + 34]]], thumb };
+      if (!board.style.getPropertyValue('--at')) board.style.setProperty('--at', rest.map(v => `${v}px`).join(' '));
+    };
+    measure();
+    new ResizeObserver(measure).observe(board);
+    document.fonts.ready.then(measure);
+    draw(reply, 7); draw(placed, 7);
+    // The reader's hand on the slider: the scene holds still, running, until they have left and it is back at this point
+    const take = () => { own = +range.value; held = true; draw(placed, shown = own); };
+    range.addEventListener('pointerdown', take);
+    range.addEventListener('input', take);
+    fig.addEventListener('pointerleave', () => { held = false; });
+    range.addEventListener('blur', () => { held = false; });
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    linoPen('.lspark', LENGTH, {
+      chat: [950, 9150], typing: [1300, 3500], typed: [1400, 3600], sent: [3600, 19700], said: [4100, 19700], work: [4500, 19700], made: [6200, 19700], over: [6750, 8100], tip: [7100, 7800],
+      open: [7800, 19700], point: [10000, 10900], live: [10900, 19700], press: [0, 0],
+    }, t => {
+      if (still) return;
+      if (own !== null && !held && t > 17000 && t < 19000) own = null;
+      if (own !== null) { for (const state of ['open', 'live', 'mine']) fig.classList.add(state); for (const state of ['chat', 'point', 'press', 'over', 'tip']) fig.classList.remove(state); return; }
+      fig.classList.remove('mine');
+      if (reel) { const S = strength(t); fig.classList.remove('typing', 'typed'); if (S !== shown) draw(placed, shown = S); return; }
+      fig.classList.toggle('press', [[900, 1050], [3520, 3680], [7720, 7880], [9080, 9240], [10560, 10680], [10800, 10920], [12050, 16500]].some(([a, b]) => t > a && t < b));
+      const S = strength(t), at = t > 12100 && t < 16400 ? path.thumb(S) : between(t, path.stops);
+      board.style.setProperty('--at', at.map(v => `${v}px`).join(' '));
+      const words = t > 1400 && t < 3600 ? ASK.slice(0, Math.ceil(Math.min(1, (t - 1400) / 1500) * ASK.length)) : EMPTY;
+      if (type.textContent !== words) type.textContent = words;
+      if (S !== shown) draw(placed, shown = S);
+    });
+  }
+</script>

@@ -1,0 +1,71 @@
+---
+// The pen every figure on Lino's page is drawn with: a hand that wobbles a little, one blue for the point being made.
+// A figure is <figure class="lpen its-own-name"> holding one or two svgs, viewBox 270 wide,
+// or, with lpen-wide, one svg 560 wide. In them:
+//   data-pen="x,y x,y ..."  a line through these points;   data-words="x,y,width"  a line of writing nobody has to read;
+//   data-round="x,y,rx,ry"  a ring;   data-curve="x,y x,y ..."  one line bending past these points;
+//   .lpen-paper  a sheet, filled;   .lpen-name  what the picture is of;   .lpen-t  a title;   .lpen-say  words to be read;
+//   .lpen-mark  the blue line.
+// Then linoPen('.its-own-name') for a still figure, whose lines only wobble; or linoPen('.its-own-name', length,
+// { state: [from, to] }) for one that plays: the loop in ms, and the classes it puts on, when.
+// Where motion is unwelcome the figure rests in 'near' and 'open', so 'open' must be the state that tells the story.
+// Every figure brings the pen, the page takes it once: a second copy of these styles would come after a figure's own and undo them.
+const page = Astro.locals as { linoPen?: boolean };
+const first = !page.linoPen;
+page.linoPen = true;
+---
+{first && <Fragment>
+<style is:inline>
+  .lpen { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 36px 0; user-select: none; -webkit-user-select: none; --lpen-blue: #3683e7 }
+  [data-style='a'] .lpen { --lpen-blue: #6ba6f2 }
+  .lpen svg { display: block; width: 100%; overflow: visible; fill: none; stroke: var(--fg); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+  .lpen text { stroke: none; font-family: Caveat, cursive; fill: var(--fg) }
+  .lpen .lpen-name { font-size: 23px; text-anchor: middle; fill: var(--dim) }
+  .lpen .lpen-t { font-size: 20px; font-weight: 700 } .lpen .lpen-small { font-size: 18px }
+  .lpen .lpen-say { font-size: 19px } .lpen .lpen-mid { text-anchor: middle }
+  .lpen .lpen-paper { fill: var(--bg) }
+  .lpen .lpen-words { stroke: var(--dim); stroke-width: 1.4 }
+  .lpen .lpen-link { font-size: 18px; fill: var(--lpen-blue) } .lpen .lpen-mark { stroke: var(--lpen-blue) } .lpen text.lpen-mark { fill: var(--lpen-blue); stroke: none }
+  .lpen.lpen-wide { grid-template-columns: 1fr; max-width: none }
+  @media (max-width: 520px) { .lpen { grid-template-columns: 1fr; gap: 28px; max-width: 340px; margin-inline: auto } }
+  @media (prefers-reduced-motion: reduce) { .lpen * { transition: none !important } }
+</style>
+
+<script is:inline>
+  window.linoPen ??= (name, length = 1, states = {}, each = () => {}) => {
+    const fig = document.querySelector(`figure${name}`);
+    // The pen: each line is cut into short pieces, each joint moved a little, and drawn again three ways; the three take turns
+    const rand = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - .5; };
+    const smooth = q => { let d = `M${q[0]}`; for (let i = 1; i < q.length - 1; i++) { const a = q[i], b = q[i + 1]; d += `Q${a} ${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2}`; } return d + `L${q.at(-1)}`; };
+    const pen = (pts, r) => pts.slice(1).map((b, i) => {
+      const a = pts[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 24)), j = n > 1 ? 2.2 : .8;
+      return smooth(Array.from({ length: n + 1 }, (_, k) => [a[0] + (b[0] - a[0]) * k / n + r() * j, a[1] + (b[1] - a[1]) * k / n + r() * j])).replace('M', i ? 'L' : 'M'); // one unbroken line, so a sheet can be filled
+    }).join('');
+    const words = ([x, y, w], r) => smooth(Array.from({ length: Math.round(w / 5) + 1 }, (_, k) => [x + k * 5 + r(), y + (k % 2 ? -1.6 : 1.6) + r() * 2.4]));
+    const lines = [...fig.querySelectorAll('[data-pen], [data-words], [data-round], [data-curve]')].map((el, i) => {
+      const frames = [1, 2, 3].map(f => {
+        const r = rand(i * 97 + f * 1013 + 7); r();
+        if (el.dataset.round) { const [x, y, rx, ry] = el.dataset.round.split(',').map(Number); return smooth(Array.from({ length: 12 }, (_, k) => { const a = -1.4 + k * Math.PI / 5; return [x + Math.cos(a) * rx * (1 + r() * .05), y + Math.sin(a) * ry * (1 + r() * .05)]; })); }
+        if (el.dataset.curve) return smooth(el.dataset.curve.split(' ').map(p => p.split(',').map(v => +v + r() * 2.5)));
+        return el.dataset.words ? words(el.dataset.words.split(',').map(Number), r) : pen(el.dataset.pen.split(' ').map(p => p.split(',').map(Number)), r);
+      });
+      el.setAttribute('d', frames[0]);
+      return [el, frames];
+    });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fig.classList.add('near', 'open'); each(length); return; }
+    let seen = false, t = 0, last = 0, drawn = -1;
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .3 }).observe(fig);
+    const tick = now => {
+      requestAnimationFrame(tick);
+      const dt = Math.min(now - last, 60); last = now;
+      if (!seen && !fig.closest('.fs, .zoomer')) return; // moved onto the map's reel, it may never be told it is seen
+      t = (t + dt) % length;
+      for (const [state, [from, to]] of Object.entries(states)) fig.classList.toggle(state, t > from && t < to);
+      each(t);
+      const f = Math.floor(now / 170) % 3;
+      if (f !== drawn) { drawn = f; for (const [el, frames] of lines) el.setAttribute('d', frames[f]); }
+    };
+    requestAnimationFrame(tick);
+  };
+</script>
+</Fragment>}
