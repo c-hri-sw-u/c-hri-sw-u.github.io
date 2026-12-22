@@ -3,7 +3,7 @@
 // that work's fact card. Shown at /works/<id>.
 import { linoEn } from './lino-en';
 export type Media = { src: string; poster?: string; alt: string; caption?: string; captionUrl?: string; phone?: boolean; bare?: boolean; small?: boolean; tiny?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame; bare: no card behind, square corners (a picture with see-through gaps); small: this one picture at the text's width; tiny: this one picture smaller still, about half the text's width
-export type PageSection = { title: string; evolution?: boolean; anchors?: Record<number, string>; placeholdersAfter?: Record<number, string>; dividersAfter?: number[]; drawnAfter?: Record<number, 'lino-side-by-side' | 'lino-tools' | 'lino-same-view' | 'lino-name' | 'lino-folders' | 'lino-one-card' | 'lino-related' | 'lino-wire' | 'lino-read' | 'lino-spark' | 'lino-own' | 'lino-sees' | 'lino-undo' | 'lino-inbox' | 'lino-ring' | 'lino-assign' | 'lino-nav' | 'lino-steps' | 'lino-few-steps' | 'lino-road'>; entry?: string; bullets?: string[]; groupTitle?: string; heading?: 'chapter' | 'topic' | 'detail'; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; mediaLastAfter?: number; mediaNarrow?: boolean; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'piko-arms' | 'piko-taps' | 'piko-system' | 'witness-rooms' | 'witness-memory' | 'witness-capture' | 'witness-tiers' | 'witness-profile' | 'rabbit-pizza' | 'rabbit-loop' | 'rabbit-sizes' | 'rabbit-process' | 'rabbit-memory' | 'rabbit-wheel' | 'rabbit-alley' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
+export type PageSection = { title: string; evolution?: boolean; anchors?: Record<number, string>; placeholdersAfter?: Record<number, string>; dividersAfter?: number[]; drawnAfter?: Record<number, 'lino-side-by-side' | 'lino-tools' | 'lino-same-view' | 'lino-name' | 'lino-folders' | 'lino-one-card' | 'lino-related' | 'lino-wire' | 'lino-read' | 'lino-spark' | 'lino-own' | 'lino-sees' | 'lino-undo' | 'lino-inbox' | 'lino-ring' | 'lino-assign' | 'lino-nav' | 'lino-steps' | 'lino-few-steps' | 'lino-road'>; entry?: string; bullets?: string[]; groupTitle?: string; heading?: 'chapter' | 'topic' | 'detail'; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; mediaLastAfter?: number; mediaNarrow?: boolean; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'nightshift-light' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'piko-arms' | 'piko-taps' | 'piko-system' | 'witness-rooms' | 'witness-memory' | 'witness-capture' | 'witness-tiers' | 'witness-profile' | 'rabbit-pizza' | 'rabbit-loop' | 'rabbit-sizes' | 'rabbit-process' | 'rabbit-memory' | 'rabbit-wheel' | 'rabbit-alley' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
 // entry: this section begins an article; a row of small tabs above the first one switches between articles, and only the
 // part between the sections before it and Try it changes.
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
@@ -899,7 +899,7 @@ export const pages: Record<string, WorkPage> = {
     years: 'December 2026 – now',
     intro: 'Nightshift lets you DJ with the music you’re already listening to on your Mac. Two decks slide out of the notch at the top of your screen. Pick your music source, whether it’s Spotify, Apple Music, or a browser playing YouTube. You can scratch, loop a beat, and mix one song into the next.',
     opening: ['nightshift-screen'],
-    reel: ['fig:nightshift-screen@1', 'fig:nightshift-touch@.5', 'icon@.42'], // the page's own figures, live
+    reel: ['fig:nightshift-screen@1', 'fig:nightshift-light@.62', 'fig:nightshift-touch@.5', 'icon@.42'], // the page's own figures, live
     hero: { src: '/media/works/nightshift/app-icon-mac.png', alt: '' }, // unused: the opening replaces it
     sections: [
       {
@@ -948,6 +948,14 @@ export const pages: Record<string, WorkPage> = {
           'Now I have a minute of music ahead of me in memory, so I can speed up without immediately catching up to the player. By the time the player starts the next song, I still have a minute left on the first deck. As the new song comes in, I can cue it up on the second deck, match the tempos, and mix the two together.',
         ],
         figure: 'nightshift-minute',
+      },
+      {
+        title: 'Made of light',
+        text: [
+          'The whole console is black metal with white light coming through it. The level meter, the clock, the song names and the app’s icon are all made of the same small squares. Orange means time is running out.',
+          'When I play with the sound, the record turns into squares too. A scratch leaves a trail of light across the cover, and an echo spreads in rings.',
+        ],
+        figure: 'nightshift-light',
       },
     ],
     tryIt: {

@@ -1,0 +1,43 @@
+---
+// One look for the whole console: Nightshift's own parts, taken out of it and laid side by side. The record, the volume and
+// the level meter, a song's name, the time and the tempo, the keys, the knobs, and the app's icon. They are the real
+// parts from Nightshift's website (public/media/works/nightshift/site/light.html?kit), drawn by its own code, a stand-in for the engine
+// moving them all at once: the wait, a scratch, a Spin, the echo, the filter, the volume. On the map's reel (reel) only the record.
+interface Props { reel?: boolean; first?: boolean } // first: the reel opens on this work, so its still comes before the others'
+const { reel = false, first = false } = Astro.props;
+---
+<figure class:list={['nslight', reel && 'alone']} aria-label="Parts of Nightshift's console on black metal, lit in white: the record with its song's cover turned into small squares of light, the volume fader and level meter, the song's name, the time and tempo, the keys, the knobs and the app's icon. They move together as a song is played.">
+  <div class="nl-shot">{reel && <img src="/media/works/nightshift/light-poster.webp" fetchpriority={first ? 'high' : undefined} alt="" />}<iframe data-src={`/media/works/nightshift/site/light.html${reel ? '' : '?kit'}`} title="Parts of Nightshift's console" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+</figure>
+
+<style is:inline>
+  .nslight { margin: 0 auto }
+  .nslight .nl-shot { position: relative; aspect-ratio: 658 / 240; overflow: hidden }
+  .nslight.tall .nl-shot { aspect-ratio: 260 / 600; max-width: 340px; margin: 0 auto }   /* a phone: the same parts in a column */
+  .nslight.alone .nl-shot { aspect-ratio: 1; border-radius: 16px; background: #1c1d1f }
+  .nslight iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; background: transparent; pointer-events: none; opacity: 0 }
+  .nslight iframe.on { opacity: 1; transition: opacity .3s }
+  .nslight .nl-shot img { position: absolute; inset: 0; width: 100%; height: 100% }   /* on the reel: the same moment, still, until the record has loaded */
+</style>
+
+<script is:inline>
+  document.querySelectorAll('figure.nslight:not([data-run])').forEach(fig => {
+    fig.dataset.run = '';
+    const shot = fig.querySelector('.nl-shot'), frame = fig.querySelector('iframe'), alone = fig.classList.contains('alone');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, narrow = matchMedia('(max-width: 640px)');
+    const light = () => { try { return frame.contentWindow.light; } catch { return null; } };
+    const fit = () => { const l = light(); if (!l) return; const b = l.box(alone, narrow.matches), s = shot.clientWidth / b.w;
+      frame.style.transform = `scale(${s}) translate(${-b.x}px, ${-b.y}px)`; };
+    const shape = () => { fig.classList.toggle('tall', !alone && narrow.matches); fit(); };
+    new ResizeObserver(fit).observe(shot); narrow.addEventListener('change', shape); shape();
+    frame.src = frame.dataset.src;
+    // On the page it waits, at the start of the first act, until it is seen; on the reel that check never fires, and it just runs
+    let seen = alone, ready = null;
+    if (!alone) new IntersectionObserver(e => { seen = e[0].isIntersecting; }, { threshold: .3 }).observe(fig);
+    const tick = () => { requestAnimationFrame(tick); const l = light(); if (!l) { frame.classList.remove('on'); return; }   // the reel moves the figure, and the frame loads again
+      if (l !== ready) { ready = l; fit(); if (alone) l.seek(l.ACTS[1].from + 1.6); if (still) l.seek(l.ACTS[4].from + 1.8);   // the reel starts in the middle of a scratch; with less motion, the filter, which stands still
+        requestAnimationFrame(() => requestAnimationFrame(() => frame.classList.add('on'))); }
+      l.paused = still || !seen; };
+    requestAnimationFrame(tick);
+  });
+</script>

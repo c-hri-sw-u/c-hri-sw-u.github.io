@@ -190,7 +190,7 @@ export const facts: Record<string, Facts> = {
     met: 'On a Mac\'s screen, in the notch, over whatever app is playing; played with the trackpad and the keyboard. Works anywhere.',
     need: 'Listeners already streamed music in players that play one song after another, and could only choose and skip. DJ software asked for a controller and a library of tracks. Few listeners asked to mix what they streamed. Made for its maker, at work, and for friends, at parties.',
     means: 'macOS 14.2 (2023) added process taps, so one app\'s sound could be taken without a virtual sound card. A player hands over one song at a time, so the decks play a minute behind it. One person built it, with AI writing most of the code.',
-    state: 'Released in December 2026 (0.2.0 on December 9, 0.4.0 with a new look on December 22): anyone with macOS 14.2 or later can install it, or try the decks in a browser. In use by its maker, at work and at parties.',
+    state: 'Released in December 2026 (0.2.0 on December 9, 0.4.0 with a new look and 0.4.1 with light on the covers on December 22): anyone with macOS 14.2 or later can install it, or try the decks in a browser. In use by its maker, at work and at parties.',
     page: {
       // Order: the two design decisions first (the trackpad, the notch), then how it works (the borrowed sound, the minute behind).
       // Sections follow the site (nightshift.gochris.work: Scratch, Mix, Loop, Cue, then "the rest of the booth") and the code,
@@ -218,7 +218,7 @@ export const facts: Record<string, Facts> = {
           media: 'interactive timeline, after the README\'s: the player going from song 1 to song 2 at 2:45, Deck A a minute behind until 3:45, Deck B in at 3:15, the overlap shaded. Under it, a replica of the mixer\'s two waveforms scrolling past a fixed playhead, ticks lining up when SYNC lights' },
       ],
       tryIt: 'Free. Try the decks in a browser at nightshift.gochris.work, with a tour of a first mix: the app needs a permission and a song playing before anything shows, and most people have never touched a DJ deck. On a Mac: download from GitHub, or brew install --cask c-hri-sw-u/nightshift/nightshift. macOS 14.2 or later; turn off the player\'s own crossfade.',
-      info: [['Role', 'Design and development, solo'], ['Years', 'December 2026 – now'], ['Platform', 'macOS 14.2+; the decks also in a browser'], ['Status', 'Released, December 2026 (0.4.0); updates itself'], ['Install', 'Download, or Homebrew'], ['Made with', 'Swift, SwiftUI, Core Audio'], ['Code', 'github.com/c-hri-sw-u/Nightshift, open source (GPL 3.0)'], ['Site', 'nightshift.gochris.work']],
+      info: [['Role', 'Design and development, solo'], ['Years', 'December 2026 – now'], ['Platform', 'macOS 14.2+; the decks also in a browser'], ['Status', 'Released, December 2026 (0.4.1); updates itself'], ['Install', 'Download, or Homebrew'], ['Made with', 'Swift, SwiftUI, Core Audio'], ['Code', 'github.com/c-hri-sw-u/Nightshift, open source (GPL 3.0)'], ['Site', 'nightshift.gochris.work']],
     },
   },
   'bold': {

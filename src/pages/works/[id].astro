@@ -24,6 +24,7 @@ import NightshiftScreen from '../../components/lab/NightshiftScreen.astro';
 import NightshiftMinute from '../../components/lab/NightshiftMinute.astro';
 import NightshiftTap from '../../components/lab/NightshiftTap.astro';
 import NightshiftNotch from '../../components/lab/NightshiftNotch.astro';
+import NightshiftLight from '../../components/lab/NightshiftLight.astro';
 import BreadDecode from '../../components/lab/BreadDecode.astro';
 import BreadSlices from '../../components/lab/BreadSlices.astro';
 import BreadScanner from '../../components/lab/BreadScanner.astro';
@@ -413,6 +414,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'nightshift-minute' && <div class="context"><NightshiftMinute /></div>}
         {s.figure === 'nightshift-tap' && <div class="context"><NightshiftTap /></div>}
         {s.figure === 'nightshift-notch' && <div class="context"><NightshiftNotch /></div>}
+        {s.figure === 'nightshift-light' && <div class="context"><NightshiftLight /></div>}
         {s.figure === 'justjazz-band' && <div class="context"><JustJazzBand /></div>}
         {s.figure === 'justjazz-keys' && <div class="context"><JustJazzKeys /></div>}
         {s.figure === 'justjazz-answers' && <div class="context"><JustJazzAnswers /></div>}

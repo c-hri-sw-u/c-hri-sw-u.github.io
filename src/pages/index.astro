@@ -16,8 +16,9 @@ import { pages as newPages } from '../data/work-pages';
 import RiseeScreen from '../components/lab/RiseeScreen.astro';
 import RiseeOrbit from '../components/lab/RiseeOrbit.astro';
 import RiseeQuick from '../components/lab/RiseeQuick.astro';
-import NightshiftScreen from '../components/lab/NightshiftScreen.astro';
+import NightshiftScreen from '../components/lab/NightshiftScreenReel.astro';
 import NightshiftTouch from '../components/lab/NightshiftTouch.astro';
+import NightshiftLightReel from '../components/lab/NightshiftLightReel.astro';
 import BreadDecode from '../components/lab/BreadDecode.astro';
 import BananaCaseReel from '../components/lab/BananaCaseReel.astro';
 import BananaFitReel from '../components/lab/BananaFitReel.astro';
@@ -36,7 +37,7 @@ import { linoAlts } from '../data/lino-en';
 import LinoSpark from '../components/lab/LinoSpark.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'lino-spark': LinoSpark, 'rabbit-opener': RabbitOpener, 'rabbit-loop': RabbitLoop, 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
+const FIGS = { 'lino-spark': LinoSpark, 'rabbit-opener': RabbitOpener, 'rabbit-loop': RabbitLoop, 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'nightshift-light': NightshiftLightReel, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 
@@ -1198,7 +1199,7 @@ const PT = (() => {
       const pic = (e, i) => { const [m, sz] = e.split('@'), s = sz ? ` data-s="${sz}"` : ''; // 'picture@1.2': its size set by hand
         if (m.startsWith('icon:')) return `<img class="ic" src="${m.slice(5)}" alt=""${s} style="--i:${i}">`; // an app icon: its own shape, no frame
         return m.startsWith('fig:') ? `<div class="fs" data-fig="${m.slice(4)}"${s} style="--i:${i}"></div>` : `<img src="${m.replace('{style}', document.documentElement.dataset.style)}"${m.includes('{style}') ? ` data-tpl="${m}"` : ''} alt=""${s} style="--i:${i}">`; };
-      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="zone">${w.media.map(pic).join('')}</div></article>`;
+      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="zone">${w === ws[0] && !copy ? w.media.map(pic).join('').replaceAll('<img ', '<img fetchpriority="high" ') : w.media.map(pic).join('')}</div></article>`;   // the page it opens on comes before the others' pictures
       track.innerHTML = (ws.length > 1 ? page(ws.at(-1), true) : '') + ws.map(w => page(w)).join('') + (ws.length > 1 ? page(ws[0], true) : '');
       track.querySelectorAll('.fs').forEach(s => { const f = FIG[s.dataset.fig]; if (!f) return s.remove(); s.dataset.a = f.dataset.a; s.append(s.closest('.copy') ? still(f) : f); });
       track.querySelectorAll('.slide').forEach(sl => { lay(sl); sl.querySelectorAll('img').forEach(im => im.addEventListener('load', () => lay(sl))); });

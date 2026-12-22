@@ -191,6 +191,7 @@ Risee 第一版直接录了官网的演示，剪成 mp4。作者的判断是"有
 | Out of the notch | `NightshiftNotch` | 真组件 | 官网真的刘海和控制台，不能操作；假光标停上去就掉下来，读者自己指也行 |
 | It borrows one app's sound | `NightshiftTap` | 示意图 | 播放器 → 内存 → Nightshift → 音箱，有/没有 Nightshift 两种状态切换；手机上竖排 |
 | A minute behind | `NightshiftMinute` | 时间轴 | Music app A、Deck A、Deck B 三排波形，一条连续的时间轴，可暂停、可拖 now 线 |
+| Made of light | `NightshiftLight` | 真组件 | 整套界面的一种语言：官网真的部件拆开排成一组（`site/light.html?kit`）：唱片、音量和电平、歌名、时间和 BPM、按键、旋钮、图标，由同一段演奏一起驱动；手机上排成一列，reel 里只留唱片 |
 
 ### 7.3.3 Bread Reader 的配图
 
