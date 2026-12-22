@@ -10,11 +10,8 @@
 {
   const [, first, ...rest] = location.pathname.split('/')
   // Sites with their own subdomain go there, however the name is written
-  const domain = { bold: 'bold.gochris.work', 'bold-website': 'bold.gochris.work', nightshift: 'nightshift.gochris.work', justjazz: 'justjazz.gochris.work' }[first.toLowerCase()]
+  const domain = { bold: 'bold.gochris.work', 'bold-website': 'bold.gochris.work', nightshift: 'nightshift.gochris.work', justjazz: 'justjazz.gochris.work', risee: 'risee.gochris.work' }[first.toLowerCase()]
   if (domain) location.replace(`https://${domain}/${rest.join('/')}${location.search}${location.hash}`)
-  const site = ['Risee'].find((name) => name.toLowerCase() === first.toLowerCase())
-  // Written right already: then it is a page in there that is missing
-  if (!domain && site && site !== first) location.replace(`/${site}/${rest.join('/')}${location.search}${location.hash}`)
 }
 </script>
 <style>body{background:#000;color:#f1efe6;font:16px/1.6 system-ui;padding:24px}a{color:inherit}</style>

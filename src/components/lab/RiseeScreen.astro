@@ -4,17 +4,17 @@
 // out in the lower box; it stays a while, then the panel closes. Every frame is drawn from the time alone, so the
 // loop never drifts. It pauses off screen; with reduced motion it is one still, the result showing. Nothing here is a
 // recording: the panel is drawn by the Risee site's own RiseeQP.drawPanel
-// (public/Risee/qp.js, the app's ring geometry), its boxes copy the site's, and the desk around it is plain HTML.
+// (public/media/works/risee/site/qp.js, the app's ring geometry), its boxes copy the site's, and the desk around it is plain HTML.
 // The screen is laid out at 1280 x 800 and scaled to fit its column. On the ink page (lab A) the Mac is in dark mode,
 // and the panel takes the app's dark palette (QIPalette.dark in Sources/Risee/QuickInput/Palette.swift). The eye panel
-// sits in the top right corner, as it does on a real screen, drawn by the site's eyePanel (scripts/risee-site/eye.mjs).
+// sits in the top right corner, as it does on a real screen, drawn by the site's eyePanel (risee/eye.mjs).
 const SRC = 'Every unfamiliar word is a small door left ajar. Some lead nowhere. Others open onto a whole room you did not know was there.';
 const OUT = '每一个陌生的单词，都是一扇虚掩的小门。有些门后什么也没有，有些却通向一整个你从不知道的房间。';
 const speaker = '<svg viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
 const copy = '<svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
-import { eyePanel } from '../../../scripts/risee-site/eye.mjs';
+import { eyePanel } from './risee/eye.mjs';
 // the map has capsules called .pill of its own, which would land on these: here they are .epill
-const eye = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/Risee/img/').replace(/class="pill"/g, 'class="epill"');
+const eye = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/media/works/risee/site/').replace(/class="pill"/g, 'class="epill"');
 ---
 <figure class="rscreen" aria-label="A Mac desktop with an essay open. A paragraph is selected, Shift Option Space opens Risee's quick panel beside it, Translate and Simplified Chinese are picked, and the paragraph appears in Chinese">
   <div class="rs-stage">
@@ -73,7 +73,7 @@ const eye = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/Risee/img
   .rs-cursor { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 3; pointer-events: none }
   .rs-cursor svg { position: absolute; inset: 0; width: 100%; height: 100% }
   .rs-cursor .beam, .rs-cursor.text .arrow { display: none } .rs-cursor.text .beam { display: block }
-  /* The quick panel, as the Risee site draws it (public/Risee/style.css: .qp, .box) */
+  /* The quick panel, as the Risee site draws it (risee.gochris.work's style.css: .qp, .box) */
   .rs-qp { position: absolute; left: 680px; top: 318px; width: 546px; height: 260px; transform-origin: 85px 84px }
   .rs-qp .qp-rings { position: absolute; inset: 0; overflow: visible }
   .rs-qp .box { position: absolute; left: 85px; width: 376px; min-height: 40px; border-radius: 24px; background: rgba(255,255,255,.933); border: 1px solid rgba(200,200,200,.2); box-shadow: 0 0 10px #fff; display: flex; align-items: flex-start; padding: 10px 64px 10px 16px; font-size: 13px; line-height: 18px; color: #1A1A1A; box-sizing: border-box; margin: 0 }
@@ -127,7 +127,7 @@ const eye = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/Risee/img
   .rscreen.dark .rs-keys kbd { background: #2C2C2C; color: #DDD; box-shadow: 0 1px 0 rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3) }
 </style>
 
-<script is:inline src="/Risee/qp.js"></script>
+<script is:inline src="/media/works/risee/site/qp.js"></script>
 <script is:inline>
   (() => {
     const qp = document.querySelector('.rscreen .rs-qp');

@@ -1,5 +1,5 @@
 import { icons } from './icons.mjs';
-// The eye panel (Sources/Risee/Eye/EyeView.swift) as HTML. Used by build.mjs.
+// The eye panel (Sources/Risee/Eye/EyeView.swift) as HTML. From the Risee site, which has its own repository now; RiseeScreen and RiseeEyes draw with it.
 const items = [
   ['threshold', '门槛'],
   ['to linger', '流连，逗留'],

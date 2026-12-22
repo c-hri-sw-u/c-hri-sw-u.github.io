@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
-const SITE = process.env.RISEE ?? 'http://localhost:4321/Risee/index.html';
+const SITE = process.env.RISEE ?? 'https://risee.gochris.work/';
 const OUT = new URL('../public/media/works/risee/site/', import.meta.url).pathname;
 const W = 1440, H = 900;
 // [name, the element to frame, seconds to record, room around it]

@@ -19,7 +19,7 @@ npm run build    # static site in dist/
 - `src/data/playground.ts`: the Playground page (`/playground/`), a card per experiment.
 - `scripts/make-home-media.sh`: rebuilds the small homepage media in `public/media/home` from `public/Assets` (needs ffmpeg).
 - `public/`: copied to the site as is: `Assets/` (source images), `icon/` and `media/`.
-- `public/Risee/`: Risee's product page at `/Risee/` (plain HTML). Its quick panel and eye panel are drawn by `node scripts/risee-site/build.mjs`, from the app's own geometry; run it after changing them. Other spellings of `/risee` are sent there by `public/404.html`.
+- Risee's product page lives at https://risee.gochris.work, from the `website` branch of the Risee repo. `/Risee` and other spellings are sent there by `public/404.html`.
 - `legacy/`: the original site (its map, work pages, Contact and their scripts), kept as an archive. It is not served, so none of its pages has a route.
 
 # Icon System Design Rules for Portfolio Website

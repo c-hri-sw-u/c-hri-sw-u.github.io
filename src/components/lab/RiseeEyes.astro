@@ -1,12 +1,12 @@
 ---
-// The eye panel, to handle. Drawn by the Risee site's own eyePanel (scripts/risee-site/eye.mjs, after EyeView.swift), at
+// The eye panel, to handle. Drawn by the Risee site's own eyePanel (risee/eye.mjs, after EyeView.swift), at
 // its real size, on a plain desktop. Your own language is blurred: point at a card to check it, or click the eyes to
 // show them all. Drag it by its eyes or the hand; dropped within 80 points of a side (EyePlacement.snapDistance) it
 // docks there and folds into a pair of eyes, 40 by 48. Point at the eyes and it opens; move away and it folds back.
 // Until someone touches it, a pointer shows this once in a while; it pauses off screen and keeps still with reduced
 // motion. On the ink page (lab A) the desktop is dark and the panel takes its dark colours, as the site's .eye.dark.
-import { eyePanel } from '../../../scripts/risee-site/eye.mjs';
-const panel = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/Risee/img/');
+import { eyePanel } from './risee/eye.mjs';
+const panel = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/media/works/risee/site/');
 ---
 <figure class="reye" aria-label="Risee's eye panel on a desktop, with three words and their meanings blurred. Point at a meaning to check it, or click the eyes to show all. Drag the panel by its eyes to either side of the screen and it folds into a pair of eyes; point at them and it opens again.">
   <div class="re-desk">
@@ -14,7 +14,7 @@ const panel = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/Risee/i
     <div class="re-win" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="re-zone l" aria-hidden="true"></div><div class="re-zone r" aria-hidden="true"></div>
     <div class="re-panel" set:html={panel} />
-    <div class="re-tab" aria-hidden="true"><img src="/Risee/img/eyes_closed.png" alt="" width="24" height="24" /></div>
+    <div class="re-tab" aria-hidden="true"><img src="/media/works/risee/site/eyes_closed.png" alt="" width="24" height="24" /></div>
     <span class="re-cursor" aria-hidden="true"><svg class="arrow" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" /></svg><svg class="grab" viewBox="0 0 24 24"><g fill="#fff" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11.5V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"/><path d="M14 10V8a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 9.9V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5"/><path d="M6 14a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0"/></g><g fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11.5V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"/><path d="M14 10V8a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 9.9V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5"/><path d="M6 14a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0"/></g></svg></span>
   </div>
   <p class="re-hint"><span class="fine">Point at a blurred meaning, click the eyes, or drag the panel to a side.</span><span class="coarse">Touch a blurred meaning, tap the eyes, or drag the panel to a side.</span></p>
@@ -42,7 +42,7 @@ const panel = eyePanel({ theme: 'light' }).replace(/src="img\//g, 'src="/Risee/i
   .re-cursor svg { position: absolute; inset: 0; width: 20px; height: 20px } .re-cursor .grab, .re-cursor.grabbing .arrow { display: none } .re-cursor.grabbing .grab { display: block }
   .re-hint { margin: 0; font-size: 12px; color: #8A8A86; text-align: center } .re-hint .coarse { display: none }
   @media (pointer: coarse) { .re-hint .fine { display: none } .re-hint .coarse { display: inline } }
-  /* The site's eye panel (public/Risee/style.css), kept to this figure */
+  /* The site's eye panel (risee.gochris.work's style.css), kept to this figure */
   .reye .eye { width: 200px; padding: 4px 8px; font-family: var(--sans); text-align: left; --border: rgba(156,163,175,.45); --card: #1A1A1A; --cardText: #F0F0F0; --index: #9CA3AF; --act: #262626; --act2: #969696; --actText: #E5E7EB; --pill: rgba(26,26,26,.933); --pillText: #fff; --pillBorder: rgba(30,30,30,.2); --hover: #666; --veil: rgba(255,255,255,.1) }
   [data-style='a'] .reye .eye { --border: rgba(156,163,175,.5); --card: #fff; --cardText: #000; --index: #6B7280; --act: #fff; --act2: #CBCBCB; --actText: #1F2937; --pill: rgba(255,255,255,.933); --pillText: #1A1A1A; --pillBorder: rgba(200,200,200,.2); --hover: #D1D5DB; --veil: rgba(255,255,255,.2) }
   .reye .eye-box { border: 1px dashed var(--border); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 4px }
