@@ -1,0 +1,103 @@
+---
+// A work page's contents, down the left of the window. At rest a column of short lines, one for each heading, the longest where the
+// reader is. Pointed at (or focused, or tapped), it opens into the headings by name. One list for the whole page: the article that is
+// open shows its parts, and the part being read its topics; the page's other articles take one line each, and a click opens them.
+// Built from the headings on the page, so a page needs nothing of its own. Left out on a phone, and on a page of one or two headings.
+---
+<nav class="rail" aria-label="Contents" hidden>
+  <button type="button" class="rail-lines" aria-label="Contents" aria-expanded="false"></button>
+  <div class="rail-list"></div>
+</nav>
+<style is:inline>
+  .rail { position: fixed; z-index: 6; left: 0; top: 50%; translate: 0 -50%; font: 13px/1.35 Inter, system-ui, sans-serif; --step: 13px; --long: 40px; --edge: 24px }
+  .rail.few { --step: 20px } /* room to spare: a short page's lines stand further apart */
+  .rail[hidden] { display: none }
+  .rail-lines { display: flex; flex-direction: column; box-sizing: border-box; width: calc(var(--long) + var(--edge) + 12px); margin: 0; padding: 12px 0 12px var(--edge); border: 0; background: none; cursor: default; transition: opacity .18s }
+  .rail-lines i { display: flex; align-items: center; height: var(--step) }
+  .rail-lines i::before { content: ''; width: calc(var(--long) * var(--w, .24)); height: 2px; border-radius: 1px; background: var(--fg); opacity: .2; transition: width .25s cubic-bezier(.2, .8, .2, 1), opacity .25s }
+  [data-style='a'] .rail-lines i::before { opacity: .45 } /* the same grey shows less on black */
+  .rail-lines i.now::before, [data-style='a'] .rail-lines i.now::before { opacity: 1 }
+  .rail-list { position: absolute; left: 12px; top: 50%; translate: -8px -50%; box-sizing: border-box; width: 292px; max-height: min(80vh, 680px); overflow-y: auto; overscroll-behavior: contain; padding: 10px; border-radius: 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 16px 48px -16px #0000003d; opacity: 0; visibility: hidden; transition: opacity .18s, translate .25s cubic-bezier(.2, .8, .2, 1), visibility 0s .18s }
+  .rail.open .rail-list { opacity: 1; visibility: visible; translate: 0 -50%; transition-delay: 0s } .rail.open .rail-lines { opacity: 0 }
+  .rail-list a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--dim); text-decoration: none; text-wrap: balance; transition: color .15s, background .15s }
+  .rail-list a:hover { background: var(--chip); color: var(--fg) } .rail-list a:focus-visible, .rail-lines:focus-visible { outline: 2px solid var(--dim); outline-offset: -2px }
+  .rail-list a.now { color: var(--fg); font-weight: 500 }
+  .rail-list a.in { padding-left: 22px } .rail-list a.deep { padding-left: 34px } .rail-list a.fold { display: none }
+  @media (max-width: 1099px) { .rail { --edge: 5px; --long: 15px } .rail-lines { width: 24px } }
+  @media (max-width: 700px) { .rail { display: none } }
+  @media (prefers-reduced-motion: reduce) { .rail * { transition: none !important } }
+</style>
+<script is:inline>
+  (() => {
+    const rail = document.querySelector('.rail'), lines = rail.querySelector('.rail-lines'), list = rail.querySelector('.rail-list');
+    const tabs = [...document.querySelectorAll('.entries button')], still = matchMedia('(prefers-reduced-motion: reduce)');
+    let stops = [], rows = [], now = -1;
+    const words = el => { const c = el.cloneNode(true); c.querySelectorAll('del').forEach(d => d.remove()); return c.textContent.trim(); };
+    // Pictures on the way load as they are passed and push the page down, so once it stops, it looks again and goes the rest of the way
+    let goal = null, tries = 0;
+    const reach = () => { const off = goal.getBoundingClientRect().top - 100; if (Math.abs(off) < 6 || !tries--) { goal = null; return; } scrollBy({ top: off, behavior: still.matches || tries < 3 ? 'instant' : 'smooth' }); clearTimeout(reach.late); reach.late = setTimeout(() => goal && reach(), 1200); };
+    const go = el => { goal = el; tries = 4; reach(); };
+    addEventListener('scrollend', () => goal && setTimeout(() => goal && reach(), 120));
+    ['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, () => { goal = null; }, { passive: true }));
+    const row = (text, cls, act) => {
+      const a = document.createElement('a'); a.href = '#'; a.textContent = text; a.className = cls;
+      a.addEventListener('click', e => { e.preventDefault(); act(); }); list.append(a); return a;
+    };
+    const build = () => {
+      list.textContent = ''; lines.textContent = ''; stops = []; now = -1; rows = [];
+      let part = null;
+      const others = (from, to) => tabs.slice(from, to).forEach(tab => row(tab.textContent.trim(), 'tab', () => { tab.click(); go(document.querySelector('.entries')); }));
+      const current = tabs.findIndex(t => t.getAttribute('aria-pressed') === 'true');
+      let inside = false;
+      document.querySelectorAll('main > section:not([hidden])').forEach(section => {
+        const mine = section.dataset.entry !== undefined;
+        if (mine && !inside) { others(0, current); rows.push({ a: row(tabs[current].textContent.trim(), 'tab', () => go(document.querySelector('.entries'))), tab: true }); }
+        if (!mine && inside) others(current + 1);
+        if (mine !== inside) part = null;
+        inside = mine;
+        section.querySelectorAll(':scope > :is(h2, h3, h4)').forEach(h => {
+          const top = h.tagName === 'H2', stop = { h, part: null, mine };
+          if (top) part = stop;
+          stop.part = top ? stop : part;
+          stop.sub = !top && !!part;
+          stop.a = row(words(h), stop.sub ? (mine ? 'deep' : 'in') : mine ? 'in' : '', () => go(h));
+          stop.line = lines.appendChild(document.createElement('i'));
+          stops.push(stop);
+        });
+      });
+      if (inside) others(current + 1);
+      rail.hidden = stops.length < 3; rail.classList.toggle('few', stops.length < 15);
+      mark();
+    };
+    // Where the reader is: the last heading above the upper part of the window; at the very end, the last one
+    const mark = () => {
+      if (!stops.length) return;
+      const line = innerHeight * .38, end = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+      let at = end ? stops.length - 1 : stops.findLastIndex(s => s.h.getBoundingClientRect().top < line);
+      at = Math.max(at, 0);
+      if (at === now) return;
+      now = at;
+      const here = stops[at], long = stops.length > 14;
+      stops.forEach((s, i) => {
+        s.line.style.setProperty('--w', [1, .76, .54, .38][Math.abs(i - at)] ?? .24);
+        s.line.classList.toggle('now', i === at);
+        s.a.classList.toggle('now', i === at || s === here.part);
+        s.a.classList.toggle('fold', long && s.sub && s.part !== here.part);
+        if (i === at) s.a.setAttribute('aria-current', 'location'); else s.a.removeAttribute('aria-current');
+      });
+      rows.forEach(r => r.a.classList.toggle('now', here.mine));
+    };
+    const open = on => { if (on === rail.classList.contains('open')) return; rail.classList.toggle('open', on); lines.setAttribute('aria-expanded', String(on)); if (on) { const a = stops[now]?.a; if (a) list.scrollTop = a.offsetTop - list.clientHeight / 2; } };
+    rail.addEventListener('pointerenter', e => e.pointerType !== 'touch' && open(true));
+    rail.addEventListener('pointerleave', e => e.pointerType !== 'touch' && open(false));
+    lines.addEventListener('click', () => open(true));
+    rail.addEventListener('focusin', e => list.contains(e.target) && open(true));
+    rail.addEventListener('focusout', e => !rail.contains(e.relatedTarget) && !rail.matches(':hover') && open(false));
+    addEventListener('keydown', e => e.key === 'Escape' && open(false));
+    addEventListener('pointerdown', e => !rail.contains(e.target) && open(false));
+    let due = 0; const soon = () => { due ||= requestAnimationFrame(() => { due = 0; mark(); }); };
+    addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon);
+    tabs.forEach(t => t.addEventListener('click', () => setTimeout(build)));
+    build();
+  })();
+</script>

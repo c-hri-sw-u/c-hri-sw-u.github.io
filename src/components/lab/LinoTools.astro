@@ -1,0 +1,49 @@
+---
+import LinoPen from './LinoPen.astro';
+// Thinking tools: drawn, how the parts relate is plain; set in a table, what differs is. Still, but for the pen's wobble.
+---
+<LinoPen />
+<figure class="lpen ltools" role="img" aria-label={Astro.props.alt ?? "左边是一张草图，四个方框用箭头连着，各部分的关系看得见；右边是一张表格，比较三个选项，差别看得见"}>
+  <svg viewBox="0 0 270 210">
+    <text class="lpen-name" x="135" y="24">Sketch</text>
+    <path data-pen="8,100 70,100 70,140 8,140 8,100" /><text class="lpen-say lpen-mid" x="39.0" y="126.0">App</text>
+    <path data-pen="106,100 168,100 168,140 106,140 106,100" /><text class="lpen-say lpen-mid" x="137.0" y="126.0">Server</text>
+    <path data-pen="202,52 264,52 264,92 202,92 202,52" /><text class="lpen-say lpen-mid" x="233.0" y="78.0">Notes</text>
+    <path data-pen="202,148 264,148 264,188 202,188 202,148" /><text class="lpen-say lpen-mid" x="233.0" y="174.0">Model</text>
+    <path class="lpen-mark" data-pen="74,113 102,113" /><path class="lpen-mark" data-pen="95.9,109.6 102,113 95.9,116.4" />
+    <path class="lpen-mark" data-pen="102,128 74,128" /><path class="lpen-mark" data-pen="80.1,131.4 74,128 80.1,124.6" />
+    <path class="lpen-mark" data-pen="172,108 198,82" /><path class="lpen-mark" data-pen="191.3,84.0 198,82 196.0,88.7" />
+    <path class="lpen-mark" data-pen="172,132 198,158" /><path class="lpen-mark" data-pen="196.0,151.3 198,158 191.3,156.0" />
+  </svg>
+  <svg viewBox="0 0 270 210">
+    <text class="lpen-name" x="135" y="24">Table</text>
+    <path data-pen="20,54 256,54" />
+    <path data-pen="20,88 256,88" />
+    <path data-pen="20,122 256,122" />
+    <path data-pen="20,156 256,156" />
+    <path data-pen="20,190 256,190" />
+    <path data-pen="20,54 20,190" />
+    <path data-pen="66,54 66,190" />
+    <path data-pen="128,54 128,190" />
+    <path data-pen="194,54 194,190" />
+    <path data-pen="256,54 256,190" />
+    <text class="lpen-say lpen-mid" x="97.0" y="77.0">Price</text>
+    <text class="lpen-say lpen-mid" x="161.0" y="77.0">Weight</text>
+    <text class="lpen-say lpen-mid" x="225.0" y="77.0">Wait</text>
+    <text class="lpen-say lpen-mid" x="43.0" y="111.0">A</text>
+    <text class="lpen-say lpen-mid" x="97.0" y="111.0">low</text>
+    <text class="lpen-say lpen-mid" x="161.0" y="111.0">heavy</text>
+    <text class="lpen-say lpen-mid" x="225.0" y="111.0">none</text>
+    <text class="lpen-say lpen-mid" x="43.0" y="145.0">B</text>
+    <text class="lpen-say lpen-mid" x="97.0" y="145.0">high</text>
+    <text class="lpen-say lpen-mid" x="161.0" y="145.0">light</text>
+    <text class="lpen-say lpen-mid" x="225.0" y="145.0">none</text>
+    <text class="lpen-say lpen-mid" x="43.0" y="179.0">C</text>
+    <text class="lpen-say lpen-mid" x="97.0" y="179.0">low</text>
+    <text class="lpen-say lpen-mid" x="161.0" y="179.0">light</text>
+    <text class="lpen-say lpen-mid" x="225.0" y="179.0">May</text>
+    <path class="lpen-mark" data-round="225,173,26,16" />
+  </svg>
+</figure>
+
+<script is:inline>linoPen('.ltools');</script>

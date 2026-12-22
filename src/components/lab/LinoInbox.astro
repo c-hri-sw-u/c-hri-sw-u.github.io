@@ -1,0 +1,111 @@
+---
+// What the agent makes waits in the Inbox, in Lino's own interface: three new Cards and a picture drop in, spread for a moment and fold into a
+// small pile in the canvas's corner. Pointed at, the pile spreads again, each one rises under the pointer, and a Card is dragged out
+// onto the canvas, where it becomes a Card; the others go back to waiting.
+// Sizes, tilts, overlap, words and timing are the app's (Lino-lab: InboxStack, inboxStack.css, MiniArtifactPreview, TileHoverHint).
+import LinoPen from './LinoPen.astro';
+import LinoUi from './LinoUi.astro';
+const cards = [
+  ['Interleaving', ['Mix two topics in one session instead of finishing one first.']],
+  ['Active recall', ['Close the note and write down everything you remember.', 'Open it again and mark what is missing.', 'Next time, start with the parts you missed.']],
+  null,
+  ['Teach it', ['Explain the idea to someone who has never met it.']],
+] as ([string, string[]] | null)[];
+const recall = cards[1]!, photo = '<img src="/media/works/lino-app/book-markers.webp" alt="" width="400" height="400" draggable="false" />';
+const icon = (...d: string[]) => `<svg viewBox="0 0 24 24">${d.map(p => `<path d="${p}"/>`).join('')}</svg>`;
+const mark = icon('M20 4H4C2.895 4 2 4.895 2 6V18C2 19.105 2.895 20 4 20H20C21.105 20 22 19.105 22 18V6C22 4.895 21.105 4 20 4Z', 'M7.625 8V14', 'M5 12.5L10.25 9.5', 'M5 9.5L10.25 12.5');
+const spark = icon('M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z');
+---
+<LinoPen />
+<LinoUi />
+<figure class="lui linb" role="img" aria-label={Astro.props.alt ?? "Lino AI 新建了三张卡片，还找来一张图片，它们落进画布角落的 Inbox，摊开一下，又收成一小摞。指上去，四样东西摊开，指到哪张，哪张就抬起来。把其中一张卡片拖到画布上，它成了一张真正的卡片，剩下的留在 Inbox 里"}>
+  <div class="linb-board">
+    <div class="linb-canvas">
+      <div class="lui-card linb-old"><div class="lui-head"><b>Review plan</b><span class="lui-count">2</span></div><p>Look at a new note again the next day, then after a week, then after a month.</p></div>
+      <div class="lui-card linb-placed"><div class="lui-head"><b>{recall[0]}</b><span class="lui-count">0</span></div>{recall[1].map(line => <p>{line}</p>)}<span class="linb-star"><Fragment set:html={spark} /></span></div>
+      <div class="linb-inbox">
+        <div class="linb-pile">{[mark, mark, photo].map(face => <span><Fragment set:html={face} /></span>)}<i><b>4</b><b>3</b></i></div>
+        <div class="linb-shell">
+          <div class="linb-group"><Fragment set:html={spark} />Study methods<b>4</b></div>
+          <div class="linb-row"><span class="linb-name"><i>📥</i>Inbox: 1 group</span><span><Fragment set:html={icon('M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M3 6h18', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2')} />Remove</span><span><Fragment set:html={icon('M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z', 'M4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z')} />Place</span></div>
+          <div class="linb-fan">{cards.map(card => <div class="linb-slot"><div class="linb-tile">{card ? <Fragment><b><Fragment set:html={mark} />{card[0]}</b>{card[1].map(line => <span>{line}</span>)}</Fragment> : <Fragment set:html={photo} />}</div></div>)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="linb-hand"><div class="linb-tile linb-ghost"><b><Fragment set:html={mark} />{recall[0]}</b>{recall[1].map(line => <span>{line}</span>)}</div><div class="linb-hint"><Fragment set:html={icon('M15 12v6M12 15h6M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM4 16a2 2 0 0 1-2-2V4c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2')} />Drag to Canvas</div></div>
+    <svg class="lui-cursor" viewBox="0 0 15 20" aria-hidden="true"><path d="M1 1v15l4-3.600 2.600 6 2.700-1.200L7.700 11.400H13Z" /></svg>
+  </div>
+</figure>
+
+<style is:inline>
+  .linb { --paper: #fff; --soft: #525252; --muted: #737373; --glass: rgb(255 255 255 / .86); --glass-ink: color-mix(in srgb, var(--theme), black 70%); --badge-ground: rgb(65 70 78 / .78) }
+  [data-style='a'] .linb { --paper: #1b1b1b; --soft: #d4d4d4; --muted: #a3a3a3; --glass: rgb(30 32 38 / .86); --glass-ink: #fff; --badge-ground: rgb(120 126 136 / .85) }
+  .linb-board { position: relative; height: 432px; --k: .8 }
+  .linb svg { flex: none; width: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .linb-canvas { position: absolute; left: 0; top: 0; width: calc(100% / var(--k)); height: calc(100% / var(--k)); scale: var(--k); transform-origin: 0 0 }
+  .linb .linb-canvas .lui-card { position: absolute; width: 424px } .linb-old { left: 18px; top: 18px } .linb .linb-old p { padding-block: 20px 24px } .linb .linb-placed p { padding-block: 0 10px } .linb .linb-placed .lui-head + p { padding-top: 20px } .linb .linb-placed p:last-of-type { padding-bottom: 24px }
+  .linb-placed { right: 18px; top: 172px; opacity: 0; scale: .94; transition: opacity .2s, scale .3s cubic-bezier(.2, .9, .3, 1.3) } .linb.placed .linb-placed { opacity: 1; scale: 1 }
+  .linb-star { position: absolute; left: calc(100% - 4px); bottom: calc(100% - 4px); display: flex; color: var(--theme); opacity: .4 } .linb-star svg { width: 16px; fill: currentColor }
+
+  /* The Inbox, in the canvas's bottom left corner: a pile, or spread */
+  .linb-inbox { position: absolute; left: 16px; bottom: 14px; width: 54px; height: 52px }
+  .linb-pile { position: absolute; inset: 0; opacity: 0; transition: opacity .18s } .linb.here .linb-pile { opacity: 1 } .linb.open .linb-pile { opacity: 0 }
+  .linb-pile span { position: absolute; left: 0; top: 0; display: grid; place-items: center; box-sizing: border-box; width: 40px; height: 40px; border: 2px solid var(--paper); border-radius: 6px; background: var(--card); color: var(--muted); box-shadow: 0 4px 6px -1px #0000001f, 0 2px 4px -2px #00000014 }
+  .linb-pile span:nth-child(1) { z-index: 3; transform: translate(5px, 5px) } .linb-pile span:nth-child(2) { z-index: 2; transform: translate(1px, 4px) rotate(-5deg) } .linb-pile span:nth-child(3) { z-index: 1; transform: translate(8px, 2px) rotate(5deg) } .linb-pile img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px }
+  .linb-pile i { position: absolute; z-index: 4; right: -5px; top: -5px; width: 16px; height: 16px; overflow: hidden; border-radius: 8px; background: var(--badge-ground); color: #fff; font: 700 9px/16px Inter, system-ui, sans-serif; text-align: center }
+  .linb-pile i b { display: block; transition: translate .35s cubic-bezier(.3, 0, .2, 1) .15s } .linb.placed .linb-pile i b { translate: 0 -100% }
+  .linb-shell { position: absolute; left: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; width: 393px; opacity: 0; transition: opacity .15s } .linb.open .linb-shell { opacity: 1 }
+  .linb-group { display: flex; align-items: center; gap: 4px; width: fit-content; padding: 2px 4px 2px 8px; border-radius: 4px; background: rgb(var(--ink) / .11); color: var(--soft); font-size: 12px; font-weight: 500 } .linb-group b { width: 20px; font-size: 10px; font-weight: 600; text-align: center }
+  .linb-row { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 500 } .linb-row span { display: flex; align-items: center; gap: 4px } .linb-row .linb-name { padding: 2px 4px; color: var(--soft); font-weight: 400 }
+  .linb-name i { margin-right: 3px; font-style: normal }
+  .linb-fan { display: flex; box-sizing: border-box; height: 158px; padding: 16px 0 12px }
+  .linb-slot { flex: none; width: 130px; height: 130px; transition: transform .2s cubic-bezier(.2, .8, .2, 1) } .linb-slot + .linb-slot { margin-left: -45px }
+  .linb-slot:nth-child(1) { z-index: 1; transform: rotate(1.5deg) } .linb-slot:nth-child(2) { z-index: 2; transform: rotate(-1deg) } .linb-slot:nth-child(3) { z-index: 3; transform: rotate(-2deg) } .linb-slot:nth-child(4) { z-index: 4; transform: rotate(1.5deg) }
+  .linb.at1 .linb-slot:nth-child(1), .linb.at2 .linb-slot:nth-child(2), .linb.at3 .linb-slot:nth-child(3), .linb.at4 .linb-slot:nth-child(4) { z-index: 50; transform: translateY(-12px) scale(1.02) }
+  .linb.at1 .linb-slot:nth-child(1) .linb-tile, .linb.at2 .linb-slot:nth-child(2) .linb-tile, .linb.at3 .linb-slot:nth-child(3) .linb-tile, .linb.at4 .linb-slot:nth-child(4) .linb-tile { box-shadow: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a }
+  .linb-tile { position: relative; box-sizing: border-box; width: 130px; height: 130px; overflow: hidden; border: 1px solid rgb(var(--ink) / .1); border-radius: 8px; background: var(--paper); box-shadow: 0 1px 2px #0000000d; transition: box-shadow .26s }
+  .linb-tile b { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; font-size: 10px; font-weight: 600; color: var(--soft); white-space: nowrap } .linb-tile b svg { color: var(--title) }
+  .linb-tile::after { content: ''; position: absolute; inset: auto 0 0; height: 32px; background: linear-gradient(transparent, var(--paper)) } .linb-tile:has(img)::after { display: none } .linb-tile img { display: block; width: 100%; height: 100%; margin: 0; border-radius: 0; object-fit: cover }
+  .linb-tile > span { display: block; padding: 6px 8px 0; font-size: 10px; line-height: 15px; color: rgb(var(--ink) / .8) }
+  .linb.landing .linb-tile { animation: linb-land .4s cubic-bezier(.34, 1.3, .64, 1) .12s both } .linb.landing .linb-slot:nth-child(2) .linb-tile { animation-delay: .2s } .linb.landing .linb-slot:nth-child(3) .linb-tile { animation-delay: .28s } .linb.landing .linb-slot:nth-child(4) .linb-tile { animation-delay: .36s }
+  @keyframes linb-land { from { opacity: 0; transform: translateY(-120px) scale(.96) } }
+
+  /* What goes with the pointer: the hint, then the Card being dragged */
+  .linb-hand { position: absolute; left: 0; top: 0; translate: var(--at); scale: var(--k); transform-origin: 0 0 }
+  .linb-hand .linb-ghost { position: absolute; left: -65px; top: -65px; opacity: 0 } .linb.drag .linb-ghost { opacity: .75; box-shadow: 0 20px 25px -5px #0000001a }
+  .linb-hint { position: absolute; left: 14px; top: 20px; display: flex; align-items: center; gap: 5px; padding: 5px 10px 5px 8px; border-radius: 99px; background: var(--glass); box-shadow: inset 0 0 8px 2px color-mix(in srgb, var(--theme) 40%, transparent), 0 0 0 .5px rgb(var(--ink) / .1), 0 3px 10px -3px #0003; color: var(--glass-ink); font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; opacity: 0; transition: opacity .1s } .linb.hint .linb-hint { opacity: 1 } .linb.flip .linb-hint { left: auto; right: 14px }
+  .linb .lui-cursor { width: 15px; translate: var(--at); transition: scale .1s; fill: #111; stroke: #fff; stroke-width: 1.5 } .linb.drag .lui-cursor { scale: .86 }
+  @media (max-width: 700px) { .linb-board { height: 470px; --k: .75 } .linb-old, .linb-placed { left: 16px; right: auto } .linb-placed { top: 164px } }
+  @media (prefers-reduced-motion: reduce) { .linb * { transition: none !important; animation: none !important } .linb .lui-cursor, .linb-hand { display: none } }
+</style>
+
+<script is:inline>
+  {
+    const LENGTH = 17600;
+    const fig = document.querySelector('.linb'), board = fig.querySelector('.linb-board'), find = s => board.querySelector(s);
+    let stops = [];
+    const measure = () => {
+      const k = +getComputedStyle(board).getPropertyValue('--k'), canvas = find('.linb-canvas');
+      const spot = (s, x, y) => linoAt(canvas, find(s), x, y).map(v => v * k), slot = (n, x) => spot(`.linb-slot:nth-child(${n})`, x, .62);
+      const w = board.offsetWidth, rest = [w * .62, board.offsetHeight * .72], pile = spot('.linb-pile', .55, .6), one = slot(1, .3), two = slot(2, .45), three = slot(3, .4), four = slot(4, .6), drop = spot('.linb-placed', .5, .55), away = [Math.min(w - 30, drop[0] + 110), drop[1] + 105];
+      stops = [[0, rest], [3300, rest], [4300, pile], [4800, pile], [5400, one], [6000, one], [6500, two], [7100, two], [7600, three], [8300, three], [8800, four], [9400, four], [10100, two], [10800, two], [12200, drop], [12600, drop], [13600, away], [LENGTH, away]];
+    };
+    const along = t => {
+      const i = Math.max(1, stops.findIndex(([at]) => t <= at)), [from, a] = stops[i - 1], [to, b] = stops[i], k = Math.min(1, (t - from) / (to - from)), s = k * k * (3 - 2 * k);
+      return a.map((v, n) => `${v + (b[n] - v) * s}px`).join(' ');
+    };
+    measure();
+    new ResizeObserver(measure).observe(board);
+    document.fonts.ready.then(measure);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const states = { here: [900, 17200], landing: [900, 2300], placed: [12400, 17200], drag: [10700, 12400] };
+    const during = { open: [[900, 2600], [4250, 12450]], at1: [[5150, 6250]], at2: [[6250, 7350], [9950, 12400]], at3: [[7350, 8550], [9750, 9950]], at4: [[8550, 9750]], hint: [[5250, 10650]] };
+    linoPen('.linb', LENGTH, states, t => {
+      if (still) return;
+      board.style.setProperty('--at', along(t));
+      // The hint goes to the pointer's other side where it would run off the edge, as the app's does
+      fig.classList.toggle('flip', parseFloat(board.style.getPropertyValue('--at')) > board.offsetWidth - 120);
+      for (const [name, times] of Object.entries(during)) fig.classList.toggle(name, times.some(([a, b]) => t > a && t < b));
+    });
+  }
+</script>

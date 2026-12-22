@@ -1,0 +1,33 @@
+---
+import LinoPen from './LinoPen.astro';
+// Why not folders: one card, three folders it belongs in. It can only be in one, so it is taken out of each to go into the next,
+// and the other two are left with a gap where it should be. The next figure, LinoOneCard, is the answer to this one.
+const folders = [{ x: 14, name: 'A course' }, { x: 198, name: 'A book' }, { x: 382, name: 'A project' }];
+---
+<LinoPen />
+<figure class="lpen lpen-wide lfold" role="img" aria-label={Astro.props.alt ?? "三个文件夹：一门课、一本书、一个项目。同一张 Memex 卡片每次只能放在其中一个里，另外两个留着蓝色虚线的空位"}>
+  <svg viewBox="0 0 560 234">
+    {folders.map((f, i) => <g class={`lfold-one lfold-${i}`} transform={`translate(${f.x} 24)`}>
+      <path class="lpen-paper" data-pen="0,200 0,62 7,54 56,54 64,66 164,66 164,200" />
+      <path class="lpen-paper" data-pen="12,34 60,34 60,122 12,122 12,34" />
+      {i === 0 && <><path data-pen="21,45 21,88 53,88" /><path data-curve="23,84 32,81 40,64 52,48" /></>}
+      {i === 1 && [47, 57, 67, 77, 87].map(y => <path class="lpen-words" data-words={`19,${y},34`} />)}
+      {i === 2 && <><path data-pen="17,90 29,66 37,78 44,68 55,90" /><path data-round="46,50,5,5" /></>}
+      <path class="lfold-gap" data-pen="72,20 154,20 154,122 72,122 72,20" />
+      <g class="lfold-card"><path class="lpen-paper" data-pen="72,20 154,20 154,122 72,122 72,20" /><text class="lfold-t" x="82" y="46">Memex</text><path class="lpen-words" data-words="82,63,60" /><path class="lpen-words" data-words="82,76,60" /><path class="lpen-words" data-words="82,89,42" /></g>
+      <path class="lpen-paper" data-pen="-4,104 168,104 163,204 1,204 -4,104" />
+      <text class="lpen-name" x="82" y="161">{f.name}</text>
+    </g>)}
+  </svg>
+</figure>
+
+<style is:inline>
+  .lfold .lfold-t { font-size: 22px; font-weight: 700 }
+  .lfold .lfold-gap { stroke: var(--lpen-blue); stroke-dasharray: 5 6 }
+  .lfold .lfold-card { opacity: 0; transform: translateY(-20px); transition: opacity .25s, transform .3s ease-in }
+  .lfold .lfold-gap { transition: opacity .25s }
+  .lfold:not(.second, .third) .lfold-0 .lfold-card, .lfold.second .lfold-1 .lfold-card, .lfold.third .lfold-2 .lfold-card { opacity: 1; transform: none; transition: opacity .25s .35s, transform .4s .35s cubic-bezier(.2, .8, .2, 1) }
+  .lfold:not(.second, .third) .lfold-0 .lfold-gap, .lfold.second .lfold-1 .lfold-gap, .lfold.third .lfold-2 .lfold-gap { opacity: 0; transition-delay: .35s }
+</style>
+
+<script is:inline>linoPen('.lfold', 7800, { second: [2600, 5200], third: [5200, 7800] });</script>

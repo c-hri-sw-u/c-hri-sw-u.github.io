@@ -1,0 +1,48 @@
+---
+import LinoPen from './LinoPen.astro';
+// Person and agent: through a chat box neither sees what the other is looking at; on a canvas both look at the same two cards.
+---
+<LinoPen />
+<figure class="lpen lsame" role="img" aria-label={Astro.props.alt ?? "左边，人和 agent 隔着聊天框，人说“这两个”，agent 问“哪两个”；右边，人和 agent 看着同一张画布，人说“这两个”，两边看到的是同样的两张卡片"}>
+  <svg viewBox="0 0 270 210">
+    <text class="lpen-name" x="135" y="24">Chat</text>
+    <path data-round="54,72,50,32" />
+    <path data-round="48,115,4,4" />
+    <path data-round="47,128,2.5,2.5" />
+    <path class="lpen-paper" data-pen="22,59 51,59 51,85 22,85 22,59" /><path data-pen="26,80 33.02,69.92 39.4,77.2 43.46,72.52 47,80" />
+    <path class="lpen-paper" data-pen="57,59 86,59 86,85 57,85 57,59" /><path class="lpen-words" data-words="63,67,16" /><path class="lpen-words" data-words="63,72,16" /><path class="lpen-words" data-words="63,77,10" />
+    <path data-round="216,72,50,32" />
+    <path data-round="222,115,4,4" />
+    <path data-round="223,128,2.5,2.5" />
+    <text class="lpen-t lpen-mid lsame-ask" x="216" y="84">?</text>
+    <path class="lpen-paper" data-round="46,160,10,11" /><path data-pen="26,194 31,180 46,175 61,180 66,194" />
+    <path class="lpen-paper" data-pen="210,151 238,151 238,172 210,172 210,151" /><path data-pen="224,151 224,143" /><path data-round="224,140,2.5,2.5" /><path data-pen="219,159 219,164" /><path data-pen="229,159 229,164" /><path data-pen="206,195 210,179 238,179 242,195" />
+    <path class="lpen-paper" data-pen="77,132 193,132 193,206 77,206 77,132" />
+    <text class="lpen-say lpen-mid" x="116" y="157">these two</text>
+    <text class="lpen-say lpen-mid lpen-mark" x="147" y="188">which two?</text>
+    <path class="lsame-faint" data-pen="92,166 178,166" />
+  </svg>
+  <svg viewBox="0 0 270 210">
+    <text class="lpen-name" x="135" y="24">Canvas</text>
+    <path class="lpen-paper" data-pen="14,40 256,40 256,134 14,134 14,40" />
+    <path class="lpen-paper" data-pen="26,52 58,52 58,80 26,80 26,52" /><path class="lpen-words" data-words="32,60,19" /><path class="lpen-words" data-words="32,66,19" /><path class="lpen-words" data-words="32,72,13" />
+    <path class="lpen-paper" data-pen="97,71 129,71 129,99 97,99 97,71" /><path data-pen="101,94 109.16,82.76 116.2,90.6 120.68,85.56 125,94" />
+    <path class="lpen-paper" data-pen="141,71 173,71 173,99 141,99 141,71" /><path class="lpen-words" data-words="147,79,19" /><path class="lpen-words" data-words="147,85,19" /><path class="lpen-words" data-words="147,91,13" />
+    <path class="lpen-paper" data-pen="212,92 244,92 244,120 212,120 212,92" /><path data-round="228,106,7,7" />
+    <path class="lpen-mark" data-round="135,85,60,30" />
+    <path class="lsame-look" data-pen="66,143 108,118" />
+    <path class="lsame-look" data-pen="204,143 162,118" />
+    <path class="lpen-paper" data-round="54,160,10,11" /><path data-pen="34,194 39,180 54,175 69,180 74,194" />
+    <path class="lpen-paper" data-pen="202,151 230,151 230,172 202,172 202,151" /><path data-pen="216,151 216,143" /><path data-round="216,140,2.5,2.5" /><path data-pen="211,159 211,164" /><path data-pen="221,159 221,164" /><path data-pen="198,195 202,179 230,179 234,195" />
+    <path class="lpen-paper" data-pen="94,152 176,152 176,180 100,180 86,172 94,166 94,152" />
+    <text class="lpen-say lpen-mid" x="135" y="172">these two</text>
+  </svg>
+</figure>
+
+<style is:inline>
+  .lsame .lsame-ask { font-size: 36px }
+  .lsame .lsame-faint { stroke: var(--line) }
+  .lsame .lsame-look { stroke: var(--dim); stroke-dasharray: 3 5 }
+</style>
+
+<script is:inline>linoPen('.lsame');</script>

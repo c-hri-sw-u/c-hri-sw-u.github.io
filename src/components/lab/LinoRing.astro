@@ -1,0 +1,46 @@
+---
+// Lino in the middle, the AIs it can be connected to around it. One at a time a line lights: something goes out to that AI, read,
+// and a card it wrote comes back. The eight are apps Connectors takes today (Lino-lab: connectorApps.ts), under the marks Lino
+// itself puts beside what they write (PersonChip.tsx, from @lobehub/icons-static-svg).
+import LinoPen from './LinoPen.astro';
+const ais = [
+  { file: 'chatgpt' }, { file: 'gemini' }, { file: 'copilot' }, { file: 'antigravity' },
+  { file: 'claude' }, { file: 'lmstudio' }, { file: 'deepseek' }, { file: 'grok' },
+].map((ai, i) => { const a = -Math.PI / 2 + Math.PI / 8 + i * Math.PI / 4; return { ...ai, x: Math.round(280 + Math.cos(a) * 214), y: Math.round(186 + Math.sin(a) * 142) }; });
+const L = { x: 280, y: 186 };
+// The line runs between the two edges, not under the marks
+const ends = (ai: { x: number; y: number }) => { const d = Math.hypot(ai.x - L.x, ai.y - L.y), u = [(ai.x - L.x) / d, (ai.y - L.y) / d]; return [[L.x + u[0] * 62, L.y + u[1] * 62], [ai.x - u[0] * 41, ai.y - u[1] * 41]].map(p => p.map(Math.round)); };
+---
+<LinoPen />
+<figure class="lpen lpen-wide lring" role="img" aria-label={Astro.props.alt ?? "Lino 在中间，周围一圈是能连上它的 AI：ChatGPT、Gemini、GitHub Copilot、Antigravity、Claude、LM Studio、DeepSeek、Grok，每一个都有一条线连着 Lino。它们一个接一个来读，再把写好的卡片放回 Lino"}>
+  <svg viewBox="0 0 560 372">
+    {ais.map(ai => { const [a, b] = ends(ai); return <path class="lring-line" data-pen={`${a} ${b}`} data-from={a} data-to={b} />; })}
+    {ais.map(ai => <g><rect class="lring-face" x={ai.x - 28} y={ai.y - 28} width="56" height="56" rx="14" /><image href={`/media/works/lino-app/ai-${ai.file}.svg`} x={ai.x - 15} y={ai.y - 15} width="30" height="30" /></g>)}
+    <image class="lring-lino" href="/media/works/lino-app/app-icon.webp" x={L.x - 46} y={L.y - 46} width="92" height="92" />
+    <circle class="lring-ask" r="5" /><g class="lring-card"><path class="lpen-paper lpen-mark" d="M-11 -8H11V8H-11Z" /><path class="lpen-mark" d="M-6 -2.500H6M-6 2.500H2" /></g>
+  </svg>
+</figure>
+
+<style is:inline>
+  .lpen .lring-line { stroke: var(--dim); transition: stroke .25s } .lpen .lring-line.lit { stroke: var(--lpen-blue) }
+  /* Each on a white tile as Lino's own icon is, in the dark too */
+  .lpen .lring-face { fill: #fff; stroke: none } .lring-face, .lring-lino { filter: drop-shadow(0 0 .6px #0000004d) drop-shadow(0 3px 6px #0000001f) }
+  .lpen .lring-ask { fill: var(--lpen-blue); stroke: none; opacity: 0 } .lpen .lring-card { opacity: 0; stroke-width: 1.5 }
+  [data-style='a'] .lpen .lring-face { fill: #f4f4f4 }
+</style>
+
+<script is:inline>
+  {
+    // Three steps round each time, so the lit line jumps across the ring rather than ticking like a clock
+    const TURN = 2300, fig = document.querySelector('.lring'), lines = [...fig.querySelectorAll('.lring-line')];
+    const ask = fig.querySelector('.lring-ask'), card = fig.querySelector('.lring-card'), ends = lines.map(l => [l.dataset.from, l.dataset.to].map(p => p.split(',').map(Number)));
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, ease = k => k * k * (3 - 2 * k);
+    const put = (el, [a, b], k) => { const on = k > 0 && k < 1; el.style.opacity = on ? 1 : 0; if (on) el.setAttribute('transform', `translate(${a[0] + (b[0] - a[0]) * ease(k)} ${a[1] + (b[1] - a[1]) * ease(k)})`); };
+    linoPen('.lring', TURN * lines.length, {}, t => {
+      if (still) return;
+      const turn = Math.floor(t / TURN) % lines.length, at = t % TURN, i = turn * 3 % lines.length, on = at > 150 && at < 2100;
+      lines.forEach((l, n) => l.classList.toggle('lit', on && n === i));
+      put(ask, ends[i], (at - 200) / 650); put(card, [...ends[i]].reverse(), (at - 1150) / 850);
+    });
+  }
+</script>

@@ -1,0 +1,12 @@
+---
+// The map opened at one work: /reel/<id>. A work sits in one quarter, so its id is enough; the address leaves the quarter
+// out on purpose, so a link still works when a work moves on the map. The map page reads it and opens there.
+import { getCollection } from 'astro:content';
+import MapPage from '../index.astro';
+import { works as sheet, onMap } from '../../data/map-scores';
+
+export async function getStaticPaths() {
+  return (await getCollection('works')).filter(w => !sheet[w.id] || onMap(sheet[w.id])).map(w => ({ params: { id: w.id } }));
+}
+---
+<MapPage />

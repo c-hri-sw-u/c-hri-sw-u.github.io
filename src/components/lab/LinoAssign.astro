@@ -1,0 +1,81 @@
+---
+// Where Connectors goes next: a task in a Card handed to another AI, which begins at once and brings back what it made. Three of
+// four go to AIs, the last is the person's own. The Card, the checklist, the @ menu and the pills are the app's as they are
+// (Lino-lab: lexical-pilot-utilities.css, MentionPanel.tsx, PersonChip.tsx), and a task can already carry an AI's name there.
+// What the app does not do yet: the AI starting by itself, so the ring that turns round its face, and the result under the task.
+import LinoPen from './LinoPen.astro';
+import LinoUi from './LinoUi.astro';
+const tasks = [
+  { id: 'a', what: 'Find three recent studies', who: 'ChatGPT', icon: 'chatgpt', made: 'Sleep and memory, 3 studies' },
+  { id: 'b', what: 'Turn my notes into an outline', who: 'Claude', icon: 'claude', made: 'Talk outline' },
+  { id: 'c', what: 'Build a recall quiz to open with', who: 'Grok', icon: 'grok', made: 'Recall quiz' },
+  { id: 'd', what: 'Rehearse it out loud', who: 'Chris' },
+] as { id: string; what: string; who: string; icon?: string; made?: string }[];
+---
+<LinoPen />
+<LinoUi />
+<figure class="lui lasg" role="img" aria-label={Astro.props.alt ?? "Lino 里的一张待办卡片，每件事后面写着交给谁。ChatGPT 和 Grok 已经在做；在第二件事后面输入 @，选中 Claude，它马上开始。做完的事打上勾，结果作为一张卡片放在那件事下面。最后一件“Rehearse it out loud”留给 Chris 自己"}>
+  <div class="lasg-board"><div class="lasg-canvas">
+    <div class="lui-card">
+      <div class="lui-head"><b>Talk on memory</b></div>
+      <div class="lasg-list">
+        {tasks.map(t => <div class={`lasg-task lasg-${t.id}`}>
+          <div class="lasg-row"><i class="lasg-box"></i><span class="lasg-what">{t.what} </span>{t.id === 'b' && <i class="lasg-caret"></i>}<span class="lasg-pill"><i class="lasg-face">{t.icon ? <img src={`/media/works/lino-app/ai-${t.icon}.svg`} alt="" /> : t.who[0]}</i>{t.who}</span></div>
+          {t.made && <div class="lasg-made"><div><span class="lui-chip lui-chip-link"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M7 9h10M7 13h6" /></svg>{t.made}</span></div></div>}
+          {t.id === 'b' && <div class="lasg-menu">
+            <div class="lasg-find"><span>@</span><b data-typed></b></div>
+            <div class="lasg-found"><i class="lasg-face"><img src="/media/works/lino-app/ai-claude.svg" alt="" /></i>Claude</div>
+            <div class="lasg-keys"><span>↑↓ Navigate</span><span>↵ Select</span><span>Esc Cancel</span></div>
+          </div>}
+        </div>)}
+      </div>
+    </div>
+  </div></div>
+</figure>
+
+<style is:inline>
+  .lasg { --rise: 14px; --pill: rgb(var(--ink) / .09); --line: #e5e5e5; --quiet: rgb(var(--ink) / .32); --box: #ffffff80; --sheet: #fff } [data-style='a'] .lasg { --line: #404040; --box: #0a0a0a80; --sheet: #1b1b1b }
+  .lasg-board { position: relative; height: 394px; --k: 1.08 }
+  .lasg-canvas { position: absolute; left: 50%; top: 38px; width: 424px; margin-left: -212px; scale: var(--k); transform-origin: 50% 0 }
+  .lasg-list { padding: 14px 18px 26px 24px }
+  .lasg-task { position: relative; padding: 4px 0 } .lasg-row { position: relative; display: flex; align-items: center; min-height: 23px; padding-left: 26px; white-space: pre; transition: opacity .25s }
+  .lasg-box { position: absolute; left: 0; top: 4.5px; box-sizing: border-box; width: 14px; height: 14px; border: 1px solid var(--box); border-radius: 4px; background: rgb(var(--ink) / .1) }
+  .lasg-box::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3.84px; height: 7.68px; border: solid #fff; border-width: 0 1.76px 1.76px 0; transform: translate(-55%, -65%) rotate(45deg); opacity: 0 }
+  .lasg-task.done .lasg-row { opacity: .65 } .lasg-task.done .lasg-what { text-decoration: line-through } .lasg-task.done .lasg-box { border-color: transparent; background: color-mix(in srgb, var(--theme) 65%, transparent) } .lasg-task.done .lasg-box::after { opacity: 1 }
+  .lasg-pill { display: inline-flex; align-items: center; gap: 4px; height: 20px; box-sizing: border-box; margin-left: 2px; padding: 0 6px 0 4px; border-radius: 20px; background: var(--pill); font-size: 13px; line-height: 1 }
+  .lasg-face { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 16px; height: 16px; border: 1px solid var(--edge); border-radius: 50%; background: rgb(var(--ink) / .06); font: 500 8px/1 Inter, system-ui, sans-serif } .lasg-face img { display: block; width: 10px; height: 10px }
+  [data-style='a'] .lasg-face img:not([src*='claude']) { filter: invert(1) }
+  /* At work: a ring turning round its face */
+  .lasg-pill .lasg-face::after { content: ''; position: absolute; inset: -2px; border: 1.5px solid transparent; border-top-color: var(--theme); border-right-color: var(--theme); border-radius: 50%; opacity: 0; transition: opacity .2s; animation: lasg-turn .9s linear infinite } .lasg-task.busy .lasg-face::after { opacity: 1 }
+  @keyframes lasg-turn { to { rotate: 360deg } }
+  .lasg-b:not(.given) .lasg-pill { display: none } .lasg-b.given .lasg-pill { animation: lasg-in .16s ease-out } @keyframes lasg-in { from { opacity: 0; scale: .9 } }
+  .lasg-caret { width: 1.5px; height: 17px; background: rgb(var(--ink) / .85); opacity: 0 } .lasg.typing .lasg-caret { opacity: 1 }
+  /* What it made, one level in under the task */
+  .lasg-made { display: grid; grid-template-rows: 0fr; opacity: 0; padding-left: 26px; transition: grid-template-rows .35s cubic-bezier(.3, 0, .2, 1), opacity .3s .12s } .lasg-made > div { overflow: hidden; min-height: 0 } .lasg-made .lui-chip { display: inline-block; margin: 5px 0 2px }
+  .lasg-task.done .lasg-made { grid-template-rows: 1fr; opacity: 1 }
+  .lasg-menu { position: absolute; z-index: 2; left: 150px; top: 31px; width: 250px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); box-shadow: 0 10px 30px rgb(0 0 0 / .12); opacity: 0; translate: 0 -3px; transition: opacity .14s, translate .14s } .lasg.menu .lasg-menu { opacity: 1; translate: 0 }
+  .lasg-find { display: flex; gap: 4px; padding: 9px 12px; border-bottom: 1px solid var(--line) } .lasg-find span { color: var(--title) } .lasg-find b { font-weight: 400 } .lasg-find b::after { content: ''; display: inline-block; width: 1.5px; height: 15px; margin-left: 1px; background: rgb(var(--ink) / .85); vertical-align: -2px }
+  .lasg-found { display: flex; align-items: center; gap: 8px; margin: 4px; padding: 6px 8px; border-radius: 4px; background: color-mix(in srgb, var(--line) 50%, transparent) }
+  .lasg-keys { display: flex; justify-content: flex-end; gap: 8px; padding: 5px 12px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 10px; line-height: 15px }
+  .lasg.reset .lasg-list { opacity: 0 } .lasg-list { transition: opacity .3s }
+  @media (max-width: 700px) { .lasg-board { height: 278px; --k: .765 } .lasg-canvas { top: 26px } }
+  @media (prefers-reduced-motion: reduce) { .lasg *, .lasg *::after { transition: none !important; animation: none !important } }
+</style>
+
+<script is:inline>
+  {
+    const LENGTH = 15000, END = 14300, TYPE = 1900, PICK = 3300, done = { a: 5000, b: 8600, c: 7000 }, word = 'Cla';
+    const fig = document.querySelector('.lasg'), typed = fig.querySelector('[data-typed]'), task = id => fig.querySelector(`.lasg-${id}`);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    linoPen('.lasg', LENGTH, {}, t => {
+      if (still) t = END - 500;
+      const set = (el, name, on) => el.classList.toggle(name, on), over = t > END + 330; // cleared while the list is faded out
+      set(fig, 'reset', t > END);
+      set(fig, 'typing', t > 900 && t < TYPE - 300 && (t < 1200 || t % 1000 < 550));
+      set(fig, 'menu', t > TYPE - 300 && t < PICK);
+      typed.textContent = word.slice(0, Math.max(0, Math.floor((t - TYPE) / 190)));
+      set(task('b'), 'given', t > PICK && !over);
+      for (const id in done) { set(task(id), 'done', t > done[id] && !over); set(task(id), 'busy', (id === 'b' ? t > PICK + 350 : true) && (t < done[id] || over) && !(id === 'b' && over)); }
+    });
+  }
+</script>

@@ -1,0 +1,31 @@
+---
+import LinoPen from './LinoPen.astro';
+// The old onboarding as the flight of steps it was: 31 of them, one for each thing a new person had to do, drawn one by one. The
+// first interesting thing is on the 21st (a drum kit one could play), the first of their own at the top. What is asked on the way
+// is what was asked, in its order (Lino-lab, docs/~onboarding/nov13_onboarding_audit.md).
+const LEFT = 84, FLOOR = 322, WIDE = 12, RISE = 8, LANDING = 44, END = 556;
+const x = (n: number) => LEFT + (n - 1) * WIDE + (n > 21 ? LANDING - WIDE : 0), y = (n: number) => FLOOR - n * RISE;
+const steps = Array.from({ length: 31 }, (_, i) => i + 1);
+const flight = [[LEFT, FLOOR], ...steps.flatMap(n => [[x(n), y(n)], [n < 31 ? x(n + 1) : END, y(n)]]), [END, FLOOR], [LEFT, FLOOR]].map(p => p.join(',')).join(' ');
+const asked = [[6, 'Mouse or trackpad?'], [9, 'Now pan. Now zoom.'], [13, 'Focused or expansive?'], [16, 'Drag this badge'], [26, 'Space or Canvas?']] as [number, string][];
+---
+<LinoPen />
+<figure class="lpen lpen-wide lsteps" role="img" aria-label={Astro.props.alt ?? "一个人拿着自己的一张卡片，站在一段 31 级的楼梯底下。第 21 级上才有第一个有意思的东西，一只鼓；第 31 级是门，进去才能做自己的事。中间的台阶上写着一路要回答的问题"}>
+  <svg viewBox="0 0 560 332">
+    <path data-pen={`4,${FLOOR} ${LEFT},${FLOOR}`} />
+    <path class="lpen-paper" data-pen={flight} />
+    {asked.map(([n, words]) => <text class="lpen-say lsteps-ask" x={x(n) - 5} y={y(n) - 5}>{words}</text>)}
+    <g transform={`translate(${x(21) + 23} ${y(21)})`}><path class="lpen-paper" data-pen="-15,-21 -15,-4 -8,-1 8,-1 15,-4 15,-21" /><path class="lpen-paper" data-round="0,-21,15,5" /><path data-pen="-4,-25 -17,-38" /><path data-pen="5,-25 20,-36" /></g>
+    <text class="lsteps-far" x={x(21) - 4} y={y(21) - 8}><tspan class="lsteps-n">21</tspan> the first fun thing</text>
+    <path class="lpen-paper" data-pen={`502,${y(31)} 502,14 538,14 538,${y(31)}`} /><path data-round={`531,${y(31) - 28},1.6,1.6`} />
+    <text class="lsteps-far" x="490" y={y(31) - 12}><tspan class="lsteps-n">31</tspan> something of your own</text>
+    <g transform={`translate(22 ${FLOOR})`}><path class="lpen-paper" data-round="0,-37,6,6.5" /><path data-pen="0,-30 0,-14" /><path data-pen="-6,0 0,-14 6,0" /><path data-pen="0,-25 12,-20" /><path class="lpen-paper lpen-mark" data-pen="12,-30 30,-30 30,-15 12,-15 12,-30" /></g>
+  </svg>
+</figure>
+
+<style is:inline>
+  .lpen .lsteps-ask { text-anchor: end; fill: var(--dim) }
+  .lpen .lsteps-far { font-size: 21px; font-weight: 700; text-anchor: end; fill: var(--lpen-blue) } .lpen .lsteps-n { font-size: 30px }
+</style>
+
+<script is:inline>linoPen('.lsteps');</script>

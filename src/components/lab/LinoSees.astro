@@ -1,0 +1,117 @@
+---
+// What Lino's agent is handed when it opens a Canvas: a picture whose every object wears a number, and the list those numbers
+// are rows of. Both are things handed over: a print and a sheet of paper, with the agent leaning on the sheet. In the picture
+// names are grey bars, as the app draws them; the list has them. The monkey looks at the print, reads the list down, then looks up;
+// the row it is at lights its object. What the reader points at is lit, and read, too.
+// The badges, the bars, the order and the wording of the rows are the app's (Lino-lab: read_canvas, canvasPicturePaint,
+// connectionLines); addresses, connection ids and strengths are left out of the rows.
+// monkey-reads.webp is the app's 3D monkey (monkeyDraw.ts), its idle_sleepy pose without the mug and awake: 30 frames in a row.
+// 0 at the print, 6 the list's first line, 16 its last, 22 up at the reader, 23 and 24 a blink, 25-29 from the reader to the print.
+import LinoUi from './LinoUi.astro';
+import LinoPen from './LinoPen.astro';
+// One unit of the picture is five of the Canvas
+const objects = [
+  { n: 1, name: 'As We May Think', x: 20, y: 34, w: 78, h: 62 },
+  { n: 2, name: 'Memex', x: 146, y: 28, w: 86, h: 50 },
+  { n: 3, name: 'Memex drawing', x: 38, y: 126, w: 90, h: 61 },
+  { n: 4, name: 'Vannevar Bush', x: 186, y: 124, w: 86, h: 46 },
+  { n: 5, name: 'Forgetting curve', x: 36, y: 250, w: 86, h: 58 },
+  { n: 6, name: 'Review plan', x: 178, y: 256, w: 86, h: 46 },
+];
+const group = { x: 24, y: 236, w: 252, h: 86 };
+const box = (o: { x: number; y: number; w: number; h: number }) => `${o.w * 5}×${o.h * 5} @(${o.x * 5},${o.y * 5})`;
+const row = (o: (typeof objects)[number]) => ({ for: `o${o.n}`, text: `#${o.n} ${o.name}`, box: box(o) });
+const rows = [
+  { head: 'Objects' }, ...objects.slice(0, 4).map(row),
+  { for: 'g', text: 'Group “How we remember”:', box: '' }, ...objects.slice(4).map(o => ({ ...row(o), deep: true })),
+  { head: 'Connections' },
+  { for: 'o2', text: '#2 Memex —connects—', box: '' }, { for: 'w1', text: '#1 As We May Think', box: '', deep: true }, { for: 'w2', text: '#4 Vannevar Bush', box: '', deep: true },
+  { for: 'w3', text: '#5 Forgetting curve —connects— #6 Review plan', box: '' },
+] as { head?: string; for?: string; text?: string; box?: string; deep?: boolean }[];
+---
+<LinoPen />
+<LinoUi />
+<figure class="lui lsees" role="img" aria-label={Astro.props.alt ?? "Agent 打开一张画布时拿到的两样东西，Lino 的猴子趴在清单上读它们。左边像一张照片，是画布的图，每样东西都标着编号，名字画成灰条；右边是一张纸，按编号写着名字、大小和位置，哪两张在同一个分组里，谁和谁连着线"}>
+  <div class="lsees-print"><svg class="lsees-map" viewBox="0 0 300 350" aria-hidden="true">
+    <g data-id="g"><rect class="lsees-group" x={group.x} y={group.y} width={group.w} height={group.h} rx="5" /><rect class="lsees-bar" x={group.x + 2} y={group.y - 10} width="46" height="4" rx="2" /></g>
+    <path class="lsees-wire" data-id="w1" d="M98 65C118 65 126 53 146 53" />
+    <path class="lsees-wire" data-id="w2" d="M189 78C189 100 229 102 229 124" />
+    <path class="lsees-wire" data-id="w3" d="M122 279C144 279 156 279 178 279" />
+    {objects.map(o => <g data-id={`o${o.n}`}>
+      <rect class="lsees-paper" x={o.x} y={o.y} width={o.w} height={o.h} rx="2.5" />
+      {o.n === 3 ? <svg x={o.x} y={o.y} width={o.w} height={o.h} viewBox="741 3 848 574"><image href="/media/works/lino/memex.webp" width="1600" height="584" /></svg> : <Fragment>
+        <rect class="lsees-bar" x={o.x + 6} y={o.y + 6} width={o.name.length * 2.6} height="4" rx="2" />
+        {Array.from({ length: Math.floor((o.h - 20) / 8) }, (_, i) => <rect class="lsees-line" x={o.x + 6} y={o.y + 18 + i * 8} width={[o.w - 14, o.w - 20, o.w - 16, o.w - 34, o.w - 24][i % 5]} height="2.5" rx="1.25" />)}
+      </Fragment>}
+      <rect class="lsees-edge" x={o.x} y={o.y} width={o.w} height={o.h} rx="2.5" />
+    </g>)}
+    {objects.map(o => <g class="lsees-no" data-no={o.n}><rect x={o.x - 9} y={o.y - 8} width="18" height="16" rx="8" /><text x={o.x} y={o.y + 3.700}>{o.n}</text></g>)}
+  </svg></div>
+  <div class="lsees-sheet">
+    <div class="lsees-monkey"></div>
+    <div class="lsees-list">
+    {rows.map(r => r.head ? <b data-row>{r.head}</b> : <span data-row data-for={r.for} class:list={{ 'lsees-deep': r.deep }}><i>- {r.text}</i><small>{r.box}</small></span>)}
+    </div>
+  </div>
+</figure>
+
+<style is:inline>
+  /* Print and paper stay paper after dark, only dimmer */
+  .lsees { --ink: 23 23 23; --theme: #3683e7; --print: #fff; --ground: #ededed; --paper: #fdfcf8; --shade: 0 1px 2px #0000001f, 0 10px 24px -10px #00000040; display: grid; grid-template-columns: 262px 322px; justify-content: center; align-items: end; padding: 120px 0 56px }
+  [data-style='a'] .lsees { --ink: 23 23 23; --print: #d6d6d3; --ground: #c6c6c4; --paper: #d8d6cf; --shade: 0 1px 2px #0006, 0 12px 28px -10px #000a }
+  .lsees-print { margin: 0 -4px 58px 4px; padding: 9px; background: var(--print); box-shadow: var(--shade); rotate: -2deg }
+  .lsees-map { display: block; width: 100%; height: auto; background: var(--ground) }
+  .lsees-paper { fill: color-mix(in srgb, var(--print) 65%, var(--ground)) } .lsees-edge { fill: none; stroke: rgb(var(--ink) / .16); stroke-width: .8; transition: stroke .2s, stroke-width .2s }
+  .lsees-group { fill: rgb(var(--ink) / .035); stroke: rgb(var(--ink) / .2); stroke-width: .8; transition: stroke .2s, stroke-width .2s }
+  .lsees-bar { fill: rgb(var(--ink) / .34) } .lsees-line { fill: rgb(var(--ink) / .13) }
+  .lsees-wire { fill: none; stroke: rgb(var(--ink) / .3); stroke-width: 1.2; transition: stroke .2s, stroke-width .2s }
+  .lsees .lit .lsees-edge, .lsees .lit .lsees-group { stroke: var(--theme); stroke-width: 2 } .lsees .lsees-wire.lit { stroke: var(--theme); stroke-width: 2.2 }
+  .lsees-no rect { fill: #262626; stroke: var(--print); stroke-width: 1.4 } .lsees-no text { fill: #fff; font: 600 10px Inter, system-ui, sans-serif; text-anchor: middle }
+  .lsees-sheet { position: relative; rotate: 1deg }
+  /* A ruled sheet, a line of writing on each rule */
+  .lsees-list { display: flex; flex-direction: column; padding: 22px 6px 26px; background: repeating-linear-gradient(transparent 0 20px, rgb(54 131 231 / .16) 20px 21px) 0 22px / 100% calc(100% - 22px) no-repeat var(--paper); box-shadow: var(--shade); color: rgb(var(--ink)); font: 10px/21px ui-monospace, 'SF Mono', Menlo, monospace }
+  .lsees-list > * { height: 21px; padding: 0 8px; transition: background-color .2s }
+  .lsees-list b { font-weight: 700 } .lsees-list b:not(:first-child) { margin-top: 21px }
+  .lsees-list span { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap } .lsees-list i { font-style: normal } .lsees-list small { font-size: inherit; color: rgb(var(--ink) / .55) }
+  .lsees-list .lsees-deep { padding-left: 20px } .lsees-list .lit { background: color-mix(in srgb, var(--theme) 20%, transparent) }
+  .lsees-monkey { position: absolute; z-index: 1; right: 8px; bottom: 100%; width: 126px; aspect-ratio: 288 / 240; margin-bottom: -16px; background: url('/media/works/lino-app/monkey-reads.webp') calc(var(--frame, 22) / 29 * 100%) 0 / 3000% 100% no-repeat; pointer-events: none }
+  [data-style='a'] .lsees-monkey { filter: drop-shadow(0 0 8px rgb(255 255 255 / .15)) drop-shadow(0 0 22px rgb(255 255 255 / .16)) }
+  @media (max-width: 700px) { .lsees { grid-template-columns: minmax(0, 1fr); padding: 26px 10px 28px } .lsees-print { width: 250px; margin: 0 0 84px 8px } .lsees-list { padding-inline: 2px; font-size: 9.6px } .lsees-monkey { width: 118px } }
+  @media (prefers-reduced-motion: reduce) { .lsees * { transition: none !important } }
+</style>
+
+<script is:inline>
+  {
+    const LENGTH = 17500, LOOK = 700, ROWS = 3300, STEP = 760;
+    const fig = document.querySelector('.lsees'), monkey = fig.querySelector('.lsees-monkey'), rows = [...fig.querySelectorAll('span[data-row]')], things = [...fig.querySelectorAll('[data-id]')];
+    const over = ROWS + STEP * rows.length, line = i => 6 + 10 * i / (rows.length - 1);
+    const lightRow = row => {
+      for (const el of rows) el.classList.toggle('lit', el === row);
+      for (const el of things) el.classList.toggle('lit', el.dataset.id === row?.dataset.for);
+    };
+    // The head turns through the frames between, one every 45 ms, to where it should look
+    let shown = 22, moved = 0, pointed;
+    const look = to => {
+      const now = performance.now();
+      if (shown > 22) shown = shown > 24 ? 0 : 22;
+      if (now - moved > 45 && Math.round(to) !== shown) { moved = now; shown += Math.sign(Math.round(to) - shown); }
+    };
+    fig.addEventListener('pointerover', e => {
+      const row = e.target.closest('span[data-row]'), id = e.target.closest('[data-id]')?.dataset.id;
+      pointed = row ? { row, to: line(rows.indexOf(row)) } : id ? { row: rows.find(r => r.dataset.for === id), to: 0 } : undefined;
+    });
+    fig.addEventListener('pointerleave', () => { pointed = undefined; });
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    linoPen('.lsees', LENGTH, {}, t => {
+      if (still) return;
+      const i = Math.floor((t - ROWS) / STEP);
+      lightRow(pointed ? pointed.row : rows[i]);
+      if (pointed) look(pointed.to);
+      else if (t < LOOK) look(22);
+      else if (t < LOOK + 300) shown = 25 + Math.min(4, Math.floor((t - LOOK) / 60));
+      else if (t > over + 1500 && t < over + 1740) shown = t < over + 1580 || t > over + 1660 ? 23 : 24;
+      else look(t < ROWS - 300 ? 0 : t < over ? line(Math.max(0, i)) : 22);
+      monkey.style.setProperty('--frame', shown);
+    });
+  }
+</script>

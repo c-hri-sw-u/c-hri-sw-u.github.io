@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="286" viewBox="0 0 600 286" font-family="system-ui,sans-serif" font-size="19" fill="#262a26" text-anchor="middle">
+  <rect width="600" height="286" rx="20" fill="#f4f3ed"/>
+  <path fill="white" d="M16 16h274v254H16zM310 16h274v254H310z"/>
+  <g fill="#666963"><text x="89" y="46">History</text><text x="383" y="46">Lino</text></g>
+  <path d="M153 112v90m-6-7 6 7 6-7M404 112v18q0 27 27 27h32q27 0 27 27v18m-6-7 6 7 6-7" fill="none" stroke="#285947" stroke-width="2"/>
+  <g fill="#f4f3ed"><rect x="63" y="66" width="180" height="46" rx="7"/><rect x="324" y="66" width="160" height="46" rx="7"/></g>
+  <text x="153" y="96">Vannevar Bush</text><text x="404" y="96">Vannevar Bush</text>
+  <path fill="white" d="M97 141h112v32H97zM391 141h112v32H391z"/>
+  <g fill="#285947" font-style="italic"><text x="153" y="163">proposed</text><text x="447" y="163">proposed</text></g>
+  <g fill="#caebd7"><rect x="83" y="204" width="140" height="46" rx="7"/><rect x="420" y="204" width="140" height="46" rx="7"/></g>
+  <text x="153" y="234">Memex</text><text x="490" y="234">Memex</text>
+</svg>

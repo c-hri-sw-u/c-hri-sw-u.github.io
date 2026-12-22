@@ -1,0 +1,58 @@
+---
+import LinoPen from './LinoPen.astro';
+// Why a canvas: the same link pressed in a notes app and on a canvas. There the page is replaced; here both stay.
+---
+<LinoPen />
+<figure class="lpen lsbs" role="img" aria-label={Astro.props.alt ?? "同一条链接，在笔记软件里点开，原来那一页不见了；在画布上点开，两张卡片并排留着"}>
+  <svg viewBox="0 0 270 236">
+    <text class="lpen-name" x="144" y="24">Notes app</text>
+    <g class="lsbs-lost"><path data-pen="16,90 112,90 112,226 16,226 16,90" /><text class="lpen-t" x="24" y="221">Memex</text></g>
+    <path class="lpen-paper" data-pen="48,42 240,42 240,204 48,204 48,42" />
+    <path data-pen="48,62 240,62" /><path data-pen="58,52 61,52" /><path data-pen="69,52 72,52" /><path data-pen="80,52 83,52" />
+    <g class="lsbs-before">
+      <text class="lpen-t" x="62" y="88">Memex</text>
+      <path class="lpen-words" data-words="62,106,150" /><path class="lpen-words" data-words="62,122,128" />
+      <text class="lpen-link" x="62" y="148">Vannevar Bush</text><path class="lpen-mark" data-pen="62,153 146,153" />
+      <path class="lpen-words" data-words="62,172,150" /><path class="lpen-words" data-words="62,188,90" />
+    </g>
+    <g class="lsbs-after">
+      <text class="lpen-t" x="62" y="88">Vannevar Bush</text>
+      <path class="lpen-words" data-words="62,108,96" /><path class="lpen-words" data-words="62,124,96" /><path class="lpen-words" data-words="62,140,96" />
+      <path data-pen="180,100 220,100 220,146 180,146 180,100" /><path data-round="200,117,8,9" /><path data-pen="185,146 189,134 200,130 211,134 215,146" />
+      <path class="lpen-words" data-words="62,172,150" /><path class="lpen-words" data-words="62,188,112" />
+    </g>
+    <g class="lsbs-tap" transform="translate(140 146)"><path data-pen="0,-11 0,-18" /><path data-pen="10,-6 16,-11" /><path data-pen="-10,-6 -16,-11" /></g>
+    <path class="lpen-paper lsbs-cur" style="--x: 140px; --y: 148px" data-pen="0,0 0,17 4,13 8,20 11,18 8,12 13,11 0,0" />
+  </svg>
+  <svg viewBox="0 0 270 236">
+    <text class="lpen-name" x="135" y="24">Canvas</text>
+    <path class="lpen-paper" data-pen="8,48 122,48 122,196 8,196 8,48" />
+    <text class="lpen-t" x="20" y="72">Memex</text>
+    <path class="lpen-words" data-words="20,90,88" /><path class="lpen-words" data-words="20,106,70" />
+    <text class="lpen-link" x="20" y="131">Vannevar Bush</text><path class="lpen-mark" data-pen="20,136 104,136" />
+    <path class="lpen-words" data-words="20,154,88" /><path class="lpen-words" data-words="20,170,60" />
+    <g class="lsbs-after lsbs-slide">
+      <path class="lpen-mark" data-pen="108,127 122,121 137,116 152,113" />
+      <path class="lpen-paper" data-pen="152,66 262,66 262,218 152,218 152,66" />
+      <text class="lpen-t lpen-small" x="161" y="90">Vannevar Bush</text>
+      <path data-pen="186,102 228,102 228,150 186,150 186,102" /><path data-round="207,119,8,9" /><path data-pen="191,150 195,138 207,133 219,138 223,150" />
+      <path class="lpen-words" data-words="164,168,84" /><path class="lpen-words" data-words="164,184,84" /><path class="lpen-words" data-words="164,200,50" />
+    </g>
+    <g class="lsbs-tap" transform="translate(92 128)"><path data-pen="0,-11 0,-18" /><path data-pen="10,-6 16,-11" /><path data-pen="-10,-6 -16,-11" /></g>
+    <path class="lpen-paper lsbs-cur" style="--x: 92px; --y: 130px" data-pen="0,0 0,17 4,13 8,20 11,18 8,12 13,11 0,0" />
+  </svg>
+</figure>
+
+<style is:inline>
+  .lsbs :is(.lsbs-after, .lsbs-lost, .lsbs-tap) { opacity: 0 }
+  .lsbs :is(.lsbs-before, .lsbs-after, .lsbs-lost) { transition: opacity .3s, transform .55s cubic-bezier(.2, .8, .3, 1) }
+  .lsbs .lsbs-cur { translate: calc(var(--x) + 34px) calc(var(--y) + 40px); transition: translate .7s ease-in-out }
+  .lsbs.near .lsbs-cur { translate: var(--x) var(--y) }
+  .lsbs.press .lsbs-tap { opacity: 1 }
+  .lsbs .lsbs-slide { transform: translateX(-26px) } .lsbs .lsbs-lost { transform: translate(24px, -20px) }
+  .lsbs.open .lsbs-before { opacity: 0 }
+  .lsbs.open :is(.lsbs-after, .lsbs-lost) { opacity: 1; transform: none }
+  .lsbs .lsbs-lost { stroke: var(--dim); stroke-dasharray: 4 5 } .lsbs .lsbs-lost text { fill: var(--dim) }
+</style>
+
+<script is:inline>linoPen('.lsbs', 7600, { near: [900, 7200], press: [1750, 2050], open: [1900, 7200] });</script>

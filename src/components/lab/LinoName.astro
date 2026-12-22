@@ -1,0 +1,50 @@
+---
+import LinoPen from './LinoPen.astro';
+// The name's two meanings: the four letters L I N O step out of "LInk + NOte", meet as the name, and take their places in
+// "Let INtent Out". The rest of each phrase only fades. Places are measured in the loaded font, so both phrases sit as set type.
+---
+<LinoPen />
+<figure class="lpen lpen-wide lname" role="img" aria-label={Astro.props.alt ?? "LInk + NOte 里的 L、I、N、O 四个字母走出来，合成 LINO，再站进 Let INtent Out"}>
+  <svg viewBox="0 0 560 104"></svg>
+</figure>
+
+<style is:inline>
+  .lname text { font-size: 62px; font-weight: 700; translate: var(--was) 74px }
+  .lname .lname-rest { fill: var(--dim); font-weight: 500; opacity: 0; transition: opacity .35s }
+  .lname .lname-key { fill: var(--lpen-blue); transition: translate .9s cubic-bezier(.5, 0, .2, 1) }
+  .lname:not(.mid, .open) .lname-first, .lname.open .lname-then { opacity: 1; transition-delay: .45s }
+  .lname.mid .lname-key { translate: var(--met) 74px }
+  .lname.open .lname-key { translate: var(--now) 74px }
+  /* The letters are the drawing here, so they do the pen's wobbling */
+  .lname text { transform-box: fill-box; transform-origin: center; animation: lname-wobble .51s step-end infinite }
+  .lname text:nth-child(3n) { animation-delay: -.17s } .lname text:nth-child(3n + 1) { animation-delay: -.34s }
+  @keyframes lname-wobble { 0% { rotate: -1.4deg } 33% { rotate: 1deg } 66% { rotate: -.2deg } }
+  @media (prefers-reduced-motion: reduce) { .lname text { animation: none } }
+</style>
+
+<script is:inline>
+  document.fonts.load('700 62px Caveat').then(() => {
+    const svg = document.querySelector('figure.lname svg'), pen = document.createElement('canvas').getContext('2d');
+    // Where each letter of a phrase begins, the phrase centred. *x* marks the four that stay.
+    const set = phrase => {
+      let x = 0; const out = [];
+      for (const [, key, plain] of phrase.matchAll(/\*(.)\*|(.)/g)) {
+        pen.font = `${key ? 700 : 500} 62px Caveat`;
+        out.push({ ch: key ?? plain, key: !!key, x }); x += pen.measureText(key ?? plain).width;
+      }
+      return out.map(l => ({ ...l, x: 280 - x / 2 + l.x }));
+    };
+    const [was, met, now] = ['*L**I*nk + *N**O*te', '*L**I**N**O*', '*L*et *I**N*tent *O*ut'].map(set);
+    const add = (l, cls, at) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.textContent = l.ch; t.setAttribute('class', cls);
+      for (const [k, v] of Object.entries(at)) t.style.setProperty(k, `${v}px`);
+      svg.append(t);
+    };
+    for (const l of was.filter(l => !l.key)) add(l, 'lname-rest lname-first', { '--was': l.x });
+    for (const l of now.filter(l => !l.key)) add(l, 'lname-rest lname-then', { '--was': l.x });
+    const [a, b, c] = [was, met, now].map(p => p.filter(l => l.key));
+    a.forEach((l, i) => add(l, 'lname-key', { '--was': l.x, '--met': b[i].x, '--now': c[i].x }));
+    linoPen('.lname', 9500, { mid: [2600, 4200], open: [4200, 9000] });
+  });
+</script>

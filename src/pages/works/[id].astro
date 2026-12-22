@@ -1,205 +1,554 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
-import '../../styles/detail.css';
-import { glyph } from '../../lib/glyph';
-import Desk from '../../components/Desk.astro';
-import Balance from '../../components/Balance.astro';
-import Reasons from '../../components/Reasons.astro';
-import Bananas from '../../components/Bananas.astro';
-import Decode from '../../components/Decode.astro';
-import Sizes from '../../components/Sizes.astro';
-import Diagram from '../../components/Diagram.astro';
-import Poem from '../../components/Poem.astro';
-import SelectOpener from '../../components/SelectOpener.astro';
-import ContextOpener from '../../components/ContextOpener.astro';
-import WheelOpener from '../../components/WheelOpener.astro';
-import DockOpener from '../../components/DockOpener.astro';
-import LogOpener from '../../components/LogOpener.astro';
-import MenuBar from '../../components/MenuBar.astro';
-import Capture from '../../components/Capture.astro';
-import Tiers from '../../components/Tiers.astro';
+// The new long work page, one scroll, after humansize's: back, title, intro, hero; then sections, each a small title,
+// a few paragraphs and their media; then how to try it, and the info. The style is the
+// visitor's own, as on the map (index.astro). Works with no long page keep their older one ([older].astro).
+// Content: src/data/work-pages.ts.
+import T1Colour from '../../components/lab/T1Colour.astro';
+import { pages as works, type Media } from '../../data/work-pages';
+import { linoEn, linoAlts } from '../../data/lino-en';
+import { changes, mark } from '../../utils/draft-changes';
+import RiseeOrbit from '../../components/lab/RiseeOrbit.astro';
+import RiseeScreen from '../../components/lab/RiseeScreen.astro';
+import RiseeIdea from '../../components/lab/RiseeIdea.astro';
+import RiseeActions from '../../components/lab/RiseeActions.astro';
+import RiseeRings from '../../components/lab/RiseeRings.astro';
+import RiseeEyes from '../../components/lab/RiseeEyes.astro';
+import RiseeVersions from '../../components/lab/RiseeVersions.astro';
+import RiseeMatch from '../../components/lab/RiseeMatch.astro';
+import NightshiftIdea from '../../components/lab/NightshiftIdea.astro';
+import NightshiftTouch from '../../components/lab/NightshiftTouch.astro';
+import NightshiftScreen from '../../components/lab/NightshiftScreen.astro';
+import NightshiftMinute from '../../components/lab/NightshiftMinute.astro';
+import NightshiftTap from '../../components/lab/NightshiftTap.astro';
+import NightshiftNotch from '../../components/lab/NightshiftNotch.astro';
+import BreadDecode from '../../components/lab/BreadDecode.astro';
+import BreadSlices from '../../components/lab/BreadSlices.astro';
+import BreadScanner from '../../components/lab/BreadScanner.astro';
+import BreadPoem from '../../components/lab/BreadPoem.astro';
+import JustJazzStage from '../../components/lab/JustJazzStage.astro';
+import JustJazzBand from '../../components/lab/JustJazzBand.astro';
+import JustJazzKeys from '../../components/lab/JustJazzKeys.astro';
+import JustJazzAnswers from '../../components/lab/JustJazzAnswers.astro';
+import JustJazzForm from '../../components/lab/JustJazzForm.astro';
+import JustJazzIterate from '../../components/lab/JustJazzIterate.astro';
+import JustJazzDetails from '../../components/lab/JustJazzDetails.astro';
+import JustJazzModel from '../../components/lab/JustJazzModel.astro';
+import BananaFit from '../../components/lab/BananaFit.astro';
+import BananaSteps from '../../components/lab/BananaSteps.astro';
+import BananaShapes from '../../components/lab/BananaShapes.astro';
+import BananaCase from '../../components/lab/BananaCase.astro';
+import BananaRing from '../../components/lab/BananaRing.astro';
+import PikoArms from '../../components/lab/PikoArms.astro';
+import PikoTaps from '../../components/lab/PikoTaps.astro';
+import PikoSystem from '../../components/lab/PikoSystem.astro';
+import WitnessLog from '../../components/lab/WitnessLog.astro';
+import WitnessRooms from '../../components/lab/WitnessRooms.astro';
+import WitnessMemory from '../../components/lab/WitnessMemory.astro';
+import WitnessCapture from '../../components/lab/WitnessCapture.astro';
+import WitnessTiers from '../../components/lab/WitnessTiers.astro';
+import WitnessProfile from '../../components/lab/WitnessProfile.astro';
+import PlaygroundRun from '../../components/lab/PlaygroundRun.astro';
+import PlaygroundSpark from '../../components/lab/PlaygroundSpark.astro';
+import RabbitOpener from '../../components/lab/RabbitOpener.astro';
+import RabbitPizza from '../../components/lab/RabbitPizza.astro';
+import RabbitLoop from '../../components/lab/RabbitLoop.astro';
+import RabbitSizes from '../../components/lab/RabbitSizes.astro';
+import RabbitProcess from '../../components/lab/RabbitProcess.astro';
+import RabbitMemory from '../../components/lab/RabbitMemory.astro';
+import RabbitWheel from '../../components/lab/RabbitWheel.astro';
+import RabbitAlley from '../../components/lab/RabbitAlley.astro';
+import BoldDevices from '../../components/lab/BoldDevices.astro';
+import BoldMarks from '../../components/lab/BoldMarks.astro';
+import BoldLook from '../../components/lab/BoldLook.astro';
+import BoldAI from '../../components/lab/BoldAI.astro';
+import BoldWall from '../../components/lab/BoldWall.astro';
+import BoldShapes from '../../components/lab/BoldShapes.astro';
+import BoldFix from '../../components/lab/BoldFix.astro';
+import BoldBeta from '../../components/lab/BoldBeta.astro';
+import LinoSideBySide from '../../components/lab/LinoSideBySide.astro';
+import LinoTools from '../../components/lab/LinoTools.astro';
+import LinoSameView from '../../components/lab/LinoSameView.astro';
+import LinoName from '../../components/lab/LinoName.astro';
+import LinoFolders from '../../components/lab/LinoFolders.astro';
+import LinoOneCard from '../../components/lab/LinoOneCard.astro';
+import LinoRelated from '../../components/lab/LinoRelated.astro';
+import LinoWire from '../../components/lab/LinoWire.astro';
+import LinoRead from '../../components/lab/LinoRead.astro';
+import LinoSpark from '../../components/lab/LinoSpark.astro';
+import LinoOwn from '../../components/lab/LinoOwn.astro';
+import LinoSees from '../../components/lab/LinoSees.astro';
+import LinoUndo from '../../components/lab/LinoUndo.astro';
+import LinoInbox from '../../components/lab/LinoInbox.astro';
+import LinoRing from '../../components/lab/LinoRing.astro';
+import LinoAssign from '../../components/lab/LinoAssign.astro';
+import LinoNav from '../../components/lab/LinoNav.astro';
+import LinoSteps from '../../components/lab/LinoSteps.astro';
+import LinoFewSteps from '../../components/lab/LinoFewSteps.astro';
+import WorkRail from '../../components/lab/WorkRail.astro';
+import LinoRoad from '../../components/lab/LinoRoad.astro';
 
-// One page per work that has a narrative in src/content/details. Works without one keep their legacy page.
-export async function getStaticPaths() {
-  const details = await getCollection('details');
-  return details.map(d => ({ params: { id: d.id } }));
+// Lino's page is lino-app. lino-zh and lino-en are its drafts, with the latest round's edits marked: only on the dev server, and
+// only where their files are (they may be left out of the repository).
+export function getStaticPaths() {
+  return [...Object.keys(works), ...(import.meta.env.DEV ? ['lino-zh', 'lino-en'] : [])].map(id => ({ params: { id } }));
 }
-
-const { id } = Astro.params;
-const detail = (await getEntry('details', id))!;
-const work = (await getEntry('works', id))!;
-const { opener, openerStyle, openerNote, openerMedia, openerAlt, openerBehind, scenes, colophon, next } = detail.data;
-// Drawings that take the place of media: the scene is not text-only, and it gets the wide stack.
-const FIGURES = ['reasons', 'bananas', 'fit', 'sizes', 'capture', 'tiers'];
-const isSign = (t: string) => t === '×' || t === '=';
-// Openers drawn by their own component, with an italic note under them.
-const OWN = ['selection', 'context', 'wheel', 'dock', 'log'];
-
-const detailIds = new Set((await getCollection('details')).map(d => d.id));
-const hrefOf = (wid: string, legacy?: string) => detailIds.has(wid) ? `/works/${wid}` : legacy;
-
-// The Index overlay keeps the legacy sidebar's grouping: newest stage first.
-const works = (await getCollection('works')).sort((a, b) =>
-  b.data.stage.localeCompare(a.data.stage) || a.data.order - b.data.order || a.data.seq - b.data.seq);
-const stages = [...new Set(works.map(w => w.data.stage))].map(s => ({ s, items: works.filter(w => w.data.stage === s) }));
-const STAGE_NAME: Record<string, string> = { E: 'Now', D: 'Graduate, year two', C: 'Graduate, year one', B: 'Gap year', A: 'Undergraduate' };
-
-const nextWork = next ? await getEntry('works', next) : undefined;
-// The work's code (stage letter + order), written inside its glyph as on the homepage badges.
-const codeOf = (w: { data: { stage: string; order: number } }) => `${w.data.stage}${w.data.order}`;
-const name = work.data.listTitle.replace(/\s*\(.*\)$/, '');
-const isVideo = (src: string) => src.endsWith('.mp4');
-const total = scenes.length + 1;
-const pad = (n: number) => String(n).padStart(2, '0');
+const { id } = Astro.params as { id: string };
+const style = 'a'; // as served; the script in the head sets the visitor's own before anything paints
+const drafts = import.meta.env.DEV ? Object.assign({}, ...Object.entries(import.meta.glob('../../data/lino-*.ts', { eager: true })).map(([f, m]) => ({ [f.split('/').pop()!.slice(0, -3)]: m }))) : {};
+const linoZh = drafts['lino-zh']?.linoZh, linoZhPrev = drafts['lino-zh-prev']?.linoZh, linoEnPrev = drafts['lino-en-prev']?.linoEn;
+const pages: typeof works = { ...works, ...(import.meta.env.DEV ? { 'lino-zh': linoZh, 'lino-en': linoEn } : {}) };
+const p = pages[id];
+const zh = id === 'lino-zh';
+const alt = (name: string) => id === 'lino-app' || id === 'lino-en' ? linoAlts[name] : undefined; // a Lino figure's description, in English there
+const before = zh ? linoZhPrev : id === 'lino-en' ? linoEnPrev : undefined; // a draft as it stood before the latest round
+const marks = before && changes(before, p); // the latest round's edits, shown in place
+// Set the first mention in the introduction as a work title. Later mentions stay roman.
+const firstTitle = p.intro.indexOf(p.title);
+// Articles inside the page: which one each section belongs to (-1: before the first, always shown)
+const entries = p.sections.flatMap(s => s.entry ?? []);
+const entryOf = p.sections.map((_, i) => p.sections.slice(0, i + 1).filter(s => s.entry).length - 1);
+const partOf = (s: (typeof p.sections)[number]) => s.groupTitle ?? (s.heading === 'chapter' ? s.title : undefined); // a part's name, on the section that opens it
+// A file made in both styles: its address waits in data-, and the script after the page fills in the style shown
+const inBoth = (attr: 'src' | 'poster', v?: string) => v?.includes('{style}') ? { [`data-${attr}`]: v } : { [attr]: v };
+const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={zh ? 'zh-CN' : 'en'} data-style={style}>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{name} · Yixi (Chris) Wu</title>
-  <meta name="description" content={work.data.subtitle}>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{`${p.title} · Yixi (Chris) Wu`}</title>
+  <meta name="description" content={p.intro.replace(/[*]/g, '')}>
   <link rel="icon" type="image/svg+xml" href="/icon/walking.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;500&display=swap">
+  <script is:inline>try { document.documentElement.dataset.style = localStorage.getItem('style') || (matchMedia('(prefers-color-scheme: light)').matches ? 'b' : 'a'); } catch {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" />
+  <style is:inline>
+    :root { --col: 560px; --wide: 920px; --r: 20px; --m: 24px } /* --m: the window's margin, as on the map */
+    [data-style='a'] { --bg: #000; --fg: #ededed; --dim: #b3b3b3; --card: #e9e8e4; --line: #474747; --chip: #1f1f1f }
+    [data-style='b'] { --bg: #fbfaf5; --fg: #1d1d1b; --dim: #8b8a84; --card: #efede6; --line: #dddbd2; --chip: #efede4 }
+    * { box-sizing: border-box }
+    html { background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased }
+    body { margin: 0; font: 400 16px/1.6 Inter, system-ui, sans-serif }
+    a { color: inherit }
+    main { padding: 28px var(--m) 120px }
+    /* Back and the work's name, as the map draws back and where you are (index.astro: .back, .where) */
+    .back { position: fixed; top: var(--m); left: 50%; translate: -50% 0; z-index: 5; display: grid; place-items: center; text-decoration: none; color: var(--fg); transition: transform .2s }
+    .back:hover { transform: scale(1.06) }
+    [data-style='a'] .back { width: 44px; height: 44px; border-radius: 99px; background: #1b1b1b; color: #f2f2f2; transition: transform .2s, background-color .2s }
+    [data-style='a'] .back:hover, [data-style='a'] .back:focus-visible { background: #333; outline: none } /* A's solid buttons light up when pointed at, as on the map */
+    [data-style='a'] .back:active { background: #555; transition: none } /* and a step further while pressed */
+    [data-style='a'] .links a { transition: background-color .2s } [data-style='a'] .links a:hover { background: #262626 } [data-style='a'] .links a.main:hover { background: #fff }
+    [data-style='a'] .back svg { width: 18px }
+    [data-style='b'] .back { width: 44px; height: 44px; filter: url(#pencil) } [data-style='b'] .back svg { width: 26px }
+    [data-style='b'] .back::after { content: ''; position: absolute; inset: -4px -6px; border: 1.6px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; opacity: 0; transform: rotate(-3deg) scale(.9); transition: opacity .2s, transform .3s; pointer-events: none } /* as on the map: a drawn ring when pointed at */
+    [data-style='b'] .back:is(:hover, :focus-visible)::after { opacity: 1; transform: rotate(-3deg) } [data-style='b'] .back:focus-visible { outline: none }
+    /* change: the same drawing as on the map, same place; it swaps the style and keeps the page */
+    .change { padding: 0; border: 0; background: none; cursor: pointer; position: fixed; z-index: 5; top: var(--m); right: var(--m); /* where it sits on the map and the reel */ width: 30px; height: 30px; display: block; color: var(--fg); outline: none }
+    .change .ic { display: block; width: 100%; height: 100%; overflow: visible; transition: scale .25s }
+    .change .ic :is(path) { stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round }
+    .change .o { fill: var(--bg) } .change .d { fill: var(--fg); stroke: none }
+    .change .spin { transform-box: fill-box; transform-origin: center } [data-style='a'] .change .spin { rotate: 180deg }
+    .change:is(:hover, :focus-visible) .ic { scale: 1.1 }
+    .change .t { position: absolute; top: 100%; right: -6px; translate: 0 2px; font: 700 18px/1 Caveat, cursive; color: var(--fg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s }
+    .change:is(:hover, :focus-visible) .t { opacity: 1; translate: 0 5px }
+    [data-style='a'] .change .ic { opacity: .8 } [data-style='a'] .change:is(:hover, :focus-visible) .ic { opacity: 1 }
+    [data-style='a'] .change .t { font: 12px/1 Inter, sans-serif; color: var(--dim) }
+    [data-style='b'] .change { filter: url(#pencil) }
+    /* Scrolled, the top of the page blurs what passes under it, fading downward, and the title sits beside back */
+    .veil { position: fixed; inset: 0 0 auto 0; height: calc(var(--m) + 68px); z-index: 4; pointer-events: none; opacity: var(--veil, 0);
+      background: linear-gradient(var(--bg) 20%, color-mix(in srgb, var(--bg) 0%, transparent));
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent) }
+    .mini { position: fixed; z-index: 5; top: calc(var(--m) + 22px); left: calc(50% + 36px); translate: 0 calc(-50% + 4px); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(50% - 160px);
+      pointer-events: none; opacity: 0; transition: opacity .25s, translate .25s }
+    [data-style='a'] .mini { border-radius: 99px; padding: 11px 18px; font-size: 14px; line-height: 18px; box-shadow: inset 0 0 0 1px #4d4d4d; color: #a3a3a3 }
+    [data-style='b'] .mini { left: calc(50% + 40px); overflow: visible; padding: 4px 10px; font: 700 26px/1 Caveat, cursive; color: var(--fg); filter: url(#pencil) }
+    [data-style='b'] .mini::after { content: ''; position: absolute; inset: -6px -12px; border: 1.6px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; transform: rotate(2deg) }
+    .mini.on { opacity: 1; translate: 0 -50% }
+    /* A phone has no room beside back: the name goes under it, as on the map's reel (the same width) */
+    @media (max-width: 700px) {
+      :root { --m: 16px }
+      .mini { top: calc(var(--m) + 54px); left: 50%; translate: -50% 4px; max-width: calc(100% - 48px) } [data-style='b'] .mini { left: 50% }
+      .mini.on { translate: -50% 0 }
+      [data-style='a'] .mini { padding: 8px 14px; font-size: 13px } [data-style='b'] .mini { font-size: 22px } /* as the map's label on a phone */
+      .veil { height: calc(var(--m) + 104px) }
+    }
+    header { text-align: center; margin: 72px auto 0 }
+    header .icon { display: block; width: 80px; height: 80px; margin: 0 auto 6px } /* macOS icons carry their own margin */
+    header h1 { margin: 0; font-size: 16px; font-weight: 500 }
+    header .years { color: var(--dim); font-size: 14px }
+    .intro { max-width: var(--col); margin: 56px auto 0; font-size: 17px }
+    figure { margin: 0 auto }
+    .media-placeholder { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 16 / 9; margin: 32px auto; padding: 20px; background: #c6c6c3; color: #40403e; border-radius: 10px; font-size: 14px; text-align: center }
+    .shots { max-width: var(--wide); margin: 56px auto 0; display: grid; gap: 16px }
+    /* An iPhone screen in Apple's iPhone 18 Pro frame (from BOLD's site): the opening is 1206 x 2622 at (72, 69) in 1350 x 2760 */
+    .shot.bare { background: none; border-radius: 0 }
+    /* Show only the desk on the right of the magazine scan. */
+    .memex-desk { display: block; width: 100%; overflow: hidden; border-radius: clamp(4px, 1vw, 10px) }
+    .shot.phone { position: relative; width: min(300px, 70vw); aspect-ratio: 1350 / 2760; margin: 0 auto; background: none; border-radius: 0 }
+    .shot.phone img { position: absolute; left: 5.333%; top: 2.5%; width: 89.333%; height: 95%; object-fit: cover; border-radius: 13% / 6%; background: #000 }
+    .shot.phone::after { content: ''; position: absolute; inset: 0; background: url(/media/works/bold/iphone-18-pro.png) center / 100% 100% no-repeat; pointer-events: none }
+    .shots.two { grid-template-columns: auto auto; justify-content: center; align-items: center }
+    /* two side by side are the same height: each takes width in proportion to its shape (set by the script below) */
+    @media (min-width: 641px) {
+      .shots.two.even { display: flex; align-items: flex-start }
+      .shots.two.even > figure { flex: var(--ar) 1 0; min-width: 0 }
+      .shots.two.even .shot, .shots.two.even .shot :is(img, video) { width: 100% }
+    }
+    /* three or more: steps in a row, the same width; a fourth, the result, takes the next row whole */
+    .shots.steps { grid-template-columns: repeat(3, 1fr); align-items: start }
+    .shots.steps .shot, .shots.steps .shot :is(img, video) { width: 100% }
+    .shots.steps > figure:nth-child(4):last-child { grid-column: 1 / -1; margin-top: 16px }
+    /* a row of four said in mediaRows: four across (two on a phone), no result row */
+    .shots.steps.four { grid-template-columns: repeat(4, 1fr) }
+    .shots.steps.four > figure:nth-child(4):last-child { grid-column: auto; margin-top: 0 }
+    /* iPhones in a row keep their frame; on a phone they scroll sideways */
+    .shots.steps > figure:has(.phone) { width: 100% }
+    .shots.steps .shot.phone { width: min(260px, 100%) }
+    .shots.steps .shot.phone img { width: 89.333% }
+    .shots.two.even > figure:has(.phone) { flex: 0 0 auto; margin: 0 }
+    .shots.two.even .shot.phone { width: min(300px, 42vw) }
+    .shots.two.even .shot.phone img { width: 89.333% }
+    @media (max-width: 640px) {
+      .shots.steps:has(.phone) { display: flex; overflow-x: auto; scroll-snap-type: x mandatory }
+      .shots.steps:has(.phone) > figure { flex: 0 0 62vw; scroll-snap-align: center }
+    }
+    .shots + .shots { margin-top: 24px }
+    /* Process, after the info: its rows a little closer together; a narrow one at the text's width */
+    .process-sec .shots { margin-top: 40px }
+    .shots.narrow { max-width: var(--col) }
+    .shots > figure.small { width: 100%; max-width: var(--col); justify-self: center }
+    .shots > figure.tiny { width: 100%; max-width: 280px; justify-self: center; margin-inline: auto }
+    /* the clips are cut from the Risee site with its own ground around them, so the card is the clip itself */
+    .shot { background: var(--card); border-radius: var(--r); overflow: hidden; width: fit-content; max-width: 100%; margin: 0 auto }
+    .shot :is(video, img) { display: block; max-width: 100%; height: auto }
+    .concept { width: min(100%, var(--wide)); margin: 24px auto 8px; overflow-x: clip }
+    @media (max-width: 600px) { .concept { width: 100vw; margin-inline: calc(50% - 50vw) } }
+    .context { width: min(100%, var(--wide)); margin: 32px auto 8px }
+    .context, .concept { user-select: none; -webkit-user-select: none } /* the figures drawn in code: dragging over them plays them, it does not select their words */
+    .shot.hero { width: 100% } .shot.hero :is(video, img) { width: 100% }
+    .shot.hero:has(img) { width: fit-content } .shot.hero img { width: auto; max-height: 80vh } /* a picture keeps its own shape: a tall one is not blown up to the full width */
+    /* Mark the instruction or selectable caption. Playback-only figures keep their play controls. */
+    main :is(.wo-hint, .rr-hint, .rm-hint, .re-hint, .jj-keys-hint, .nn-say, .nt-try,
+      .boldbeta figcaption, .wrooms figcaption > span, .lab-caption > span, .interaction-hint)::before {
+      content: ""; display: inline-block; vertical-align: -.22em; width: 1.25em; height: 1.25em;
+      margin-right: .32em; background: currentColor;
+      mask: url('/icons/interaction.svg') center / contain no-repeat;
+    }
+    main .interaction-hint { text-align: center; color: var(--dim); font-size: 13px; margin: 10px auto 0 }
+    figcaption { color: var(--dim); font-size: 13px; text-align: center; margin-top: 10px }
+    #boulesis-note { font-size: 13px; line-height: 1.5; color: var(--dim); margin-top: 1.5em }
+    #lino-name strong { font-weight: 700; text-emphasis: filled dot; text-emphasis-position: under right; -webkit-text-emphasis: filled dot; -webkit-text-emphasis-position: under; }
+    .text p[id] { scroll-margin-top: 90px }
+    section { margin-top: 120px }
+    /* the articles' tabs: small pills, the open one filled */
+    .contents { display: grid; justify-content: center; justify-items: center; gap: 10px; margin-top: 72px; font-size: 15px }
+    .contents a { color: var(--dim); text-decoration: none; transition: color .15s } .contents a:hover { color: var(--fg) }
+    @media (min-width: 701px) { .contents { display: none } } /* the rail down the side has them there */
+    section[id^='part-'] { scroll-margin-top: 88px }
+    .entries { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 120px }
+    .entries button { border: 0; padding: 6px 14px; border-radius: 999px; font: 500 13px/1.4 Inter, system-ui, sans-serif; background: none; color: var(--dim); cursor: pointer }
+    .entries button:hover { color: var(--fg) }
+    .entries button[aria-pressed='true'] { background: var(--chip); color: var(--fg) }
+    .entries + section { margin-top: 56px }
+    section h2 { text-align: center; font-size: 15px; font-weight: 500; margin: 0 0 32px }
+    [data-style='b'] section h2 { font: 700 30px/1 Caveat, cursive }
+    section.supporting { margin-top: 56px }
+    section.supporting > h4 { max-width: var(--col); margin: 0 auto 14px; text-align: left; font-size: 14px; font-weight: 600 }
+    section .group-title { margin-bottom: 54px; font-size: 22px; text-wrap: balance }
+    [data-style='b'] section .group-title { font-size: clamp(32px, 5vw, 42px) }
+    section > h3 { margin: 0 auto 24px; text-align: center; font-size: 16px; font-weight: 500; text-wrap: balance }
+    [data-style='b'] section > h3 { font: 700 27px/1.1 Caveat, cursive }
+    .evolution { position: relative }
+    .evolution > h3 { width: fit-content; max-width: calc(100% - 56px) }
+    .evolution > .shots { max-width: var(--col) }
+    .evolution-path { position: absolute; inset: 0 auto auto 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+    .text { max-width: var(--col); margin: 0 auto }
+    .text ul { padding-inline-start: 1.25em; margin: 0 0 1.5em }
+    .text li + li { margin-top: .75em }
+    .text p { margin: 0 0 1em }
+    .text.later { margin-top: 56px }
+    .text hr { width: 4px; height: 4px; margin: 48px auto; border: 0; border-radius: 50%; background: currentColor; color: var(--dim); box-shadow: -22px 0, 22px 0 } /* a change of subject inside a section: three dots, the outer two its shadows */
+    main.long .text p { white-space: pre-line } /* a line break in the draft starts a new line: short lists */
+    :lang(zh-CN) :is(.text, .intro) { line-height: 1.85 } /* Chinese fills its line box, so it needs more air between lines */
+    /* The draft's marks: what the latest round took out and put in. The switch bottom left hides them */
+    ins { text-decoration: none; background: color-mix(in srgb, #3fa45b 24%, transparent); border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+    del { color: color-mix(in srgb, #d0503f 75%, var(--dim)); text-decoration: line-through; text-decoration-thickness: 1px }
+    .media-placeholder del { color: #a33a2b }
+    .figure-gone { margin: 24px 0; padding: 16px; border: 1px dashed var(--dim); border-radius: 10px; font-size: 14px; text-align: center }
+    .text hr.fresh { color: #6fae7f } .text hr.gone { color: #c0563f } .marks-off .text hr.fresh { color: var(--dim) }
+    .marks-off :is(del, .gone) { display: none } .marks-off ins { background: none }
+    .marks { position: fixed; z-index: 5; left: var(--m); bottom: var(--m); display: flex; flex-direction: column; padding: 4px; border-radius: 18px; background: var(--chip); font-size: 13px } /* upright, so it stays clear of the text column */
+    .marks button { border: 0; padding: 6px 12px; border-radius: 99px; background: none; color: var(--fg); font: inherit; cursor: pointer }
+    .marks button:hover { background: var(--line) }
+    .marks-off .marks [data-go], .marks[hidden] { display: none }
+    .try code { display: block; margin: 18px 0; padding: 14px 16px; background: var(--chip); border-radius: 12px; font: 500 14px/1.4 ui-monospace, Menlo, monospace; overflow-x: auto; white-space: pre }
+    .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px }
+    .links a { text-decoration: none; padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; background: var(--chip); color: var(--fg) }
+    /* the main button is kept for a work's own website; a prototype, a demo, a video, a download or the source is secondary */
+    .links a.main { background: var(--fg); color: var(--bg) }
+    dl.info { max-width: var(--col); margin: 0 auto; display: grid; grid-template-columns: 110px 1fr; gap: 6px 16px; font-size: 14px }
+    dl.info dt { color: var(--dim) } dl.info dd { margin: 0 }
+    @media (max-width: 640px) {
+      .shots.two, .shots.steps { grid-template-columns: 1fr }
+      .shots.steps.four { grid-template-columns: 1fr 1fr }
+      section { margin-top: 88px }
+      .intro { font-size: 16px; margin-top: 40px }
+      .shots { margin-top: 40px }
+    }
+  </style>
 </head>
 <body>
-<header class="d-bar">
-  <a class="home" href="/"><span aria-hidden="true">←</span> Yixi (Chris) Wu</a>
-  <button class="index-btn" id="openIndex" type="button" aria-haspopup="dialog">Index</button>
-</header>
+  {p === pages.t1 && <T1Colour />}
+  <div class="veil" aria-hidden="true"></div>
+  <p class="mini" aria-hidden="true">{p.title}</p>
+  <a class="back" href="/" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter></svg>
+  <button class="change" type="button" aria-label="Change the style"><span class="t">change</span><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><g class="spin">
+    <path class="o" d="M14 4.6 C19.4 4.5 23.5 8.7 23.4 14.1 C23.3 19.5 19.2 23.5 13.9 23.4 C8.6 23.3 4.6 19.3 4.7 14 C4.8 8.6 8.7 4.7 14 4.6 Z" />
+    <path class="d" d="M14 5 C14.2 11 14.1 17.2 13.9 23.1 C8.8 23 5 19.2 5.1 14 C5.2 8.8 8.9 5.1 14 5 Z" />
+  </g></svg></button>
+  {marks && <div class="marks">
+    <button type="button" data-toggle>隐藏痕迹</button><button type="button" data-go="-1">上一处</button><button type="button" data-go="1">下一处</button>
+  </div>}
+  {marks && <script is:inline>
+    (() => {
+      const root = document.documentElement, bar = document.querySelector('.marks'), toggle = bar.querySelector('[data-toggle]');
+      const show = on => { root.classList.toggle('marks-off', !on); toggle.textContent = on ? '隐藏痕迹' : '显示痕迹'; localStorage.setItem('draft-marks', on ? 'on' : 'off'); };
+      show(localStorage.getItem('draft-marks') !== 'off');
+      toggle.onclick = () => show(root.classList.contains('marks-off'));
+      // One stop for each paragraph, title or caption that holds a change
+      const stops = () => [...new Set([...document.querySelectorAll('main :is(ins, del, hr.fresh, hr.gone)')].map(el => el.closest('p, h2, h3, hr, .media-placeholder, .figure-gone')))];
+      let at = -1;
+      bar.addEventListener('click', e => {
+        const step = Number(e.target.dataset?.go), list = stops();
+        if (!step || !list.length) return;
+        at = at < 0 ? (step > 0 ? 0 : list.length - 1) : (at + step + list.length) % list.length;
+        list[at].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+      addEventListener('DOMContentLoaded', () => { if (!stops().length) bar.hidden = true; });
+    })();
+  </script>}
+  <main class:list={{ long: zh || p.contents }}>
+    <header>
+      {p.icon && <img class="icon" src={p.icon} alt="" width="80" height="80" />}
+      <h1>{p.title}</h1>
+      <div class="years">{p.years}</div>
+    </header>
+    <p class="intro">{before && (zh || before.intro !== p.intro) ? <Fragment set:html={mark(before.intro, p.intro)} /> : firstTitle < 0 ? p.intro : <Fragment>{p.intro.slice(0, firstTitle)}<cite>{p.title}</cite>{p.intro.slice(firstTitle + p.title.length)}</Fragment>}</p>
+    {p.opening ? p.opening.map(o => o === 'bold-devices' ? <div class="context"><BoldDevices /><BoldMarks /></div> : o === 'bold-wall' ? <div class="context"><BoldWall /></div> : o === 'risee-orbit' ? <div class="concept"><RiseeOrbit /></div> : o === 'nightshift-screen' ? <div class="context"><NightshiftScreen /></div> : o === 'justjazz-stage' ? <div class="context"><JustJazzStage /></div> : o === 'witness-log' ? <div class="context"><WitnessLog /></div> : o === 'rabbit-opener' ? <div class="context"><RabbitOpener /></div> : <div class="context"><RiseeScreen /></div>) : <figure class="shots">
+      <div class="shot hero">
+        {isVideo(p.hero) ? <video {...inBoth('src', p.hero.src)} {...inBoth('poster', p.hero.poster)} muted loop playsinline preload="metadata" aria-label={p.hero.alt}></video> : <img src={p.hero.src} alt={p.hero.alt} />}
+      </div>
+    </figure>}
+    {p.contents && <nav class="contents" aria-label="Contents">{p.sections.map((s, i) => partOf(s) && <a href={`#part-${i}`}>{partOf(s)}</a>)}</nav>}
 
-<main class="story" id="story">
-  <section class="scene gate" data-tone="paper">
-    <div class="stack">
-      <p class="kicker r"><span class="glyph badge" set:html={glyph(work.data.icon, codeOf(work))} />{name}</p>
-      {openerMedia && openerStyle !== 'log' && (
-        <figure class:list={['r loose', openerBehind]}>
-          {openerBehind === 'menubar' && <MenuBar />}
-          {isVideo(openerMedia)
-            ? <video src={openerMedia} poster={openerMedia.replace('.mp4', '-poster.jpg')} muted loop playsinline autoplay preload="auto" aria-label={openerAlt}></video>
-            : <img src={openerMedia} alt={openerAlt ?? ''} decoding="async" />}
-        </figure>
-      )}
-      {openerStyle === 'poem' && <div class="poem opener-poem">{opener.map(l => <p class="r">{l.split(/\*\*(.+?)\*\*/).map((t, j) => j % 2 ? <b>{t}</b> : t)}</p>)}</div>}
-      {openerStyle === 'poem' && openerNote && <p class="note r">{openerNote}</p>}
-      {openerStyle === 'selection' && <SelectOpener lead={opener[0]} word={opener[1]} actions={opener.slice(2)} />}
-      {openerStyle === 'context' && <ContextOpener parts={opener} />}
-      {openerStyle === 'wheel' && <WheelOpener lead={opener[0]} answer={opener[1]} rest={opener[2]} replies={opener.slice(3)} />}
-      {openerStyle === 'dock' && <DockOpener lead={opener[0]} parts={opener.slice(1)} />}
-      {openerStyle === 'log' && <LogOpener lead={opener[0]} stamp={opener[1]} fields={opener.slice(2, -1)} quote={opener[opener.length - 1]} frame={openerMedia!} />}
-      {OWN.includes(openerStyle) && openerNote && <div class="lines"><p class="line r em">{openerNote}</p></div>}
-      {openerStyle === 'poem' || OWN.includes(openerStyle) ? null : openerStyle === 'equation'
-        ? <div class="equation">{opener.map(t => <p class:list={['r', isSign(t) ? 'sign' : 'term']}>{t}</p>)}</div>
-        : <div class="lines">
-            {opener.map((l, i) => <p class:list={['line', 'r', { em: i === opener.length - 1 }]}>{l}</p>)}
-          </div>}
-      <button class="begin r" id="begin" type="button">Begin</button>
-    </div>
-  </section>
+    {p.sections.map((s, i) => {
+      /* mediaAfter: the pictures go between paragraphs (after that many), the drawn figure after all the text */
+      const cut = s.mediaAfter ?? s.text.length, para = t => marks ? <Fragment set:html={marks[i].paragraphs[s.text.indexOf(t)]} /> : <p id={s.anchors?.[s.text.indexOf(t)]}>{t.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\((?:(?:work:|#)[a-z0-9-]+|https:\/\/[^\s)]+)\))/).map(bit => { if (bit.startsWith("**")) return <strong>{bit.slice(2, -2)}</strong>; if (/^\*[^*]+\*$/.test(bit)) return <em>{bit.slice(1, -1)}</em>; const link = bit.match(/^\[([^\]]+)\]\((#[a-z0-9-]+|https:\/\/[^\s)]+)\)$/); if (link) return <a href={link[2]}>{link[1]}</a>; const m = bit.match(/^\[([^\]]+)\]\(work:([a-z0-9-]+)\)$/); return m ? <a href={`/works/${m[2]}`}>{m[1]}</a> : bit; })}</p>;
+      /* mediaRows: the pictures in rows of those sizes (a row of 2 a pair, of 3 a strip); else one row of them all */
+      const rows = (s.mediaRows ?? [s.media?.length ?? 0]).reduce((acc, n) => { const at = acc.reduce((x, r) => x + r.length, 0); acc.push((s.media ?? []).slice(at, at + n)); return acc; }, []);
+      const shots = s.media && rows.map(row => (
+            <div class:list={['shots', { two: row.length === 2, steps: row.length > 2, four: s.mediaRows && row.length === 4, narrow: s.mediaNarrow }]}>
+              {row.map(m => (
+                <figure class:list={[{ small: m.small, tiny: m.tiny }]}>
+                  {m.src === '/media/works/lino/memex.webp' ? <svg class="memex-desk" viewBox="741 3 848 574" role="img" aria-label={m.alt}><image href={m.src} width="1600" height="584" /></svg> : <div class:list={['shot', { phone: m.phone, bare: m.bare }]}>
+                    {isVideo(m) ? <video src={m.src} poster={m.poster} muted loop playsinline preload="metadata" aria-label={m.alt}></video> : <img {...inBoth('src', m.src)} alt={m.alt} loading="lazy" />}
+                  </div>}
+                  {m.caption && <figcaption>{m.captionUrl ? <a href={m.captionUrl} style="color:inherit">{m.caption}</a> : m.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          ));
+      return (<>
+      {s.entry && entryOf[i] === 0 && <div class="entries" role="group" aria-label="Articles">{entries.map((name, n) => <button type="button" aria-pressed={n === 0 ? 'true' : 'false'}>{name}</button>)}</div>}
+      <section id={p.contents && partOf(s) ? `part-${i}` : undefined} class:list={{ supporting: s.heading === 'detail', evolution: s.evolution }} data-entry={entryOf[i] < 0 ? undefined : entryOf[i]} hidden={entryOf[i] > 0}>
+        {s.evolution && p.sections[i + 1]?.evolution && <svg class="evolution-path" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="0.7" stroke-linejoin="round"><path /></svg>}
+        {(marks ? marks[i].group : s.groupTitle) && <h2 class="group-title">{marks ? <Fragment set:html={marks[i].group} /> : s.groupTitle}</h2>}
+        {s.heading === 'detail' ? <h4>{s.title}</h4>
+          : s.heading === 'topic' ? <h3>{marks ? <Fragment set:html={marks[i].title} /> : s.title}</h3>
+          : <h2 class:list={{ 'group-title': s.heading === 'chapter' }}>{marks ? <Fragment set:html={marks[i].title} /> : s.title}</h2>}
+        {s.figure !== 'justjazz-details' && <div class="text">
+          {s.bullets && <ul>{s.bullets.map(item => <li>{item}</li>)}</ul>}
+          {s.text.slice(0, cut).map((t, n) => <>
+            {para(t)}
+            {s.drawnAfter?.[n + 1] === 'lino-side-by-side' ? <LinoSideBySide alt={alt('lino-side-by-side')} /> : s.drawnAfter?.[n + 1] === 'lino-tools' ? <LinoTools alt={alt('lino-tools')} /> : s.drawnAfter?.[n + 1] === 'lino-same-view' ? <LinoSameView alt={alt('lino-same-view')} /> : s.drawnAfter?.[n + 1] === 'lino-name' ? <LinoName alt={alt('lino-name')} /> : s.drawnAfter?.[n + 1] === 'lino-folders' ? <LinoFolders alt={alt('lino-folders')} /> : s.drawnAfter?.[n + 1] === 'lino-one-card' ? <LinoOneCard alt={alt('lino-one-card')} /> : s.drawnAfter?.[n + 1] === 'lino-related' ? <LinoRelated alt={alt('lino-related')} /> : s.drawnAfter?.[n + 1] === 'lino-wire' ? <LinoWire alt={alt('lino-wire')} /> : s.drawnAfter?.[n + 1] === 'lino-read' ? <LinoRead alt={alt('lino-read')} /> : s.drawnAfter?.[n + 1] === 'lino-spark' ? <LinoSpark alt={alt('lino-spark')} /> : s.drawnAfter?.[n + 1] === 'lino-own' ? <LinoOwn alt={alt('lino-own')} /> : s.drawnAfter?.[n + 1] === 'lino-sees' ? <LinoSees alt={alt('lino-sees')} /> : s.drawnAfter?.[n + 1] === 'lino-undo' ? <LinoUndo alt={alt('lino-undo')} /> : s.drawnAfter?.[n + 1] === 'lino-inbox' ? <LinoInbox alt={alt('lino-inbox')} /> : s.drawnAfter?.[n + 1] === 'lino-ring' ? <LinoRing alt={alt('lino-ring')} /> : s.drawnAfter?.[n + 1] === 'lino-assign' ? <LinoAssign alt={alt('lino-assign')} /> : s.drawnAfter?.[n + 1] === 'lino-nav' ? <LinoNav alts={{ was: alt('lino-nav-was'), now: alt('lino-nav-now') }} /> : s.drawnAfter?.[n + 1] === 'lino-steps' ? <LinoSteps alt={alt('lino-steps')} /> : s.drawnAfter?.[n + 1] === 'lino-few-steps' ? <LinoFewSteps alt={alt('lino-few-steps')} /> : s.drawnAfter?.[n + 1] === 'lino-road' ? <LinoRoad alt={alt('lino-road')} /> :
+              s.placeholdersAfter?.[n + 1] && <div class="media-placeholder">{marks ? <span set:html={marks[i].captions[n + 1]} /> : s.placeholdersAfter[n + 1]}</div>}
+            {s.dividersAfter?.includes(n + 1) && <hr class:list={{ fresh: marks?.[i].newDividers.includes(n + 1) }} />}
+          </>)}
+        </div>}
+        {/* mediaLast: that many rows of pictures go after the later paragraphs instead */}
+        {s.mediaAfter != null && (s.mediaLast ? shots.slice(0, -s.mediaLast) : shots)}
+        {s.figure === 'rabbit-sizes' && <div class="context"><RabbitSizes /></div>}
+        {s.mediaAfter != null && s.figure !== 'bold-fix' && s.figure !== 'witness-profile' && <div class="text later">{s.text.slice(cut, s.mediaLastAfter).map(para)}</div>}
+        {s.mediaAfter != null && s.mediaLast && shots.slice(-s.mediaLast)}
+        {s.mediaLastAfter != null && <div class="text later">{s.text.slice(s.mediaLastAfter).map(para)}</div>}
+        {/* BOLD's fixes come after the paragraph about fixing, the one after the camera */}
+        {s.figure === 'bold-fix' && <><div class="text later">{s.text.slice(cut, cut + 1).map(para)}</div><div class="context"><BoldFix /></div><div class="text later">{s.text.slice(cut + 1).map(para)}</div></>}
+        {s.figure === 'witness-profile' && <><div class="context"><WitnessProfile /></div><div class="text later">{s.text.slice(cut).map(para)}</div></>}
+        {s.figure === 'risee-idea' && <div class="context"><RiseeIdea /></div>}
+        {s.figure === 'risee-actions' && <div class="context"><RiseeActions /></div>}
+        {s.figure === 'risee-rings' && <div class="context"><RiseeRings /></div>}
+        {s.figure === 'risee-match' && <div class="context"><RiseeMatch /></div>}
+        {s.figure === 'risee-eyes' && <div class="context"><RiseeEyes /></div>}
+        {s.figure === 'risee-versions' && <div class="context"><RiseeVersions /></div>}
+        {s.figure === 'nightshift-idea' && <div class="context"><NightshiftIdea /></div>}
+        {s.figure === 'nightshift-touch' && <div class="context"><NightshiftTouch /></div>}
+        {s.figure === 'nightshift-minute' && <div class="context"><NightshiftMinute /></div>}
+        {s.figure === 'nightshift-tap' && <div class="context"><NightshiftTap /></div>}
+        {s.figure === 'nightshift-notch' && <div class="context"><NightshiftNotch /></div>}
+        {s.figure === 'justjazz-band' && <div class="context"><JustJazzBand /></div>}
+        {s.figure === 'justjazz-keys' && <div class="context"><JustJazzKeys /></div>}
+        {s.figure === 'justjazz-answers' && <div class="context"><JustJazzAnswers /></div>}
+        {s.figure === 'justjazz-form' && <div class="context"><JustJazzForm /></div>}
+        {s.figure === 'justjazz-iterate' && <div class="context"><JustJazzIterate /></div>}
+        {s.figure === 'justjazz-details' && <JustJazzDetails text={s.text} />}
+        {s.figure === 'justjazz-model' && <div class="context"><JustJazzModel /></div>}
+        {s.figure === 'bold-shapes' && <div class="context"><BoldShapes /></div>}
+        {s.figure === 'bold-beta' && <div class="context"><BoldBeta /></div>}
+        {s.figure === 'bold-look' && <div class="context"><BoldLook /></div>}
+        {s.figure === 'bold-ai' && <div class="context"><BoldAI /></div>}
+        {s.figure === 'banana-fit' && <div class="context"><BananaFit /></div>}
+        {s.figure === 'banana-steps' && <div class="context"><BananaSteps /></div>}
+        {s.figure === 'banana-shapes' && <div class="context"><BananaShapes /></div>}
+        {s.figure === 'banana-case' && <div class="context"><BananaCase /></div>}
+        {s.figure === 'banana-ring' && <div class="context"><BananaRing /></div>}
+        {s.figure === 'bread-decode' && <div class="context"><BreadDecode /></div>}
+        {s.figure === 'bread-slices' && <div class="context"><BreadSlices /></div>}
+        {s.figure === 'bread-scanner' && <div class="context"><BreadScanner /></div>}
+        {s.figure === 'bread-poem' && <div class="context"><BreadPoem /></div>}
+        {s.figure === 'piko-arms' && <div class="context"><PikoArms /></div>}
+        {s.figure === 'piko-taps' && <div class="context"><PikoTaps /></div>}
+        {s.figure === 'piko-system' && <div class="context"><PikoSystem /></div>}
+        {s.figure === 'witness-rooms' && <div class="context"><WitnessRooms /></div>}
+        {s.figure === 'witness-memory' && <div class="context"><WitnessMemory /></div>}
+        {s.figure === 'witness-capture' && <div class="context"><WitnessCapture /></div>}
+        {s.figure === 'witness-tiers' && <div class="context"><WitnessTiers /></div>}
+        {(s.figure === 'playground-context' || s.figure === 'playground-community' || s.figure === 'playground-build' || s.figure === 'playground-run') && <div class="context"><PlaygroundRun run={s.figure} /></div>}
+        {s.figure === 'playground-spark' && <div class="context"><PlaygroundSpark /></div>}
+        {s.figure === 'rabbit-pizza' && <div class="context"><RabbitPizza /></div>}
+        {s.figure === 'rabbit-loop' && <div class="context"><RabbitLoop /></div>}
+        {s.figure === 'rabbit-process' && <div class="context"><RabbitProcess /></div>}
+        {s.figure === 'rabbit-memory' && <div class="context"><RabbitMemory /></div>}
+        {s.figure === 'rabbit-wheel' && <div class="context"><RabbitWheel /></div>}
+        {s.figure === 'rabbit-alley' && <div class="context"><RabbitAlley /></div>}
+        {s.mediaAfter == null && shots}
+      </section>
+      </>);
+    })}
 
-  {scenes.map((sc, i) => {
-    const list = sc.media ? [sc.media].flat() : [];
-    return (
-      <section class:list={['scene', { 'text-only': !list.length && !sc.card && !FIGURES.includes(sc.drawing ?? '') && sc.drawing !== 'decode' && !sc.poem && !sc.file && !sc.diagram, big: sc.big, wide: !!sc.facts || FIGURES.includes(sc.drawing ?? '') || !!sc.diagram }]} data-tone={sc.tone} data-year={sc.year ?? ''} data-n={pad(i + 1)}>
-        {sc.backdrop === 'desk' && <Desk />}
-        <div class:list={['stack', { wide: sc.wide }]}>
-          {sc.drawing === 'balance' && <Balance />}
-          {sc.drawing === 'reasons' && <Reasons />}
-          {sc.drawing === 'bananas' && <Bananas />}
-          {sc.drawing === 'fit' && <Bananas fit />}
-          {sc.drawing === 'decode' && <Decode />}
-          {sc.drawing === 'sizes' && <Sizes />}
-          {sc.diagram && <Diagram {...sc.diagram} />}
-          {sc.drawing === 'capture' && <Capture />}
-          {sc.drawing === 'tiers' && <Tiers />}
-          {sc.file && (
-            <figure class="file r">
-              <figcaption>{sc.file.name}</figcaption>
-              <pre>{sc.file.lines.map(l => l.startsWith('! ') ? <mark>{l.slice(2)}</mark>
-                : l.startsWith('#') ? <span class="h">{l}</span>
-                : <span>{l.split(/(?=\s#\s)/)[0]}{l.includes(' # ') && <i>{l.slice(l.indexOf(' # '))}</i>}</span>)}</pre>
-            </figure>
-          )}
-          {sc.poem && <Poem stanzas={sc.poem} />}
-          {list.length > 0 && (
-            <figure class:list={['r', { fade: list.length > 1 && !sc.gallery && !sc.pair, gallery: sc.gallery, pair: sc.pair, cutout: sc.cutout }]} style={sc.width ? `--w: ${sc.width}px` : undefined}>
-              {list.map((src, j) => isVideo(src)
-                ? <video data-round={sc.round} src={src} poster={src.replace('.mp4', '-poster.jpg')} muted loop playsinline preload="metadata" aria-label={sc.alt}></video>
-                : <img class:list={[{ on: j === 0 }]} data-round={sc.round} src={src} alt={j === 0 || sc.gallery || sc.pair ? (sc.alt ?? '') : ''} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />)}
-            </figure>
-          )}
-          {sc.card && (
-            <figure class="site r">
-              <a href={sc.card.href} target="_blank" rel="noopener">
-                <img src={sc.card.image} alt={`The ${sc.card.title} homepage`} loading="lazy" decoding="async" />
-                <span class="site-foot"><b>{sc.card.title}</b><span>{sc.card.label} ↗</span></span>
-              </a>
-            </figure>
-          )}
-          {sc.caption && <p class="caption r">{sc.caption}</p>}
-          {sc.lead && <p class="lead r">{sc.lead}</p>}
-          {sc.equation && <div class="equation">{sc.equation.map((t, k, all) => <p class:list={['r', isSign(t) ? 'sign' : 'term', { result: all[k - 1] === '=' }]}>{t}</p>)}</div>}
-          {sc.facts && <div class="facts">{sc.facts.map(f => <div class="fact r"><h3>{f.t}</h3><p>{f.d}</p></div>)}</div>}
-          {sc.line && <p class="line r">{sc.icon && sc.line.includes('[icon]')
-            ? <Fragment>{sc.line.split('[icon]')[0]}<img class="app-icon" src={sc.icon} alt="" />{sc.line.split('[icon]')[1]}</Fragment>
-            : sc.line}</p>}
-          {sc.list && <ul class="inventory r">{sc.list.map(item => typeof item === 'string' ? <li>{item}</li> : <li>{item.t}<small>{item.d}</small></li>)}</ul>}
-          {sc.note && <p class="note r">{sc.note}</p>}
-          {sc.backdrop === 'desk' && <Desk inline />}
-          {sc.link && <p class="r"><a class="go" href={sc.link.href} target={sc.link.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{sc.link.label} →</a></p>}
-          {sc.footnote && <p class="footnote r">{sc.footnote}</p>}
+    {p.tryIt && (
+      <section class="try">
+        <h2>{zh ? '试试看' : 'Try it'}</h2>
+        <div class="text">
+          {p.tryIt.text.map((t, n) => <p>{before ? <Fragment set:html={mark(before.tryIt?.text[n], t)} /> : t}</p>)}
+          {p.tryIt.code && <code>{p.tryIt.code}</code>}
+          <div class="links">{p.tryIt.links.map(l => <a href={l.url} class:list={[{ main: new URL(l.url).hostname.endsWith('.gochris.work') || l.url === 'https://www.lino.one' }]}>{l.label}</a>)}</div>
         </div>
       </section>
-    );
-  })}
+    )}
 
-  <section class="scene colophon" data-tone="paper" data-n={pad(total)}>
-    <div class="stack">
-      <dl class="r">
-        {colophon.map(c => <Fragment><dt>{c.k}</dt><dd>{c.href ? <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{c.v}</a> : c.v}</dd></Fragment>)}
-      </dl>
-      {nextWork && (
-        <a class="next r" href={hrefOf(nextWork.id, nextWork.data.legacyUrl)}>
-          <span class="glyph badge" set:html={glyph(nextWork.data.icon, codeOf(nextWork))} />
-          <span><small>Next</small>{nextWork.data.listTitle}</span>
-        </a>
-      )}
-    </div>
-  </section>
-</main>
+    <section>
+      <h2>{zh ? '信息' : 'Info'}</h2>
+      <dl class="info">{p.info.map(([k, v, url, after]) => <><dt>{k}</dt><dd>{url ? <a href={url}>{v}</a> : v}{after}</dd></>)}</dl>
+    </section>
 
-<div class="year" id="year" aria-hidden="true"></div>
-<div class="progress" id="progress" aria-hidden="true" data-total={pad(total)}></div>
-
-<dialog class="index" id="index" aria-label="All works">
-  <div class="index-inner">
-    <button class="close" id="closeIndex" type="button">Close</button>
-    {stages.map(({ s, items }) => (
-      <section>
-        <h2><b>{s}</b>{STAGE_NAME[s] ?? ''}</h2>
-        <ul>
-          {items.map(w => {
-            const href = hrefOf(w.id, w.data.legacyUrl);
-            return (
-              <li class:list={[{ here: w.id === id }]}>
-                {href
-                  ? <a href={href}><span class="glyph" set:html={glyph(w.data.icon)} />{w.data.listTitle}<em>{w.data.date}</em></a>
-                  : <span class="plain"><span class="glyph" set:html={glyph(w.data.icon)} />{w.data.listTitle}<em>{w.data.date}</em></span>}
-              </li>
-            );
-          })}
-        </ul>
+    {p.process && (
+      <section class="process-sec">
+        <h2>Process</h2>
+        {p.process.map(g => (
+          <div class:list={['shots', { two: g.media.length === 2, steps: g.media.length > 2, narrow: g.narrow }]}>
+            {g.media.map(m => (
+              <figure class:list={[{ tiny: m.tiny }]}>
+                <div class="shot">{isVideo(m) ? <video src={m.src} poster={m.poster} muted loop playsinline preload="metadata" aria-label={m.alt}></video> : <img {...inBoth('src', m.src)} alt={m.alt} loading="lazy" />}</div>
+                {m.caption && <figcaption>{m.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        ))}
       </section>
-    ))}
-    <p class="index-foot"><a href="/">Selected works</a> · <a href="/playground/">Playground</a></p>
-  </div>
-</dialog>
+    )}
+  </main>
+  <script is:inline>
+    for (const attr of ['poster', 'src']) document.querySelectorAll(`main [data-${attr}*="{style}"]`).forEach(el => el.setAttribute(attr, el.getAttribute(`data-${attr}`).replace('{style}', document.documentElement.dataset.style)));
+  </script>
+  <script is:inline>
+    // Follow the live heading positions as fonts, images and line breaks change.
+    document.querySelectorAll('.evolution-path').forEach(svg => {
+      const from = svg.parentElement, to = from.nextElementSibling;
+      const draw = () => {
+        const box = from.getBoundingClientRect();
+        const a = from.querySelector('h3').getBoundingClientRect();
+        const b = to.querySelector('h3').getBoundingClientRect();
+        const rail = Math.max(-8, from.querySelector('.text').getBoundingClientRect().left - box.left - 52);
+        const y = a.top + a.height / 2 - box.top;
+        const end = b.top + b.height / 2 - box.top;
+        const right = from.previousElementSibling?.classList.contains('evolution');
+        const start = right ? a.right - box.left + 10 : a.left - box.left - 10;
+        const x = right ? b.right - box.left + 10 : b.left - box.left - 10;
+        const tip = right ? 7 : -7;
+        svg.querySelector('path').setAttribute('d',
+          `M${start} ${y} H${right ? box.width - rail : rail} V${end} H${x} m${tip} -5 l${-tip} 5 ${tip} 5`);
+      };
+      const observer = new ResizeObserver(draw);
+      [from, to, from.querySelector('h3'), to.querySelector('h3')].forEach(el => observer.observe(el));
+    });
 
-<script>
-  import { initDetail } from '../../scripts/detail';
-  initDetail();
-</script>
+    // Pairs of pictures: once both shapes are known, give each its aspect ratio so the pair shares one height.
+    document.querySelectorAll('.shots.two').forEach(row => {
+      const figs = [...row.children];
+      const fit = () => {
+        const ars = figs.map(f => { const m = f.querySelector('img, video'); const w = m.naturalWidth || m.videoWidth, h = m.naturalHeight || m.videoHeight; return w && h ? w / h : 0; });
+        if (ars.every(Boolean)) { figs.forEach((f, i) => f.style.setProperty('--ar', ars[i])); row.classList.add('even'); }
+      };
+      figs.forEach(f => { const m = f.querySelector('img, video'); m.addEventListener('load', fit); m.addEventListener('loadedmetadata', fit); if (m.tagName === 'IMG') m.loading = 'eager'; });
+      fit();
+    });
+  </script>
+  <script is:inline>
+    // The articles' tabs show one article at a time; the rest of the page stays.
+    (() => {
+      const tabs = [...document.querySelectorAll('.entries button')];
+      tabs.forEach((tab, n) => tab.addEventListener('click', () => {
+        tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
+        document.querySelectorAll('[data-entry]').forEach(s => { s.hidden = Number(s.dataset.entry) !== n; });
+      }));
+    })();
+  </script>
+  <WorkRail />
+  <script is:inline>
+    // Back goes where you came from: the map as you left it, or the work page that linked here. Remembered per work, so
+    // changing the style (which reloads the page) keeps it.
+    (() => {
+      const back = document.querySelector('.back'), id = location.pathname.split('/').filter(Boolean).pop(), key = 'back-' + id;
+      let from = null; try { const r = new URL(document.referrer); if (r.origin === location.origin) from = r.pathname; } catch {}
+      if (from && !from.replace(/\/$/, '').endsWith('/works/' + id)) sessionStorage.setItem(key, from);
+      const to = sessionStorage.getItem(key);
+      if (to) back.href = to;
+    })();
+  </script>
+  <script is:inline>
+    // The veil comes in over the first 80 pixels of scroll; the small title once the big one has gone under the top
+    (() => {
+      const root = document.documentElement, mini = document.querySelector('.mini'), h1 = document.querySelector('header h1');
+      // the small title shows once the big one's bottom has passed under the buttons (66px from the top)
+      const veil = () => { root.style.setProperty('--veil', Math.min(1, scrollY / 80).toFixed(3)); mini.classList.toggle('on', h1.getBoundingClientRect().bottom < 66); };
+      addEventListener('scroll', veil, { passive: true }); addEventListener('resize', veil); veil();
+    })();
+  </script>
+  <script is:inline>
+    // change keeps your place on the page: the other style opens where you were.
+    document.querySelector('.change').addEventListener('click', () => {
+      try { localStorage.setItem('style', document.documentElement.dataset.style === 'a' ? 'b' : 'a'); } catch {}
+      sessionStorage.setItem('lab-page-y', String(scrollY / document.body.scrollHeight));
+      location.reload(); // the drawn figures read the style as they start
+    });
+    const y = sessionStorage.getItem('lab-page-y');
+    if (y) { sessionStorage.removeItem('lab-page-y'); scrollTo(0, Number(y) * document.body.scrollHeight); }
+    // Videos play only while on screen.
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: 0.25 });
+    document.querySelectorAll('video').forEach(v => io.observe(v));
+  </script>
 </body>
 </html>

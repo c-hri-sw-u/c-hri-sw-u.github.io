@@ -1,0 +1,84 @@
+---
+import LinoPen from './LinoPen.astro';
+import LinoUi from './LinoUi.astro';
+import LinoChip from './LinoChip.astro';
+// Lino's own interface, not a drawing: a Card, the number at its corner, and the Related list that number opens. Sizes, colours,
+// section names, hover looks and where the list stands are the app's (Lino-lab: ConnectionBadge.tsx, canvasObjectSize.ts; a Card
+// is never narrower than 424). The whole board is then drawn at .86, so its text stays at 12px in this column.
+// The number is the count of the rows. The card's text mentions Vannevar Bush, and that alone puts him in the list.
+const concept = 'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2ZM7.625 8v6M5 12.5l5.25-3M5 9.5l5.25 3';
+const related: [string, { name: string; emoji?: string; current?: boolean; pointed?: boolean }[]][] = [
+  ['Connections', [{ name: 'Hypertext' }, { name: 'Second brain' }]],
+  ['Embeds', [{ name: 'Vannevar Bush', pointed: true }]],
+  ['On Canvases', [{ name: 'A course', emoji: '📚', current: true }, { name: 'A project', emoji: '🧭' }]],
+];
+const count = related.reduce((n, [, rows]) => n + rows.length, 0);
+---
+<LinoPen />
+<LinoUi />
+<figure class="lui lrel" role="img" aria-label={Astro.props.alt ?? "Lino 里的 Memex 卡片，右上角的数字是 5；点开后旁边列出 2 样连了线的、1 样正文里提到的和它所在的 2 张画布；指到 Vannevar Bush 那一行，出现把它加到画布上的按钮"}>
+  <div class="lrel-board">
+    <div class="lui-card">
+      <div class="lui-head"><b>Memex</b><span class="lui-count">{count}<span class="lrel-tip">{count} Related<i>Click to view</i><i>Drag to connect / create</i></span></span></div>
+      <p>A desk imagined by <LinoChip name="Vannevar Bush" /> in 1945. It keeps a person's books, records and letters, and links them the way the mind does.</p>
+    </div>
+    <div class="lrel-list">
+      {related.map(([title, rows]) => <>
+        <span class="lrel-title">{title}: {rows.length}</span>
+        {rows.map(row => <div class:list={['lrel-row', { pointed: row.pointed }]}>
+          {row.pointed && <svg class="lrel-goto lrel-hover" viewBox="0 0 24 24"><path d="m15 17 5-5-5-5M4 18v-2a4 4 0 0 1 4-4h12" /></svg>}
+          <span class="lrel-chip">
+            {row.emoji ? <span class="lrel-emoji">{row.emoji}</span> : <svg viewBox="0 0 24 24"><path d={concept} /></svg>}
+            {row.name}{row.current && <small>Current</small>}
+          </span>
+          {row.pointed && <span class="lrel-add lrel-hover"><svg viewBox="0 0 24 24"><path d="M15 12v6M12 15h6M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>Add</span>}
+        </div>)}
+      </>)}
+    </div>
+    <svg class="lui-cursor" viewBox="0 0 16 24"><path d="M1 1v18l4.5-4 3 7 3-1.3-3-6.7H15Z" /></svg>
+  </div>
+</figure>
+
+<style is:inline>
+  .lrel { --rise: 16px }
+  .lrel-board { zoom: .86; position: relative; display: flex; align-items: flex-start; gap: 12px; box-sizing: border-box; min-height: 372px; padding: 60px 16px 24px }
+  .lrel.over .lui-count, .lrel.open .lui-count { background: var(--badge-hover) }
+  .lrel-tip { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50%; padding: 4px 8px; border-radius: 4px; background: rgb(var(--ink) / .9); color: var(--card); font-size: 10px; line-height: 14px; white-space: nowrap; opacity: 0; transition: opacity .15s }
+  .lrel-tip i { display: block; font-style: normal; opacity: .6 }
+  .lrel-list { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; opacity: 0; transition: opacity .18s }
+  .lrel-title { padding: 2px 6px; border-radius: 4px; background: var(--label); color: rgb(var(--ink) / .45); font-size: 10px; font-weight: 500; line-height: 17.5px }
+  .lrel-row { display: flex; align-items: center; gap: 6px; height: 32px }
+  .lrel-row + .lrel-title { margin-top: 4px }
+  .lrel-chip { display: flex; align-items: center; gap: 8px; height: 32px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--edge); border-radius: 6px; background: var(--canvas); box-shadow: 0 1px 2px #0000000d; white-space: nowrap; transition: background .15s }
+  .lrel-row svg { width: 17px; fill: none; stroke: rgb(var(--ink) / .5); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+  .lrel-emoji { width: 17px; font-size: 15px; text-align: center }
+  .lrel-row small { font-size: 10px; color: rgb(var(--ink) / .4) }
+  .lrel-hover { display: none }
+  .lrel-row .lrel-goto { box-sizing: border-box; width: 24px; height: 24px; padding: 6px; stroke: rgb(var(--ink) / .75); stroke-width: 2 }
+  .lrel-row .lrel-add svg { width: 12px; margin-right: 4px; vertical-align: -1.5px; stroke: currentColor; stroke-width: 2 }
+  .lrel-add { padding: 4px 8px 4px 6px; white-space: nowrap; border-radius: 4px; color: rgb(var(--ink) / .7); font-size: 12px; line-height: 16px; box-shadow: inset 0 0 0 .5px rgb(var(--ink) / .12), inset 0 0 8px 2px color-mix(in srgb, var(--theme) 16%, transparent) }
+  .lrel.row .pointed .lrel-hover { display: block }
+  .lrel.row .pointed .lrel-chip { background: var(--pointed) }
+  .lrel .lui-cursor { translate: 330px 250px }
+  .lrel.near .lui-cursor { translate: var(--badge-at, 420px 78px) }
+  .lrel.press .lui-cursor { scale: .82 }
+  .lrel.down .lui-cursor { translate: var(--row-at, 540px 210px) }
+  .lrel.over:not(.open) .lrel-tip, .lrel.open .lrel-list { opacity: 1 }
+  @media (max-width: 700px) { .lrel-board { zoom: 1; flex-direction: column; padding: 60px 16px 20px } .lrel .lui-card { flex: none; width: 100% } .lrel-tip { left: auto; right: 0; translate: 0 } .lrel:not(.near) .lui-cursor { translate: 200px 260px } }
+  @media (prefers-reduced-motion: reduce) { .lrel * { transition: none !important } .lui-cursor { display: none } }
+</style>
+
+<script is:inline>
+  {
+    // Where the pointer goes: the number, then the row, wherever this width puts them
+    const board = document.querySelector('.lrel-board');
+    const at = (...spot) => linoAt(board, ...spot).map(v => `${v}px`).join(' ');
+    const aim = () => {
+      board.style.setProperty('--badge-at', at(board.querySelector('.lui-count'), .55, .6));
+      board.style.setProperty('--row-at', at(board.querySelector('.pointed .lrel-chip'), .8, .6));
+    };
+    aim();
+    new ResizeObserver(aim).observe(board);
+    linoPen('.lrel', 10500, { near: [700, 9800], over: [1500, 4200], press: [2500, 2680], open: [2600, 9800], down: [4200, 9800], row: [4900, 9800] });
+  }
+</script>

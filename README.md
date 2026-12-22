@@ -1,6 +1,6 @@
 # Yixi (Chris) Wu · personal site
 
-Lab redesign (development only) · [Map rules and maintenance](docs/lab-map.md) · [Work page workflow](docs/work-pipeline.md)
+[Map rules and maintenance](docs/lab-map.md) · [Work page workflow](docs/work-pipeline.md)
 
 Built with [Astro](https://astro.build) and deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`
 (Settings → Pages → Source must be **GitHub Actions**).
@@ -11,10 +11,11 @@ npm run dev      # http://localhost:4321
 npm run build    # static site in dist/
 ```
 
-- `src/pages/index.astro`: the homepage (selected works grid, Concepts, and the map view the cells' glyphs fly into).
-- `src/data/home.ts`: which works are on the homepage and the moments each cell cycles through.
+- `src/pages/index.astro`: the homepage, a map of the works, and the reel (`/reel/<id>` opens it at a work). Two styles, dark and paper; the choice is kept in the browser.
+- `src/data/work-pages.ts`: the long work pages (`/works/<id>`, drawn by `src/pages/works/[id].astro`) and each work's pictures on the reel.
+- `src/pages/lab/`: the map's scoring sheet, on the dev server only.
 - `src/content/works/*.md`: one file per work (icon, map position, dates). Generated once from the legacy `works.js` by `npm run extract-works`.
-- `src/content/details/*.md`: the narrative detail pages (`/works/<id>`). Read `docs/detail-pages.md` before making or changing one.
+- `src/content/details/*.md`: the older detail pages (`/works/<id>`), for works with no long page yet. Read `docs/detail-pages.md` before making or changing one.
 - `src/data/resume.ts`: the resume at `/resume/`. Its PDF (`/Yixi-Chris-Wu-Resume.pdf`, also served at the old `/Assets/cv.pdf`) is printed from the built page by `npm run resume-pdf`, which the deploy workflow runs after the build. It must stay one Letter page; the script stops if it doesn't.
 - `src/data/playground.ts`: the Playground page (`/playground/`), a card per experiment.
 - `scripts/make-home-media.sh`: rebuilds the small homepage media in `public/media/home` from `public/Assets` (needs ffmpeg).

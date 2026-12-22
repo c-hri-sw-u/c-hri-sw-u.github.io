@@ -1,0 +1,35 @@
+---
+import LinoPen from './LinoPen.astro';
+// The onboarding now, to the scale of LinoSteps.astro: the same person, the same steps, the same door. Six things to do: choose a
+// planet, name the assistant, answer its hello, sign in, Let's go, and there it asks what you want to work on (Lino-lab,
+// WelcomeFlow.tsx and WelcomeStart.tsx). After the third one may «Just look around first»: examples to look at, nothing to do in
+// them. Three of the real ones stand there (samplePlanet): Up the coast, Back garden, Learning the drums.
+const LEFT = 84, FLOOR = 164, WIDE = 12, RISE = 8, LANDING = 154, END = 362;
+const x = (n: number) => LEFT + (n - 1) * WIDE + (n > 3 ? LANDING - WIDE : 0), y = (n: number) => FLOOR - n * RISE;
+const steps = Array.from({ length: 6 }, (_, i) => i + 1);
+const flight = [[LEFT, FLOOR], ...steps.flatMap(n => [[x(n), y(n)], [n < 6 ? x(n + 1) : END, y(n)]]), [END, FLOOR], [LEFT, FLOOR]].map(p => p.join(',')).join(' ');
+const boards = [
+  '<path data-curve="4,22 10,18 16,22 22,18 28,22 36,18" /><path data-pen="4,14 13,6 21,14" /><path data-round="30,8,3,3" />',
+  '<path data-pen="4,25 36,25" /><path data-pen="10,25 10,16" /><path data-pen="6.5,9 6.5,14 10,16 13.5,14 13.5,9 10,12 6.5,9" /><path data-pen="10,22 14,17" /><path data-pen="20,25 20,12" /><path data-pen="16.5,5 16.5,10 20,12 23.5,10 23.5,5 20,8 16.5,5" /><path data-pen="20,22 24,17" /><path data-pen="30,25 30,17" /><path data-pen="26.5,10 26.5,15 30,17 33.5,15 33.5,10 30,13 26.5,10" /><path data-pen="30,22 34,17" />',
+  '<path data-pen="11,14 11,23 16,25 24,25 29,23 29,14" /><path data-round="20,14,9,3" /><path data-pen="17,12 10,5" /><path data-pen="23,12 31,5" />',
+];
+---
+<LinoPen />
+<figure class="lpen lpen-wide lfew" role="img" aria-label={Astro.props.alt ?? "还是那个人，拿着自己的卡片，站在同一扇门前，台阶只剩 6 级，门开着，进去就是做自己的事。第 3 级后面有一块平台，立着三块范例画板：沿海旅行、后院的花园、学打鼓，想先看看的人可以停下来看"}>
+  <svg viewBox="0 0 560 174">
+    <path data-pen={`4,${FLOOR} ${LEFT},${FLOOR}`} /><path data-pen={`${END},${FLOOR} 556,${FLOOR}`} />
+    <path class="lpen-paper" data-pen={flight} />
+    <text class="lpen-say lfew-look" x="185" y="76">or just look around first</text>
+    {boards.map((inside, i) => <g transform={`translate(${118 + i * 47} 88)`}><path data-pen={`8,30 4,${y(3) - 88}`} /><path data-pen={`32,30 36,${y(3) - 88}`} /><path class="lpen-paper" data-pen="0,0 40,0 40,30 0,30 0,0" /><g class="lfew-in" set:html={inside} /></g>)}
+    <path class="lpen-paper" data-pen={`300,${y(6)} 300,56 336,56 336,${y(6)}`} /><path class="lpen-paper" data-pen={`336,56 351,62 351,${y(6) + 6} 336,${y(6)}`} /><path data-round="347,90,1.4,1.6" />
+    <text class="lfew-far" x="368" y="100"><tspan class="lfew-n">6</tspan> something of your own</text>
+    <g transform={`translate(22 ${FLOOR})`}><path class="lpen-paper" data-round="0,-37,6,6.5" /><path data-pen="0,-30 0,-14" /><path data-pen="-6,0 0,-14 6,0" /><path data-pen="0,-25 12,-20" /><path class="lpen-paper lpen-mark" data-pen="12,-30 30,-30 30,-15 12,-15 12,-30" /></g>
+  </svg>
+</figure>
+
+<style is:inline>
+  .lpen .lfew-look { text-anchor: middle; fill: var(--dim) } .lpen .lfew-in path { stroke-width: 1.3 }
+  .lpen .lfew-far { font-size: 21px; font-weight: 700; fill: var(--lpen-blue) } .lpen .lfew-n { font-size: 30px }
+</style>
+
+<script is:inline>linoPen('.lfew');</script>

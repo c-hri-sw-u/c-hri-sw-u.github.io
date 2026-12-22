@@ -1,5 +1,5 @@
 ---
-// The map's scoring sheet, at /lab/b/scores (and /lab/a/scores). Dev only, like the rest of the lab.
+// The map's scoring sheet, at /lab/b/scores (and /lab/a/scores). Dev only.
 import { getCollection } from 'astro:content';
 import { glyph } from '../../../lib/glyph';
 import { PHYSICAL, NEED, MEANS, CURATION, TONE, GLYPH_KEY, glyphOf, onMap, works as sheet, physical, need, means, speculative, type Criterion } from '../../../data/map-scores';
@@ -126,7 +126,7 @@ const X = (v: number) => 40 + v * 520, Y = (v: number) => 30 + v * 340;
 <body>
   <h1>The map's scoring sheet</h1>
   <p class="lead">The right map below shows the current Lab layout. X uses the original design premise, Y uses the form and experience of the work. See <code>docs/lab-map.md</code> for the scoring and glyph rules.</p>
-  <p class="lead"><a href={`/lab/${style}`}>← back to the map</a> · <a href="#axis-trial">Lab scores ↓</a> · <a href="#coordinates">Coordinate studies ↓</a> · <a href="#projections">Semantic comparison ↓</a> · <a href="#shapes">Shape studies ↓</a> · <a href="#abilities">Frozen glyphs ↓</a></p>
+  <p class="lead"><a href="/">← back to the map</a> · <a href="#axis-trial">Lab scores ↓</a> · <a href="#coordinates">Coordinate studies ↓</a> · <a href="#projections">Semantic comparison ↓</a> · <a href="#shapes">Shape studies ↓</a> · <a href="#abilities">Frozen glyphs ↓</a></p>
 
   <AxisTrial titles={titles} />
   <CoordinateLab titles={titles} />

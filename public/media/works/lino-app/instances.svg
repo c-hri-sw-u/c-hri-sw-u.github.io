@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="344" viewBox="0 0 600 344" font-family="system-ui,sans-serif" font-size="19" fill="#262a26" text-anchor="middle">
+  <rect width="600" height="344" rx="20" fill="#f4f3ed"/>
+  <path fill="white" d="M16 124h274v204H16zM310 124h274v204H310z"/>
+  <path d="M300 84v18H153v97m147-97h147v72" fill="none" stroke="#497963" stroke-dasharray="5 5" stroke-width="2"/>
+  <rect x="187" y="20" width="226" height="65" rx="10" fill="#285947"/>
+  <g fill="white"><text x="300" y="46" font-size="16">One artifact</text><text x="300" y="71" font-weight="600">Memex · 1945</text></g>
+  <g fill="#666963"><text x="89" y="153">History</text><text x="383" y="153">Lino</text></g>
+  <path d="M38 266h230m-115-22v22M447 239v20" stroke="#89988d" stroke-width="2"/>
+  <g fill="#caebd7"><rect x="71" y="199" width="164" height="45" rx="7"/><rect x="338" y="174" width="218" height="65" rx="9"/></g>
+  <text x="153" y="228">Memex · 1945</text><text x="447" y="214" font-size="24">Memex · 1945</text>
+  <circle cx="153" cy="266" r="5" fill="#285947"/>
+  <text x="153" y="301">1940s</text>
+  <rect x="368" y="259" width="158" height="44" rx="7" fill="#f4f3ed"/><text x="447" y="287">First sketch</text>
+</svg>

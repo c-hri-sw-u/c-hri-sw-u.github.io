@@ -240,12 +240,8 @@ export const readings: Record<string, Reading> = {
     overall: '不用动。',
   },
   'lino-app': {
-    verdict: '（大纲，还没成页）现在的四节是 lino.one 的功能导览。真正好看的材料都在"为什么"和历史里。',
-    parts: [
-      ['The idea', '"我是视觉思考者，用遍效率工具都不对"加上"AI 时代的 Memex 是什么样"，是一个好起点。'],
-      ['Every idea is an object / Say how two ideas relate / The agent reads the same canvas / Every change is a proposal', '官网已经讲了，而且讲得更好（有可交互的演示）。照这样写，页面就会变成第二个官网。'],
-      ['From a card to a company', '最好看的素材都在这里：2024 年只是设计；先做画布，没有 AI；agent 推倒重来，越来越简单；intent 是最后才想到的。'],
-    ],
-    overall: '我的建议是写成一篇文章，而不是五个功能：先有画布再有 AI；agent 越简单越好；每一次改动都是提案；intent 最后才出现。功能交给 lino.one，配图仍然用代码复刻的真实界面。',
+    verdict: '大纲已在 12 月 21 日按 Chris 的共改笔记重写，这一篇还没有正文。',
+    parts: [],
+    overall: '原来的读后感针对旧大纲，已经不适用，等正文写出来再读。',
   },
 };

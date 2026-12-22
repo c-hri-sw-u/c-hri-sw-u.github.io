@@ -9,8 +9,8 @@
 所有东西都只在开发服务器上，不会部署：
 
 - 评分和大纲：`/lab/b/scores`
-- 详情页：`/lab/{a,b}/works/<id>`
-- reel：`/lab/{a,b}/reel/<id>`
+- 详情页：`/works/<id>`
+- reel：`/reel/<id>`
 
 A 是深色（墨），B 是浅色（铅笔）。**每一步都要在两种风格下各看一遍。**
 
@@ -21,7 +21,7 @@ A 是深色（墨），B 是浅色（铅笔）。**每一步都要在两种风�
 | 1. 收集 | 入选、事实卡、查证、评分、图形 | [Lab 地图维护规范](lab-map.md) |
 | 2. 叙事 | 写页面大纲：开头、The idea、四五节、Try it、Info | `map-facts.ts` 的 `page` |
 | 3. 素材 | 按媒体种类规划配图，用代码复刻真实界面，做成会动的图 | `src/components/lab/<Work>*.astro` |
-| 4. 成页 | 正文写进 `work-pages.ts`，接上配图 | `/lab/{a,b}/works/<id>` |
+| 4. 成页 | 正文写进 `work-pages.ts`，接上配图 | `/works/<id>` |
 | 5. 打磨 | 一块一块看、改，作者逐条提意见 | 见第 10 节的问题清单 |
 | 6. 收尾 | 文案通读、图标、对照源码核对 | |
 | 7. reel | 挑三四张放进地图的 reel | `work-pages.ts` 的 `reel` |
@@ -38,10 +38,10 @@ A 是深色（墨），B 是浅色（铅笔）。**每一步都要在两种风�
 | 评分页精简事实卡 | `src/data/map-cards.ts` |
 | 原始资料、访谈问题和页面大纲 | `src/data/map-facts.ts` |
 | 查看评分和大纲的页面 | `src/pages/lab/[style]/scores.astro` |
-| Lab 地图、编号和 reel | `src/pages/lab/[style].astro` |
+| 首页地图、编号和 reel | `src/pages/index.astro` |
 | 作品的名字、日期 | `src/content/works/<id>.md` |
 | 详情页的正文、图标、reel 列表 | `src/data/work-pages.ts` |
-| 详情页模板 | `src/pages/lab/[style]/works/[id].astro` |
+| 详情页模板 | `src/pages/works/[id].astro` |
 | 用代码画的配图（一节一个） | `src/components/lab/<Work><Name>.astro` |
 | 应用图标 | `public/media/works/<id>/app-icon-mac.png` |
 
@@ -446,7 +446,7 @@ Risee 第一版直接录了官网的演示，剪成 mp4。作者的判断是"有
 reel: ['fig:risee-quick@.62', 'fig:risee-orbit', 'fig:risee-screen@1', 'icon@.42'],
 ```
 
-- `fig:<名字>`：用代码画的图。要在 `src/pages/lab/[style].astro` 的 `FIGS` 里注册：引入组件，加一项。
+- `fig:<名字>`：用代码画的图。要在 `src/pages/index.astro` 的 `FIGS` 里注册：引入组件，加一项。
 - `icon`：这件作品的应用图标。不加框，阴影跟着图标的形状走。
 - 普通路径：图片或动图。路径里的 `{style}` 会换成 a 或 b。
 - `@数字`：手动设大小。不写时按位置给：第 1 张 1，第 2 张 .9，第 3 张 .82……再由图的宽高比决定实际有多大。所以一张很宽的图，即使排在第一，也会显得最大。

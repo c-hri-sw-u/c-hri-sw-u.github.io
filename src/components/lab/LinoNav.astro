@@ -1,0 +1,168 @@
+---
+// Finding a Canvas, before and after, one picture under the other. Before, a column of icons down the left of the canvas: each says
+// its name, and what Canvases it holds, only while it is pointed at, so the hand goes down the column asking. After, a Sidebar that
+// lists them by name, and over the canvas the path to the one in view. The Sidebar can be put away and the path still says where one
+// is: a step of it, pointed at, opens the level under it, with a way back up. Pointed at, the Sidebar's button brings it out over the
+// canvas; pressed, it stays (leftPanelPeek.ts). Putting it away and keeping it are at once in the app; only coming out slides.
+// Before is the app's as it was until 2026-11-26 (Lino-lab at 977e798aa^: OtherSpacesList.tsx, NavigatorButton.tsx); after is the
+// app's now (windowParts.tsx on its site; TreeBranch.tsx, CanvasQuickList.tsx and HoverListSheet.tsx in the app). Each shows only the
+// window's top left corner: the Sidebar is as tall as the window, so its list runs on out of the picture.
+import LinoPen from './LinoPen.astro';
+import LinoUi from './LinoUi.astro';
+const icons = {
+  drafts: '<path d="M12 17h1.5" /><path d="M12 22h1.5" /><path d="M12 2h1.5" /><path d="M17.5 22H19a1 1 0 0 0 1-1" /><path d="M17.5 2H19a1 1 0 0 1 1 1v1.5" /><path d="M20 14v3h-2.5" /><path d="M20 8.5V10" /><path d="M4 10V8.5" /><path d="M4 19.5V14" /><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H8" /><path d="M8 22H6.5a1 1 0 0 1 0-5H8" />',
+  archive: '<path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" />',
+  search: '<path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" />', plus: '<path d="M5 12h14" /><path d="M12 5v14" />',
+  today: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />',
+  space: '<ellipse cx="12" cy="11" rx="3" ry="2" /><ellipse cx="12" cy="12.500" rx="10" ry="8.500" />', recent: '<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" />', fold: '<path d="m7 20 5-5 5 5" /><path d="m7 4 5 5 5-5" />',
+  next: '<path d="m9 18 6-6-6-6" />', back: '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />', forward: '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
+  prev: '<path d="m15 18-6-6 6-6" />', canvas: '<path d="M12 5C12 5 14.7364 5.07542 17.1765 7.1875C19.6165 9.29957 20 12 20 12" /><path d="M12 5C15.6364 5 18.0606 2 22 2" /><rect x="14" y="13" width="8" height="8" rx="2" /><rect x="2" y="3" width="10" height="8" rx="2" />',
+  bento: '<rect width="18" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" />',
+  shut: '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" />',
+  close: '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="m16 15-3-3 3-3" />',
+};
+const icon = (name: keyof typeof icons, size: number) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}">${icons[name]}</svg>`;
+const spaces = [
+  { name: 'Daily Drafts', icon: 'drafts', holds: [['💭', 'Nov 25', 4], ['💭', 'Nov 24', 7], ['💭', 'Nov 21', 2]] },
+  { name: 'Archived', icon: 'archive', holds: [['📦', 'Moving list', 12], ['🎤', 'Spring talk', 9]] },
+  { name: 'Home', emoji: '🏡', holds: [['🍳', 'Recipes', 31], ['🪴', 'Balcony', 8], ['✈️', 'Kyoto', 26]] },
+  { name: 'Work', emoji: '💼', holds: [['📈', 'Q4 review', 14], ['🗣️', 'Interviews', 22]] },
+] as { name: string; icon?: 'drafts' | 'archive'; emoji?: string; holds: [string, string, number][] }[];
+type Row = { face: string; name: string; holds?: Row[] };
+const row = (face: string, name: string): Row => ({ face, name });
+const canvases: Row[] = [
+  row('📚', 'Reading list'), row('🗂️', 'Memex'),
+  { face: '🧠', name: 'Memory', holds: [row('💡', 'How we remember'), row('🎤', 'Talk on memory'), row('🌙', 'Sleep')] },
+  { face: '📝', name: 'Exam week', holds: [row('🔁', 'Spaced repetition'), row('✍️', 'Lecture notes')] },
+  row('💭', 'Open questions'), row('🗺️', 'Thesis ideas'), row('🎧', 'Podcasts'), row('🏛️', 'History of notes'), row('🖼️', 'Diagrams'), row('🔖', 'Quotes'),
+];
+const memory = canvases[2].holds!;
+const count = canvases.reduce((n, c) => n + 1 + (c.holds?.length ?? 0), 0);
+const line = ({ face, name, holds }: Row) => `<div class="lnav-row" data-row="${name}"><em>${face}</em><span>${name}</span>${holds ? `<b class="lnav-fold">${icon('next', 14)}</b>` : ''}</div>`;
+// A row and what hangs under it: the Canvases inside when open, how many when not
+const tree = (rows: Row[], open?: string): string => rows.map(r => `<div class="lnav-node${r.name === open ? ' open' : ''}">${line(r)}${r.holds ? `<div class="lnav-kids">${tree(r.holds)}</div><div class="lnav-shut">${r.holds.length} canvases</div>` : ''}</div>`).join('');
+const back = (name: string, face?: string) => `<div class="lnav-row lnav-back"><em>${icon('prev', 14)}</em>${face ? `<em>${face}</em>` : ''}<span>${name}</span></div>`;
+---
+<LinoPen />
+<LinoUi />
+<figure class="lui lnav lnav-was" role="img" aria-label={Astro.props.alts?.was ?? "旧的导航：一竖排只有图标的方块，光标一个一个指过去，才看到每个叫什么、里面有哪些画布，还是没找到"}><div class="lnav-in">
+    <div class="lui-card lnav-card"><div class="lui-head"><b>This week</b></div><p>Finish the chapter on sleep before Thursday. Then one page on why we forget, without looking at the book.</p></div>
+    <div class="lnav-lights"><i></i><i></i><i></i></div>
+    <div class="lnav-top"><span class="lnav-tile lnav-here"><em>🎓</em>Study<Fragment set:html={icon('next', 14)} /></span><span class="lnav-tile lnav-go"><Fragment set:html={icon('back', 16)} /><b></b><Fragment set:html={icon('forward', 16)} /></span></div>
+    <div class="lnav-rail">
+      {spaces.map(s => <div class="lnav-space"><span class="lnav-tile">{s.emoji ? <em>{s.emoji}</em> : <Fragment set:html={icon(s.icon!, 18)} />}<span class="lnav-name">{s.name}</span></span>
+        <div class="lnav-fly">{s.holds.map(([face, name, n]) => <div class="lnav-row"><em>{face}</em><span>{name}</span><small>{n} items</small></div>)}</div></div>)}
+      <span class="lnav-tile"><Fragment set:html={icon('plus', 18)} /></span>
+    </div>
+    <svg class="lui-cursor" viewBox="0 0 15 18"><path d="M1.500 1.200v13.600l3.700-3.200 2.300 5 2.400-1.100-2.300-4.900h4.900z" /></svg>
+</div></figure>
+<figure class="lui lnav lnav-now" role="img" aria-label={Astro.props.alts?.now ?? "现在的侧边栏：画布的名字一行一行列着。光标展开 Memory，点开里面的 Talk on memory，再把侧边栏收起来，顶上的路径还在；指着路径里的 Memory，下面挂出这一层的画布，按返回，看到上一层；最后指着左上角的按钮，侧边栏滑出来，点一下就留住"}><div class="lnav-in">
+    <div class="lnav-lights"><i></i><i></i><i></i><span class="lnav-corner"><span class="lnav-door" set:html={icon('close', 16) + icon('shut', 16)} /><Fragment set:html={icon('back', 16) + icon('forward', 16)} /></span></div>
+    <div class="lnav-side">
+      <div class="lnav-acts"><div class="lnav-row"><Fragment set:html={icon('search', 14)} /><span>Search</span><small>⌘K</small></div><div class="lnav-row"><Fragment set:html={icon('today', 14)} /><span>Today's draft</span></div><div class="lnav-row"><Fragment set:html={icon('plus', 14)} /><span>New Canvas</span></div></div>
+      <div class="lnav-tabs"><span class="on"><Fragment set:html={icon('space', 14)} />Space</span><span><Fragment set:html={icon('recent', 14)} />Recent</span></div>
+      <div class="lnav-heading"><span><em>🎓</em>Study<small>{count}</small></span><Fragment set:html={icon('history', 12) + icon('fold', 12)} /></div>
+      <div class="lnav-rows" set:html={tree(canvases)} />
+    </div>
+    <div class="lnav-canvas">
+      <div class="lnav-bar"><span class="lnav-step"><em>🎓</em>Study</span><i>/</i><span class="lnav-step lnav-mid"><em>🧠</em>Memory</span><i>/</i><span class="lnav-step"><em>🎤</em>Talk on memory</span><span class="lnav-view"><Fragment set:html={icon('canvas', 16) + icon('bento', 16)} /></span></div>
+      <div class="lui-card lnav-card"><div class="lui-head"><b>This week</b></div><p>Finish the chapter on sleep before Thursday. Then one page on why we forget, without looking at the book.</p></div>
+      <div class="lui-card lnav-card lnav-talk"><div class="lui-head"><b>Opening</b></div><p>Ask the room for the first phone number they ever learned. Most of them will still know it.</p></div>
+    </div>
+    <div class="lnav-sheet lnav-level" set:html={back('Study', '🎓') + `<div class="lnav-node open">${line(row('🧠', 'Memory'))}<div class="lnav-kids">${tree(memory)}</div></div>`} />
+    <div class="lnav-sheet lnav-up" set:html={back('Spaces') + `<div class="lnav-node open">${line(row('🎓', 'Study'))}<div class="lnav-kids">${tree(canvases, 'Memory')}</div></div>`} />
+    <svg class="lui-cursor" viewBox="0 0 15 18"><path d="M1.500 1.200v13.600l3.700-3.200 2.300 5 2.400-1.100-2.300-4.900h4.900z" /></svg>
+</div></figure>
+
+<style is:inline>
+  .lui.lnav { padding: 0; --k: .9; --text: #404040; --soft: #525252; --faint: #a3a3a3; --glass: #f7f7f7; --rim: #d4d4d466; --sheet: #fff; --over: rgb(var(--ink) / .04); --lit: rgb(var(--ink) / .06); --tree: rgb(var(--ink) / .09); position: relative; height: 312px } .lui.lnav-was { margin-bottom: 16px } .lui.lnav-now { height: 440px; margin-top: 16px }
+  [data-style='a'] .lui.lnav { --text: #d4d4d4; --soft: #b5b5b5; --faint: #737373; --glass: #242424; --rim: #52525288; --sheet: #1b1b1b; --over: rgb(var(--ink) / .08); --lit: rgb(var(--ink) / .12); --tree: rgb(var(--ink) / .16) }
+  .lnav-in { position: absolute; left: 0; top: 0; width: calc(100% / var(--k)); height: calc(100% / var(--k)); scale: var(--k); transform-origin: 0 0; transition: translate .6s cubic-bezier(.4, 0, .2, 1) }
+  .lnav .lnav-card { position: absolute; left: 300px; top: 150px }
+  .lnav svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round } .lnav em { flex: none; font-style: normal; line-height: 1; text-align: center }
+  .lnav-lights { display: flex; align-items: center; gap: 8px; height: 40px; padding-left: 16px } .lnav-lights > i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57 } .lnav-lights > i:nth-child(2) { background: #febc2e } .lnav-lights > i:nth-child(3) { background: #28c840 }
+  /* Before: floating tiles, 36 square */
+  .lnav-top { display: flex; gap: 8px; position: absolute; left: 16px; top: 48px } .lnav-rail { position: absolute; left: 16px; top: 92px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px }
+  .lnav-tile { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 36px; min-width: 36px; border: 1px solid var(--rim); border-radius: 8px; background: var(--glass); color: var(--soft); box-shadow: 0 0 2px #0000001a; font-weight: 500 } .lnav-tile em { width: 20px; font-size: 17px }
+  .lnav-here { gap: 7px; padding: 0 10px } .lnav-go { gap: 9px; padding: 0 9px } .lnav-go b { width: 1px; height: 14px; background: var(--rim) } .lnav-go svg:last-child { opacity: .35 }
+  .lnav-space { display: flex; position: relative } .lnav-name { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .2s, padding .2s } .lnav-space .lnav-tile { padding: 0 7px } .lnav-space.at .lnav-tile { padding: 0 11px } .lnav-space.at .lnav-name { max-width: 100px; padding-left: 8px }
+  .lnav-fly { position: absolute; z-index: 1; left: calc(100% + 8px); top: 0; box-sizing: border-box; width: 210px; padding: 4px; border: 1px solid var(--rim); border-radius: 8px; background: var(--sheet); box-shadow: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a; opacity: 0; transition: opacity .1s } .lnav-space.at .lnav-fly { opacity: 1 }
+  .lnav-row { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 4px; color: var(--text); font-size: 13px; line-height: 20px; white-space: nowrap; transition: background .12s } .lnav-row em { width: 20px; font-size: 13px } .lnav-row span { flex: 1 } .lnav-fly small { color: var(--faint); font-size: 10px }
+  .lnav-row.over { background: var(--over) } .lnav-row.lit { background: var(--lit); color: rgb(var(--ink)) }
+  /* After: the Sidebar, 232 wide */
+  .lnav-now .lnav-lights { position: absolute; z-index: 3; left: 0; top: 6px } .lnav-side { position: relative; z-index: 1; display: flex; flex-direction: column; box-sizing: border-box; width: 232px; height: 726px; padding-top: 46px }
+  /* Put away, the canvas has the whole window; brought out by its button, it is a card over the canvas, 3 in */
+  .shut .lnav-side { translate: -105% 0 } .shut:not(.peek) .lnav-side { visibility: hidden } .shut.peek .lnav-side { translate: 0 0; transition: translate .09s cubic-bezier(.2, .8, .2, 1) }
+  .shut .lnav-side::before { content: ''; position: absolute; z-index: -1; inset: 3px 2px 0 3px; border-radius: 13px; background: linear-gradient(rgb(var(--ink) / .05) 0 0), var(--canvas); box-shadow: 0 0 2px #00000026, 0 12px 32px -6px #00000038 } [data-style='a'] .shut .lnav-side::before { background: linear-gradient(rgb(var(--ink) / .1) 0 0), var(--canvas); box-shadow: 0 0 2px #ffffff26, 0 12px 32px -6px #00000099 }
+  .lnav-now.shut .lnav-canvas { left: 0; top: 0; border-color: #0000; border-radius: 0; box-shadow: none } .lnav-now.shut .lnav-bar { margin-top: -1px; padding-left: 183px } .lnav-now.shut .lnav-card { left: 157px }
+  .lnav-door { display: flex; margin: -5px; padding: 5px; border-radius: 4px } .lnav-door.over { background: rgb(var(--ink) / .1) } .lnav-door svg:last-child, .shut:not(.peek) .lnav-door svg:first-child { display: none } .shut:not(.peek) .lnav-door svg:last-child { display: block }
+  /* The Sidebar's ground is the window's: it goes on round the canvas, a card 3 in from the top, its corner the window's 16 less those 3 */
+  .lui.lnav-now { border-radius: calc(16px * var(--k)); background: linear-gradient(rgb(var(--ink) / .05) 0 0), var(--canvas) } [data-style='a'] .lui.lnav-now { background: linear-gradient(rgb(var(--ink) / .1) 0 0), var(--canvas) }
+  .lnav-corner { display: flex; align-items: center; gap: 14px; margin-left: 10px; color: var(--soft) } .lnav-corner > svg:last-child { margin-left: -4px; opacity: .45 }
+  .lnav-acts { padding: 0 8px 6px 11px; border-bottom: 1px solid rgb(var(--ink) / .06) } .lnav-acts svg { width: 20px; height: 14px } .lnav-acts small { color: var(--faint); font-size: 12px }
+  .lnav-tabs { display: flex; gap: 2px; padding: 8px 8px 4px 11px } .lnav-tabs span { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 6px; color: var(--faint); font-size: 13px } .lnav-tabs .on { background: rgb(var(--ink) / .06); color: rgb(var(--ink) / .88) }
+  .lnav-heading { display: flex; align-items: center; gap: 8px; padding: 6px 13px 6px 15px; color: var(--faint) } .lnav-heading span { display: flex; flex: 1; align-items: center; gap: 4px; color: var(--soft); font-size: 10px } .lnav-heading em { width: 15px; font-size: 11px } .lnav-heading small { color: var(--faint); font-size: inherit }
+  .lnav-rows { flex: 1; min-height: 0; overflow: hidden; padding: 0 8px 0 11px }
+  /* What hangs under a row: the line drops from the middle of its face and bends into the last one */
+  .lnav-kids { display: none; padding-left: 20px } .open > .lnav-kids { display: block } .open > .lnav-shut { display: none }
+  .lnav-shut { position: relative; margin-left: 20px; padding-left: 6px; color: #737373; font-size: 12px; line-height: 24px } [data-style='a'] .lnav-shut { color: #a3a3a3 }
+  .lnav-kids > .lnav-node { position: relative } .lnav-kids > .lnav-node::before, .lnav-shut::before { content: ''; position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; box-sizing: border-box; border-left: 1px solid var(--tree) }
+  .lnav-kids > .lnav-node:last-child::before { bottom: auto; height: 16px; border-bottom: 1px solid var(--tree); border-bottom-left-radius: 6px } .lnav-shut::before { bottom: auto; height: 12px; border-bottom: 1px solid var(--tree); border-bottom-left-radius: 6px }
+  .lnav-fold { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; color: var(--soft) } .lnav-fold.over { background: rgb(var(--ink) / .08) } .open > .lnav-row .lnav-fold svg { rotate: 90deg }
+  /* The path over the canvas, and the list a step of it opens */
+  .lnav-bar { display: flex; align-items: center; gap: 2px; height: 52px; margin-top: -4px; padding-left: 14px; font-size: 13px; white-space: nowrap } .lnav-bar > i { padding: 0 2px; color: var(--faint); font-style: normal }
+  .lnav-step { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 4px; color: rgb(var(--ink)); font-weight: 500; transition: background .12s } .lnav-step em { width: 15px; font-size: 13px } .lnav-step.over { background: rgb(var(--ink) / .1) }
+  .deep .lnav-step:nth-of-type(-n+2) { color: #737373 } [data-style='a'] .deep .lnav-step:nth-of-type(-n+2) { color: #a3a3a3 } .deep .lnav-step:nth-of-type(-n+2):not(.over) em { opacity: .5 } .lnav-now:not(.deep) .lnav-bar > i, .lnav-now:not(.deep) .lnav-step + i ~ .lnav-step { display: none }
+  .lnav-view { display: flex; gap: 2px; margin-left: 4px; padding: 2px; border-radius: 6px; background: rgb(var(--ink) / .05) } .lnav-view svg { box-sizing: content-box; padding: 5px; border-radius: 4px; color: var(--faint) } .lnav-view svg:first-child { background: rgb(var(--ink) / .05); color: rgb(var(--ink)) }
+  .lnav-canvas .lnav-card { left: 40px; top: 110px } .lnav-now.deep .lnav-card:not(.lnav-talk), .lnav-now:not(.deep) .lnav-talk { visibility: hidden }
+  .lnav-sheet { position: absolute; z-index: 2; top: 43px; box-sizing: border-box; width: 212px; max-height: 412px; overflow: hidden; padding: 6px; border: 1px solid rgb(var(--ink) / .1); border-radius: 6px; background: var(--sheet); box-shadow: 0 10px 30px #0000001f; visibility: hidden } .lnav-up { display: flex; flex-direction: column; width: 232px } .lnav-up > .lnav-node { min-height: 0; overflow: hidden; mask: linear-gradient(#000 calc(100% - 28px), #0000) } .level .lnav-level, .up .lnav-up { visibility: visible }
+  .lnav-back { color: #737373 } [data-style='a'] .lnav-back { color: #a3a3a3 } .lnav-back em { display: flex; justify-content: center } .lnav-back em + em { margin-left: -4px }
+  .lnav-canvas { position: absolute; left: 232px; top: 3px; width: 1100px; bottom: -20px; border: 1px solid rgb(var(--ink) / .06); border-radius: 13px; background: var(--canvas); box-shadow: 0 0 2px #00000026 }
+  .lnav .lui-cursor { z-index: 4; width: 15px; fill: #111; stroke: #fff; stroke-width: 1.5; translate: var(--at, 250px 300px); transition: translate .55s cubic-bezier(.4, 0, .2, 1), scale .1s, opacity .25s } .lnav .lui-cursor.press { scale: .85 } .lnav.rest .lui-cursor { opacity: 0 }
+  @media (max-width: 700px) { .lui.lnav-was { height: 300px } .lnav-now .lnav-in.along { translate: calc(-168px * var(--k)) 0 } }
+  @media (prefers-reduced-motion: reduce) { .lnav * { transition: none !important } .lnav .lui-cursor { display: none } }
+</style>
+
+<script is:inline>
+  {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = (hand, board, el, x, y) => { const [a, b] = el ? linoAt(board, el, x, y) : [x, y]; hand.style.setProperty('--at', `${a}px ${b}px`); };
+    {
+      const LENGTH = 9800, STEP = 1450, FIRST = 1000, END = 9000;
+      const fig = document.querySelector('.lnav-was'), board = fig.querySelector('.lnav-in'), hand = fig.querySelector('.lui-cursor'), spaces = [...fig.querySelectorAll('.lnav-space')];
+      // Down the column, then back up it: still asking when the loop ends
+      const asks = [0, 1, 2, 3, 2];
+      linoPen('.lnav-was', LENGTH, {}, t => {
+        if (still) t = FIRST + STEP * 2 + 900;
+        const n = Math.floor((t - FIRST) / STEP), ask = t < FIRST || t > END ? -1 : asks[Math.min(n, asks.length - 1)], there = (t - FIRST) % STEP > 430 || n >= asks.length;
+        fig.classList.toggle('rest', t > END + 200);
+        if (ask < 0) go(hand, board, null, 250, 300); else go(hand, board, null, 16 + 20, 92 + 20 + ask * 44);
+        spaces.forEach((s, i) => s.classList.toggle('at', i === ask && there));
+      });
+    }
+    {
+      const fig = document.querySelector('.lnav-now'), board = fig.querySelector('.lnav-in'), hand = fig.querySelector('.lui-cursor'), side = fig.querySelector('.lnav-rows');
+      const find = (box, name) => box.querySelector(`[data-row="${name}"]`), level = fig.querySelector('.lnav-level'), up = fig.querySelector('.lnav-up');
+      const memory = find(side, 'Memory'), fold = memory.querySelector('.lnav-fold'), talk = find(side, 'Talk on memory'), step = fig.querySelector('.lnav-mid'), back = level.querySelector('.lnav-back'), study = find(up, 'Study');
+      for (const box of [level, up]) find(box, 'Talk on memory').classList.add('lit');
+      const door = fig.querySelector('.lnav-door');
+      // Where the hand goes, when it leaves for it, when it presses (the path is only pointed at), and the spot in it
+      const stops = [[fold, 900, 1700, .5, .5], [talk, 2500, 3300, .5, .5], [door, 4400, 5300, .5, .6], [step, 6300, 0, .5, .6], [back, 8600, 9400, .4, .5], [study, 11400, 12200, .4, .5], [door, 13100, 14700, .5, .6], [fold, 15600, 16500, .5, .5]];
+      const OPEN = 1750, DEEP = 3350, SHUT = 5350, LIST = 7050, UP = 9450, HOME = 12250, PEEK = 13680, KEPT = 14750, FOLD = 16550, AWAY = 17100, LENGTH = 18200;
+      linoPen('.lnav-now', LENGTH, {}, t => {
+        if (still) t = 4000;
+        const on = (el, name, yes) => el.classList.toggle(name, yes);
+        on(memory.parentElement, 'open', t > OPEN && t < FOLD); on(fig, 'deep', t > DEEP && t < HOME); on(talk, 'lit', t > DEEP && t < HOME);
+        on(fig, 'shut', t > SHUT && t < KEPT); on(fig, 'peek', t > PEEK && t < KEPT); on(board, 'along', t > 6100 && t < 12900);
+        on(fig, 'level', t > LIST && t < UP); on(fig, 'up', t > UP && t < HOME);
+        if (t > LIST && t < HOME) level.style.left = up.style.left = `${linoAt(board, step, 0, 0)[0]}px`;
+        const now = t > AWAY ? undefined : stops.findLast(s => t > s[1]);
+        if (now) go(hand, board, now[0], now[3], now[4]); else go(hand, board, null, 300, 330);
+        for (const el of new Set(stops.map(s => s[0]))) on(el, 'over', el === now?.[0] && t > now[1] + 420 && !(el === back && t > UP) && !(el === study && t > HOME));
+        on(memory, 'over', now?.[0] === fold && t > now[1] + 420); on(step, 'over', t > 6720 && t < 8700); // then the hand is in the list
+        on(hand, 'press', !!now?.[2] && t > now[2] - 60 && t < now[2] + 60);
+      });
+    }
+  }
+</script>

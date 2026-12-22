@@ -1,0 +1,38 @@
+---
+import LinoPen from './LinoPen.astro';
+// One card on two canvases. Its size, place and neighbours are each canvas's own; the card itself is one, drawn below as the
+// root both grow from. So words written on it here are written on it there.
+const added = 'trails of thought';
+---
+<LinoPen />
+<figure class="lpen lpen-wide lcard" role="img" aria-label={Astro.props.alt ?? "两张画布上各有一张 Memex 卡片，大小和旁边的东西都不同，两条线把它们连到下面同一张卡片；在一张画布上写几个字，三处同时出现"}>
+  <svg viewBox="0 0 560 372">
+    <text class="lpen-name" x="135" y="24">A course</text>
+    <text class="lpen-name" x="425" y="24">A project</text>
+    <path class="lpen-paper" data-pen="6,38 264,38 264,196 6,196 6,38" />
+    <path class="lpen-paper" data-pen="296,38 554,38 554,196 296,196 296,38" />
+    <path class="lpen-paper" data-pen="186,54 248,54 248,98 186,98 186,54" /><path class="lpen-words" data-words="195,66,42" /><path class="lpen-words" data-words="195,76,42" /><path class="lpen-words" data-words="195,86,26" />
+    <path class="lpen-paper" data-pen="190,120 244,120 244,178 190,178 190,120" /><path data-round="217,139,8,9" /><path data-pen="196,178 201,163 217,158 233,163 238,178" />
+    <path class="lpen-paper" data-pen="312,54 362,54 362,80 312,80 312,54" /><path class="lpen-paper" data-pen="312,106 362,106 362,132 312,132 312,106" /><path data-pen="337,82 337,102" /><path data-pen="332,97 337,103 342,97" />
+    <path class="lpen-paper" data-pen="312,152 390,152 390,184 312,184 312,152" /><path data-pen="312,163 390,163" /><path data-pen="338,152 338,184" /><path data-pen="364,152 364,184" />
+    <path class="lpen-paper" data-pen="476,150 534,150 534,186 476,186 476,150" /><path data-pen="482,180 498,163 506,173 514,166 528,180" />
+    <path class="lpen-mark" data-curve="92,172 92,204 110,226 160,238 214,244 248,266" />
+    <path class="lpen-mark" data-curve="446,136 446,190 440,220 400,236 346,244 312,266" />
+    <g class="lcard-one" transform="translate(22 72)"><path class="lpen-paper" data-pen="0,0 140,0 140,100 0,100 0,0" /><text class="lcard-t" x="12" y="29">Memex</text><path class="lpen-words" data-words="12,47,112" /><text class="lcard-added" x="12" y="80">{[...added].map((c, i) => <tspan style={`--i: ${i}`}>{c}</tspan>)}</text></g>
+    <g class="lcard-one" transform="translate(420 54) scale(0.82)"><path class="lpen-paper" data-pen="0,0 140,0 140,100 0,100 0,0" /><text class="lcard-t" x="12" y="29">Memex</text><path class="lpen-words" data-words="12,47,112" /><text class="lcard-added" x="12" y="80">{[...added].map((c, i) => <tspan style={`--i: ${i}`}>{c}</tspan>)}</text></g>
+    <g class="lcard-one" transform="translate(210 266)"><path class="lpen-paper" data-pen="0,0 140,0 140,100 0,100 0,0" /><text class="lcard-t" x="12" y="29">Memex</text><path class="lpen-words" data-words="12,47,112" /><text class="lcard-added" x="12" y="80">{[...added].map((c, i) => <tspan style={`--i: ${i}`}>{c}</tspan>)}</text></g>
+    <text class="lpen-name lcard-root" x="366" y="323">the card itself</text>
+    <path class="lpen-paper" transform="translate(150 152)" data-pen="0,0 0,17 4,13 8,20 11,18 8,12 13,11 0,0" />
+  </svg>
+</figure>
+
+<style is:inline>
+  .lcard .lcard-one path { vector-effect: non-scaling-stroke }
+  .lcard .lcard-t { font-size: 23px; font-weight: 700 }
+  .lcard .lcard-root { text-anchor: start }
+  .lcard .lcard-added { font-size: 19.5px; fill: var(--lpen-blue); white-space: pre }
+  .lcard .lcard-added tspan { fill-opacity: 0; transition: fill-opacity .2s }
+  .lcard.open .lcard-added tspan { fill-opacity: 1; transition: fill-opacity .08s calc(var(--i) * 85ms) }
+</style>
+
+<script is:inline>linoPen('.lcard', 7600, { open: [1500, 7100] });</script>

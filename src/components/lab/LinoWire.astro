@@ -1,0 +1,99 @@
+---
+import LinoPen from './LinoPen.astro';
+import LinoUi from './LinoUi.astro';
+import LinoChip from './LinoChip.astro';
+// From the Card itself: click the Reference to Vannevar Bush in Memex's text, Add to Canvas in the toolbar that opens above it, and
+// his Card is on the canvas with the line between them already there, name and all. The app draws that line at once, so it does here.
+// The app would put his Card 40px from Memex; here it stands lower and further off, so the line has room to be seen.
+// Memex counts one more than in the figure above: that connection.
+const tools = {
+  remove: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+  text: 'M12 4v16M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6',
+  add: 'M15 12v6M12 15h6M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2',
+  block: 'M15 3h6v6M21 3l-7 7M3 21l7-7M9 21H3v-6',
+};
+---
+<LinoPen />
+<LinoUi />
+<figure class="lui lwire" role="img" aria-label={Astro.props.alt ?? "点一下 Memex 正文里的 Vannevar Bush，在浮出的工具条里点 Add to Canvas，他的卡片出现在画布上，和 Memex 之间的线已经连好，写着 proposed"}>
+  <div class="lwire-board">
+    <svg class="lwire-line"><path /><path /></svg>
+    <span class="lwire-label">proposed</span>
+    <div class="lui-card lwire-here">
+      <div class="lui-head"><b>Memex</b><span class="lui-count">6</span></div>
+      <p>A desk imagined by <LinoChip name="Vannevar Bush" /> in 1945. It keeps a person's books, records and letters, and links them the way the mind does.</p>
+    </div>
+    <div class="lui-card lwire-in">
+      <div class="lui-head"><b>Vannevar Bush</b><span class="lui-count">4</span></div>
+      <p>An American engineer who led research during the war. In 1945 he wrote <em>As We May Think</em>.</p>
+    </div>
+    <div class="lwire-bar">
+      <span class="lwire-word">Vannevar Bush<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg></span><i></i>
+      {Object.entries(tools).map(([tool, d]) => <span class={`lwire-tool lwire-${tool}`}><svg viewBox="0 0 24 24"><path d={d} /></svg>{tool === 'add' && <span class="lwire-tip">Add to Canvas</span>}</span>)}
+      <i></i><span class="lwire-word"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM15 3v18" /></svg>Side Panel</span>
+    </div>
+    <svg class="lui-cursor" viewBox="0 0 16 24"><path d="M1 1v18l4.5-4 3 7 3-1.3-3-6.7H15Z" /></svg>
+  </div>
+</figure>
+
+<style is:inline>
+  .lwire { --rise: 24px }
+  .lwire-board { zoom: .86; position: relative; height: 472px }
+  .lwire .lui-card { position: absolute }
+  .lwire .lwire-here { left: 24px; top: 48px }
+  .lwire .lwire-in { right: 24px; bottom: 24px }
+  .lwire-in, .lwire-line, .lwire-label { opacity: 0 }
+  .lwire.open .lwire-in, .lwire.open .lwire-line, .lwire.open .lwire-label { opacity: 1; transition: opacity .12s }
+  .lwire.over .lui-chip { background: rgb(var(--ink) / .16) }
+  .lwire-line { position: absolute; inset: 0; width: 100%; height: 100%; --wire: #a3a3a3cc }
+  [data-style='a'] .lwire-line { --wire: #808080cc }
+  .lwire-line path:first-child { fill: none; stroke: var(--wire); stroke-width: 2.5; stroke-linecap: round }
+  .lwire-line path:last-child { fill: var(--wire) }
+  .lwire-label { position: absolute; translate: -50% -50%; padding: 4px 8px; border-radius: 6px; background: color-mix(in srgb, var(--canvas) 80%, transparent); backdrop-filter: blur(2px); color: rgb(var(--ink) / .75); font-size: 13px; line-height: 1.4 }
+  .lwire-bar { position: absolute; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid rgb(var(--ink) / .12); border-radius: 6px; background: var(--label); box-shadow: 0 6px 16px #0000001f; color: rgb(var(--ink) / .8); white-space: nowrap; opacity: 0; transition: opacity .1s }
+  .lwire.bar .lwire-bar { opacity: 1 }
+  .lwire-bar svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .lwire-bar i { width: 1px; height: 16px; margin: 0 2px; background: rgb(var(--ink) / .12) }
+  .lwire-word { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; font-size: 12px; font-weight: 500 }
+  .lwire-tool { position: relative; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 4px }
+  .lwire-add { --glow: 38%; box-shadow: inset 0 0 0 .5px rgb(var(--ink) / .12), inset 0 0 8px color-mix(in srgb, var(--theme) var(--glow), transparent) }
+  [data-style='a'] .lwire-add { --glow: 55% }
+  .lwire.tip .lwire-add { background: rgb(var(--ink) / .1) }
+  .lwire-tip { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50%; padding: 4px 8px; border-radius: 4px; background: rgb(var(--ink) / .9); color: var(--card); font-size: 10px; font-weight: 500; line-height: 14px; opacity: 0; transition: opacity .1s }
+  .lwire.tip .lwire-tip { opacity: 1 }
+  .lwire .lui-cursor { translate: 330px 300px }
+  .lwire.near .lui-cursor { translate: var(--chip-at) }
+  .lwire.add .lui-cursor { translate: var(--add-at) }
+  .lwire.press .lui-cursor, .lwire.press2 .lui-cursor { scale: .82 }
+  @media (max-width: 700px) { .lwire-board { zoom: 1; height: 590px } .lwire .lui-card { width: calc(100% - 56px) } .lwire .lwire-here { left: 16px } .lwire .lwire-in { right: 16px } .lwire-word { padding: 0 5px } .lwire .lui-cursor { translate: 200px 330px } }
+  @media (prefers-reduced-motion: reduce) { .lwire * { transition: none !important } .lwire .lui-cursor { display: none } }
+</style>
+
+<script is:inline>
+  {
+    const board = document.querySelector('.lwire-board'), find = s => board.querySelector(s);
+    // The app's default wire (Lino-lab: appui/wire.ts): out of one edge and into the other, 8px clear of both, its arrow past the label
+    const draw = () => {
+      const label = find('.lwire-label'), [fx, fy] = linoAt(board, find('.lwire-in'), .5, 0), [tx, ty] = linoAt(board, find('.lwire-here'), .5, 1);
+      const from = [fx, fy - 8], to = [tx, ty + 8];
+      const far = Math.hypot(to[0] - from[0], to[1] - from[1]), pull = Math.min(Math.max(far * .45, 48), 160);
+      const p = [from, [from[0], from[1] - pull], [to[0], to[1] + pull], to];
+      const at = (t, i) => (1 - t) ** 3 * p[0][i] + 3 * (1 - t) ** 2 * t * p[1][i] + 3 * (1 - t) * t * t * p[2][i] + t ** 3 * p[3][i];
+      const t = .5 + Math.min(Math.max((label.offsetWidth / 2 + 12) / far, .08), .25), step = i => at(t + .01, i) - at(t - .01, i);
+      const [line, arrow] = board.querySelectorAll('.lwire-line path');
+      line.setAttribute('d', `M${p[0]}C${p[1]} ${p[2]} ${p[3]}`);
+      arrow.setAttribute('d', 'M-6-6 6 0-6 6Z');
+      arrow.setAttribute('transform', `translate(${at(t, 0)} ${at(t, 1)}) rotate(${Math.atan2(step(1), step(0)) * 180 / Math.PI})`);
+      label.style.left = `${at(.5, 0)}px`; label.style.top = `${at(.5, 1)}px`;
+      // The toolbar opens above the chip, kept inside the board; the pointer goes to the chip, then to its Add to Canvas
+      const bar = find('.lwire-bar'), [cx, cy] = linoAt(board, find('.lui-chip'), .5, 0);
+      bar.style.left = `${Math.max(8, Math.min(cx - bar.offsetWidth / 2, board.offsetWidth - bar.offsetWidth - 8))}px`;
+      bar.style.top = `${cy - bar.offsetHeight - 6}px`;
+      for (const [name, el] of [['--chip-at', '.lui-chip'], ['--add-at', '.lwire-add']]) board.style.setProperty(name, linoAt(board, find(el), .55, .55).map(v => `${v}px`).join(' '));
+    };
+    draw();
+    new ResizeObserver(draw).observe(board);
+    document.fonts.ready.then(draw);
+    linoPen('.lwire', 10500, { near: [700, 10000], over: [1400, 4500], press: [1900, 2060], bar: [2000, 4500], add: [2800, 10000], tip: [3550, 4500], press2: [4360, 4520], open: [4480, 10000] });
+  }
+</script>
