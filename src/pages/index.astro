@@ -295,7 +295,7 @@ const PT = (() => {
       .node .nm small { font-size: .85em; opacity: .6 }
       .walker { background: none; border: 0; padding: 0; cursor: pointer }
       .walker:focus-visible { outline: none } /* no ring on the figure, ever */
-      .hint .h-full, body.full .hint .h-cross { display: none }
+      .hint .h-full, .hint .h-phone, body.full .hint .h-cross { display: none }
       body.full .hint .h-full { display: inline }
       /* Unfolded: the buttons step away, every work is marked and can be opened. */
       body.full .who > span { opacity: 0; pointer-events: none }
@@ -777,7 +777,8 @@ const PT = (() => {
         body.full .who { opacity: 0; visibility: hidden } /* unfolded, the top edge is Digital's: the name and the links step away */
         .node .nm { display: none }
         .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: -8px } .reach a { padding: 10px 0 } /* taller to the finger than to the eye */
-        .hint { display: none }
+        body:is(.full, :not([data-level='1'])) .hint, .hint .h-cross { display: none } .hint .h-phone { display: inline } /* on the cross only */
+        .def { bottom: calc(var(--m) + 24px) } [data-style='b'] :is(.hint, .def) { font-size: 18px } /* what is lit, above how to go on */
         .node.l .thumb { right: 10px }
         .zone { top: calc(var(--m) + 104px) } /* the label sits under back on a phone */
         [data-style='a'] .zone, [data-style='b'] .zone { --zx: var(--m) } /* no arrows */
@@ -961,7 +962,7 @@ const PT = (() => {
     <div class="fuse" id="fuse" aria-hidden="true"><svg class="bridge"><path pathLength="1" /></svg></div>
     <svg class="sketch" id="sketch" aria-hidden="true"><path pathLength="1" /></svg>
     {DIRS.map(d => <button class="pill" data-k={d.k} data-at={d.at}>{d.label}</button>)}
-    <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · space, enter or the figure for the whole map</span><span class="h-full">Click a work to open · space, enter or the figure folds the map</span></p>
+    <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · space, enter or the figure for the whole map</span><span class="h-full">Click a work to open · space, enter or the figure folds the map</span><span class="h-phone">Tap a direction, or the figure for the whole map</span></p>
     <p class="def" id="def" aria-live="polite"></p>
   </main>
 
@@ -1106,8 +1107,11 @@ const PT = (() => {
     }
     // The directions only choose what is lit; a lit work is the way in. Pressed again, a direction lets go.
     const scope = () => (isFull() ? [] : [first, second].filter(Boolean));
+    // A direction, from the cross. On a phone it is the only choice: its half opens in the reel at once, newest first,
+    // and back is the cross again. With more room, its half lights up and waits for the second direction or a work.
+    const enter = k => phone.matches ? openScope(walkerTarget([k]), [k]) : level2(k);
     function pick(k) {
-      if (!first) return level2(k);
+      if (!first) return enter(k);
       if (k === first) return level1();
       second = second === k ? null : k; // the other way: down to its quarter, or back up to the half
       light(scope()); arm();
@@ -1121,7 +1125,7 @@ const PT = (() => {
       p.addEventListener('mouseenter', () => { if (!isFull()) preview(); });
       p.addEventListener('mouseleave', () => { if (!isFull()) light(first ? scope() : null); });
       p.addEventListener('focus', preview);
-      p.addEventListener('click', () => { if (isFull()) { fold(); return level2(p.dataset.k); } pick(p.dataset.k); });
+      p.addEventListener('click', () => { if (isFull()) { fold(); return enter(p.dataset.k); } pick(p.dataset.k); });
     }
     document.getElementById('back').addEventListener('click', () => (body.classList.contains('zoom') ? unzoom() : body.dataset.level === '3' ? closeReel() : second ? pick(second) : level1()));
 
@@ -1248,6 +1252,7 @@ const PT = (() => {
       if (!fromHistory) history.replaceState(null, '', mapUrl());
       reel.hidden = true;
       if (scopeKeys && !scopeKeys.length) { level1(); unfold(); return; } // every work: back to the whole map
+      if (phone.matches) return level1();
       body.dataset.level = '2'; light(scope()); arm();
     }
     // A reel of what is lit, opened at one work: every work, a half, or a quarter; newest first.
@@ -1411,7 +1416,7 @@ const PT = (() => {
         if (k === first) flash(walker, 'kno'); // already as far as it goes that way
         return;
       }
-      step(k, () => level2(k));
+      step(k, () => enter(k));
     });
     // The links under the name rise into its place when the name steps back.
     const reach = document.querySelector('.reach');
@@ -1819,7 +1824,7 @@ const PT = (() => {
       n.addEventListener('mouseenter', preview);
       n.addEventListener('focus', preview);
       n.addEventListener('click', e => { if (!canOpen(n)) return; e.preventDefault(); releaseNode(n);
-        openScope(n.dataset.id, body.dataset.level === '1' && !isFull() ? [n.dataset.v, n.dataset.h] : scope()); }); // from the cross: its quarter
+        openScope(n.dataset.id, body.dataset.level === '1' && !isFull() ? (phone.matches ? [n.dataset.v] : [n.dataset.v, n.dataset.h]) : scope()); }); // from the cross: its quarter (a phone knows only halves)
       n.addEventListener('mouseleave', () => releaseNode(n));
       n.addEventListener('blur', () => releaseNode(n));
     }
@@ -2154,8 +2159,9 @@ const PT = (() => {
       if (!id && st) {
         if (st.full) unfold();
         else if (st.first && OTHER[st.first]) {
-          level2(st.first);
+          if (!phone.matches) level2(st.first);
           if (st.level === '3' && st.scope && st.id) openScope(st.id, st.scope, false);
+          else if (phone.matches) level1();
           else if (st.second) { second = st.second; light(scope()); arm(); }
         }
       }
