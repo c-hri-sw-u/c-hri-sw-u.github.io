@@ -214,13 +214,12 @@ const PT = (() => {
   
       /* —— shared layout —— */
       body { transition: background-color .5s, color .5s }
-      /* The corner: change, drawn as the links at the top left are (see .reach); planting sits with those links, after the mail */
+      /* The corner: the two things that act on the page: plant a tree, change the style */
       .corner { position: fixed; z-index: 50; top: var(--m); right: var(--m); display: flex; align-items: center; gap: 12px }
-      :is(.corner button, .reach .plant) { border: 0; background: none; padding: 0; color: var(--fg); cursor: pointer }
-      .reach .plant { color: var(--dim) } .reach .plant:is(:hover, :focus-visible) { color: var(--fg) } /* as the links beside it */
+      .corner button { border: 0; background: none; padding: 0; color: var(--fg); cursor: pointer }
       .change .spin { transform-box: fill-box; transform-origin: center; transition: rotate .5s cubic-bezier(.3,.7,.4,1.2) }
       [data-style='a'] .change .spin { rotate: 180deg } /* the inked half turns over with the style */
-      .plant.saying .t { opacity: 1; translate: -50% 5px } /* planted, or one a day: said under it for a moment */
+      .plant.saying .t { opacity: 1; translate: 0 5px } /* planted, or one a day: said under it for a moment */
       .plant { transition: opacity .3s, visibility .3s }
       body.boot *, body.boot *::before, body.boot *::after { transition: none !important } body.boot .plant { visibility: hidden } /* opening on the reel: nothing of the map shows first, nothing fades out */
       body[data-level='3'] .plant { opacity: 0; visibility: hidden; pointer-events: none } /* the trees are on the map: off the map, no planting */
@@ -248,40 +247,40 @@ const PT = (() => {
       [data-style='a'] :is(.book, .kiwi) .tag { font: 13px/1 Inter, sans-serif }
       [data-style='a'] .woods { opacity: .4 }
       .who { position: fixed; z-index: 5; top: var(--m); left: calc(var(--m) + 6px); /* the signature is drawn 6px out to the left */ max-width: 312px; transition: opacity .4s }
-      /* The links sit to the right of the name; the introduction opens under both */
-      .who { max-width: none; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: 20px }
-      .who .sig { grid-area: 1 / 1; margin-bottom: 0 } .who .reach { grid-area: 1 / 2; align-self: start; margin-top: 6.5px } [data-style] .who .reach { margin-top: .5px } /* centred on the buttons at the top right, not on the name */ .who > span { grid-area: 2 / 1 / 3 / 3; max-width: 312px }
-      .who.open > span { margin: 12px 0 0 }
+      /* One column: the name, the introduction, then the ways to reach me */
+      .who { max-width: none }
       .who b { display: block; font-weight: 500 }
-      .who > span { color: var(--dim) }
+      .who > span { color: var(--dim); max-width: 312px }
       /* Away from the cross the name steps back, but the ways to reach me stay, on every layer, the reel included */
       body:not([data-level='1']) .who > :not(.reach) { opacity: 0; transition: opacity .4s }
       body[data-level='3'] .who { z-index: 31 }
       .who { pointer-events: none } .who :is(a, button) { pointer-events: auto } /* the block itself catches nothing: on a phone it lies over the back button */
-      .reach { display: flex; align-items: center; gap: 12px; margin-top: 0; transition: translate .45s cubic-bezier(.3,.7,.3,1) }
+      .reach { display: flex; align-items: center; gap: 18px }
       /* Folded by default: the name, then straight to the links. The chevron opens the two lines between. */
       .who > span { display: block; overflow: hidden; max-height: 0; opacity: 0; margin-bottom: 0;
         transition: max-height .45s cubic-bezier(.3, .8, .3, 1), margin .45s cubic-bezier(.3, .8, .3, 1), opacity .3s }
-      .who.open > span { max-height: 6em; opacity: 1; margin-bottom: 12px }
+      .who.open > span { max-height: 6em; opacity: 1; margin: 12px 0 10px }
       .who.measuring > span { transition: none !important }
       /* It only opens where the introduction can show: on the cross, at rest. Elsewhere the chevron folds away and the links close up. */
       .reach { transition: translate .45s cubic-bezier(.3,.7,.3,1), opacity .4s, visibility .4s } body:not([data-level='1']) .reach { opacity: 0; visibility: hidden } /* the links come and go with the signature: off the first level, both step away */
       body[data-level='1']:is(.hot, .full) .reach { translate: 0 calc(-1 * var(--skip, 0px)) } /* the introduction steps back: close up under the name */
-      .reach a { color: var(--dim); text-decoration: none; transition: color .2s }
-      .reach a:hover, .reach a:focus-visible { color: var(--fg) }
-      /* Small drawings, at the top left and the top right alike: pointing at one tips it and writes its name underneath.
+      /* In the introduction's grey, underlined as Lino is in the introduction: a fine line in A, a wavy one in B; pointed at, they take the orange */
+      .reach a { color: var(--dim); text-decoration: underline 1px; text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s }
+      .reach a:is(:hover, :focus-visible) { color: var(--now); text-decoration-color: currentColor; outline: none }
+      [data-style='b'] .reach a { text-decoration-style: wavy }
+      /* Small drawings, at the top right: pointing at one tips it and writes its name underneath.
          In pencil they wobble; in ink they are quieter until pointed at. */
-      [data-style='b'] :is(.reach, .corner) { filter: url(#pencil) }
-      [data-style='b'] .who.open > span { margin-bottom: 10px }
-      :is(.reach a, .reach .plant, .corner button) { position: relative; display: block; width: 30px; height: 30px; margin: 0; outline: none }
-      :is(.reach, .corner) .ic { display: block; width: 100%; height: 100%; transition: rotate .25s cubic-bezier(.3,.7,.4,1.4), scale .25s, opacity .2s }
-      :is(.reach a, .plant):is(:hover, :focus-visible) .ic { rotate: -8deg; scale: 1.1 }
+      [data-style='b'] .corner { filter: url(#pencil) }
+      .corner button { position: relative; display: block; width: 30px; height: 30px; margin: 0; outline: none }
+      .corner .ic { display: block; width: 100%; height: 100%; transition: rotate .25s cubic-bezier(.3,.7,.4,1.4), scale .25s, opacity .2s }
+      .plant:is(:hover, :focus-visible) .ic { rotate: -8deg; scale: 1.1 }
       .change:is(:hover, :focus-visible) .ic { scale: 1.1 }
-      :is(.reach, .corner) :is(.t, .tb) { position: absolute; left: 50%; top: 100%; translate: -50% 2px; font: 700 18px/1 Caveat, cursive; color: var(--fg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s }
-      :is(.reach a, .reach .plant, .corner button):is(:hover, :focus-visible) :is(.t, .tb) { opacity: 1; translate: -50% 5px }
-      [data-style='a'] :is(.reach, .corner) :is(.t, .tb) { font: 12px/1 Inter, sans-serif; color: var(--dim) }
-      [data-style='a'] :is(.reach, .corner) .ic { opacity: .6 }
-      [data-style='a'] :is(.reach a, .reach .plant, .corner button):is(:hover, :focus-visible) :is(.ic, svg) { opacity: 1 }
+      .corner :is(.t, .tb) { position: absolute; left: 50%; top: 100%; translate: -50% 2px; font: 700 18px/1 Caveat, cursive; color: var(--fg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s }
+      .corner button:is(:hover, :focus-visible) :is(.t, .tb) { opacity: 1; translate: -50% 5px }
+      [data-style='a'] .corner :is(.t, .tb) { font: 12px/1 Inter, sans-serif; color: var(--dim) }
+      [data-style='a'] .corner .ic { opacity: .6 }
+      [data-style='a'] .corner button:is(:hover, :focus-visible) :is(.ic, svg) { opacity: 1 }
+      .corner .plant .t { left: auto; right: -20px; translate: 0 2px } .corner .plant:is(:hover, :focus-visible, .saying) .t { translate: 0 5px } /* its longer words run to the left, clear of the edge */
       .corner .change .t { left: auto; right: -6px; translate: 0 2px } .corner .change:is(:hover, :focus-visible) .t { translate: 0 5px } /* kept clear of the edge */
       .who > span { transition: opacity .35s }
   
@@ -296,7 +295,7 @@ const PT = (() => {
       .node .nm small { font-size: .85em; opacity: .6 }
       .walker { background: none; border: 0; padding: 0; cursor: pointer }
       .walker:focus-visible { outline: none } /* no ring on the figure, ever */
-      .hint .h-full, body.full .hint .h-cross { display: none }
+      .hint .h-full, .hint .h-phone, body.full .hint .h-cross { display: none }
       body.full .hint .h-full { display: inline }
       /* Unfolded: the buttons step away, every work is marked and can be opened. */
       body.full .who > span { opacity: 0; pointer-events: none }
@@ -305,10 +304,10 @@ const PT = (() => {
          Folding, they slide back and the capsule comes back around them. */
       body.full .pill { background: var(--bg) !important; color: var(--dim) } /* the page colour: the capsule fades into the page but still keeps the axis lines off the word */
       body.full .pill:hover { color: var(--fg) }
-      body.full .pill[data-at='up'] { transform: translateY(calc(var(--edge-top, var(--m)) - 50vh)) translateY(42%) scale(.84) } /* 42%: half of .84, so the scaled label, not its box, keeps the margin */
-      body.full .pill[data-at='down'] { transform: translateY(calc(50vh - var(--m))) translateY(-42%) scale(.84) }
-      body.full .pill[data-at='left'] { transform: translateX(calc(var(--m) - 50vw)) translateX(42%) scale(.84) }
-      body.full .pill[data-at='right'] { transform: translateX(calc(50vw - var(--m))) translateX(-42%) scale(.84) }
+      body.full .pill[data-at='up'] { transform: translateY(calc(var(--m) - 50cqh)) translateY(42%) scale(.84) } /* 42%: half of .84, so the scaled label, not its box, keeps the margin */
+      body.full .pill[data-at='down'] { transform: translateY(calc(50cqh - var(--m))) translateY(-42%) scale(.84) }
+      body.full .pill[data-at='left'] { transform: translateX(calc(var(--m) - 50cqw)) translateX(42%) scale(.84) }
+      body.full .pill[data-at='right'] { transform: translateX(calc(50cqw - var(--m))) translateX(-42%) scale(.84) }
       body.full .hint { left: auto; right: var(--m); bottom: var(--m); text-align: right } /* clear of Physical, at the bottom edge */
       body.full .node { pointer-events: auto; opacity: 1 }
       body.full .node .g { opacity: 1; transform: scale(1.15) }
@@ -382,7 +381,7 @@ const PT = (() => {
       [data-style='b'] .cap-t.now .l1::after { opacity: 1; border-color: var(--now); transform: rotate(-2deg); z-index: -1; background: var(--bg) } /* paper-filled: it covers the copies behind it */
       [data-style='a'] .mk.now:not([aria-current]) { opacity: 1 }
 
-      .cross { position: fixed; inset: 0; z-index: 2; pointer-events: none }
+      .cross { position: fixed; inset: 0; z-index: 2; pointer-events: none; container-type: size } /* its children measure from it (cqh, cqw): on a phone 100vh runs on under the browser's bars, this box doesn't */
       .cross > * { pointer-events: auto }
       .walker { position: absolute; left: 50%; top: 50%; width: var(--walker); height: var(--walker); translate: -50% -50%; transition: transform .3s }
       .walker img { position: absolute; inset: 0; width: 100%; height: 100%; filter: var(--walker-filter); opacity: 0 }
@@ -771,10 +770,15 @@ const PT = (() => {
         [data-style='b'] .pill { font-size: 28px }
         .node .thumb { width: 64px; left: 10px; top: -26px }
         [data-style="b"] .node .thumb { width: 76px; height: 66px; top: -36px; padding: 3px 3px 9px }
-        :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw; --edge-top: 62px } /* equal, so the axes cross where the figure stands; Digital stays under the name */
+        :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw } /* equal, so the axes cross where the figure stands */
+        /* The pencil filter is redrawn on every frame the map moves: too much for a phone, so it waits until the map settles */
+        [data-style='b'] body.gliding :is(.lines, .node .g, .walker, .deco, .pill) { filter: none }
+        .who { transition: opacity .4s, visibility .4s }
+        body.full .who { opacity: 0; visibility: hidden } /* unfolded, the top edge is Digital's: the name and the links step away */
         .node .nm { display: none }
-        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: 6px; gap: 12px; margin-left: -6px } .who { display: block } /* a phone has no room beside the name: the links stay under it */ [data-style='b'] .reach :is(a, .plant) { width: 26px; height: 26px }
-        .hint { display: none }
+        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { padding: 8px 14px; font-size: 13px } [data-style='b'] .where { font-size: 22px } .reach { margin-top: -8px } .reach a { padding: 10px 0 } /* taller to the finger than to the eye */
+        body:is(.full, :not([data-level='1'])) .hint, .hint .h-cross { display: none } .hint .h-phone { display: inline } /* on the cross only */
+        .def { bottom: calc(var(--m) + 24px) } [data-style='b'] :is(.hint, .def) { font-size: 18px } /* what is lit, above how to go on */
         .node.l .thumb { right: 10px }
         .zone { top: calc(var(--m) + 104px) } /* the label sits under back on a phone */
         [data-style='a'] .zone, [data-style='b'] .zone { --zx: var(--m) } /* no arrows */
@@ -836,9 +840,16 @@ const PT = (() => {
     <filter id="pencil"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter>
   </svg>
 
-  <!-- The corner, drawn like the links at the top left: plant a tree, then change the style (in place, like Sam Peitz's:
+  <!-- The corner, drawn: plant a tree, then change the style (in place, like Sam Peitz's:
        ink, dark and cool, or pencil, on paper by hand). Their names are written underneath when pointed at. -->
   <nav class="corner" aria-label="This page">
+    <!-- Plant a tree: it grows into one of the woods, or now and then starts a new one in open ground. -->
+    <button class="plant" id="plant" aria-label="Plant a tree"><span class="t" id="plant-t">plant a tree</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true">
+      <path class="l" d="M14 25.2 C13.9 20.8 14.1 15.8 14 10.6" />
+      <path class="o" d="M14 17.8 C9.4 17.9 5.6 15 4.8 10.4 C9.4 10.2 13.1 13.2 14 17.8 Z" />
+      <path class="o" d="M14.1 12.6 C14.9 7.6 18.4 4.6 23.4 4.9 C22.7 9.8 19.2 12.8 14.1 12.6 Z" />
+      <path class="l" d="M6.4 25.4 C11.4 24.8 16.6 24.8 21.6 25.5" />
+    </svg></button>
     <!-- A circle, half inked: it turns over with the style -->
     <button class="change" id="change" aria-label="Change the style"><span class="t">change</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true"><g class="spin">
       <path class="o" d="M14 4.6 C19.4 4.5 23.5 8.7 23.4 14.1 C23.3 19.5 19.2 23.5 13.9 23.4 C8.6 23.3 4.6 19.3 4.7 14 C4.8 8.6 8.7 4.7 14 4.6 Z" />
@@ -867,27 +878,9 @@ const PT = (() => {
 
     <span id="about">Design engineer, founder of <a class="lino" href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</span>
     <nav class="reach" aria-label="Get in touch">
-      <!-- A says them in words; B draws them, in the line the trees and the book are drawn in -->
-      <a href={links.resume} aria-label="Resume"><span class="t">Resume</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true">
-        <path class="o" d="M7.2 3.6 C11 3.4 14.6 3.5 17.8 3.7 L22.6 8.6 C22.8 13.6 22.7 19 22.4 24.3 C17.4 24.6 12.2 24.5 7.4 24.4 C7.1 17.4 7 10.4 7.2 3.6 Z" />
-        <path class="l" d="M17.8 3.7 C17.6 5.6 17.7 7.2 17.9 8.8 C19.4 8.7 21 8.6 22.6 8.6 M10.4 12.6 C13.4 12.4 16.4 12.5 19.4 12.7 M10.3 16.2 C13.6 16 16.6 16.1 19.6 16.3 M10.5 19.8 C12.6 19.7 14.6 19.7 16.4 19.9" />
-      </svg></a>
-      <a href={links.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><span class="t">LinkedIn</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true">
-        <path class="o" d="M5.6 5.2 C11 4.8 17 4.9 22.6 5.3 C23.1 11 23 17 22.7 22.8 C17 23.2 11 23.1 5.4 22.7 C5 17 5 11 5.6 5.2 Z" />
-        <path class="l" d="M9.8 12.6 C9.9 15 9.9 17.4 9.8 19.6 M13.6 19.7 C13.6 17.4 13.7 15 13.6 12.7 M13.7 15.2 C14.6 13.2 16.4 12.4 17.7 12.9 C18.9 13.4 19 14.8 19 16.2 C19 17.4 19 18.6 19.1 19.7" />
-        <circle class="d" cx="9.8" cy="9.3" r=".9" />
-      </svg></a>
-      <a href={`mailto:${links.email}`} aria-label="Email"><span class="t">Email</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true">
-        <path class="o" d="M4.6 8 C11 7.6 17.6 7.6 23.6 8.1 C23.9 12 23.8 16.2 23.5 20.4 C17.2 20.8 10.8 20.7 4.7 20.3 C4.3 16.2 4.3 12 4.6 8 Z" />
-        <path class="l" d="M4.8 8.4 C8 11.2 11 13.6 14.1 15.4 C17.4 13.4 20.4 11 23.4 8.4" />
-      </svg></a>
-      <!-- Plant a tree: it grows into one of the woods, or now and then starts a new one in open ground. -->
-      <button class="plant" id="plant" aria-label="Plant a tree"><span class="t" id="plant-t">plant a tree</span><svg class="ic hand" viewBox="0 0 28 28" aria-hidden="true">
-        <path class="l" d="M14 25.2 C13.9 20.8 14.1 15.8 14 10.6" />
-        <path class="o" d="M14 17.8 C9.4 17.9 5.6 15 4.8 10.4 C9.4 10.2 13.1 13.2 14 17.8 Z" />
-        <path class="o" d="M14.1 12.6 C14.9 7.6 18.4 4.6 23.4 4.9 C22.7 9.8 19.2 12.8 14.1 12.6 Z" />
-        <path class="l" d="M6.4 25.4 C11.4 24.8 16.6 24.8 21.6 25.5" />
-      </svg></button>
+      <a href={links.resume}>Resume</a>
+      <a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a href={`mailto:${links.email}`}>Email</a>
     </nav>
   </header>
 
@@ -969,7 +962,7 @@ const PT = (() => {
     <div class="fuse" id="fuse" aria-hidden="true"><svg class="bridge"><path pathLength="1" /></svg></div>
     <svg class="sketch" id="sketch" aria-hidden="true"><path pathLength="1" /></svg>
     {DIRS.map(d => <button class="pill" data-k={d.k} data-at={d.at}>{d.label}</button>)}
-    <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · space, enter or the figure for the whole map</span><span class="h-full">Click a work to open · space, enter or the figure folds the map</span></p>
+    <p class="hint"><span class="h-cross" id="keys">Use arrow keys to walk · space, enter or the figure for the whole map</span><span class="h-full">Click a work to open · space, enter or the figure folds the map</span><span class="h-phone">Tap a direction, or the figure for the whole map</span></p>
     <p class="def" id="def" aria-live="polite"></p>
   </main>
 
@@ -1114,8 +1107,11 @@ const PT = (() => {
     }
     // The directions only choose what is lit; a lit work is the way in. Pressed again, a direction lets go.
     const scope = () => (isFull() ? [] : [first, second].filter(Boolean));
+    // A direction, from the cross. On a phone it is the only choice: its half opens in the reel at once, newest first,
+    // and back is the cross again. With more room, its half lights up and waits for the second direction or a work.
+    const enter = k => phone.matches ? openScope(walkerTarget([k]), [k]) : level2(k);
     function pick(k) {
-      if (!first) return level2(k);
+      if (!first) return enter(k);
       if (k === first) return level1();
       second = second === k ? null : k; // the other way: down to its quarter, or back up to the half
       light(scope()); arm();
@@ -1129,7 +1125,7 @@ const PT = (() => {
       p.addEventListener('mouseenter', () => { if (!isFull()) preview(); });
       p.addEventListener('mouseleave', () => { if (!isFull()) light(first ? scope() : null); });
       p.addEventListener('focus', preview);
-      p.addEventListener('click', () => { if (isFull()) { fold(); return level2(p.dataset.k); } pick(p.dataset.k); });
+      p.addEventListener('click', () => { if (isFull()) { fold(); return enter(p.dataset.k); } pick(p.dataset.k); });
     }
     document.getElementById('back').addEventListener('click', () => (body.classList.contains('zoom') ? unzoom() : body.dataset.level === '3' ? closeReel() : second ? pick(second) : level1()));
 
@@ -1256,6 +1252,7 @@ const PT = (() => {
       if (!fromHistory) history.replaceState(null, '', mapUrl());
       reel.hidden = true;
       if (scopeKeys && !scopeKeys.length) { level1(); unfold(); return; } // every work: back to the whole map
+      if (phone.matches) return level1();
       body.dataset.level = '2'; light(scope()); arm();
     }
     // A reel of what is lit, opened at one work: every work, a half, or a quarter; newest first.
@@ -1419,7 +1416,7 @@ const PT = (() => {
         if (k === first) flash(walker, 'kno'); // already as far as it goes that way
         return;
       }
-      step(k, () => level2(k));
+      step(k, () => enter(k));
     });
     // The links under the name rise into its place when the name steps back.
     const reach = document.querySelector('.reach');
@@ -1573,7 +1570,7 @@ const PT = (() => {
     });
 
     const root = document.documentElement, turb = document.getElementById('turb'); let seed = 1;
-    setInterval(() => { if (root.dataset.style === 'b') turb.setAttribute('seed', String((seed = (seed % 3) + 1))); }, 180);
+    setInterval(() => { if (root.dataset.style === 'b' && !body.classList.contains('gliding')) turb.setAttribute('seed', String((seed = (seed % 3) + 1))); }, 180);
 
     // Change the style in place: the level, the lit half and the unfolded map stay as they are.
     // The choice is kept, so every page opens in it from then on.
@@ -1599,12 +1596,22 @@ const PT = (() => {
       const hy = Math.min(.7, (parseFloat(cs.getPropertyValue('--reach')) + 70) / H);
       const pts = nodes.map(n => [(n.dataset.x - 50) / 50, (n.dataset.y - 50) / 50]);
       const rMax = Math.max(...pts.map(([x, y]) => Math.hypot(x, y)));
-      return pts.map(([x, y]) => {
+      return below(pts.map(([x, y]) => {
         const r = Math.hypot(x, y) || 1e-6, ux = x / r, uy = y / r;
         const b = 1 / Math.hypot(ux / hx, uy / hy);
         const r2 = b + (1 - b) * r / rMax;
         return [50 + ux * r2 * 50, 50 + uy * r2 * 50];
-      });
+      }));
+    }
+    // On a phone the links run across the top of the map: the upper half is drawn in towards the middle until its
+    // highest mark (and the copies that slide up out of Lino's) stands clear under them.
+    const phone = matchMedia('(max-width: 700px)');
+    function below(pts) {
+      if (!phone.matches) return pts;
+      const top = (whoEl.getBoundingClientRect().bottom + 22 - map.offsetTop) / map.clientHeight * 100, high = Math.min(...pts.map(p => p[1]));
+      if (high >= top) return pts;
+      const k = (50 - top) / (50 - high);
+      return pts.map(([x, y]) => [x, y < 50 ? 50 - (50 - y) * k : y]);
     }
     function truePlaces() {
       const W=map.clientWidth,H=map.clientHeight;
@@ -1639,12 +1646,13 @@ const PT = (() => {
     function glide(to, ms = 750) {
       cancelAnimationFrame(flight);
       if(reduce) return place(to);
+      body.classList.add('gliding'); // a phone drops the pencil filter until the map settles
       const from = shown ?? to, t0 = performance.now();
       const ease = t => 1 - Math.pow(1 - t, 3);
       const step = now => {
         const t = ease(Math.min(1, (now - t0) / ms));
         place(from.map(([x, y], i) => [x + (to[i][0] - x) * t, y + (to[i][1] - y) * t]));
-        if (t < 1) flight=requestAnimationFrame(step);
+        if (t < 1) flight=requestAnimationFrame(step); else body.classList.remove('gliding');
       };
       flight=requestAnimationFrame(step);
     }
@@ -1659,7 +1667,7 @@ const PT = (() => {
       const marks = pts.map(([x,y]) => rect(x-17,y-19,34,38));
       marks.push(rect(W/2-27,H/2-32,54,64));
       if (!full) {
-        for (const button of document.querySelectorAll('.pill:not([hidden]), #back')) {
+        for (const button of document.querySelectorAll('.pill:not([hidden]), #back' + (phone.matches ? ', .corner button, .sig, .reach a' : ''))) { // a phone's photos reach the top edge: off the buttons, the name and the links
           if (getComputedStyle(button).pointerEvents === 'none') continue;
           const r = button.getBoundingClientRect();
           marks.push(rect(r.left-map.offsetLeft-4,r.top-map.offsetTop-4,r.width+8,r.height+8));
@@ -1816,7 +1824,7 @@ const PT = (() => {
       n.addEventListener('mouseenter', preview);
       n.addEventListener('focus', preview);
       n.addEventListener('click', e => { if (!canOpen(n)) return; e.preventDefault(); releaseNode(n);
-        openScope(n.dataset.id, body.dataset.level === '1' && !isFull() ? [n.dataset.v, n.dataset.h] : scope()); }); // from the cross: its quarter
+        openScope(n.dataset.id, body.dataset.level === '1' && !isFull() ? (phone.matches ? [n.dataset.v] : [n.dataset.v, n.dataset.h]) : scope()); }); // from the cross: its quarter (a phone knows only halves)
       n.addEventListener('mouseleave', () => releaseNode(n));
       n.addEventListener('blur', () => releaseNode(n));
     }
@@ -2151,8 +2159,9 @@ const PT = (() => {
       if (!id && st) {
         if (st.full) unfold();
         else if (st.first && OTHER[st.first]) {
-          level2(st.first);
+          if (!phone.matches) level2(st.first);
           if (st.level === '3' && st.scope && st.id) openScope(st.id, st.scope, false);
+          else if (phone.matches) level1();
           else if (st.second) { second = st.second; light(scope()); arm(); }
         }
       }
