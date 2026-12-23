@@ -15,7 +15,7 @@ export const person = {
   title: 'Design engineer · Founder of Lino',
   contact: [
     { label: 'cwu14932@gmail.com', href: 'mailto:cwu14932@gmail.com' },
-    { label: '+1 878 600 1596', href: 'tel:+18786001596' },
+    // No phone number here: the page and its PDF are public. It is only on the copy made to send, by `npm run resume-private`.
     { kind: 'Portfolio', label: 'gochris.work', href: 'https://gochris.work' },
     { kind: 'LinkedIn', label: 'linkedin.com/in/yixi-chris-wu', href: 'https://www.linkedin.com/in/yixi-chris-wu/' },
     { kind: 'GitHub', label: 'github.com/c-hri-sw-u', href: 'https://github.com/c-hri-sw-u' },
@@ -71,7 +71,7 @@ export const projects: Project[] = [
     line: 'Select text in any app and a ring of LLM actions opens around it. Words you look up stay on screen, in a panel that folds into a pair of eyes.' },
   { name: 'JustJazz', icon: '/media/works/justjazz/icon.png', href: 'https://gochris.work/works/justjazz', site: 'justjazz.gochris.work', meta: 'Web, Dec 2026 · solo',
     line: 'A jazz band anyone can join from a keyboard: each key fits the chord. Code writes the band’s replies; a small model picks which of 14 to play.' },
-  { name: 'Nightshift', icon: '/media/works/nightshift/app-icon-mac.png', href: 'https://gochris.work/works/nightshift', site: 'nightshift.gochris.work', meta: 'Mac app, Dec 2026 · solo',
+  { name: 'Nightshift', icon: '/media/works/nightshift/app-icon.webp', href: 'https://gochris.work/works/nightshift', site: 'nightshift.gochris.work', meta: 'Mac app, Dec 2026 · solo',
     line: 'DJ decks in the Mac’s notch that scratch and mix whatever is already playing.' },
   { name: 'Piko', href: 'https://gochris.work/works/piko', meta: 'Wearable, 2025 · led a team of 4',
     line: 'A koala you wear that catches you scrolling. Designed its moving skeleton.' },

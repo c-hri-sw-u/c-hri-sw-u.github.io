@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "extract-works": "node scripts/extract-works.mjs",
     "resume-pdf": "node scripts/resume-pdf.mjs",
+    "resume-private": "astro build && node scripts/resume-pdf.mjs --private",
     "trees": "npm --prefix server/trees run dev"
   },
   "dependencies": {

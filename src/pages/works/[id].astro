@@ -182,11 +182,18 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     [data-style='b'] .mini::before, [data-style='b'] .mini::after { inset: -6px -12px; border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; transform: rotate(2deg) }
     [data-style='b'] .mini::after { content: ''; position: absolute; border: 1.6px dashed var(--fg); filter: url(#pencil) }
     .mini.on { translate: 0 -50% }
+    /* The article being read, on a page that holds some: its tab leaves the page at the top and stands to the right of the work's name.
+       --x and --y are its middle left and --h the name's height, which it shares, set by the script; on a phone the two are centred together, so the name makes room. */
+    .mini-e { position: fixed; z-index: 5; left: var(--x, 50%); top: var(--y, 0); margin-top: calc(var(--h, 40px) / -2); box-sizing: border-box; height: var(--h, 40px); transform-origin: 0 50%; max-width: calc(100% - var(--x, 50%) - 80px); padding: 0 18px; border: 0; border-radius: 999px; background: var(--chip); color: var(--fg); font: 500 14px/var(--h, 40px) Inter, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; visibility: hidden }
+    .mini-e.on { visibility: visible }
+    .entries button { transform-origin: 0 50% }
+    .entries button.away { visibility: hidden }
     /* A phone has no room beside back: the name goes under it, as on the map's reel (the same width) */
     @media (max-width: 700px) {
       :root { --m: 16px }
       .mini { top: calc(var(--m) + 54px); left: 50%; translate: -50% 4px; max-width: calc(100% - 48px) } [data-style='b'] .mini { left: 50% }
       .mini.on { translate: -50% 0 }
+      .mini { margin-left: calc(-1 * var(--room, 0px)); transition: margin-left .35s cubic-bezier(.2, .8, .2, 1) } .mini-e { max-width: calc(100% - var(--x, 50%) - 12px); padding: 0 14px; font-size: 13px }
       [data-style='a'] .mini { padding: 8px 14px; font-size: 13px } [data-style='b'] .mini { font-size: 22px } /* as the map's label on a phone */
       .veil { height: calc(var(--m) + 104px) }
     }
@@ -209,7 +216,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     .memex-desk { display: block; width: 100%; overflow: hidden; border-radius: clamp(4px, 1vw, 10px) }
     .shot.phone { position: relative; width: min(300px, 70vw); aspect-ratio: 1350 / 2760; margin: 0 auto; background: none; border-radius: 0 }
     .shot.phone img { position: absolute; left: 5.333%; top: 2.5%; width: 89.333%; height: 95%; object-fit: cover; border-radius: 13% / 6%; background: #000 }
-    .shot.phone::after { content: ''; position: absolute; inset: 0; background: url(/media/works/bold/iphone-18-pro.png) center / 100% 100% no-repeat; pointer-events: none }
+    .shot.phone::after { content: ''; position: absolute; inset: 0; background: url(/media/works/bold/iphone-18-pro.webp) center / 100% 100% no-repeat; pointer-events: none }
     .shots.two { grid-template-columns: auto auto; justify-content: center; align-items: center }
     /* two side by side are the same height: each takes width in proportion to its shape (set by the script below) */
     @media (min-width: 641px) {
@@ -332,6 +339,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
   {p === pages.t1 && <T1Colour />}
   <div class="veil" aria-hidden="true"></div>
   <p class="mini" aria-hidden="true"><span class="in">{glyph && <span class:list={["glyph", { now }]} set:html={glyph} />}{p.title}</span></p>
+  {entries.length > 0 && <button class="mini-e" type="button" aria-label={`${entries[0]}, to its start`}>{entries[0]}</button>}
   <a class="back" href={up} aria-label={up === "/" ? "Back to the map" : "Back to the reel"}><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><svg class="r" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sheet" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter></svg>
   <button class="change" type="button" aria-label="Change the style"><span class="t">change</span><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><g class="spin">
@@ -548,7 +556,49 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       tabs.forEach((tab, n) => tab.addEventListener('click', () => {
         tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
         document.querySelectorAll('[data-entry]').forEach(s => { s.hidden = Number(s.dataset.entry) !== n; });
+        chip.textContent = tab.textContent; chip.setAttribute('aria-label', tab.textContent + ', to its start'); set();
       }));
+      // Scrolled up to the bar, the open article's tab goes to the right of the work's name: across first, then up. Scrolled back, it returns the way it came.
+      const chip = document.querySelector('.mini-e'), mini = document.querySelector('.mini');
+      if (!chip) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width: 700px)');
+      const open = () => tabs.find(t => t.getAttribute('aria-pressed') === 'true');
+      let on = false, ready = false, slot;
+      const row = document.querySelector('.entries');
+      const seat = t => { const r = row.getBoundingClientRect(); return { left: r.left + t.offsetLeft - row.offsetLeft, top: r.top + t.offsetTop - row.offsetTop, height: t.offsetHeight }; }; // where the tab belongs, also while it is on its way back
+      function measure() { // from the layout, not from where a transition has got to
+        chip.style.setProperty('--h', mini.offsetHeight + 'px');
+        const w = mini.offsetWidth, top = parseFloat(getComputedStyle(mini).top), ring = document.documentElement.dataset.style === 'b' ? 12 : 0, gap = 8 + ring;
+        if (phone.matches) {
+          const c = Math.min(chip.scrollWidth, innerWidth - 24 - w - gap - ring), all = w + gap + c, x = (innerWidth - all) / 2 + w + gap;
+          slot = { x, y: top + mini.offsetHeight / 2, room: (gap + c) / 2 };
+        } else slot = { x: mini.offsetLeft + w + gap, y: top, room: 0 };
+        chip.style.setProperty('--x', slot.x + 'px'); chip.style.setProperty('--y', slot.y + 'px');
+      }
+      function go(el, dx, dy, k) { // from where the other one stood, along a corner, and from its size (k)
+        if (still.matches || !ready || Math.abs(dy) > 220) return;
+        const up = el === chip, t = { duration: 420 };
+        el.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { ...t, easing: up ? 'cubic-bezier(.1, .7, .3, 1)' : 'cubic-bezier(.7, 0, .9, .3)' });
+        el.animate([{ transform: `translateY(${dy}px) scale(${k})` }, { transform: 'none' }], { ...t, easing: up ? 'cubic-bezier(.7, 0, .6, 1)' : 'cubic-bezier(.4, 0, .3, 1)' });
+      }
+      function set() {
+        measure();
+        const tab = open(), b = seat(tab), now = b.top < slot.y + 26;
+        tabs.forEach(t => t.classList.toggle('away', now && t === tab));
+        chip.classList.toggle('on', now);
+        mini.style.setProperty('--room', (now ? slot.room : 0) + 'px');
+        if (now !== on) {
+          on = now;
+          const dx = b.left - slot.x, dy = b.top + b.height / 2 - slot.y;
+          [chip, tab].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+          const k = b.height / chip.offsetHeight;
+          now ? go(chip, dx, dy, k) : go(tab, -dx, -dy, 1 / k);
+        }
+      }
+      chip.addEventListener('click', () => scrollTo({ top: scrollY + seat(open()).top - slot.y - 60, behavior: still.matches ? 'auto' : 'smooth' }));
+      addEventListener('scroll', set, { passive: true }); addEventListener('resize', set); document.fonts.ready.then(set);
+      new MutationObserver(set).observe(document.documentElement, { attributeFilter: ['data-style'] });
+      set(); requestAnimationFrame(() => requestAnimationFrame(() => ready = true)); // opened part way down, it is simply there
     })();
   </script>
   <WorkRail />

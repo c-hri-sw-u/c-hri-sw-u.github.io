@@ -43,7 +43,7 @@ A 是深色（墨），B 是浅色（铅笔）。**每一步都要在两种风�
 | 详情页的正文、图标、reel 列表 | `src/data/work-pages.ts` |
 | 详情页模板 | `src/pages/works/[id].astro` |
 | 用代码画的配图（一节一个） | `src/components/lab/<Work><Name>.astro` |
-| 应用图标 | `public/media/works/<id>/app-icon-mac.png` |
+| 应用图标 | `public/media/works/<id>/app-icon-mac.webp` |
 
 ## 1. 入选
 
@@ -406,7 +406,8 @@ Risee 第一版直接录了官网的演示，剪成 mp4。作者的判断是"有
 ### 图标
 
 - 有应用图标的作品，在 `icon` 字段填图标路径。详情页会把它放在标题上方，80px 居中。**以后有图标的作品都这样放。**
-- 用正式发布的那一版图标。macOS 应用从 `.icns` 里取：`iconutil -c iconset AppIcon.icns`，取最大的一张。保留系统图标自带的边距和圆角。
+- 用正式发布的那一版图标。macOS 应用从 `.icns` 里取：`iconutil -c iconset AppIcon.icns`，取最大的一张。如果里面最大只有 256px，就用 macOS 画出来的那张（`NSWorkspace.shared.icon(forFile:)`，1024px）。
+- 所有作品用同一规格：768px 的 `app-icon-mac.webp`，图形占 80.5%，带系统的边距、圆角和阴影。直接从 Icon Composer 导出的图没有阴影或没有边距，不要混用。iPhone 应用（BOLD）也放进这个规格里。
 
 ### 核对
 

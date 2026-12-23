@@ -40,7 +40,9 @@ const { query = '', caption = '', invert = false, bare = false } = Astro.props;
       const view = fig.querySelector('.jj-stage-view'), frame = fig.querySelector('iframe');
       const dark = () => (document.documentElement.dataset.style === 'a') !== ('invert' in fig.dataset);
       const paper = () => (dark() ? 'dark' : 'light');
-      if (!frame.src) frame.src = `${frame.dataset.src}&paper=${paper()}`;
+      const go = `${frame.dataset.src}&paper=${paper()}`;
+      if (fig.closest('.figs')) frame.dataset.go = go; // put by for the map's reel, which starts it
+      else if (!frame.src) frame.src = go;
       const fit = () => { frame.style.transform = `scale(${view.clientWidth / 1280})`; };
       fit();
       new ResizeObserver(fit).observe(view);

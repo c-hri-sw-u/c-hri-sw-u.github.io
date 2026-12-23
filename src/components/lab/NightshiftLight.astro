@@ -7,7 +7,7 @@ interface Props { reel?: boolean; first?: boolean } // first: the reel opens on 
 const { reel = false, first = false } = Astro.props;
 ---
 <figure class:list={['nslight', reel && 'alone']} aria-label="Parts of Nightshift's console on black metal, lit in white: the record with its song's cover turned into small squares of light, the volume fader and level meter, the song's name, the time and tempo, the keys, the knobs and the app's icon. They move together as a song is played.">
-  <div class="nl-shot">{reel && <img src="/media/works/nightshift/light-poster.webp" fetchpriority={first ? 'high' : undefined} alt="" />}<iframe data-src={`/media/works/nightshift/site/light.html${reel ? '' : '?kit'}`} title="Parts of Nightshift's console" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+  <div class="nl-shot">{reel && <img src="/media/works/nightshift/light-poster.webp" fetchpriority={first ? 'high' : undefined} loading={first ? undefined : 'lazy'} alt="" />}<iframe data-src={`/media/works/nightshift/site/light.html${reel ? '' : '?kit'}`} title="Parts of Nightshift's console" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
 </figure>
 
 <style is:inline>

@@ -62,6 +62,8 @@ const OPEN: Record<string, { label: string; url: string }> = {
 };
 // Pinned works come first in every reel that holds them, in this order; the rest follow, newest first.
 const PINNED = ['lino-app'];
+// Works that stay out while the map is folded, and open at once, as Lino does: the name, and on a computer the photo when pointed at. 'up', on a phone: the name goes over the mark, where another work sits just under it.
+const NAMED: Record<string, 'up' | 'down'> = { risee: 'up', nightshift: 'down', 'space-self-log': 'down', piko: 'down' };
 const items = works.map(w => {
   const d = details[w.id];
   const { media, thumb } = mapPictures(w);
@@ -81,6 +83,7 @@ const items = works.map(w => {
     href: newPages[w.id] ? `/works/${w.id}` : d ? `/works/${w.id}` : (w.data.legacyUrl ?? '#'), // the new long page, where there is one
     open: OPEN[w.id],
     now: w.id === NOW,
+    named: NAMED[w.id],
     pin: PINNED.includes(w.id) ? PINNED.indexOf(w.id) : null,
   };
 });
@@ -276,7 +279,7 @@ const PT = (() => {
       body.full .node .g { opacity: 1; transform: scale(1.15) }
       body.full .node .nm { opacity: 1 }
       body.full .lines .trail { stroke: var(--trail-full) }
-      body.full .walker { transform: scale(.62) }
+      body:is(.full, .picking) .walker { transform: scale(.62) } /* also on the cross, while a work that stays out is pointed at: it goes to its door */
       /* Keep each mark and its touch target above every photo, even while dimming. */
       .node::before { z-index: 6 }
       .node .g { z-index: 7 }
@@ -329,8 +332,39 @@ const PT = (() => {
       .cap-t.now .l1 { position: relative }
       :is(.node .nm, .cap-t .t) i { font: italic 400 1em/1 Georgia, serif; color: var(--now) } [data-style='b'] :is(.node .nm, .cap-t .t) i { font: inherit }
       body[data-level='1']:not(.full) .node.now { pointer-events: auto }
-      body[data-level='1']:not(.full, .hot) .node.now .nm { display: block; opacity: 1; color: var(--fg); translate: calc(50% + 14px) -8px }
-      body[data-level='1']:not(.full, .hot) .node.now .thumb { translate: calc(100% + 58px) 0 } /* on the open side, clear of the name at the top left */
+      /* A few more stand out on the cross as Lino does (NAMED), lit as on the whole map; Lino's alone is orange. On a computer each brings
+         out its photo when pointed at, placed by fitNames(); on a phone the name alone, centred on the mark, under it or over it. */
+      body[data-level='1']:not(.full) .node.named { pointer-events: auto }
+      body[data-level='1']:not(.full, .hot) .node.named .g { opacity: .9 }
+      body[data-level='1']:not(.full, .hot) .node:is(.now, .named) .nm { display: block; opacity: 1; color: var(--fg) }
+      body[data-level='1']:not(.full, .hot) .node.named .nm { color: color-mix(in srgb, var(--fg) 88%, var(--bg)) } body[data-level='1']:not(.full, .hot) .node.named.pick .nm { color: var(--fg) }
+      body[data-level='1']:not(.full, .hot) .node.named .nm small { display: none }
+      @media (max-width: 700px) {
+        body[data-level='1']:not(.full, .hot) .node.now .nm { translate: calc(50% + 14px) -8px }
+        body[data-level='1']:not(.full, .hot) .node.named .nm { left: 0; right: auto; top: 18px; translate: -50% 0 }
+        body[data-level='1']:not(.full, .hot) .node.named.up .nm { top: auto; bottom: 16px }
+      }
+      @media (min-width: 701px) {
+        /* The works without a name answer too: pointed at, the mark lights up and brings its name and photo, and it opens. */
+        body[data-level='1']:not(.full, .hot) .node { pointer-events: auto } body[data-level='1']:not(.full, .hot) .node .nm small { display: none }
+        body[data-level='1']:not(.full, .hot) .node.pick .g { opacity: 1; transform: scale(1.15) } body[data-level='1']:not(.full, .hot) .node.pick .nm { opacity: 1 }
+        /* The name at its mark; pointed at, or in its turn (peek), the photo comes out and the name goes to it, as on the whole map */
+        body[data-level='1']:not(.full, .hot) .node .nm { translate: var(--name-x, 0px) var(--name-y, 0px); pointer-events: none }
+        body[data-level='1']:not(.full, .hot) .node:is(.now, .named) .name-hit { position: absolute; left: var(--hit-x); top: var(--hit-y); width: var(--hit-w); height: var(--hit-h) }
+        body[data-level='1']:not(.full, .hot) .node:is(.pick, .peek) .nm { translate: var(--caption-x, 0px) var(--caption-y, 0px); pointer-events: auto }
+        body[data-level='1']:not(.full, .hot) .node:is(.pick, .peek) .thumb { opacity: 1; transform: rotate(var(--r)); pointer-events: auto }
+        body.picking[data-level='1']:not(.full, .hot) .node.peek:not(.pick) .thumb { opacity: 0; pointer-events: none } /* one at a time, once you point */
+        body.picking[data-level='1']:not(.full, .hot) .node.peek:not(.pick) .nm { translate: var(--name-x, 0px) var(--name-y, 0px) }
+        /* what is pointed at is what is seen: a photo lies over its neighbour's target, which is wider than the mark */
+        body[data-level='1']:not(.full, .hot) .node::before { z-index: 3 }
+        body[data-level='1']:not(.full, .hot) .node :is(.thumb, .nm) { z-index: 4 } body[data-level='1']:not(.full, .hot) .node.pick :is(.thumb, .nm) { z-index: 5 }
+      }
+      @media (min-width: 701px) and (prefers-reduced-motion: no-preference) { .node:is(.now, .named) .thumb { transition: opacity .45s, transform .55s cubic-bezier(.2, .8, .2, 1), translate .55s cubic-bezier(.2, .8, .2, 1) } } /* already out, it slides to its next place */
+      @media (min-width: 701px) and (max-width: 1239px) { /* these two stand on the introduction here: neither name nor photo, and not in the way of its links */
+        body[data-level='1']:not(.full) .node.named:is([data-id='risee'], [data-id='nightshift']) { pointer-events: none }
+        body[data-level='1']:not(.full, .hot) .node.named:is([data-id='risee'], [data-id='nightshift']) :is(.nm, .thumb) { opacity: 0; pointer-events: none }
+        body[data-level='1']:not(.full, .hot) .node.named:is([data-id='risee'], [data-id='nightshift']) .g { opacity: var(--glyph-o) }
+      }
       body:is(.hot, .full, :not([data-level='1'])) .who a.lino { visibility: hidden } /* the introduction is away: its link too */
       /* In the reel its capsule glows: A an even orange light inside its edge; B short strokes going out all round it (drawRays) */
       [data-style='a'] .cap-t.now .l1 { box-shadow: inset 0 0 14px rgba(233,140,92,.75) }
@@ -351,13 +385,13 @@ const PT = (() => {
       /* Turning round, the way a drawn figure does: it faces the other way at once (no paper-thin moment, no
          double image), and its body settles out of a slight pivot, narrower and a touch lower for a moment. */
       .walker .face { position: absolute; inset: 0 }
-      body.full.picking .walker { --entry: 1 }
+      body.picking .walker { --entry: 1 }
       .walker::before {
         content: ''; position: absolute; inset: 24% 29% 20%; pointer-events: none;
         border: 2px solid var(--ink); border-bottom: 0; border-radius: 2px 2px 0 0;
         opacity: var(--entry, 0); transition: opacity .16s ease-out;
       }
-      body.full .walker::before { inset: 8% 16% 2%; border-width: 3px }
+      body:is(.full, .picking) .walker::before { inset: 8% 16% 2%; border-width: 3px }
       @media (prefers-reduced-motion: reduce) { .walker::before { transition: none } }
       .walker .fl { opacity: 0; transform: scaleX(-1) }
       .walker[data-face='l'] .fr { opacity: 0 }
@@ -413,12 +447,13 @@ const PT = (() => {
       .slide.in :is(img, .fs):not(.fig *) { opacity: 1; transform: rotate(var(--r)) }
       /* A figure on the reel: drawn at its page width (--fw) on the page's own ground, scaled to its place */
       .figs { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none }
+      .figs :is(.bd-phone, .bd-duo)::after, .figs :is(.nt-rim, .nt-disp) { background-image: none !important } /* their pictures come when the reel takes them */
       .fig { --cap: initial; --fw: 920px; width: var(--fw); background: var(--bg); transform-origin: 0 0 } /* the reel's --cap (the caption's height) is not the orbit's capsule colour */
       .fig :is(.rm-hint, .re-hint) { display: none } /* the hints are for the work page, where you can try it */
       [data-style='b'] .slide .fs[data-fig='bold-devices']:not(.fig *), [data-style='b'] .zoomer > .fig[data-fig='bold-devices'] { box-shadow: none; border-radius: 0; overflow: visible }
       [data-style='b'] .fig[data-fig='bold-devices'] { background: none }
       /* BOLD's others in B lie on the page with no shadow: the grey holds, the icon */
-      [data-style='b'] :is(.slide, .zoomer) img[src$='/bold/look/stones.png']:not(.fig *) { box-shadow: none; border-radius: 0; object-fit: contain }
+      [data-style='b'] :is(.slide, .zoomer) img[src$='/bold/look/stones.webp']:not(.fig *) { box-shadow: none; border-radius: 0; object-fit: contain }
       /* (BOLD's icon: see below, with every work's) */
       .fig :is(.nsscreen figcaption, .nsscreen .lab-ctl, .nstouch .nt-try) { display: none } /* Nightshift's: its words and controls are the page's */
       .fig .nstouch :is(.nt-tile p, .nt-cap) { display: none } /* on the reel, the two pictures alone */
@@ -469,7 +504,7 @@ const PT = (() => {
       [data-style='b'] .slide .fs:is([data-fig='banana-case'], [data-fig='banana-fit'], [data-fig='banana-shapes']):not(.fig *), [data-style='b'] .zoomer > .fig:is([data-fig='banana-case'], [data-fig='banana-fit'], [data-fig='banana-shapes']) { box-shadow: none; border-radius: 0; overflow: visible }
       [data-style='b'] .fig:is([data-fig='banana-case'], [data-fig='banana-fit'], [data-fig='banana-shapes']) { background: none }
       /* the dataset clip has its blue cut away: in B the bananas lie on the page itself, no card */
-      [data-style='b'] :is(.slide, .zoomer) img[src$='banana-exoskeleton/dataset.webp']:not(.fig *) { box-shadow: none; border-radius: 0; background: none }
+      [data-style='b'] :is(.slide, .zoomer) img[src*='banana-exoskeleton/dataset']:not(.fig *) { box-shadow: none; border-radius: 0; background: none }
       [data-style='a'] :is(.slide, .zoomer) img.ic { filter: drop-shadow(0 10px 24px rgba(0,0,0,.7)) }
       /* in B an app icon lies on the paper with no shadow at all (the pictures' card shadow used to reach it too) */
       [data-style='b'] :is(.slide, .zoomer) img.ic:not(.fig *) { filter: none; box-shadow: none }
@@ -658,7 +693,7 @@ const PT = (() => {
       .fig { user-select: none; -webkit-user-select: none } /* the figures drawn in code, in the reel and enlarged: dragging plays them, it does not select their words */
       [data-style='a'] .slide :is(img, .fs):not(.fig *) { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.6) }
       [data-style='a'] .zoomer > :is(img, .fig) { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 20px 60px rgba(0,0,0,.7) }
-      [data-style='a'] :is(.slide, .zoomer) :is(img.ic, img[src$='/bold/look/stones.png'], img[src$='banana-exoskeleton/dataset.webp']):not(.fig *) { box-shadow: none }
+      [data-style='a'] :is(.slide, .zoomer) :is(img.ic, img[src$='/bold/look/stones.webp'], img[src*='banana-exoskeleton/dataset']):not(.fig *) { box-shadow: none }
       [data-style='a'] :is(.slide .fs, .zoomer > .fig):is([data-fig='bold-devices'], [data-fig='risee-orbit'], [data-fig='banana-fit'], [data-fig='banana-case'], [data-fig='bread-decode']):not(.fig *) { box-shadow: none } /* drawn straight on the page: no edge, no card */
       [data-style='a'] .caption { font-size: 16px }
       /* A's small map is a tile, as A's buttons are solid shapes: a rounded rectangle */
@@ -921,7 +956,7 @@ const PT = (() => {
       <svg class="pt hand" viewBox="0 0 52 42" aria-hidden="true" style="left:17%;top:86%;width:64px">{PT.map(p => <path class={p.c} d={p.d} />)}</svg>
     </div>
     {items.map(it => (
-      <a class:list={['node', { l: it.x < 50, now: it.now }]} href={it.href} tabindex={it.now ? 0 : -1} data-id={it.id} data-s={it.stage} data-v={it.v} data-h={it.h} data-x={it.x} data-y={it.y} style={`left:${it.x}%;top:${it.y}%`}>
+      <a class:list={['node', { l: it.x < 50, now: it.now, named: it.named, up: it.named === 'up' }]} href={it.href} tabindex={it.now || it.named ? 0 : -1} data-id={it.id} data-s={it.stage} data-v={it.v} data-h={it.h} data-x={it.x} data-y={it.y} style={`left:${it.x}%;top:${it.y}%`}>
         <span class="g" set:html={it.now ? it.glyph.repeat(3) : it.glyph} />
         {it.id === 'rethinking-rabbit-r1' ? (
           <div class="thumb rabbit-cover" aria-hidden="true" style={`--r:${((it.x * 7 + it.y * 3) % 13) - 6}deg`}>
@@ -959,7 +994,7 @@ const PT = (() => {
       ))}
     </button>
     {DIRS.map(d => <button class="pill" data-k={d.k} data-at={d.at}>{d.label}</button>)}
-    <p class="hint"><span class="h-cross" id="keys">↑ ↓ ← → to walk · space, enter or <Fragment set:html={MAN} /> for the whole map</span><span class="h-full">Click a work to open · space, enter or <Fragment set:html={MAN} /> folds the map</span><span class="h-phone">Tap a direction, or <Fragment set:html={MAN} /> for all works</span></p>
+    <p class="hint"><span class="h-cross" id="keys">↑ ↓ ← → to walk · space, enter or <Fragment set:html={MAN} /> for all {items.length} works</span><span class="h-full">Click a work to open · space, enter or <Fragment set:html={MAN} /> folds the map</span><span class="h-phone">Tap a direction, or <Fragment set:html={MAN} /> for all {items.length} works</span></p>
     <p class="def" id="def" aria-live="polite"></p>
   </main>
 
@@ -1017,7 +1052,7 @@ const PT = (() => {
     const rest = f => { f.removeAttribute('src'); const p = f.parentNode, n = f.nextSibling; f.remove(); p.insertBefore(f, n); }; // put back, it is blank, and leaves no step in the browser's history
     document.querySelectorAll('.figs iframe[src]').forEach(f => { f.dataset.go = f.src; rest(f); });
     // Pictures made in both styles follow the page's; it is served in a
-    const dress = () => document.querySelectorAll('img[data-tpl]').forEach(i => { i.src = i.dataset.tpl.replace('{style}', document.documentElement.dataset.style); });
+    const dress = () => document.querySelectorAll('img[data-tpl]').forEach(i => { const s = i.dataset.tpl.replace('{style}', document.documentElement.dataset.style); if (i.dataset.src) i.dataset.src = s; else i.src = s; });
     if (document.documentElement.dataset.style !== 'a') dress();
     const pills = [...document.querySelectorAll('.pill[data-k]')];
     const nodes = [...document.querySelectorAll('.node')];
@@ -1025,14 +1060,17 @@ const PT = (() => {
     let scopeKeys = null; // what the open reel holds: [] every work, [k] a half, [k, k2] a quarter
 
     // Light the part of the map a direction (or a quadrant, two letters) stands for; null lights nothing.
+    let laid = false; // fitNames has run
     function light(keys) {
+      if (keys && !isFull()) endPeek(); // a direction is pointed at: it shows its own
+      if (keys?.length && body.dataset.level === '1') warm(reelOf(keys)[0]);
       body.classList.toggle('hot', !!keys);
       for (const n of nodes) n.classList.toggle('on', !!keys && keys.every(k => n.dataset.v === k || n.dataset.h === k));
       const k = keys?.[keys.length - 1];
       walker.dataset.dir = k ? { D: 'up', P: 'down', R: 'left', V: 'right' }[k] : '';
       // It faces where it last went sideways: Grounded turns it left, Speculative right; up and down keep its facing.
       turn(k === 'R' ? 'l' : k === 'V' ? 'r' : walker.dataset.face || 'r');
-      if (keys) fitNames();
+      if (keys || laid) fitNames();
       defLine(keys); // what is lit
     }
 
@@ -1043,15 +1081,19 @@ const PT = (() => {
 
     // Level 1: the map, folded into four directions or unfolded. Level 3: the reel.
     const wholeLabel = () => phone.matches ? 'See all works' : 'Unfold the whole map';
+    // The tab says what is on the page: the few works picked out, the whole map, or the work the reel is at. A phone has one map only, and keeps the page's own title.
+    const ownTitle = 'Yixi (Chris) Wu · Design engineer';
+    const setTitle = work => { document.title = work ? `${work} · Yixi (Chris) Wu` : phone.matches ? ownTitle : `${isFull() ? 'Full map' : 'Selected works'} · Yixi (Chris) Wu`; };
     function level1() {
       walker.setAttribute('aria-label', wholeLabel());
       body.dataset.level = '1';
-      light(null); arm();
+      light(null); arm(); setTitle();
     }
     // A direction, from the cross: its half opens in the reel at once, from the first. The second direction is chosen there, on the label.
     const enter = k => openScope(walkerTarget([k]), [k]);
-    // What can be opened: unfolded, every work; on the cross, the one I am on now.
-    const canOpen = n => isFull() || (body.dataset.level === '1' && n.classList.contains('now'));
+    const few = n => n.matches('.now, .named'); // the ones that keep their names on the cross
+    // What can be opened: every work; on a phone's cross, where the marks are small and close, the few.
+    const canOpen = n => isFull() || (body.dataset.level === '1' && (!phone.matches || few(n)) && getComputedStyle(n).pointerEvents !== 'none');
     // Only these take the keyboard, as only they take the pointer.
     function arm() { nodes.forEach(n => n.tabIndex = canOpen(n) ? 0 : -1); }
     for (const p of pills) {
@@ -1113,7 +1155,7 @@ const PT = (() => {
     function lay(slide) {
       const zone = slide.querySelector('.zone'), imgs = [...zone.children];
       const W = zone.clientWidth, H = zone.clientHeight;
-      if (!imgs.length || !W || imgs.some(im => im.tagName === 'IMG' && !im.complete)) return;
+      if (!imgs.length || !W || imgs.some(im => im.tagName === 'IMG' && (im.dataset.src || !im.complete))) return;
       const G = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) || 24;
       const cs = getComputedStyle(imgs[0]);
       const px = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), py = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); // B's paper edge
@@ -1197,6 +1239,20 @@ const PT = (() => {
     // Back closes it); turning a page only changes the address.
     const reelUrl = id => `/reel/${id}` + (scopeKeys ? `?in=${scopeKeys.length ? scopeKeys.join('').toLowerCase() : 'all'}` : '');
     const mapUrl = () => '/';
+    // The moving pictures are heavy (up to 1 MB): each shows its first frame, <name>-still.webp, until it has come whole
+    const MOVING = ['/media/works/piko/caught-reel.webp', '/media/works/piko/happy-reel.webp', '/media/works/banana-exoskeleton/dataset.webp'];
+    const stillOf = m => MOVING.includes(m) ? m.replace('.webp', '-still.webp') : m;
+    // What a work needs to be seen on the reel, fetched ahead of it. Pointed at, it is about to be opened: it comes first, its moving pictures too.
+    const fetched = new Set();
+    const got = (src, now) => new Promise(r => { if (fetched.has(src)) return r(); fetched.add(src); const im = new Image(); im.fetchPriority = now ? 'high' : 'low'; im.onload = im.onerror = r; im.src = src; });
+    const plain = e => e.split('@')[0].replace(/^icon:/, '').replace('{style}', document.documentElement.dataset.style);
+    const picturesOf = w => w.media.flatMap(e => { const m = plain(e); if (!m.startsWith('fig:')) return [stillOf(m)];
+      const f = FIG[m.slice(4)]; return f ? [...[...f.querySelectorAll('img')].map(i => i.src), ...[...f.querySelectorAll('[data-pics]')].flatMap(p => p.dataset.pics.split(' '))].filter(Boolean) : []; });
+    async function warm(w) {
+      if (!w) return;
+      await Promise.all(picturesOf(w).map(s => got(s, true)));
+      w.media.map(plain).filter(m => MOVING.includes(m)).forEach(m => got(m));
+    }
     function openReel(ws, title, push = true) {
       if (push) history.pushState({ reel: true }, '', reelUrl(ws[0].id));
       list = ws; at = 0; body.dataset.level = '3'; reel.hidden = false;
@@ -1205,9 +1261,9 @@ const PT = (() => {
       // to the page it copies.
       unzoom(true);
       const pic = (e, i) => { const [m, sz] = e.split('@'), s = sz ? ` data-s="${sz}"` : ''; // 'picture@1.2': its size set by hand
-        if (m.startsWith('icon:')) return `<img class="ic" src="${m.slice(5)}" alt=""${s} style="--i:${i}">`; // an app icon: its own shape, no frame
-        return m.startsWith('fig:') ? `<div class="fs" data-fig="${m.slice(4)}"${s} style="--i:${i}"></div>` : `<img src="${m.replace('{style}', document.documentElement.dataset.style)}"${m.includes('{style}') ? ` data-tpl="${m}"` : ''} alt=""${s} style="--i:${i}">`; };
-      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="zone">${w === ws[0] && !copy ? w.media.map(pic).join('').replaceAll('<img ', '<img fetchpriority="high" ') : w.media.map(pic).join('')}</div></article>`;   // the page it opens on comes before the others' pictures
+        if (m.startsWith('icon:')) return `<img class="ic" data-src="${m.slice(5)}" alt=""${s} style="--i:${i}">`; // an app icon: its own shape, no frame
+        return m.startsWith('fig:') ? `<div class="fs" data-fig="${m.slice(4)}"${s} style="--i:${i}"></div>` : `<img data-src="${stillOf(m).replace('{style}', document.documentElement.dataset.style)}"${MOVING.includes(m) ? ` data-move="${m}"` : ''}${m.includes('{style}') ? ` data-tpl="${m}"` : ''} alt=""${s} style="--i:${i}">`; };
+      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="zone">${w.media.map(pic).join('')}</div></article>`;   // no picture is asked for yet: see wake
       track.innerHTML = (ws.length > 1 ? page(ws.at(-1), true) : '') + ws.map(w => page(w)).join('') + (ws.length > 1 ? page(ws[0], true) : '');
       track.querySelectorAll('.fs').forEach(s => { const f = FIG[s.dataset.fig]; if (!f) return s.remove(); s.dataset.a = f.dataset.a; f.querySelectorAll('iframe[data-go]').forEach(fr => fr.removeAttribute('src')); s.append(s.closest('.copy') ? still(f) : f); });
       track.querySelectorAll('.slide').forEach(sl => { lay(sl); sl.querySelectorAll('img').forEach(im => im.addEventListener('load', () => lay(sl))); });
@@ -1350,10 +1406,30 @@ const PT = (() => {
       if (id) { if (body.dataset.level === '3' && list[at]?.id === id) return; openAt(id, false); }
       else if (body.dataset.level === '3') closeReel(true);
     });
-    const wake = () => [at - 1, at, at + 1].forEach(k => track.children[wrap(k) + off()]?.querySelectorAll('iframe[data-go]:not([src])').forEach(f => { f.src = f.dataset.go; }));
+    // The reel asks for pictures as it goes: the work it is at first, then the two either side, so a direction's twelve works
+    // never come at once. The pages running inside figures start one work away, and a moving picture moves at its own work.
+    const slidesOf = k => { const r = wrap(k), s = [track.children[r + off()]]; if (off()) { if (r === 0) s.push(track.lastElementChild); if (r === list.length - 1) s.push(track.firstElementChild); } return s.filter(Boolean); }; // with the copy at the other end
+    let waking = false;
+    function wake() {
+      if (waking) return; waking = true;
+      queueMicrotask(() => { // once the opening has settled on its work
+        waking = false;
+        if (body.dataset.level !== '3') return;
+        for (const d of [0, 1, -1, 2, -2]) for (const sl of slidesOf(at + d)) {
+          const asked = sl.querySelectorAll('img[data-src]');
+          asked.forEach(im => { if (!d) im.fetchPriority = 'high'; im.src = im.dataset.src; delete im.dataset.src; });
+          if (asked.length) lay(sl);
+          sl.querySelectorAll('img[loading="lazy"]').forEach(im => { im.loading = 'eager'; });
+          sl.querySelectorAll('figure').forEach(f => f.dispatchEvent(new Event('near')));
+          if (Math.abs(d) < 2) sl.querySelectorAll('iframe[data-go]:not([src])').forEach(f => { f.src = f.dataset.go; });
+          if (!d) sl.querySelectorAll('img[data-move]').forEach(im => { const m = im.dataset.move, full = new Image(); delete im.dataset.move; full.onload = () => { im.src = m; }; full.src = m; });
+        }
+      });
+    }
     function show(i) {
       at = wrap(i); wake();
       const w = list[at];
+      if (body.dataset.level === '3') setTitle(w.name);
       if (body.dataset.level === '3' && location.pathname + location.search !== reelUrl(w.id)) history.replaceState(history.state, '', reelUrl(w.id));
       capt.innerHTML = `<a class="l1" href="${w.href}">${w.now ? '<svg class="rays" aria-hidden="true"><path /></svg>' : ''}<span class="t">${w.name}${w.now ? ' <i>now</i>' : ''}</span><span class="go">View project</span></a>`
         + (w.open ? `<span class="fz" aria-hidden="true"><b></b><i class="f1"></i><i class="f2"></i><svg><path /></svg></span><a class="site" href="${w.open.url}" target="_blank" rel="noopener" aria-label="${w.open.label}"><svg class="out" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.6 C7 9.4 9.6 6.6 12.4 3.7"/><path d="M6.2 3.4 C8.3 3.6 10.4 3.5 12.6 3.4 C12.5 5.6 12.6 7.7 12.9 9.8"/></svg><span class="lb">${w.open.label}</span></a>` : ''); // the work's own site: a small round button, its name when pointed at
@@ -1383,7 +1459,7 @@ const PT = (() => {
       body.classList.add('zoom');   // the layer shows first, so what goes in it can be measured
       if (p.tagName === 'IMG') {
         el = p.cloneNode(); el.removeAttribute('style');
-        const a = p.naturalWidth / p.naturalHeight, w = Math.min(maxW, maxH * a, p.naturalWidth * 1.5);
+        const a = p.naturalWidth / p.naturalHeight, w = Math.min(maxW, maxH * a, p.classList.contains('ic') ? 384 : p.naturalWidth * 1.5); // an app icon opens to one size, whatever its file's
         el.style.cssText = `--w:${w}px;--h:${w / a}px`; lb.append(el);
         const r1 = el.getBoundingClientRect();
         from = `translate(${r0.left + r0.width / 2 - r1.left - r1.width / 2}px, ${r0.top + r0.height / 2 - r1.top - r1.height / 2}px) scale(${r0.width / r1.width})`;
@@ -1530,7 +1606,7 @@ const PT = (() => {
     const keysHint = document.getElementById('keys');
     function hint() {
       const level = body.dataset.level;
-      if (level === '1') keysHint.innerHTML = `↑ ↓ ← → to walk · space, enter or ${MAN} for the whole map`;
+      if (level === '1') keysHint.innerHTML = `↑ ↓ ← → to walk · space, enter or ${MAN} for all ${nodes.length} works`;
       else if (zoomed) { // the R1's wheel takes ↑ once touched
         const fig = zoomed.p.dataset.fig, does = TRY[fig];
         keysHint.textContent = `${does ? does + ' · ' : ''}${fig === 'rabbit-opener' ? '' : '↑, '}esc or click outside to close`;
@@ -1560,7 +1636,7 @@ const PT = (() => {
         if (!body.classList.contains('intro')) return;
         body.classList.remove('intro'); body.classList.add('arrive');
         setTimeout(() => { rolling = false; }, 450); // the hats settle as it lands
-        setTimeout(() => body.classList.remove('arrive'), 2200);
+        setTimeout(() => { body.classList.remove('arrive'); if (!isFull()) { fitNames(); peekFew(100); } }, 2200);
       };
       const t = setTimeout(arrive, 1700);
       const skip = e => { if (!body.classList.contains('intro')) return; e.stopPropagation(); e.preventDefault(); clearTimeout(t); arrive(); }; // the skipping press does only that
@@ -1569,18 +1645,21 @@ const PT = (() => {
     }
 
     // The reel's pictures come while the figure makes its entrance, once the map's own are in, so the reel opens with them
-    // there: those of the first two works each direction opens on, not all (that is 5 MB). The running pages among them come
-    // last, once everything has landed: each loads, for its files, and stands empty again. Nobody waits for any of it.
+    // there: those of the work each direction opens on, and once everything has landed those of the second. Not all (that is
+    // 5 MB): the rest come when pointed at (warm) or as the reel nears them (wake). The running pages among the two come
+    // last: each loads, for its files, and stands empty again. Nobody waits for any of it.
     addEventListener('load', async () => {
       const pause = ms => new Promise(r => setTimeout(r, ms));
       if (navigator.connection?.saveData || body.dataset.level === '3') return; // at the reel's own address, its pictures are already on their way
       const small = [...document.querySelectorAll('.node img.thumb')].filter(i => !i.complete);
       await Promise.race([Promise.all(small.map(i => new Promise(r => { i.onload = i.onerror = r; }))), pause(4000)]);
-      const heads = ['D', 'V', 'P', 'R'].map(k => reelOf([k])), soon = [...new Set([0, 1].flatMap(n => heads.map(ws => ws[n])))].filter(Boolean).flatMap(w => w.media).map(m => m.split('@')[0]);
-      const queue = [...new Set(soon.filter(m => !m.startsWith('fig:')).map(m => m.replace(/^icon:/, '').replace('{style}', document.documentElement.dataset.style)))];
-      const got = src => new Promise(r => { const im = new Image(); im.fetchPriority = 'low'; im.onload = im.onerror = r; im.src = src; });
-      await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await got(queue.shift()); }));
+      const heads = ['D', 'V', 'P', 'R'].map(k => reelOf([k])), nth = n => [...new Set(heads.map(ws => ws[n]))].filter(Boolean);
+      const fetchAll = async ws => { const queue = ws.flatMap(picturesOf); await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await got(queue.shift()); })); };
+      const soon = [...nth(0), ...nth(1)].flatMap(w => w.media).map(m => m.split('@')[0]);
+      await fetchAll(nth(0));
       while (body.matches('.intro, .arrive')) await pause(200);
+      if (body.dataset.level === '3') return; // the reel is open: it asks for its own
+      await fetchAll(nth(1));
       for (const m of soon) for (const f of FIG[m.slice(4)]?.querySelectorAll('iframe[data-go]') ?? []) {
         if (body.dataset.level === '3' || !f.closest('.figs')) return; // the reel is open: it starts its own
         await new Promise(r => { f.onload = () => setTimeout(r, 800); f.src = f.dataset.go; setTimeout(r, 8000); }); f.onload = null;
@@ -1612,7 +1691,7 @@ const PT = (() => {
       // over it), it takes the shortest way off; if there is no open ground, it stays.
       const at = kiwi.offsetParent.getBoundingClientRect(), kr = kiwi.getBoundingClientRect();
       const kw = kr.width / 2 + 8, kh = kr.height / 2 + 8;
-      const sel = '.node, .who, .who *, .corner button, .pill, .walker, .hint, .pt, #ufo, .sl, .book' + (body.classList.contains('full') ? ', .node .nm' : '');
+      const sel = '.node, .who, .who *, .corner button, .pill, .walker, .hint, .pt, #ufo, .sl, .book' + (body.classList.contains('full') ? ', .node .nm' : ', .node:is(.now, .named) .nm' + (phone.matches ? '' : ', .node:is(.now, .named) .thumb'));
       const taken = [...document.querySelectorAll(sel)].map(el => el.getBoundingClientRect()).filter(b => b.width);
       const clear = (x, y) => {
         const cx = at.left + x * at.width / 100, cy = at.top + y * at.height / 100;
@@ -1772,20 +1851,26 @@ const PT = (() => {
     }
     const isFull = () => body.classList.contains('full');
     // Plan from the final coordinates so hovering never moves another project's label.
-    function fitNames() {
-      const full = isFull();
-      if (!full && !body.classList.contains('hot')) return;
+    // On the cross, on a computer, it places the works that stay out; cross: as there, whatever is shown now. Returns the ground taken.
+    function fitNames(cross = false) {
+      laid = true;
+      const full = !cross && isFull(), rest = !full && (cross || !body.classList.contains('hot'));
+      if (rest && phone.matches) return [];
       const W = map.clientWidth, H = map.clientHeight;
       const pts = (full ? truePlaces() : cleared()).map(([x,y]) => [x*W/100, y*H/100]);
       const rect = (x,y,w,h) => ({ x, y, r:x+w, b:y+h });
-      const marks = pts.map(([x,y]) => rect(x-17,y-19,34,38));
+      const marks = pts.map(([x,y]) => rest ? rect(x-13,y-15,26,30) : rect(x-17,y-19,34,38)); // at rest the photos stay out: closer to the marks, but never on one another (cost)
       marks.push(rect(W/2-27,H/2-32,54,64));
       if (!full) {
         for (const button of document.querySelectorAll('.pill:not([hidden]), #back' + (phone.matches ? ', .corner button, .sig' : ''))) { // a phone's photos reach the top edge: off the buttons and the name
-          if (getComputedStyle(button).pointerEvents === 'none') continue;
+          if (rest ? button.id === 'back' : getComputedStyle(button).pointerEvents === 'none') continue; // at rest the four directions always count, also before they have come in
           const r = button.getBoundingClientRect();
           marks.push(rect(r.left-map.offsetLeft-4,r.top-map.offsetTop-4,r.width+8,r.height+8));
         }
+      }
+      if (rest) for (const el of [whoEl, ...document.querySelectorAll('.corner button')]) {
+        const r = el.getBoundingClientRect();
+        marks.push(rect(r.left-map.offsetLeft-10,r.top-map.offsetTop-10,r.width+20,r.height+20));
       }
       const bounds = rect(8-map.offsetLeft,8-map.offsetTop,innerWidth-16,innerHeight-16);
       const overlap = (a,b) => Math.max(0, Math.min(a.r,b.r)-Math.max(a.x,b.x))
@@ -1797,7 +1882,7 @@ const PT = (() => {
       };
       const rows = [];
       nodes.forEach((n,i) => {
-        if (!full && !n.classList.contains('on')) return;
+        if (rest ? few(n) && getComputedStyle(n).pointerEvents === 'none' : !full && !n.classList.contains('on')) return;
         const [x,y] = pts[i], label = n.querySelector('.nm'), photo = n.querySelector('.thumb');
         const w = label.offsetWidth, h = label.offsetHeight, pw = photo.offsetWidth, ph = photo.offsetHeight;
         const left = x < W/2, up = y < H/2;
@@ -1818,33 +1903,57 @@ const PT = (() => {
           px:photo.offsetLeft, py:photo.offsetTop});
       });
       // Full map shows one photo at a time. Direction previews share the available space.
-      const placed = [];
-      for (const row of rows) {
-        const {n,x,y,left,w,h,pw,ph,name,lx,ly,px,py} = row;
-        const obstacles = full ? rows.filter(r => r !== row).map(r => r.name) : placed;
-        let best = Infinity, photo, caption;
+      const near = rest ? [0,-.2,.2,-.35,.35,-.5,.5,-.7,.7] : [0,-.35,.35];
+      // Every place a photo and its caption could take, each with its cost before the other photos are counted
+      const places = ({x,y,left,w,h,pw,ph,name}) => {
         const sides = [x+21,x-21-pw];
         if (left) sides.reverse();
-        const positions = sides.flatMap(l => [0,-ph*.35,ph*.35].map(d => [l,y-ph/2+d]));
+        const positions = sides.flatMap(l => near.map(d => [l,y-ph/2+d*ph]));
         // In dense clusters, slide an above/below photo sideways before accepting overlap.
         for (const shift of [0,-.4,.4,-.75,.75]) {
           const l = x-pw/2+shift*pw;
           positions.push([l,y-24-ph],[l,y+24]);
         }
-        for (const [l,t] of positions) {
-          const frame = rect(l-4,t-5,pw+8,ph+10);
-          const base = cost(frame,obstacles) + Math.abs(t+ph/2-y)*.1;
-          for (const top of [t-h-9,t+ph+9]) {
+        return positions.flatMap(([l,t]) => {
+          const photo = rect(l-4,t-5,pw+8,ph+10);
+          let base = cost(photo,[]) + Math.abs(t+ph/2-y)*.1 + ((l < x) !== left ? 12 : 0);
+          // At rest a photo stands nearest its own mark, so that no one takes it for the work next to it
+          if (rest) { const gap = (a,b) => Math.hypot(Math.max(photo.x-a,0,a-photo.r),Math.max(photo.y-b,0,b-photo.b)), own = gap(x,y);
+            for (const o of rows) if (o.x !== x && gap(o.x,o.y) < own + 4) base += 1500; }
+          return [t-h-9,t+ph+9].map(top => {
             const start = Math.max(Math.min(l,l+pw-w),Math.min(name.x+3,Math.max(l,l+pw-w)));
-            const text = rect(start-3,top-3,w+6,h+6);
-            const distance = Math.hypot(text.x-name.x,text.y-name.y);
-            const score = base + (h ? cost(text,obstacles) + distance*.001 : 0)
-                        + ((l < x) !== left ? 12 : 0);
-            if (score < best) { best = score; photo = frame; caption = text; }
-          }
+            const caption = rect(start-3,top-3,w+6,h+6);
+            return { photo, caption, score: base + (h ? cost(caption,[]) + Math.hypot(caption.x-name.x,caption.y-name.y)*.001 : 0) };
+          });
+        });
+      };
+      const taken = (spots, h) => spots.flatMap(s => h ? [s.photo,s.caption] : [s.photo]);
+      const clash = (c, others, h) => others.reduce((sum,o) => sum+overlap(c.photo,o)+(h ? overlap(c.caption,o) : 0),0);
+      if (rest) {
+        // All out at once, so they are placed together: the best sets so far are kept, not only the best place of each.
+        // The most crowded come first, so every pairing of close neighbours is weighed.
+        const stay = rows.filter(r => few(r.n));
+        const room = a => Math.min(...stay.map(b => b === a ? Infinity : Math.hypot(a.x-b.x,a.y-b.y)));
+        const order = [...stay].sort((a,b) => room(a)-room(b));
+        let sets = [{ spots: [], score: 0 }];
+        for (const row of order) {
+          const all = places(row);
+          sets = sets.flatMap(set => { const others = taken(set.spots,1); return all.map(c => ({ spots: [...set.spots,c], score: set.score+c.score+clash(c,others,1)*10 })); })
+            .sort((a,b) => a.score-b.score).slice(0,80);
         }
-        placed.push(photo);
-        if (h) placed.push(caption);
+        order.forEach((row,i) => row.spot = sets[0].spots[i]);
+        // The others come out one at a time, when pointed at: clear of the names that stay
+        const names = stay.map(r => r.name);
+        for (const row of rows) if (!row.spot) row.spot = places(row).map(c => ({ ...c, score: c.score+clash(c,names,1) })).reduce((a,b) => b.score < a.score ? b : a);
+      } else for (const [i,row] of rows.entries()) {
+        const others = full ? rows.filter(r => r !== row).map(r => r.name) : taken(rows.slice(0,i).map(r => r.spot),row.h);
+        let best = Infinity;
+        for (const c of places(row)) {
+          const score = c.score+clash(c,others,row.h);
+          if (score < best) { best = score; row.spot = c; }
+        }
+      }
+      for (const {n,x,y,pw,ph,w,h,name,lx,ly,px,py,spot:{photo,caption}} of rows) {
         function offset(key,dx,dy) {
           n.style.setProperty('--'+key+'-x', dx+'px');
           n.style.setProperty('--'+key+'-y', dy+'px');
@@ -1852,7 +1961,7 @@ const PT = (() => {
         const dx = photo.x+4+pw/2-x, dy = photo.y+5+ph/2-y;
         n.style.setProperty('--path-length', Math.hypot(dx,dy)+'px');
         n.style.setProperty('--path-angle', Math.atan2(dy,dx)+'rad');
-        if (full) {
+        if (full || rest) {
           offset('hit',name.x+3-x,name.y+3-y);
           n.style.setProperty('--hit-w', w+'px');
           n.style.setProperty('--hit-h', h+'px');
@@ -1861,38 +1970,56 @@ const PT = (() => {
         offset('photo',photo.x+4-x-px,photo.y+5-y-py);
         offset('caption',caption.x+3-x-lx,caption.y+3-y-ly);
       }
+      const shown = rest ? rows.filter(r => few(r.n)) : rows;
+      return [...taken(shown.map(r => r.spot),1), ...(rest ? shown.map(r => r.name) : [])];
     }
     // A window narrowed to a phone's width with the map unfolded folds it.
     phone.addEventListener('change', () => {
       if (phone.matches && isFull()) fold();
       else if (body.dataset.level === '1' && !isFull()) walker.setAttribute('aria-label', wholeLabel());
     });
-    document.fonts.ready.then(fitNames);
-    addEventListener('resize',fitNames);
+    phone.addEventListener('change', () => { if (body.dataset.level === '1') setTitle(); });
+    document.fonts.ready.then(() => fitNames());
+    addEventListener('resize', () => fitNames());
     function unfold(show = true) { // show: the photos in turn; not when only coming back to the map
       if (phone.matches) return openScope(walkerTarget([]), []); // too narrow for the whole map: every work in the reel instead, from the first
       if (body.dataset.level !== '1') { if (body.dataset.level === '3') reel.hidden = true; level1(); }
+      const out = nodes.filter(n => getComputedStyle(n.querySelector('.thumb')).opacity > .5); // the photos already out
+      endPeek();
       body.classList.add('full'); light(null);
       walker.setAttribute('aria-label', 'Fold the map');
       nodes.forEach(n => n.tabIndex = 0);
       fitNames();
       glide(truePlaces());
-      if (show) peek();
+      setTitle();
+      if (show) peek(out);
     }
-    // Every work's photo comes up for a moment, in the order they were made
+    // Every work's photo comes up for a moment, in the order they were made. One already out doesn't come up again: it rides along with its mark, and goes in when its turn ends.
     let peeks = [];
-    function peek() {
+    function endPeek() { peeks.forEach(clearTimeout); peeks = []; nodes.forEach(n => n.classList.remove('peek')); }
+    // On the cross, on a computer, the few that keep their names (NAMED, and Lino) do the same once, when the page arrives and when the map folds; then the names stay, and the directions have the floor.
+    function peekFew(wait) {
+      endPeek();
+      if (reduce || phone.matches) return;
+      peeks.push(setTimeout(() => {
+        if (isFull() || body.dataset.level !== '1' || body.classList.contains('hot')) return;
+        nodes.filter(n => few(n) && canOpen(n)).forEach((n, i) => peeks.push(setTimeout(() => n.classList.add('peek'), i * 260), setTimeout(() => n.classList.remove('peek'), 1100 + i * 260)));
+      }, wait));
+    }
+    function peek(out) {
       if (reduce) return;
       nodes.forEach((n, i) => {
+        if (out.includes(n)) n.classList.add('peek');
         peeks.push(setTimeout(() => n.classList.add('peek'), 550 + i * 100), setTimeout(() => n.classList.remove('peek'), 1350 + i * 100));
       });
     }
     function fold() {
-      peeks.forEach(clearTimeout); peeks = []; nodes.forEach(n => n.classList.remove('peek'));
+      endPeek();
       body.classList.remove('full');
       walker.setAttribute('aria-label', wholeLabel());
-      arm();
+      arm(); fitNames(); setTitle();
       glide(cleared());
+      if (body.dataset.level === '1') peekFew(700); // once the marks are back
     }
     const spark = document.querySelector('.map-spark');
     let sparkFrame, sparkTimer, catchAnimation, picked;
@@ -1909,6 +2036,7 @@ const PT = (() => {
       n.classList.add('pick');
       body.classList.add('picking');
       sendSpark(n);
+      setTimeout(() => { if (picked === n) warm(items.find(w => w.id === n.dataset.id)); }, 120); // not when only passing over it
     }
     function sendSpark(n) {
       stopSpark();
@@ -1950,8 +2078,9 @@ const PT = (() => {
       body.classList.remove('picking');
     }
     for (const n of nodes) {
-      const preview = () => { if (canOpen(n)) pickNode(n); };
-      point(n, preview, () => releaseNode(n));
+      let leaving; // a moment's grace, to cross the gap between a name and its photo
+      const preview = () => { clearTimeout(leaving); if (canOpen(n)) pickNode(n); };
+      point(n, preview, () => { clearTimeout(leaving); leaving = setTimeout(() => releaseNode(n), 220); });
       n.addEventListener('focus', preview);
       n.addEventListener('click', e => { if (!canOpen(n)) return; e.preventDefault(); releaseNode(n);
         openScope(n.dataset.id, isFull() ? [] : phone.matches ? [n.dataset.v] : [n.dataset.v, n.dataset.h]); }); // unfolded: every work; from the cross: its quarter (a phone knows only halves)
@@ -2041,12 +2170,19 @@ const PT = (() => {
           const nm = nodes[i].querySelector('.nm'), at = nodes[i].getBoundingClientRect(), b = nm && nm.getBoundingClientRect();
           if (b && b.width) boxes.push([x * W / 100 + b.left - at.left, y * H / 100 + b.top - at.top, x * W / 100 + b.right - at.left, y * H / 100 + b.bottom - at.top]);
         });
+        // and what stays on the cross: photos with their names, or on a phone the names
+        boxes.push(...fitNames(true).map(b => [b.x, b.y, b.r, b.b]));
+        if (phone.matches) cleared().forEach(([x, y], i) => {
+          if (!nodes[i].matches('.now, .named')) return;
+          const at = nodes[i].getBoundingClientRect(), b = nodes[i].querySelector('.nm').getBoundingClientRect();
+          if (b.width) boxes.push([x * W / 100 + b.left - at.left, y * H / 100 + b.top - at.top, x * W / 100 + b.right - at.left, y * H / 100 + b.bottom - at.top]);
+        });
         for (const el of document.querySelectorAll('.pt, #ufo, .sl, .book, #kiwi')) {
           const r = el.getBoundingClientRect(), o = sizes.get(el) || [0, 0];
           sizes.set(el, [Math.max(o[0], r.width), Math.max(o[1], r.height)]);
         }
       }
-      root.dataset.style = shown;
+      root.dataset.style = shown; fitNames();
       if (!wasOpen) whoEl.classList.remove('open'); void whoEl.offsetHeight; whoEl.classList.remove('measuring');
       const size = Math.max(13, Math.min(22, W * .016)); // a tree's height
       const R = Math.max(42, Math.min(105, Math.min(W, H) * .11)); // a forest's reach

@@ -431,7 +431,7 @@ export const pages: Record<string, WorkPage> = {
   // app's own screenshots from its site (BOLD-website/img/shots), dark in A and light in B.
   'bold': {
     title: 'BOLD',
-    icon: '/media/works/bold/app-icon.png',
+    icon: '/media/works/bold/app-icon-mac.webp',
     years: 'December 2026 – now',
     intro: 'An iPhone app for boulderers, in progress. Recording a problem takes one photo at the wall; it comes back as a 3D wall, to keep after the gym resets it and to study the way a setter would.',
     hero: { src: '/media/works/bold/duo.webp', alt: '' }, // unused: the opening replaces it
@@ -511,7 +511,7 @@ export const pages: Record<string, WorkPage> = {
       },
     ],
     thumb: '/media/works/bold/thumb-b.webp', // the home screen on the Duo in its frame, centred on a clear 4:3 so the map's crop leaves it whole (the stones alone do not say it is an app)
-    reel: ['fig:bold-devices@1', '/media/works/bold/look/stones.png@.6', 'icon@.42'], // the home screen on an iPhone and an iPhone Duo; the look, other grey holds with marker (the site's hero stones, not the home screen's); the icon
+    reel: ['fig:bold-devices@1', '/media/works/bold/look/stones.webp@.6', 'icon@.42'], // the home screen on an iPhone and an iPhone Duo; the look, other grey holds with marker (the site's hero stones, not the home screen's); the icon
     info: [['Role', 'Design and development, solo'], ['Years', 'December 2026 – now'], ['Platform', 'iPhone, iOS 18 or later; foldables too'], ['Status', 'In progress; not yet installable'], ['Made with', 'SwiftUI, three.js, Node, Python'], ['Code', 'Private'], ['Site', 'bold.gochris.work', 'https://bold.gochris.work']],
   },
   // Draft: real recordings and photos first; figures in code to come, asked about before drawing (outline in map-facts.ts, 'piko').
@@ -810,7 +810,7 @@ export const pages: Record<string, WorkPage> = {
   },
   risee: {
     title: 'Risee',
-    icon: '/media/works/risee/app-icon-mac.png',
+    icon: '/media/works/risee/app-icon-mac.webp',
     reel: ['fig:risee-quick@.62', 'fig:risee-orbit', 'fig:risee-screen@1', 'icon@.42'], // the page's own figures, live
     years: '2025 – now',
     intro: 'Select text anywhere on your Mac and bring up Risee. It puts a ring of LLM-powered tools around your selection. You can translate the text, get an explanation, polish the wording, and more. I originally designed Risee for people who switch between languages. The words you look up stay on screen so you see them again. The name Risee blends “re-see” and “rise”.',
@@ -895,7 +895,7 @@ export const pages: Record<string, WorkPage> = {
   },
   nightshift: {
     title: 'Nightshift',
-    icon: '/media/works/nightshift/app-icon-mac.png',
+    icon: '/media/works/nightshift/app-icon-mac.webp',
     years: 'December 2026 – now',
     intro: 'Nightshift lets you DJ with the music you’re already listening to on your Mac. Two decks slide out of the notch at the top of your screen. Pick your music source, whether it’s Spotify, Apple Music, or a browser playing YouTube. You can scratch, loop a beat, and mix one song into the next.',
     opening: ['nightshift-screen'],

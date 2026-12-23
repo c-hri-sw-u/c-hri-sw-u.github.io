@@ -3,9 +3,9 @@
 // iPhone Duo, in their frames, tilted a little, with a pink marker loop round the Duo drawn the way the site's strokes.js
 // draws it. Shots and frames copied from the site's img/shots and img/bezel; dark in A, light in B.
 ---
-<figure class="bolddev" aria-label="BOLD's home screen on an iPhone and on an iPhone Duo: the routes this month over grey holds with marker lines, the week's climbing days, and the wall of routes">
-  <div class="bd-phone"><img data-shot="home" alt="" /></div>
-  <div class="bd-duo"><img data-shot="duo" alt="" /></div>
+<figure class="bolddev" data-pics="/media/works/bold/iphone-18-pro.webp /media/works/bold/iphone-duo.webp" aria-label="BOLD's home screen on an iPhone and on an iPhone Duo: the routes this month over grey holds with marker lines, the week's climbing days, and the wall of routes">
+  <div class="bd-phone"><img data-shot="home" loading="lazy" alt="" /></div>
+  <div class="bd-duo"><img data-shot="duo" loading="lazy" alt="" /></div>
   <svg class="bd-marks" aria-hidden="true"><path /></svg>
 </figure>
 
@@ -18,8 +18,8 @@
   .bolddev .bd-phone img { left: 5.333%; top: 2.5%; width: 89.333%; height: 95%; border-radius: 13% / 6% }
   .bolddev .bd-duo img { left: 3.88%; top: 5.34%; width: 92.24%; height: 89.32%; border-radius: 3.5% / 5% }
   .bolddev .bd-phone::after, .bolddev .bd-duo::after { content: ''; position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none }
-  .bolddev .bd-phone::after { background-image: url(/media/works/bold/iphone-18-pro.png) }
-  .bolddev .bd-duo::after { background-image: url(/media/works/bold/iphone-duo.png) }
+  .bolddev .bd-phone::after { background-image: url(/media/works/bold/iphone-18-pro.webp) }
+  .bolddev .bd-duo::after { background-image: url(/media/works/bold/iphone-duo.webp) }
   .bolddev .bd-marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
   .bolddev .bd-marks path { fill: none; stroke: #ff78bd; stroke-linecap: round; stroke-linejoin: round }
   @media (max-width: 640px) {
@@ -32,7 +32,7 @@
   (() => {
     const fig = document.querySelector('figure.bolddev'), path = fig.querySelector('.bd-marks path'), duo = fig.querySelector('.bd-duo');
     const dark = () => document.documentElement.dataset.style !== 'b';
-    const shots = () => fig.querySelectorAll('img[data-shot]').forEach((i) => { i.src = `/media/works/bold/shots/${i.dataset.shot}-${dark() ? 'a' : 'b'}.jpg`; });
+    const shots = () => fig.querySelectorAll('img[data-shot]').forEach((i) => { i.src = `/media/works/bold/shots/${i.dataset.shot}-${dark() ? 'a' : 'b'}.webp`; });
     shots();
     new MutationObserver(shots).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
 

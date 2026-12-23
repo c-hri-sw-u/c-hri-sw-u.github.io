@@ -8,3 +8,6 @@ design/visual-ref/**/*.png
 # The trees server: local database and secrets
 .wrangler/
 .dev.vars
+
+# My phone number, and the resume to send that carries it (npm run resume-private)
+private/

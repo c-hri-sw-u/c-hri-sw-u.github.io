@@ -10,7 +10,7 @@ const { reel = false, first = false } = Astro.props;
 // stands there until the Mac has loaded.
 ---
 <figure class="nsscreen" data-from={reel ? 4 : 0} aria-label="Nightshift's website's pretend Mac, playing by itself: a song plays in Spotify, Nightshift takes it onto the decks in the notch, and mixes into the next song">
-  <div class="ns-shot">{reel && <img src="/media/works/nightshift/screen-poster.webp" fetchpriority={first ? 'high' : undefined} alt="" />}<iframe data-src="/media/works/nightshift/site/demo.html" title="Nightshift on a pretend Mac" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+  <div class="ns-shot">{reel && <img src="/media/works/nightshift/screen-poster.webp" fetchpriority={first ? 'high' : undefined} loading={first ? undefined : 'lazy'} alt="" />}<iframe data-src="/media/works/nightshift/site/demo.html" title="Nightshift on a pretend Mac" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
   <LabPlayBar />
   <figcaption>The pretend Mac from Nightshift's website, playing by itself. To try it, <a href="https://nightshift.gochris.work/">go to the site</a>.</figcaption>
 </figure>

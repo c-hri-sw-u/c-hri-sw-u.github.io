@@ -12,7 +12,7 @@ import data from './bread/decode-data.json';
 // (bread/decode-data.json: 37 x 43 cells; a pore's letters are the cells beside it, up, down, left and right).
 // The photo is laid under the grid by the bread's outline, so the squares of step 3 are near, not exactly, the machine's.
 ---
-<figure class="bdecode" aria-label="A slice of bread, scanned in colour, turns grey, then into a grid of squares, then into letters from A to Z with blank pores. One pore at a time, the letters around it light up as a set, and a word is found: ON, FEMALE, HEAD, GILL, LIFE, CHAFF, DECIDE, DEAD, BILL, HIGH, BEAM, FEED, FALL, BELL.">
+<figure class="bdecode" data-pics="/media/works/bread-reader/scan.webp" aria-label="A slice of bread, scanned in colour, turns grey, then into a grid of squares, then into letters from A to Z with blank pores. One pore at a time, the letters around it light up as a set, and a word is found: ON, FEMALE, HEAD, GILL, LIFE, CHAFF, DECIDE, DEAD, BILL, HIGH, BEAM, FEED, FALL, BELL.">
   <div class="bd-shot"><canvas class="bd-cv" aria-hidden="true"></canvas></div>
   <LabPlayBar />
   <LabCaption class="bd-say" />
@@ -59,7 +59,8 @@ import data from './bread/decode-data.json';
       for (let i = 0; i < p.length; i += 4) { const y = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]; p[i] = p[i + 1] = p[i + 2] = y; }
       g.putImageData(d, 0, 0); grey = c; ready = true; draw();
     };
-    img.src = '/media/works/bread-reader/scan.webp';
+    const fetchScan = () => { img.src = '/media/works/bread-reader/scan.webp'; };
+    if (fig.closest('.figs')) fig.addEventListener('near', fetchScan, { once: true }); else fetchScan(); // put by for the map's reel: when it comes near
     const tmp = document.createElement('canvas'), tg = tmp.getContext('2d');
 
     const colours = () => { const s = getComputedStyle(fig); col = { fg: s.getPropertyValue('--fg').trim() || '#eee', bg: s.getPropertyValue('--bg').trim() || '#111', dim: s.getPropertyValue('--dim').trim() || '#888' }; };

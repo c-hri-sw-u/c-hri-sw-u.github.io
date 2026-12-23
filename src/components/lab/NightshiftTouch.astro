@@ -20,7 +20,7 @@ const N = '/media/works/nightshift';
   <div class="nt-pair">
     <div class="nt-tile">
       <div class="nt-shot"><div class="nt-stage">
-        <img src={`${N}/jog.webp`} fetchpriority={Astro.props.first ? 'high' : undefined} alt="" />
+        <img src={`${N}/jog.webp`} fetchpriority={Astro.props.first ? 'high' : undefined} loading={Astro.props.first ? undefined : 'lazy'} alt="" />
         <div class="nt-rim" style={`background-image:url(${N}/jog.webp)`}></div>
         <div class="nt-disp" style={`background-image:url(${N}/jog.webp)`}></div>
         <i class="nt-tip nt-jog"></i><i class="nt-tip nt-jog"></i>
@@ -29,7 +29,7 @@ const N = '/media/works/nightshift';
     </div>
     <div class="nt-tile">
       <div class="nt-shot nt-pad"><div class="nt-stage">
-        <img src={`${N}/trackpad.webp`} fetchpriority={Astro.props.first ? 'high' : undefined} alt="" />
+        <img src={`${N}/trackpad.webp`} fetchpriority={Astro.props.first ? 'high' : undefined} loading={Astro.props.first ? undefined : 'lazy'} alt="" />
         <i class="nt-tip nt-tp"></i><i class="nt-tip nt-tp"></i>
       </div></div>
       <p>A MacBook's trackpad <span class="nt-try">Drag on it</span></p>

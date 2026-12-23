@@ -23,9 +23,10 @@ import Capture from '../../components/Capture.astro';
 import Tiers from '../../components/Tiers.astro';
 
 // The older page, one screen a sentence, for works with a narrative in src/content/details and no long page yet ([id].astro).
+// Lino's 2024 prototype has none either: its address leads to Lino's page (astro.config.mjs).
 export async function getStaticPaths() {
   const details = await getCollection('details');
-  return details.filter(d => !pages[d.id]).map(d => ({ params: { older: d.id } }));
+  return details.filter(d => !pages[d.id] && d.id !== 'lino').map(d => ({ params: { older: d.id } }));
 }
 
 const id = Astro.params.older!;
@@ -39,7 +40,7 @@ const isSign = (t: string) => t === '×' || t === '=';
 const OWN = ['selection', 'context', 'wheel', 'dock', 'log'];
 
 const detailIds = new Set([...(await getCollection('details')).map(d => d.id), ...Object.keys(pages)]);
-const hrefOf = (wid: string, legacy?: string) => detailIds.has(wid) ? `/works/${wid}` : legacy;
+const hrefOf = (wid: string, legacy?: string) => wid === 'lino' ? '/works/lino-app' : detailIds.has(wid) ? `/works/${wid}` : legacy;
 
 // The Index overlay keeps the legacy sidebar's grouping: newest stage first.
 const works = (await getCollection('works')).sort((a, b) =>
