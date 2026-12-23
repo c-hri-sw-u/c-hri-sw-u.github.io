@@ -303,7 +303,7 @@ const SITE = (() => {
       .corner .change .t { left: auto; right: -6px; translate: 0 2px } .corner .change:is(:hover, :focus-visible) .t { translate: 0 5px } /* kept clear of the edge */
       .who > span { transition: opacity 0s .4s }
   
-      :root { --m: 24px; --mt: 7vh; --mb: 7vh; --mx: 6vw } /* --m: the one margin everything at the window's edge keeps (the name, the buttons, the hint, the arrows, the unfolded labels); --mt/--mb/--mx: the map's own margins, where the axes end */
+      :root { --m: 24px; --foot: var(--m); --mt: 7vh; --mb: 7vh; --mx: 6vw } /* --m: the one margin everything at the window's edge keeps (the name, the buttons, the hint, the arrows, the unfolded labels); --mt/--mb/--mx: the map's own margins, where the axes end */
       .map { position: fixed; inset: var(--mt) var(--mx) var(--mb) }
       .lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
       .lines path { fill: none; vector-effect: non-scaling-stroke }
@@ -333,7 +333,6 @@ const SITE = (() => {
       body.full .pill[data-at='down'] { transform: translateY(calc(50cqh - var(--m))) translateY(-42%) scale(.84) }
       body.full .pill[data-at='left'] { transform: translateX(calc(var(--m) - 50cqw)) translateX(42%) scale(.84) }
       body.full .pill[data-at='right'] { transform: translateX(calc(50cqw - var(--m))) translateX(-42%) scale(.84) }
-      body.full .hint { left: auto; right: var(--m); bottom: var(--m); text-align: right } /* clear of Physical, at the bottom edge */
       body.full .node { pointer-events: auto; opacity: 1 }
       body.full .node .g { opacity: 1; transform: scale(1.15) }
       body.full .node .nm { opacity: 1 }
@@ -470,13 +469,13 @@ const SITE = (() => {
       body[data-level='3'] .back { top: calc(var(--m) + 22px); transform: none; z-index: 30 } /* centred, so its top keeps the margin, as on the work pages */
       body[data-level='3'] .cross { z-index: 30 } /* above the reel, for the back button; the rest of the cross waits */
       body[data-level='3'] .cross > :not(.back, .hint) { visibility: hidden }
-      body[data-level='3'] .hint { position: fixed; bottom: var(--m) } /* where it sits on the map; the caption steps up above it */
-      /* the caption stands 16px above the hint by what you see: the hint's arrows start 3px into its box (16px tall in A, 25 in B) */
-      body[data-level='3'] .caption { bottom: calc(var(--m) + 29px) } [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--m) + 38px) }
-      .def { position: absolute; right: var(--m); bottom: var(--m); margin: 0; display: grid; gap: 4px; justify-items: end; text-align: right; font-size: 12px; color: var(--dim) }
+      body[data-level='3'] .hint { position: fixed; bottom: var(--m) } /* where it sits on the map; the middle of the bottom edge has the progress */
+      body[data-level='3'] .caption, [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--foot) + 24px) } /* above the dots */
+      body.zoom .hint { max-width: calc(50vw - 90px); text-wrap: balance } /* clear of the dots */
+      .def { position: absolute; right: var(--m); bottom: calc(var(--m) + 24px); margin: 0; display: grid; gap: 4px; justify-items: end; text-align: right; font-size: 12px; color: var(--dim) }
       .def b { font-weight: inherit; color: var(--fg); margin-right: .35em } /* the name in ink, the meaning dim */
       body:is(.full, [data-level='3']) .def { display: none } /* unfolded, the axes are labelled; the reel has its own words */
-      .hint { position: absolute; bottom: var(--m); left: 0; right: 0; text-align: center; font-size: 12px; color: var(--dim); margin: 0 }
+      .hint { position: absolute; bottom: var(--m); right: var(--m); text-align: right; font-size: 12px; color: var(--dim); margin: 0 } /* always the bottom right corner (a phone's: the middle) */
       /* Every arrow key that does something presses its button on screen: it sinks, springs back, and flashes. */
       .caption a { display: inline-block }
       .kp { animation: kp .32s cubic-bezier(.3,.7,.4,1) }
@@ -547,6 +546,8 @@ const SITE = (() => {
       body.zoom .zoomer { display: block } body.zoom.zoom-in .zoomer { opacity: 1 }
       .zoomer > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: none }
       .zoomer > .try { display: none }
+      .zoomer > .next { left: auto } .zoomer > .dots { top: auto; translate: -50% 0 } .zoomer .dots :is(i, b) { transition: transform .3s cubic-bezier(.2, .8, .2, 1) } .zoomer.lone > :is(.arrow, .dots) { display: none } /* the work's pictures; one alone has nowhere to go */
+      body.zoom .reel > :is(.dots, .arrow) { visibility: hidden } /* theirs are the pictures' now */
       .zoomer > img { width: var(--w); height: var(--h); object-fit: contain }
       /* Under it, what it cannot show by itself, and the way to the project */
       .zoomer > .tells { z-index: 1; translate: -50% 0; width: min(560px, 100vw - 40px); display: grid; justify-items: center; gap: 14px; text-align: center; color: var(--fg); font: 15px/1.5 Inter, sans-serif }
@@ -598,9 +599,9 @@ const SITE = (() => {
          in their own marks, joined in the order the pages turn; a ring marks the one shown and walks to the next as you turn.
          Click a mark to go to that work. (No capsule, no row of dots: the small map says which one and how many.) */
       .caption { position: absolute; z-index: 2; left: 50%; bottom: 7vh; translate: -50% 0; display: flex; gap: 16px; align-items: center; white-space: nowrap }
-      /* A phone has no arrows: a dot a page stands where the desktop says which keys turn it, and the mark on them goes with the finger.
+      /* Where the reel is: a dot a page, in the middle of the bottom edge, and the mark on them goes with the page as it turns.
          A: the mark is a capsule. B: a pencil ring, as on the small map. A work I am on now has its orange. */
-      .dots { display: none; --step: 14px; --more: 13px; /* how much wider the mark is than a dot: the dots make room for it, so every gap is the same */ position: absolute; z-index: 2; left: 50%; bottom: var(--foot); translate: -50% 0; height: 6px; pointer-events: none }
+      .dots { display: flex; --step: 14px; --more: 13px; /* how much wider the mark is than a dot: the dots make room for it, so every gap is the same */ position: absolute; z-index: 2; left: 50%; bottom: var(--foot); translate: -50% 0; height: 6px; pointer-events: none }
       .dots i { flex: none; width: var(--step); height: 6px; display: grid; place-items: center } .dots i::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--dim); opacity: .55 }
       .dots i.now::before { background: var(--now); opacity: .9 }
       .dots b { position: absolute; left: calc(var(--step) / 2); top: 3px; width: 18px; height: 6px; margin: -3px 0 0 -9px; border-radius: 99px; background: var(--fg); transition: background-color .2s, border-color .2s } .dots b.now { background: var(--now) }
@@ -879,6 +880,7 @@ const SITE = (() => {
       .kiwi { transition: left .25s linear, top .25s linear, opacity .2s } .kiwi:is(:hover, :focus-visible) { opacity: 1; outline: none } /* comes forward when pointed at, so its name is in full ink */
       .book:is(:hover, :focus-visible) { opacity: 1 }
       .ufo svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; transition: translate .25s }
+      .ufo.away svg { visibility: hidden } .ufo-sheet { position: fixed; inset: 0; z-index: 70; contain: strict; will-change: transform } /* its own layer: the map beneath is not drawn again */ .ufo-sheet.full { background: var(--bg) } .ufo-sheet svg { display: block; width: 100%; height: 100% } .ufo-sheet.full svg { visibility: hidden } .ufo-sheet :is(path, circle) { stroke-width: 1.6 }
       .ufo-shadow { position: absolute; left: 50%; top: calc(50% + 3px); width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
         background: radial-gradient(circle, rgba(0,0,0,.57) 0%, rgba(0,0,0,0) 100%); opacity: 0; transform: scale(0); transition: all .3s ease-in-out; pointer-events: none }
       .kiwi:focus-visible, .ufo:focus-visible { outline: 1px dashed var(--dim); outline-offset: 4px }
@@ -893,7 +895,7 @@ const SITE = (() => {
       [data-style='b'] button.arrow::after { content: ''; position: absolute; inset: 2px -2px; border: 1.6px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; opacity: 0; transform: rotate(-3deg) scale(.9); transition: opacity .2s, transform .3s; pointer-events: none }
       [data-style='b'] :is(.back, button.arrow):is(:hover, :focus-visible)::after { opacity: 1; transform: rotate(-3deg) }
       [data-style='b'] :is(.back, button.arrow):focus-visible { outline: none }
-      [data-style='b'] :is(.hint, .def) { font: 500 20px Caveat, cursive }
+      [data-style='b'] :is(.hint, .def) { font: 500 20px Caveat, cursive } [data-style='b'] .def { bottom: calc(var(--m) + 34px) }
       [data-style='b'] .node .nm { font: 600 18px/1 Caveat, cursive; color: var(--fg) }
       /* Photos taped onto the paper. */
       [data-style='b'] .node .thumb { width: 104px; height: 84px; top: -51px; background: #fff; padding: 4px 4px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.08) }
@@ -921,7 +923,7 @@ const SITE = (() => {
         .node .nm { display: none }
         .who { font-size: 13px } .who > :is(span, .reach) { display: none !important } /* the name alone: it opens the card, which has both */ .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { --wx: 14px; --wy: 8px; --wn: 13px } [data-style='a'] .where-b { font-size: 13px } [data-style='b'] .where { --wy: 8px } [data-style='b'] .where-b { font-size: 22px } .where-panel { left: 50% }
         body:not([data-level='1']) .hint, .hint .h-cross { display: none } .hint .h-phone { display: inline } /* on the cross only */
-        .def { bottom: calc(var(--m) + 24px) } [data-style='b'] :is(.hint, .def) { font-size: 18px } /* what is lit, above how to go on */
+        .hint { left: 0; right: 0; text-align: center } .def, [data-style='b'] .def { bottom: calc(var(--m) + 24px) } [data-style='b'] :is(.hint, .def) { font-size: 18px } /* what is lit, above how to go on */
         .node.l .thumb { right: 10px }
         .zone { top: calc(var(--m) + 104px) } /* the label sits under back on a phone */
         [data-style='a'] .zone, [data-style='b'] .zone { --zx: var(--m) } /* no arrows */
@@ -931,7 +933,7 @@ const SITE = (() => {
         .mini { width: 84px; height: 56px }
         /* enlarged, a figure that answers the hand says how, where the hint would be */
         .zoomer > .try { display: block; left: 0; right: 0; top: auto; bottom: calc(var(--foot) + 16px); translate: none; margin: 0; padding: 0 var(--m); text-align: center; font-size: 13px; line-height: 18px; color: var(--dim); pointer-events: none } [data-style='b'] .zoomer > .try { font: 500 20px/24px Caveat, cursive }
-        :root { --foot: max(var(--m), env(safe-area-inset-bottom)) } .dots { display: flex }
+        :root { --foot: max(var(--m), env(safe-area-inset-bottom)) }
         body[data-level='3'] .caption, [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--foot) + 20px) } /* the dots in the hint's place */
         .track.near .slide :is(img, .fs):not(.fig *) { opacity: 1; transform: rotate(var(--r)) } /* the works either side are in already, so a drag shows the next one from its first pixel */
         button.arrow { display: none !important }
@@ -1061,7 +1063,7 @@ const SITE = (() => {
     </svg>
     <!-- The map's inhabitants, drawn in pencil (shown in the pencil style). -->
     <div class="deco">
-      <svg class="ground" id="ground" aria-hidden="true"><path class="fine" /><path class="index" /><path class="dash" /></svg> <!-- the lie of the land, drawn by contours() -->
+      <svg class="ground" id="ground" aria-hidden="true">{['both', 'fold', 'open'].map(on => <g data-on={on}><path class="fine" /><path class="index" /><path class="dash" /></g>)}</svg> <!-- the lie of the land, drawn by contours(): what shows on both maps, and what on one of them runs under something and fades -->
       <svg class="woods" id="woods" aria-hidden="true"></svg> <!-- grown by growWoods() -->
       <!-- As on the map page (src/components/MapView.astro): the standing kiwi has its feet; the same places. -->
       <!-- The kiwi: standing, or walking in three frames. It leads to X: click it and it waddles off as X opens. -->
@@ -1085,7 +1087,7 @@ const SITE = (() => {
         <path class="o" d="M8.6 6.8L17.6 6.6L17.7 9.2L8.7 9.4Z" />
         <path class="o" d="M17.4 6.8C22.4 7.2 24.6 15.4 28.4 22.8C30.6 27 33.4 29.4 37.6 29.6L37.4 32C32.2 31.8 28.8 29 26.4 24.4C22.8 17.4 21 10.2 17.6 9.4Z" />
       </svg><svg class="hand kid" viewBox="0 0 14 14" aria-hidden="true"><path class="l" d="M4.7 5.4L4.5 10.1L9.8 10.4L12.1 9.5M4.9 6.6L2.2 3.7M4.9 6.6L8 4.3" /><circle class="o" cx="5" cy="3.3" r="1.9" /></svg></button>
-      <!-- The UFO: click and it wobbles, lifts and drops back while its shadow spreads, then a work picked at random opens; every second trip goes higher. -->
+      <!-- The UFO: click and it wobbles and lifts while its shadow spreads, then flies at you until it covers the page, and a work picked at random is behind it. -->
       <button class="ufo" id="ufo" style="left:85%;top:89%" aria-label="Open a random work"><span class="tag" aria-hidden="true">Random work</span><svg class="hand" viewBox="0 0 36 28" aria-hidden="true"><g transform="rotate(-8 18 14)"><path class="o" d="M3.7 14.9C3.4 11.7 10 9.9 18.4 10C26.8 10.1 33 12.3 32.6 15.4C32.2 18.6 25.8 20.4 17.8 20.2C9.6 20 3.9 18 3.7 14.9Z" /><path class="o" d="M11.5 13C11.1 6.6 14.9 3.7 18.6 3.9C22.5 4.1 25.6 7.3 24.9 13.1C21.4 14.5 15 14.5 11.5 13Z" /><path class="l" d="M5.2 15.6C10.4 17.8 26 17.9 31.3 15.7M14.6 7.4q1.4-1.6 3.2-1.8" /><circle class="o" cx="8.5" cy="16.4" r=".95" /><circle class="o" cx="18" cy="18.2" r=".95" /><circle class="o" cx="27.6" cy="16.5" r=".95" /></g></svg><i class="ufo-shadow"></i></button>
       <!-- It opens a small card: Chris and architecture. -->
       <button class="pt" id="temple" type="button" style="left:17%;top:86%;width:64px" aria-label="Chris and architecture" aria-expanded="false" aria-controls="temple-note"><svg class="hand" viewBox="0 0 52 42" aria-hidden="true">{PT.map(p => <path class={p.c} d={p.d} />)}</svg></button>
@@ -1151,7 +1153,11 @@ const SITE = (() => {
     <button class="arrow next" id="next" aria-label="Next"><svg class="ar" viewBox="0 0 34 26" aria-hidden="true"><path d="M31 13.4 C23 12.6 14 13.8 5 13" /><path d="M12.5 5.5 C9.5 8.6 7.2 10.8 4.6 13.1 C7.6 15.4 10 17.8 12.8 21" /></svg></button>
     <div class="caption" id="caption"><div class="mini" id="mini"></div><div class="cap-t" id="capt"></div></div>
     <div class="dots" id="dots" aria-hidden="true"></div>
-    <div class="zoomer" id="zoomer"><p class="try" id="try"></p></div>
+    <div class="zoomer" id="zoomer"><p class="try" id="try"></p>
+      <button class="arrow prev" id="zprev" aria-label="Previous picture"><svg class="ar" viewBox="0 0 34 26" aria-hidden="true"><path d="M31 13.4 C23 12.6 14 13.8 5 13" /><path d="M12.5 5.5 C9.5 8.6 7.2 10.8 4.6 13.1 C7.6 15.4 10 17.8 12.8 21" /></svg></button>
+      <button class="arrow next" id="znext" aria-label="Next picture"><svg class="ar" viewBox="0 0 34 26" aria-hidden="true"><path d="M31 13.4 C23 12.6 14 13.8 5 13" /><path d="M12.5 5.5 C9.5 8.6 7.2 10.8 4.6 13.1 C7.6 15.4 10 17.8 12.8 21" /></svg></button>
+      <div class="dots" id="zdots" aria-hidden="true"></div>
+    </div>
   </section>
   <div class="figs" aria-hidden="true">{reelFigs.map(k => { const C = FIGS[k]; return <div class="fig" data-fig={k}><C alt={k === 'lino-spark' ? linoAlts[k] : undefined} first={!!reelAt && !!newPages[reelAt]?.reel?.some(m => m.split('@')[0] === `fig:${k}`)} /></div>; })}</div>
 
@@ -1577,7 +1583,7 @@ const SITE = (() => {
     // Enlarged: the picture flies from its place to the middle (a figure goes live there), and back again.
     const lb = document.getElementById('zoomer');
     let zoomed = null;
-    function zoom(p) {
+    function zoom(p, dir = 0) { // dir: it comes from the next picture (1) or the one before (-1), not from its place on the page
       if (zoomed || p.closest('.copy')) return;
       const r0 = p.getBoundingClientRect(), w0 = list[at], icon = p.classList.contains('ic'), note = w0.notes?.[+p.style.getPropertyValue('--i')];
       let el, from;
@@ -1600,6 +1606,7 @@ const SITE = (() => {
       lb.append(said);
       // The picture and its words are one group, in the middle of what the close above and the hint below leave free
       const TOP = 88, GAP = 20;
+      const wide = () => (innerWidth < 701 ? innerWidth * .9 : innerWidth - 220); // clear of the arrows
       const room = () => Math.max(120, innerHeight - TOP - (innerWidth < 700 ? 88 : 72) - said.offsetHeight - GAP);
       const seatAt = h => { const y = TOP + (room() - h) / 2; said.style.top = y + h * (icon ? .92 : 1) + GAP + 'px'; return y; }; // an icon carries its own margin
       const refly = () => { if (zoomed) { zoomed.from = from; zoomed.fly?.effect.setKeyframes([{ transform: from }, { transform: el.dataset.to }]); } };
@@ -1609,7 +1616,7 @@ const SITE = (() => {
         if (icon && w0.open) { el.classList.add('opens'); el.onclick = () => said.querySelector('.own').click(); }
         const a = p.naturalWidth / p.naturalHeight;
         fit = () => {
-          const w = Math.min(innerWidth * .9, room() * a, icon ? 384 : p.naturalWidth * 1.5), h = w / a, y = seatAt(h); // an app icon opens to one size, whatever its file's
+          const w = Math.min(wide(), room() * a, icon ? 384 : p.naturalWidth * 1.5), h = w / a, y = seatAt(h); // an app icon opens to one size, whatever its file's
           el.style.cssText = `--w:${w}px;--h:${h}px;top:${y + h / 2}px`;
           from = `translate(${r0.left + r0.width / 2 - innerWidth / 2}px, ${r0.top + r0.height / 2 - y - h / 2}px) scale(${r0.width / w})`;
           refly();
@@ -1620,24 +1627,71 @@ const SITE = (() => {
         fit = () => {
           if (innerWidth < 700) el.style.setProperty('--fw', innerWidth - 24 + 'px');   // a phone: the figure lays itself out at the phone's width, as on its page
           else el.style.removeProperty('--fw');
-          const fw = el.offsetWidth, fh = el.offsetHeight, z = Math.min(innerWidth * .9 / fw, room() / fh, 1.15), x = (innerWidth - fw * z) / 2, y = seatAt(fh * z);
+          const fw = el.offsetWidth, fh = el.offsetHeight, z = Math.min(wide() / fw, room() / fh, 1.15), x = (innerWidth - fw * z) / 2, y = seatAt(fh * z);
           Object.entries({ '--z': z, '--x': x + 'px', '--y': y + 'px' }).forEach(([k, v]) => el.style.setProperty(k, v));
           from = `translate(${r0.left - x}px, ${r0.top - y}px) scale(${r0.width / fw})`; el.dataset.to = `scale(${z})`;
           refly();
         };
       }
       fit();
-      zoomed = { p, el, from, said }; p.style.visibility = 'hidden'; hint();
+      zoomed = { p, el, from, said }; p.style.visibility = 'hidden'; drawPics(); hint();
       requestAnimationFrame(() => body.classList.add('zoom-in'));
-      if (!reduce) zoomed.fly = el.animate([{ transform: from }, { transform: el.dataset.to }], { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      if (reduce) { /* it is simply there */ }
+      else if (dir) {
+        el.animate([{ transform: slid(el, dir * 70), opacity: 0 }, { transform: slid(el, 0), opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+        said.animate({ opacity: [0, 1] }, { duration: 320 });
+      } else zoomed.fly = el.animate([{ transform: from }, { transform: el.dataset.to }], { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       // Some figures change shape once they see their new width (Bread Reader's turns upright), after it was measured: place it again
       zoomed.fit = fit; if (p.tagName !== 'IMG') (zoomed.ro = new ResizeObserver(fit)).observe(el);
     }
     addEventListener('resize', () => zoomed?.fit?.());
+    const slid = (el, by) => `translateX(${by}px)${el.dataset.to === 'none' ? '' : ' ' + el.dataset.to}`;
+    const putBack = ({ p, el, said }) => { if (p.classList.contains('fs')) { el.getAnimations().forEach(a => a.cancel()); el.style.removeProperty('--fw'); p.append(el); } else el.remove(); said?.remove(); p.style.visibility = ''; };
+    // Enlarged, ← → go through this work's pictures, round and round; the reel behind stays at its page. Presses add up.
+    const picsOf = p => [...p.closest('.zone').children].sort((a, b) => a.style.getPropertyValue('--i') - b.style.getPropertyValue('--i'));
+    const zdots = document.getElementById('zdots');
+    let swapTo = null, swapTimer = 0;
+    function drawPics() {
+      const all = picsOf(zoomed.p), i = all.indexOf(swapTo ?? zoomed.p);
+      lb.classList.toggle('lone', all.length < 2);
+      if (zdots.querySelectorAll('i').length !== all.length) zdots.innerHTML = '<i></i>'.repeat(all.length) + '<b></b>';
+      zdots.querySelector('b').style.transform = `translateX(calc(var(--step) * ${i}))`;
+      zdots.querySelectorAll('i').forEach((d, j) => { d.style.transform = `translateX(calc(var(--more) / 2 * ${Math.sign(j - i)}))`; });
+    }
+    function swap(d) {
+      if (!zoomed) return;
+      const all = picsOf(zoomed.p); if (all.length < 2) return;
+      const going = swapTo !== null; swapTo = all[(all.indexOf(swapTo ?? zoomed.p) + d + all.length) % all.length];
+      drawPics();
+      if (going) return; // already on its way out: it only goes further
+      const change = () => { const to = swapTo; swapTo = null; if (!zoomed) return; const was = zoomed; zoomed = null; was.ro?.disconnect(); putBack(was); zoom(to, d); };
+      if (reduce) return change();
+      zoomed.fly?.finish();
+      zoomed.el.animate([{ transform: slid(zoomed.el, 0), opacity: 1 }, { transform: slid(zoomed.el, d * -50), opacity: 0 }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
+      zoomed.said.animate({ opacity: [1, 0] }, { duration: 130, fill: 'forwards' });
+      swapTimer = setTimeout(change, 130);
+    }
+    document.getElementById('zprev').onclick = () => swap(-1);
+    document.getElementById('znext').onclick = () => swap(1);
+    // Two fingers on a trackpad, or one on a phone, do the same; not on a figure that answers the hand itself.
+    const handy = t => t.closest?.('.fig')?.dataset.fig in TRY;
+    let wheeled = 0, wheelRest = 0, touch = null;
+    lb.addEventListener('wheel', e => {
+      if (handy(e.target) || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); clearTimeout(wheelRest); wheelRest = setTimeout(() => { wheeled = 0; }, 140);
+      if (wheeled === null) return; // one push, one picture
+      wheeled += e.deltaX; if (Math.abs(wheeled) > 40) { swap(Math.sign(wheeled)); wheeled = null; }
+    }, { passive: false });
+    lb.addEventListener('touchstart', e => { touch = e.touches.length === 1 && !handy(e.target) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+    lb.addEventListener('touchend', e => {
+      if (!touch) return; const x = e.changedTouches[0].clientX - touch[0], y = e.changedTouches[0].clientY - touch[1]; touch = null;
+      if (Math.abs(x) > 40 && Math.abs(x) > 1.5 * Math.abs(y)) { e.preventDefault(); swap(-Math.sign(x)); }
+    });
     function unzoom(instant) {
       if (!zoomed) return;
-      const { p, el, from, ro, said } = zoomed; zoomed = null; ro?.disconnect(); hint();
-      const done = () => { if (p.classList.contains('fs')) { el.getAnimations().forEach(a => a.cancel()); el.style.removeProperty('--fw'); p.append(el); } else el.remove(); said?.remove(); p.style.visibility = ''; body.classList.remove('zoom'); };
+      if (swapTo !== null) { clearTimeout(swapTimer); swapTo = null; }
+      const was = zoomed, { el, from, ro } = was; zoomed = null; ro?.disconnect(); hint();
+      const done = () => { putBack(was); body.classList.remove('zoom'); };
       body.classList.remove('zoom-in');
       if (instant || reduce) return done();
       let over = false; const end = () => { if (!over) { over = true; done(); } };   // a timer too: finish events are not always sent
@@ -1658,7 +1712,7 @@ const SITE = (() => {
     // Arrow keys walk the figure through the map, one step a press, and the way you came is the way back:
     //   the cross: ↑ Digital, ↓ Physical, ← Grounded, → Speculative.
     //   the reel: ← → turn the pages, ↓ opens the work, ↑ goes back (the back button is at the top).
-    //   a picture enlarged: ↑ closes it.
+    //   a picture enlarged: ← → turn to the work's other pictures, ↑ closes it.
     // Esc always goes back one. Each press first lights the button it means, so you see where you are going.
     let stepping = false;
     const backBtn = document.getElementById('back');
@@ -1692,9 +1746,10 @@ const SITE = (() => {
     });
     addEventListener('keydown', e => {
       const k = { ArrowUp: 'D', ArrowDown: 'P', ArrowLeft: 'R', ArrowRight: 'V' }[e.key];
-      if (body.classList.contains('zoom')) { // enlarged: ↑ or Esc closes it, and the picture keeps the other keys (a figure may use them, or ↑ itself)
+      if (body.classList.contains('zoom')) { // enlarged: ← → go to the work's other pictures, ↑ or Esc closes it; a figure being used keeps its keys
         if (e.key === 'Escape') unzoom();
         else if (k === 'D' && !e.repeat && !stepping && !e.defaultPrevented && !e.target.closest?.('input:not([type=range]), textarea, select, [contenteditable]')) { e.preventDefault(); document.activeElement?.blur?.(); press(backBtn, () => unzoom()); }
+        else if ((k === 'R' || k === 'V') && !e.defaultPrevented && !e.target.closest?.('.zoomer .fig, input, textarea, select, [contenteditable]')) { e.preventDefault(); const d = k === 'V' ? 1 : -1; flash(document.getElementById(d > 0 ? 'znext' : 'zprev')); swap(d); }
         return;
       }
       if (k === 'D' && e.repeat && body.dataset.level === '3') return e.preventDefault(); // held down, it closes the picture and stops there
@@ -1779,9 +1834,9 @@ const SITE = (() => {
       if (level === '1') keysHint.innerHTML = `↑ ↓ ← → to walk · space, enter or ${MAN} for all ${nodes.length} works`;
       else if (zoomed) { // the R1's wheel takes ↑ once touched
         const fig = zoomed.p.dataset.fig, does = TRY[fig];
-        keysHint.textContent = `${does ? does + ' · ' : ''}${fig === 'rabbit-opener' ? '' : '↑, '}esc or click outside to close`;
+        keysHint.textContent = `${does ? does + ' · ' : ''}${lb.classList.contains('lone') ? '' : '← → more pictures · '}${fig === 'rabbit-opener' ? '' : '↑, '}esc to close`;
       } else if (whereBtn.getAttribute('aria-expanded') === 'true') keysHint.textContent = '↑ ↓ ← → or click to choose · esc to close';
-      else keysHint.textContent = '← → to turn the page · click a picture to enlarge · ↓ open · ↑ back';
+      else keysHint.textContent = '← → to turn · click to enlarge · ↓ open · ↑ back';
     }
     new MutationObserver(hint).observe(body, { attributes: true, attributeFilter: ['data-level'] });
     new MutationObserver(hint).observe(whereBtn, { attributes: true, attributeFilter: ['aria-expanded'] });
@@ -1849,9 +1904,10 @@ const SITE = (() => {
     // Pencil lines move a little, a few times a second (B only).
     // The map's inhabitants, as on the map page (src/scripts/home.ts), the kiwi without its lines.
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const kiwi = document.getElementById('kiwi'); let kiwiWalking = false;
+    const kiwi = document.getElementById('kiwi'); let kiwiWalking = false, kiwiSteps = 0;
+    const stopKiwi = () => { clearInterval(kiwiSteps); kiwi.classList.remove('walking', 'step1', 'step2'); kiwiWalking = false; };
     function waddle() {
-      if (kiwiWalking || reduce) return;
+      if (kiwiWalking || reduce || body.classList.contains('gliding')) return;
       kiwiWalking = true;
       const x0 = parseFloat(kiwi.style.left), y0 = parseFloat(kiwi.style.top);
       const hx = +kiwi.dataset.hx || 10, hy = +kiwi.dataset.hy || 16; // home: where the layout set it down
@@ -1891,12 +1947,12 @@ const SITE = (() => {
       kiwi.classList.toggle('left', x1 < x0);
       kiwi.classList.add('walking');
       let n = 0;
-      const t = setInterval(() => {
+      kiwiSteps = setInterval(() => {
         n++;
         kiwi.classList.toggle('step1', n % 2 === 1); kiwi.classList.toggle('step2', n % 2 === 0);
         kiwi.style.left = x0 + ((x1 - x0) * n) / steps + '%';
         kiwi.style.top = y0 + ((y1 - y0) * n) / steps + '%';
-        if (n >= steps) { clearInterval(t); kiwi.classList.remove('walking', 'step1', 'step2'); kiwiWalking = false; }
+        if (n >= steps) stopKiwi();
       }, 140);
     }
     let called = 0; // tapped, it says its name for a moment (a phone has no hover)
@@ -1939,36 +1995,65 @@ const SITE = (() => {
 
     const ufo = document.getElementById('ufo');
     const ufoImg = ufo.querySelector('svg'), ufoShadow = ufo.querySelector('.ufo-shadow');
-    let ufoBusy = false, ufoTrips = 0, ufoBag = [];
-    function lift(height, steps, hold, spread) {
-      ufoBusy = true; ufo.classList.add('up');
-      let n = 0;
-      const t = setInterval(() => {
-        ufoImg.style.rotate = n % 2 ? '-10deg' : '3deg';
-        if (++n >= steps) { clearInterval(t); ufoImg.style.rotate = '0deg'; }
-      }, 100);
-      ufoImg.style.translate = `0 -${height}px`;
-      Object.assign(ufoShadow.style, { opacity: '.6', transform: spread });
-      setTimeout(() => {
-        ufoImg.style.translate = '0 0';
-        Object.assign(ufoShadow.style, { opacity: '0', transform: 'scale(0)' });
-        setTimeout(() => { ufoBusy = false; ufo.classList.remove('up'); }, 300);
-      }, hold);
-      return hold + 300; // when it is down again
+    let ufoBusy = false, ufoBag = [];
+    // Its flight, after Chris's first site: it wobbles up, swings across the page and comes straight at you, until its dome
+    // is all there is to see. One unbroken curve, growing all the way. Drawn on a sheet over the page and redrawn every
+    // frame, so the lines stay sharp however large it gets.
+    const FLY = { rise: 560, leave: 340, swing: 1150 }; // it is still rising when it starts to turn
+    function fly() {
+      const r = ufo.getBoundingClientRect(), k = r.width / ufo.offsetWidth, unit = Math.min(r.width / 36, r.height / 28), W = innerWidth, H = innerHeight;
+      const AIM = [17.6, 9.5]; // inside the dome, clear of every line
+      const sheet = Object.assign(document.createElement('div'), { className: 'ufo-sheet' });
+      const big = ufoImg.cloneNode(true); big.removeAttribute('viewBox');
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.append(...big.childNodes); big.append(g); sheet.append(big); body.append(sheet);
+      ufo.classList.add('away');
+      const up = 80 * k, x0 = r.x + r.width / 2 + (AIM[0] - 18) * unit, y0 = r.y + r.height / 2 + (AIM[1] - 14) * unit - up;
+      const X = [x0, x0 - W * .02, W * .1, W / 2], Y = [y0, H * -.1, H * .3, H / 2]; // up and over to the left, then in to the middle
+      const at = (c, u) => (1 - u) ** 3 * c[0] + 3 * (1 - u) ** 2 * u * c[1] + 3 * (1 - u) * u * u * c[2] + u ** 3 * c[3];
+      const grow = Math.log(Math.max(W, H) / 5 / unit), cruise = Math.log(3.2);
+      return new Promise(done => {
+        const t0 = performance.now();
+        let px = x0, pt = 0, lean = 0;
+        const step = now => {
+          const t = Math.max(0, now - t0), v = Math.min(1, Math.max(0, (t - FLY.leave) / FLY.swing)), u = v * v * (3 - 2 * v);
+          const left = (1 - Math.min(1, t / FLY.rise)) ** 3; // how much of the rise is still to come
+          const x = at(X, u), y = at(Y, u) + left * up, size = unit * Math.exp(cruise * u + (grow - cruise) * v ** 5);
+          if (t > pt) { lean += (Math.max(-16, Math.min(16, (x - px) / (t - pt) / W * 9000)) - lean) * Math.min(1, (t - pt) / 90); px = x; pt = t; } // it leans into the turn
+          const wobble = Math.sin(t / 200 * 2 * Math.PI) * 6.5 * Math.min(1, t / 60) * (1 - u) ** 6 * Math.max(0, 1 - t / 1000);
+          g.setAttribute('transform', `translate(${x} ${y}) rotate(${(wobble + lean * (1 - v ** 4)).toFixed(2)}) scale(${size}) translate(${-AIM[0]} ${-AIM[1]})`);
+          if (v < 1) return requestAnimationFrame(step);
+          sheet.classList.add('full'); done(sheet);
+        };
+        step(t0);
+      });
     }
-    ufo.addEventListener('click', () => {
+    addEventListener('keydown', e => { if (ufoBusy) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); // in flight, nothing else opens (the sheet takes the clicks)
+    ufo.addEventListener('click', async () => {
       if (ufoBusy) return;
       // Every work once, in a shuffled order, before any comes twice.
       if (!ufoBag.length) ufoBag = items.map(w => [Math.random(), w.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       const id = ufoBag.pop();
       if (reduce) return openScope(id, []);
+      ufoBusy = true; ufo.classList.add('up'); endPeek();
       warm(items.find(w => w.id === id)); // fetched while it flies
-      const down = ufoTrips++ % 2 ? lift(80, 12, 800, 'scale(3, 1.5)') : lift(30, 10, 600, 'scale(1.4, .7)');
-      setTimeout(() => { if (body.dataset.level !== '3' && !noteOf && !body.classList.contains('me')) openScope(id, []); }, down); // unless you went elsewhere meanwhile
+      Object.assign(ufoShadow.style, { opacity: '.6', transform: 'scale(3, 1.5)' });
+      setTimeout(() => Object.assign(ufoShadow.style, { opacity: '0', transform: 'scale(0)' }), FLY.rise);
+      const sheet = await fly();
+      openScope(id, []);
+      ufoBusy = false; ufo.classList.remove('up', 'away'); // home again, unseen
+      // Opening the page costs a few slow frames. They pass behind the sheet: it thins away once the page runs evenly.
+      let even = 0, before = performance.now(); const until = before + 400;
+      const clear = now => {
+        even = now - before < 25 ? even + 1 : 0; before = now;
+        if (even < 4 && now < until) return requestAnimationFrame(clear);
+        sheet.style.pointerEvents = 'none';
+        sheet.animate({ opacity: [1, 0] }, { duration: 360, easing: 'ease-out', fill: 'forwards' }).onfinish = () => sheet.remove();
+      };
+      requestAnimationFrame(clear);
     });
 
     const root = document.documentElement, turb = document.getElementById('turb'); let seed = 1;
-    setInterval(() => { if (root.dataset.style === 'b' && !body.classList.contains('gliding')) turb.setAttribute('seed', String((seed = (seed % 3) + 1))); }, 180);
+    setInterval(() => { if (root.dataset.style === 'b' && !body.classList.contains('gliding') && !ufoBusy) turb.setAttribute('seed', String((seed = (seed % 3) + 1))); }, 180);
 
     // Change the style in place: the level, the lit half and the unfolded map stay as they are.
     // The choice is kept, so every page opens in it from then on.
@@ -2032,6 +2117,39 @@ const SITE = (() => {
       });
       return px.map(([x,y])=>[50+x*100/W,50+y*100/H]);
     }
+    // The ground is the same piece of country in both maps. Folded, the space is pushed out from the middle, and all that
+    // stands on it goes along as the works do: the drawings, the trees, the contour lines. Each has two places, folded
+    // and open; bend(f) puts everything between them (1: folded, 0: open).
+    let bent = 1, strayed = [0, 0];
+    const ground = document.getElementById('ground');
+    const land = { trees: [], drawings: new Map(), lines: {} };
+    const treeAt = t => `translate(${f1(t.ox + (t.x - t.ox) * bent)} ${f1(t.oy + (t.y - t.oy) * bent)})`;
+    function bend(f, stray = 0) { // stray: how much of the kiwi's wandering is kept
+      bent = f;
+      for (const o of land.trees) o.el.setAttribute('transform', treeAt(o.t));
+      for (const [el, d] of land.drawings) {
+        const x = d.open[0] + (d.folded[0] - d.open[0]) * f, y = d.open[1] + (d.folded[1] - d.open[1]) * f, own = el === kiwi ? stray : 0;
+        el.style.left = x + strayed[0] * own + '%'; el.style.top = y + strayed[1] * own + '%';
+        if (el === kiwi) { el.dataset.hx = x; el.dataset.hy = y; }
+      }
+      drawLines(f);
+    }
+    function drawLines(f) {
+      ground.querySelector('[data-on=fold]').style.opacity = f; ground.querySelector('[data-on=open]').style.opacity = 1 - f;
+      for (const [k, runs] of Object.entries(land.lines)) {
+        let d = '';
+        for (const { p, curve } of runs) {
+          const X = i => p[i] + (p[i + 2] - p[i]) * f, Y = i => p[i + 1] + (p[i + 3] - p[i + 1]) * f, n = p.length; // open x, y, folded x, y
+          let x = X(0), y = Y(0); d += `M${f1(x)} ${f1(y)}`;
+          for (let i = 4; i < n; i += 4) {
+            const u = X(i), v = Y(i);
+            if (!curve || i === n - 4) { d += `L${f1(u)} ${f1(v)}`; continue; }
+            const a = X(i + 4), b = Y(i + 4); d += `Q${f1(u)} ${f1(v)} ${f1((u + a) / 2)} ${f1((v + b) / 2)}`;
+          }
+        }
+        const [on, kind] = k.split(' '); ground.querySelector(`[data-on=${on}] .${kind}`).setAttribute('d', d);
+      }
+    }
     let shown = null, drawn = 0; // drawn: how many steps of the way are on the map; the last one may be part of the way
     function place(pts) {
       nodes.forEach((n, i) => { n.style.left = pts[i][0] + '%'; n.style.top = pts[i][1] + '%'; });
@@ -2058,13 +2176,16 @@ const SITE = (() => {
     let flight;
     function glide(to, ms = 750) {
       cancelAnimationFrame(flight);
-      if(reduce) return place(to);
+      const f0 = bent, f1 = isFull() ? 0 : 1, home = [+kiwi.dataset.hx, +kiwi.dataset.hy];
+      if(reduce) { place(to); return bend(f1); }
+      stopKiwi(); strayed = [parseFloat(kiwi.style.left) - home[0] || 0, parseFloat(kiwi.style.top) - home[1] || 0];
       body.classList.add('gliding'); // the pencil holds still until the map settles
       const from = shown ?? to, t0 = performance.now();
       const ease = t => 1 - Math.pow(1 - t, 3);
       const step = now => {
         const t = ease(Math.min(1, (now - t0) / ms));
         place(from.map(([x, y], i) => [x + (to[i][0] - x) * t, y + (to[i][1] - y) * t]));
+        bend(f0 + (f1 - f0) * t, 1 - t);
         if (t < 1) flight=requestAnimationFrame(step); else body.classList.remove('gliding');
       };
       flight=requestAnimationFrame(step);
@@ -2092,9 +2213,9 @@ const SITE = (() => {
         const r = el.getBoundingClientRect();
         marks.push(rect(r.left-map.offsetLeft-10,r.top-map.offsetTop-10,r.width+20,r.height+20));
       }
-      if (full) { // Aurora House stands right beside the temple: its name keeps off it
-        const r = document.querySelector('.pt').getBoundingClientRect();
-        marks.push(rect(r.left-map.offsetLeft,r.top-map.offsetTop,r.width,r.height));
+      if (full) for (const [el, d] of land.drawings) { // Aurora House stands right beside the temple: its name keeps off it, where it will stand
+        const r = el.getBoundingClientRect();
+        marks.push(rect(d.open[0]*W/100-r.width/2,d.open[1]*H/100-r.height/2,r.width,r.height));
       }
       const bounds = rect(8-map.offsetLeft,8-map.offsetTop,innerWidth-16,innerHeight-16);
       const overlap = (a,b) => Math.max(0, Math.min(a.r,b.r)-Math.max(a.x,b.x))
@@ -2382,7 +2503,8 @@ const SITE = (() => {
       // everything that differs between them (the clearing, where folded works sit, the name, the button, the
       // works' names, the drawings' sizes) is measured in each, synchronously, and the larger is kept.
       const rect = el => { const b = el.getBoundingClientRect(); return b.width ? [b.left - mr.left, b.top - mr.top, b.right - mr.left, b.bottom - mr.top] : null; };
-      const shown = root.dataset.style, boxes = [], spots = [], sizes = new Map();
+      // What is in the way: always (boxes), only on the folded map, only on the open one.
+      const shown = root.dataset.style, boxes = [], fold = { boxes: [], spots: [] }, open = { boxes: [], spots: [] }, sizes = new Map(), opens = !phone.matches;
       let ex = 0, ey = 0;
       const wasOpen = whoEl.classList.contains('open');
       whoEl.classList.add('measuring', 'open'); // keep the woods clear of the introduction even when it is folded
@@ -2390,25 +2512,25 @@ const SITE = (() => {
         root.dataset.style = st;
         const cs = getComputedStyle(root);
         ex = Math.max(ex, parseFloat(cs.getPropertyValue('--reach-x')) + 110); ey = Math.max(ey, parseFloat(cs.getPropertyValue('--reach')) + 70); // the clearing, as in cleared()
-        spots.push(...[...cleared(), ...truePlaces()].map(([x, y]) => [x * W / 100, y * H / 100]));
+        fold.spots.push(...cleared().map(([x, y]) => [x * W / 100, y * H / 100])); open.spots.push(...truePlaces().map(([x, y]) => [x * W / 100, y * H / 100]));
         boxes.push(...[...document.querySelectorAll('.who, .change, .plant, .hint')].map(rect).filter(Boolean));
         // Grounded and Speculative, as large as they can be, where the unfolded map has them: at its two ends
         if (!phone.matches) for (const at of ['left', 'right']) {
           const pill = document.querySelector(`.pill[data-at='${at}']`), pw = pill.offsetWidth, ph = pill.offsetHeight, m = parseFloat(cs.getPropertyValue('--m')) || 24;
           const x = at === 'left' ? m - mr.left : innerWidth - m - mr.left - pw;
-          boxes.push([x, H / 2 - ph / 2, x + pw, H / 2 + ph / 2]);
+          open.boxes.push([x, H / 2 - ph / 2, x + pw, H / 2 + ph / 2]);
         }
         // the names the unfolded map writes beside its works (measured beside each work, moved to where the map puts it)
         truePlaces().forEach(([x, y], i) => {
           const nm = nodes[i].querySelector('.nm'), at = nodes[i].getBoundingClientRect(), b = nm && nm.getBoundingClientRect();
-          if (b && b.width) boxes.push([x * W / 100 + b.left - at.left, y * H / 100 + b.top - at.top, x * W / 100 + b.right - at.left, y * H / 100 + b.bottom - at.top]);
+          if (b && b.width) open.boxes.push([x * W / 100 + b.left - at.left, y * H / 100 + b.top - at.top, x * W / 100 + b.right - at.left, y * H / 100 + b.bottom - at.top]);
         });
         // and what stays on the cross: photos with their names, or on a phone the names
-        boxes.push(...fitNames(true).map(b => [b.x, b.y, b.r, b.b]));
+        fold.boxes.push(...fitNames(true).map(b => [b.x, b.y, b.r, b.b]));
         if (phone.matches) cleared().forEach(([x, y], i) => {
           if (!nodes[i].matches('.now, .named')) return;
           const at = nodes[i].getBoundingClientRect(), b = nodes[i].querySelector('.nm').getBoundingClientRect();
-          if (b.width) boxes.push([x * W / 100 + b.left - at.left, y * H / 100 + b.top - at.top, x * W / 100 + b.right - at.left, y * H / 100 + b.bottom - at.top]);
+          if (b.width) fold.boxes.push([x * W / 100 + b.left - at.left, y * H / 100 + b.top - at.top, x * W / 100 + b.right - at.left, y * H / 100 + b.bottom - at.top]);
         });
         for (const el of document.querySelectorAll('.pt, #ufo, .sl, .book, #kiwi')) {
           const r = el.getBoundingClientRect(), o = sizes.get(el) || [0, 0];
@@ -2418,6 +2540,16 @@ const SITE = (() => {
       root.dataset.style = shown; fitNames();
       if (!wasOpen) whoEl.classList.remove('open'); void whoEl.offsetHeight; whoEl.classList.remove('measuring');
       const size = Math.max(13, Math.min(25, W * .017)); // a tree's height
+      // Where a place on the open map goes when it folds, and back: the works' own way out of the clearing (cleared()).
+      const far = Math.max(...nodes.map(n => Math.hypot((n.dataset.x - 50) / 50, (n.dataset.y - 50) / 50))), hx = Math.min(.82, ex / (W / 2)), hy = Math.min(.7, ey / (H / 2));
+      const along = (x, y, go) => {
+        const u = (x - W / 2) / (W / 2), v = (y - H / 2) / (H / 2), d = Math.hypot(u, v) || 1e-6, b = 1 / Math.hypot(u / d / hx, v / d / hy), k = go(d, b) / d;
+        return [W / 2 * (1 + u * k), H / 2 * (1 + v * k)];
+      };
+      const toFold = (x, y) => along(x, y, (d, b) => b + (1 - b) * d / far), toOpen = (x, y) => along(x, y, (d, b) => Math.max(0, (d - b) / (1 - b) * far));
+      // A wood opens out half as much as the ground under it, so it is a wood on both maps. mid: its middle, folded.
+      let mid = null;
+      const treeOpen = (x, y) => { const p = toOpen(x, y); if (!mid) return p; const c = toOpen(...mid); return [(p[0] + c[0] + x - mid[0]) / 2, (p[1] + c[1] + y - mid[1]) / 2]; };
       const R = Math.max(42, Math.min(180, Math.min(W, H) * (W > 700 ? .155 : .11))); // a forest's reach
       const trees = [];
       const toBox = (x, y, b) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
@@ -2432,14 +2564,14 @@ const SITE = (() => {
         { el: document.querySelector('.book'), at: [5, 56] }, // left, about halfway down
         { el: kiwi, at: [9, 14], roam: [5, 4] },              // top left; it wanders round where it is set down
       ];
-      const freeBox = (cx, cy, w, h) => {
+      const freeBox = (cx, cy, w, h, on = fold) => {
         if (cx - w / 2 < 2 || cx + w / 2 > W - 2 || cy - h / 2 < 2 || cy + h / 2 > H - 2) return false;
         const dx = Math.max(0, Math.abs(cx - W / 2) - w / 2), dy = Math.max(0, Math.abs(cy - H / 2) - h / 2);
-        if ((dx / ex) ** 2 + (dy / ey) ** 2 < 1) return false;
+        if (on === fold ? (dx / ex) ** 2 + (dy / ey) ** 2 < 1 : Math.hypot(dx, dy) < 56) return false;
         if (Math.abs(cx - W / 2) < w / 2 + 8 || Math.abs(cy - H / 2) < h / 2 + 8) return false;
         const b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
-        for (const [px, py] of spots) if (toBox(px, py, b) < 15) return false;
-        for (const o of boxes) if (o[0] < b[2] + 6 && b[0] < o[2] + 6 && o[1] < b[3] + 6 && b[1] < o[3] + 6) return false;
+        for (const [px, py] of on.spots) if (toBox(px, py, b) < (on === fold ? 15 : 22)) return false;
+        for (const o of [...boxes, ...on.boxes]) if (o[0] < b[2] + 6 && b[0] < o[2] + 6 && o[1] < b[3] + 6 && b[1] < o[3] + 6) return false;
         return true;
       };
       const step = Math.max(6, Math.min(W, H) / 70);
@@ -2456,20 +2588,36 @@ const SITE = (() => {
         };
         let best = find();
         if (!best) best = { x: ax, y: ay };
-        pr.el.style.left = (best.x / W * 100) + '%'; pr.el.style.top = (best.y / H * 100) + '%';
-        if (pr.roam) {
-          pr.el.dataset.hx = String(best.x / W * 100); pr.el.dataset.hy = String(best.y / H * 100);
-          const rx = pr.roam[0] * W / 100, ry = pr.roam[1] * H / 100;
-          boxes.push([best.x - rx - w / 2, best.y - ry - h / 2, best.x + rx + w / 2, best.y + ry + h / 2]);
-        } else boxes.push([best.x - w / 2, best.y - h / 2, best.x + w / 2, best.y + h / 2]);
+        // open, it stands where the ground takes it, or on the nearest free spot to that
+        let there = toOpen(best.x, best.y);
+        if (opens && !freeBox(...there, w, h, open)) {
+          let near = null;
+          for (let y = h / 2; y < H - h / 2; y += step) for (let x = w / 2; x < W - w / 2; x += step) {
+            const d = Math.hypot(x - there[0], y - there[1]);
+            if ((!near || d < near.d) && freeBox(x, y, w, h, open)) near = { x, y, d };
+          }
+          if (near) there = [near.x, near.y];
+        }
+        land.drawings.set(pr.el, { folded: [best.x / W * 100, best.y / H * 100], open: [there[0] / W * 100, there[1] / H * 100] });
+        const [rx, ry] = pr.roam ? [pr.roam[0] * W / 100, pr.roam[1] * H / 100] : [0, 0];
+        for (const [on, [x, y]] of [[fold, [best.x, best.y]], [open, there]]) on.boxes.push([x - rx - w / 2, y - ry - h / 2, x + rx + w / 2, y + ry + h / 2]);
       }
       function free(x, y, h) { // (x, y): the foot of a tree h tall
         const cx = x, cy = y - h / 2, rad = h * .45;
         if (cx - rad < 4 || cx + rad > W - 4 || y - h < 4 || y > H - 4) return false;
         if (((cx - W / 2) / (ex + rad)) ** 2 + ((cy - H / 2) / (ey + rad)) ** 2 < 1) return false;
         if (Math.abs(cx - W / 2) < rad + 8 || Math.abs(cy - H / 2) < h / 2 + 8) return false; // the axes of the unfolded map
-        for (const [px, py] of spots) if (Math.hypot(cx - px, cy - py) < rad + 15) return false;
+        for (const [px, py] of fold.spots) if (Math.hypot(cx - px, cy - py) < rad + 15) return false;
         for (const b of boxes) if (toBox(cx, cy, b) < rad + 4) return false;
+        for (const b of fold.boxes) if (toBox(cx, cy, b) < rad + 4) return false;
+        if (opens) { // and where it stands on the open map
+          const [ox, foot] = treeOpen(x, y), oy = foot - h / 2;
+          if (ox - rad < 4 || ox + rad > W - 4 || foot - h < 4 || foot > H - 4) return false;
+          if (Math.hypot(ox - W / 2, oy - H / 2) < rad + 56 || Math.abs(ox - W / 2) < rad + 8 || Math.abs(oy - H / 2) < h / 2 + 8) return false;
+          for (const [px, py] of open.spots) if (Math.hypot(ox - px, oy - py) < rad + 15) return false;
+          for (const b of boxes) if (toBox(ox, oy, b) < rad + 4) return false;
+          for (const b of open.boxes) if (toBox(ox, oy, b) < rad + 4) return false;
+        }
         for (const t of trees) if (t.f !== cur && Math.hypot(cx - t.x, cy - t.y + t.h / 2) < rad + t.h * .45 + 10) return false;
         return true;
       }
@@ -2487,6 +2635,7 @@ const SITE = (() => {
           const q = R * k; let b = null;
           for (let y = q * .6; y < H - q * .3; y += q / 3) for (let x = q * .5; x < W - q * .5; x += q / 3) {
             if (centres.some(([qx, qy, qr]) => Math.hypot(x - qx, y - qy) < (q + qr) * 1.05)) continue;
+            mid = [x, y];
             const room = sun.filter(([u, v]) => free(x + u * q, y + v * q * .8, size)).length / sun.length;
             const away = Math.hypot(x - ax, y - ay) / diag, score = room - 1.4 * away;
             if (room > .5 && (!b || score > b.score)) b = { x, y, score, away };
@@ -2495,7 +2644,7 @@ const SITE = (() => {
           if (best?.away < .14) break;
         }
         if (!best) { forests[n] = { kind: f.kind, at: null }; return; }
-        centres.push([best.x, best.y, reach]); forests[n] = { kind: f.kind, at: [best.x, best.y] };
+        mid = [best.x, best.y]; centres.push([best.x, best.y, reach]); forests[n] = { kind: f.kind, at: [best.x, best.y] };
         // Poisson-disc inside a lumpy outline; spacing is wider than tall, so rows overlap like a wood seen from above-front
         const r = rng(woodSeed + n * 7919), p1 = r() * 6.3, p2 = r() * 6.3;
         const inside = (x, y) => { const a = Math.atan2(y - best.y, x - best.x); return Math.hypot(x - best.x, (y - best.y) / .8) < reach * (f.young ? .75 : 1) * (1 + .2 * Math.sin(3 * a + p1) + .1 * Math.sin(5 * a + p2)); };
@@ -2518,10 +2667,11 @@ const SITE = (() => {
           const tr = rng(woodSeed + n * 7919 + i * 31 + 1);
           const h = size * (.8 + tr() * .3) * (.9 + .2 * ((y - y0) / (y1 - y0 || 1))); // a little bigger in front
           const kind = tr() < .06 ? (f.kind === 'c' ? 'd' : 'c') : f.kind; // the odd stranger
-          trees.push({ f: n, x, y, h, kind, seed: woodSeed + n * 7919 + i * 31 + 2 });
+          const [ox, oy] = treeOpen(x, y);
+          trees.push({ f: n, x, y, ox, oy, h, kind, seed: woodSeed + n * 7919 + i * 31 + 2 });
         });
       });
-      cur = -1;
+      cur = -1; mid = null;
 
       // Planting. Each planted tree is a seed; the same seeds on the same ground always grow the same way,
       // so the woods can be rebuilt on any screen from the list of seeds. Most join a wood (a bigger wood
@@ -2536,13 +2686,13 @@ const SITE = (() => {
           let w = r() * live.reduce((a, o) => a + o.count + 4, 0), o = live[0];
           for (const c of live) { if ((w -= c.count + 4) <= 0) { o = c; break; } }
           const mine = trees.filter(t => t.f === o.n);
-          cur = o.n;
+          cur = o.n; mid = o.f.at;
           for (let k = 0; k < 160 && !spot; k++) {
             const t = mine[Math.floor(r() * mine.length)], a = r() * Math.PI * 2, d = 1 + r() * .9;
             const x = t.x + Math.cos(a) * d * sx, y = t.y + Math.sin(a) * d * sy;
             if (!mine.some(q => ((x - q.x) / sx) ** 2 + ((y - q.y) / sy) ** 2 < 1) && free(x, y, size)) spot = [x, y];
           }
-          cur = -1;
+          cur = -1; mid = null;
           if (spot) n = o.n;
         }
         if (!spot) {
@@ -2550,16 +2700,19 @@ const SITE = (() => {
           const ground = [];
           for (let y = R * .5; y < H - R * .3; y += R / 3) for (let x = R * .4; x < W - R * .4; x += R / 3) {
             if (forests.some(f => f.at && Math.hypot(x - f.at[0], (y - f.at[1]) / .8) < R * 1.6)) continue;
+            mid = [x, y];
             if (!free(x, y, size)) continue;
             const room = sun.filter(([u, v]) => free(x + u * R * .6, y + v * R * .5, size)).length / sun.length;
             if (room > .45) ground.push([x, y]);
           }
+          mid = null;
           if (!ground.length) return null;
           spot = ground[Math.floor(r() * ground.length)];
           n = forests.length; forests.push({ kind: r() < .5 ? 'c' : 'd', at: spot });
         }
         const [x, y] = spot, f = forests[n];
-        const t = { f: n, x, y, h: size * (.85 + r() * .3), kind: r() < .06 ? (f.kind === 'c' ? 'd' : 'c') : f.kind, seed };
+        mid = f.at; const [ox, oy] = treeOpen(x, y); mid = null;
+        const t = { f: n, x, y, ox, oy, h: size * (.85 + r() * .3), kind: r() < .06 ? (f.kind === 'c' ? 'd' : 'c') : f.kind, seed };
         trees.push(t);
         return t;
       }
@@ -2568,7 +2721,7 @@ const SITE = (() => {
 
       // draw, back to front
       const treeEl = t => {
-        const at = document.createElementNS(SVGNS, 'g'); at.setAttribute('transform', `translate(${f1(t.x)} ${f1(t.y)})`); at.dataset.y = t.y;
+        const at = document.createElementNS(SVGNS, 'g'); at.setAttribute('transform', treeAt(t)); at.dataset.y = t.y; land.trees.push({ el: at, t });
         const tg = document.createElementNS(SVGNS, 'g'); tg.setAttribute('class', mine.includes(t.seed) ? 'tree mine' : 'tree'); tg.dataset.kind = t.kind; tg.dataset.seed = t.seed; tg.dataset.h = t.h;
         drawTree(tg, t.kind, t.h, t.seed); at.append(tg);
         if (mine.includes(t.seed)) at.append(markEl(t.h));
@@ -2596,23 +2749,26 @@ const SITE = (() => {
         g.insertBefore(el, after || null);
         if (fresh) { const tg = el.firstChild; tg.classList.add('sprout'); tg.addEventListener('animationend', () => tg.classList.remove('sprout'), { once: true }); }
       }
+      land.trees = [];
       woods.replaceChildren(...forests.map((_, n) => {
         const g = forestEl(n);
         trees.filter(t => t.f === n).sort((a, b) => a.y - b.y).forEach(t => g.append(treeEl(t)));
         return g;
       }));
       cancelIdle(landTimer); landTimer = whenIdle(contours); // it takes a moment, and nothing waits for it
+      land.lines = {}; bend(isFull() ? 0 : 1); // the old lines go with the old ground
       if (isFull()) fitNames(); // the temple may have moved
 
       // The lie of the land: the contour lines of one uneven ground, with spurs and gullies, a little higher under
       // the woods. They show in patches, where neighbouring lines come and go together, as a map half
-      // surveyed; and never round the cross, the works and their names. In the way maps have of saying things:
+      // surveyed; and never round the cross, the works and their names. The ground is the open map's; folded, it is
+      // pushed out with everything on it, and the lines crowd round the clearing. In the way maps have of saying things:
       //   every fourth line is heavier; a line goes over into dashes where the survey ends, and then stops;
       //   where the ground is nearly level a dashed line is put in at half the interval;
       //   a hollow has teeth pointing down into it, and a hilltop a small triangle.
       function contours() {
         const q = Math.min(W, H), hills = [];
-        forests.slice(0, plan.length).forEach(f => f.at && hills.push([f.at[0], f.at[1], .2, q * .24]));
+        forests.slice(0, plan.length).forEach(f => f.at && hills.push([...toOpen(...f.at), .2, q * .3]));
         // smooth noise: a slope at every corner of a grid, blended between them
         const slopes = new Map();
         const slope = (i, j, o) => { const k = ((i + 512) * 1024 + j + 512) * 8 + o; let v = slopes.get(k); if (!v) { const a = rng(woodSeed + i * 374761 + j * 668265 + o * 9176)() * 6.283; slopes.set(k, v = [Math.cos(a), Math.sin(a)]); } return v; };
@@ -2621,29 +2777,38 @@ const SITE = (() => {
           const dot = (di, dj) => { const [gx, gy] = slope(i + di, j + dj, o); return gx * (u - di) + gy * (v - dj); };
           return (dot(0, 0) * (1 - a) + dot(1, 0) * a) * (1 - b) + (dot(0, 1) * (1 - a) + dot(1, 1) * a) * b;
         };
-        const big = q * .42; // from one hilltop to the next, about
+        const big = q * .56; // from one hilltop to the next, about
         const height = (x, y) => {
           const X = x / big, Y = y / big, wx = X + noise(X * 1.3, Y * 1.3, 1) * .75, wy = Y + noise(X * 1.3, Y * 1.3, 2) * .75; // bent, so no slope is even
           return noise(wx, wy, 3) + noise(wx * 2.1, wy * 2.1, 4) * .34 + noise(wx * 4.3, wy * 4.3, 5) * .1
             + hills.reduce((s, [hx, hy, a, w]) => s + a * Math.exp(-(((x - hx) / w) ** 2 + ((y - hy) / w / .7) ** 2)), 0);
         };
         const surveyed = (x, y) => noise(x / (q * .3), y / (q * .3), 6) + noise(x / (q * .11), y / (q * .11), 7) * .22; // where the survey got to
-        const clear = (x, y) => ((x - W / 2) / (ex * .96)) ** 2 + ((y - H / 2) / (ey * .96)) ** 2 > 1
-          && !spots.some(([px, py]) => Math.hypot(x - px, y - py) < 20) && !boxes.some(b => toBox(x, y, b) < 8);
+        const seen1 = (x, y) => x > -mr.left - 20 && y > -mr.top - 20 && x < innerWidth - mr.left + 20 && y < innerHeight - mr.top + 20; // to the window's edge and just over it
+        const off = (x, y, on) => !on.spots.some(([px, py]) => Math.hypot(x - px, y - py) < 20) && !boxes.some(b => toBox(x, y, b) < 8) && !on.boxes.some(b => toBox(x, y, b) < 8);
+        const showsOn = (x, y) => { // which maps have room for the line here
+          const d = Math.hypot(x - W / 2, y - H / 2); if (d < q * .06) return null;
+          const [a, b] = toFold(x, y), f = seen1(a, b) && off(a, b, fold), o = opens && d > q * .11 && seen1(x, y) && off(x, y, open);
+          return f && (o || !opens) ? 'both' : f ? 'fold' : o ? 'open' : null;
+        };
+        const clear = (x, y) => showsOn(x, y) !== null;
         // marching squares: where each level crosses the sides of a square, joined up into lines
-        const g = 9, x0 = -q * .03, y0 = -q * .03, nx = Math.ceil((W - 2 * x0) / g), ny = Math.ceil((H - 2 * y0) / g);
+        // as far out as the folded map shows: its edges come from well beyond the open one's
+        const L = -mr.left, T = -mr.top, rimAt = [0, .25, .5, .75, 1].flatMap(t => [toOpen(L + innerWidth * t, T), toOpen(L, T + innerHeight * t), toOpen(L + innerWidth * t, T + innerHeight), toOpen(L + innerWidth, T + innerHeight * t)]);
+        const g = 11, x0 = Math.min(0, ...rimAt.map(p => p[0])) - 20, y0 = Math.min(0, ...rimAt.map(p => p[1])) - 20, nx = Math.ceil((Math.max(W, ...rimAt.map(p => p[0])) + 20 - x0) / g), ny = Math.ceil((Math.max(H, ...rimAt.map(p => p[1])) + 20 - y0) / g);
         const z = Array.from({ length: ny + 1 }, (_, j) => Array.from({ length: nx + 1 }, (_, i) => height(x0 + i * g, y0 + j * g)));
-        const out = { fine: '', index: '', dash: '' };
+        const out = {}; for (const on of ['both', 'fold', 'open']) for (const k of ['fine', 'index', 'dash']) out[`${on} ${k}`] = [];
+        const both = (pts, curve) => ({ curve, p: pts.flatMap(([x, y]) => [x, y, ...toFold(x, y)]) });
         // the same share of the free ground is surveyed each time, whatever ground it is
         const looks = []; for (let y = 0; y < H; y += H / 16) for (let x = 0; x < W; x += W / 28) if (clear(x, y)) looks.push(surveyed(x, y));
-        const edge = looks.sort((a, b) => a - b)[Math.floor(looks.length * .64)] ?? 1, FADE = .13, STEP = .075;
+        const edge = looks.sort((a, b) => a - b)[Math.floor(looks.length * .56)] ?? 1, FADE = .13, STEP = .075;
         const cell = (x, y) => [Math.max(1, Math.min(nx - 1, Math.round((x - x0) / g))), Math.max(1, Math.min(ny - 1, Math.round((y - y0) / g)))];
         const fall = (x, y) => { const [i, j] = cell(x, y); return [(z[j][i - 1] - z[j][i + 1]) / (2 * g), (z[j - 1][i] - z[j + 1][i]) / (2 * g)]; }; // downhill
         const level = STEP / 34; // flatter than one line in 34px
-        const stroke = (kind, run, least) => {
-          if (run.length < least) return;
+        const stroke = (kind, run) => {
+          if (run.length < 2) return;
           const p = run.filter((_, i) => i % 2 === 0 || i === run.length - 1);
-          out[kind] += `M${f1(p[0][0])} ${f1(p[0][1])}` + p.slice(1, -1).map((c, i) => `Q${f1(c[0])} ${f1(c[1])} ${f1((c[0] + p[i + 2][0]) / 2)} ${f1((c[1] + p[i + 2][1]) / 2)}`).join('');
+          out[kind].push(both(p, true));
         };
         for (let n = -16; n < 28; n++) {
           const lv = n * STEP / 2 + .0011, half = n % 2 !== 0, whole = n % 8 === 0 ? 'index' : 'fine'; // odd: the ones at half the interval
@@ -2664,10 +2829,20 @@ const SITE = (() => {
             while (k !== undefined && !seen.has(k)) { seen.add(k); line.push(at.get(k)); last = k; k = links.get(k).find(o => !seen.has(o)); }
             if (line.length < 8) continue;
             const ring = links.get(start).length > 1 && links.get(last).includes(start); if (ring) line.push(line[0]);
+            const bits = line.map(([x, y]) => {
+              const s = surveyed(x, y) - edge, how = s < -FADE ? null : half ? (s > 0 && Math.hypot(...fall(x, y)) < level ? 'dash' : null) : s > 0 ? whole : 'dash', on = how && showsOn(x, y);
+              return { x, y, how, fold: on === 'both' || on === 'fold', open: on === 'both' || on === 'open' };
+            });
+            for (const m of ['fold', 'open']) for (let a = 0; a < bits.length; a++) { // a scrap is no line, on either map
+              if (!bits[a][m]) continue;
+              let b = a; while (bits[b + 1]?.[m]) b++;
+              if (b - a < 12) for (let c = a; c <= b; c++) bits[c][m] = false;
+              a = b;
+            }
             let run = [], kind = null;
-            const put = next => { stroke(kind ?? whole, run, 13); run = next && run.length ? [run[run.length - 1]] : []; };
-            for (const [x, y] of line) {
-              const s = surveyed(x, y) - edge, now = !clear(x, y) || s < -FADE ? null : half ? (s > 0 && Math.hypot(...fall(x, y)) < level ? 'dash' : null) : s > 0 ? whole : 'dash';
+            const put = next => { if (kind) stroke(kind, run); run = next && run.length ? [run[run.length - 1]] : []; };
+            for (const { x, y, how, fold: f, open: o } of bits) {
+              const now = f || o ? `${f && o ? 'both' : f ? 'fold' : 'open'} ${how}` : null;
               if (now !== kind) { put(now && kind); kind = now; }
               if (now) run.push([x, y]);
             }
@@ -2678,7 +2853,8 @@ const SITE = (() => {
               const inward = line.reduce((a, [x, y]) => { const [u, v] = fall(x, y); return a + Math.sign(u * (mx - x) + v * (my - y)); }, 0);
               if (inward > line.length * .5) for (let i = 0; i < line.length - 1; i += 3) {
                 const [x, y] = line[i], [u, v] = fall(x, y), m = Math.hypot(u, v) || 1;
-                out.fine += `M${f1(x)} ${f1(y)}l${f1(u / m * 5)} ${f1(v / m * 5)}`;
+                const [a, b] = toFold(x, y), [c, d] = toFold(x + u / m * 5, y + v / m * 5), l = Math.hypot(c - a, d - b) || 1; // as long on both maps
+                out[`${showsOn(x, y)} fine`].push({ p: [x, y, a, b, x + u / m * 5, y + v / m * 5, a + (c - a) / l * 5, b + (d - b) / l * 5] });
               }
             }
           }
@@ -2686,11 +2862,14 @@ const SITE = (() => {
         // hilltops: higher than everything within a few steps
         for (let j = 5; j < ny - 4; j++) for (let i = 5; i < nx - 4; i++) {
           const x = x0 + i * g, y = y0 + j * g, top = z[j][i];
-          if (surveyed(x, y) < edge || !clear(x, y) || trees.some(t => Math.hypot(t.x - x, t.y - t.h / 2 - y) < t.h)) continue;
+          if (surveyed(x, y) < edge || !clear(x, y) || trees.some(t => Math.hypot(t.ox - x, t.oy - t.h / 2 - y) < t.h)) continue;
+          const [a, b] = toFold(x, y); if (trees.some(t => Math.hypot(t.x - a, t.y - t.h / 2 - b) < t.h)) continue;
           let high = true; for (let v = -4; v <= 4 && high; v++) for (let u = -4; u <= 4; u++) if ((u || v) && z[j + v][i + u] >= top) { high = false; break; }
-          if (high) out.index += `M${f1(x)} ${f1(y - 4.5)}L${f1(x + 4.2)} ${f1(y + 3)}L${f1(x - 4.2)} ${f1(y + 3)}Z`;
+          if (high) out[`${showsOn(x, y)} index`].push({ p: [[0, -4.5], [4.2, 3], [-4.2, 3], [0, -4.5]].flatMap(([u, v]) => [x + u, y + v, a + u, b + v]) });
         }
-        for (const [k, d] of Object.entries(out)) { const el = document.querySelector(`#ground .${k}`); el.setAttribute('d', d); el.style.opacity = 1; }
+        land.lines = out;
+        drawLines(bent);
+        ground.querySelectorAll('path').forEach(p => { p.style.opacity = 1; });
       }
     }
     // Click a forest and its trees turn over one after another, left to right: conifers ↔ broadleaves.
