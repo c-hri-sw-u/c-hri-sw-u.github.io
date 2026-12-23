@@ -321,23 +321,22 @@ const PT = (() => {
       /* One thing, in many places, which is Lino's own idea: two copies slide out from behind it, stay a while, and go back in */
       .node.now .g svg { position: absolute; inset: 0 }
       .node.now .g svg:first-child { --x: 15px; --y: -11px; opacity: .4 } .node.now .g svg:nth-child(2) { --x: 7.5px; --y: -5.5px; opacity: .7 }
-      :is(.node.now .g svg:not(:last-child), .fan) { animation: fan 5s cubic-bezier(.3, .7, .3, 1) infinite }
+      .node.now .g svg:not(:last-child) { animation: fan 5s cubic-bezier(.3, .7, .3, 1) infinite }
       @keyframes fan { 0%, 12%, 90%, 100% { translate: 0 0 } 35%, 70% { translate: var(--x) var(--y) } }
-      @media (prefers-reduced-motion: reduce) { :is(.node.now .g svg:not(:last-child), .fan) { animation: none; translate: var(--x) var(--y) } }
+      @media (prefers-reduced-motion: reduce) { .node.now .g svg:not(:last-child) { animation: none; translate: var(--x) var(--y) } }
       .cap-t.now .l1 { position: relative }
-      .fan { position: absolute; z-index: -1; inset: 0; border: 1px solid var(--now); border-radius: 99px; background: var(--bg); pointer-events: none }
-      .fan:first-child { --x: 10px; --y: -9px; opacity: .4 } .fan:nth-child(2) { --x: 5px; --y: -4.5px; opacity: .7 }
-      .l1.kp .fan, .cap-t:has(.site:is(:hover, :focus-visible)) .fan { visibility: hidden } /* pressed, or joined to the site's button: the capsule alone */
-      [data-style='b'] .fan { inset: -6px -12px; border-width: 1.6px; border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: -2deg; filter: url(#pencil) }
       :is(.node .nm, .cap-t .t) i { font: italic 400 1em/1 Georgia, serif; color: var(--now) } [data-style='b'] :is(.node .nm, .cap-t .t) i { font: inherit }
       body[data-level='1']:not(.full) .node.now { pointer-events: auto }
       body[data-level='1']:not(.full, .hot) .node.now .nm { display: block; opacity: 1; color: var(--fg); translate: calc(50% + 14px) -8px }
       body[data-level='1']:not(.full, .hot) .node.now .thumb { translate: calc(100% + 58px) 0 } /* on the open side, clear of the name at the top left */
       body:is(.hot, .full, :not([data-level='1'])) .who a.lino { visibility: hidden } /* the introduction is away: its link too */
-      /* In the reel its capsule is edged in orange: A a fine line, B a drawn oval */
-      [data-style='a'] .cap-t.now .l1 { box-shadow: inset 0 0 0 1px rgba(233,140,92,.55) }
+      /* In the reel its capsule glows: A an even orange light inside its edge; B short strokes going out all round it (drawRays) */
+      [data-style='a'] .cap-t.now .l1 { box-shadow: inset 0 0 14px rgba(233,140,92,.75) }
       [data-style='a'] .cap-t.now:has(.site:is(:hover, :focus-visible)) .l1 { box-shadow: none } /* joined to the site's button: the shape behind carries it */
-      [data-style='b'] .cap-t.now .l1::after { opacity: 1; border-color: var(--now); transform: rotate(-2deg); z-index: -1; background: var(--bg) } /* paper-filled: it covers the copies behind it */
+      .rays { display: none } [data-style='b'] .rays { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: url(#pencil) }
+      .rays path { fill: none; stroke: var(--now); stroke-width: .067em; stroke-linecap: round }
+      [data-style='b'] .cap-t.now .l1::after { border-color: var(--now) }
+      :is(.l1:is(:hover, :focus-visible, :active, .kp), .cap-t:has(.site:is(:hover, :focus-visible)) .l1) .rays { visibility: hidden } /* its ring is drawn: the ring alone */
       [data-style='a'] .mk.now:not([aria-current]) { opacity: 1 }
 
       .cross { position: fixed; inset: 0; z-index: 2; pointer-events: none; container-type: size } /* its children measure from it (cqh, cqw): on a phone 100vh runs on under the browser's bars, this box doesn't */
@@ -451,6 +450,7 @@ const PT = (() => {
       .zoomer { position: fixed; inset: 0; z-index: 25; display: none; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s }
       body.zoom .zoomer { display: block } body.zoom.zoom-in .zoomer { opacity: 1 }
       .zoomer > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: none }
+      .zoomer > .try { display: none }
       .zoomer > img { width: var(--w); height: var(--h); object-fit: contain }
       .zoomer > .fig { translate: none; left: var(--x); top: var(--y); transform: scale(var(--z)) }
       [data-style='a'] .zoomer > :is(img, .fig) { border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.7); overflow: hidden }
@@ -725,7 +725,7 @@ const PT = (() => {
       .book:is(:hover, :focus-visible) .b-closed { opacity: 0 }
       .book:is(:hover, :focus-visible) .b-open { opacity: 1 }
       :is(.book, .kiwi) .tag { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; font: 700 18px/1 Caveat, cursive; color: var(--fg); opacity: 0; transition: opacity .2s; pointer-events: none } /* written like Chris's links */
-      :is(.book, .kiwi):is(:hover, :focus-visible) .tag { opacity: 1 }
+      :is(.book, .kiwi):is(:hover, :focus-visible) .tag, .kiwi.called .tag { opacity: 1 }
       .kiwi { transition: left .25s linear, top .25s linear, opacity .2s } .kiwi:is(:hover, :focus-visible) { opacity: 1; outline: none } /* comes forward when pointed at, so its name is in full ink */
       .book:is(:hover, :focus-visible) { opacity: 1 }
       .ufo svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; transition: translate .25s }
@@ -779,6 +779,8 @@ const PT = (() => {
         [data-style='b'] .caption { font-size: 24px !important } .caption a.site { width: 38px; height: 38px } .cap-t { --grow: 1.2105 } [data-style='b'] .cap-t { gap: 18px } .site .lb { left: auto; right: 0; top: 100%; translate: 0 2px } .site:is(:hover, :focus-visible) .lb { translate: 0 5px } /* no room beside it: under it, kept clear of the edge as change's is */
         [data-style='a'] .cap-t .l1 { font-size: 16px; gap: 8px; padding: 12px 16px } [data-style='b'] .cap-t .l1 { font-size: 24px; gap: 8px; padding: 4px } [data-style='b'] .caption { gap: 8px } /* tight enough that the longest name leaves the site's button on the screen */
         .mini { width: 84px; height: 56px }
+        /* enlarged, a figure that answers the hand says how, where the hint would be */
+        .zoomer > .try { display: block; left: 0; right: 0; top: auto; bottom: calc(var(--foot) + 16px); translate: none; margin: 0; padding: 0 var(--m); text-align: center; font-size: 13px; line-height: 18px; color: var(--dim); pointer-events: none } [data-style='b'] .zoomer > .try { font: 500 20px/24px Caveat, cursive }
         :root { --foot: max(var(--m), env(safe-area-inset-bottom)) } .dots { display: flex }
         body[data-level='3'] .caption, [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--foot) + 20px) } /* the dots in the hint's place */
         .track.near .slide :is(img, .fs):not(.fig *) { opacity: 1; transform: rotate(var(--r)) } /* the works either side are in already, so a drag shows the next one from its first pixel */
@@ -968,7 +970,7 @@ const PT = (() => {
     <button class="arrow next" id="next" aria-label="Next"><svg class="ar" viewBox="0 0 34 26" aria-hidden="true"><path d="M31 13.4 C23 12.6 14 13.8 5 13" /><path d="M12.5 5.5 C9.5 8.6 7.2 10.8 4.6 13.1 C7.6 15.4 10 17.8 12.8 21" /></svg></button>
     <div class="caption" id="caption"><div class="mini" id="mini"></div><div class="cap-t" id="capt"></div></div>
     <div class="dots" id="dots" aria-hidden="true"></div>
-    <div class="zoomer" id="zoomer"></div>
+    <div class="zoomer" id="zoomer"><p class="try" id="try"></p></div>
   </section>
   <div class="figs" aria-hidden="true">{reelFigs.map(k => { const C = FIGS[k]; return <div class="fig" data-fig={k}><C alt={k === 'lino-spark' ? linoAlts[k] : undefined} first={!!reelAt && !!newPages[reelAt]?.reel?.some(m => m.split('@')[0] === `fig:${k}`)} /></div>; })}</div>
 
@@ -984,6 +986,8 @@ const PT = (() => {
       el.innerHTML = (keys || []).map(k => `<span><b>${NAME[k]}</b> ${DEF[k]}</span>`).join('');
     }
     const body = document.body;
+    // Pointing is a mouse's: a finger's tap would count as pointing first, and an iPhone may then hold back its click.
+    const point = (el, on, off) => { for (const [t, f] of [['pointerenter', on], ['pointerleave', off]]) el.addEventListener(t, e => { if (e.pointerType === 'mouse') f(); }); };
     const FW = 920, FIG = {};   // the figures drawn for the reel (fig:<name>), at their page width
     // A still copy of a figure, for the reel's copy pages. Its ids are renamed, or the live figure's references
     // (an SVG filter, the paths its labels run along) would find the copy's elements first.
@@ -1041,8 +1045,7 @@ const PT = (() => {
     function arm() { nodes.forEach(n => n.tabIndex = canOpen(n) ? 0 : -1); }
     for (const p of pills) {
       const preview = () => light([p.dataset.k]);
-      p.addEventListener('mouseenter', () => { if (!isFull()) preview(); });
-      p.addEventListener('mouseleave', () => { if (!isFull()) light(null); });
+      point(p, () => { if (!isFull()) preview(); }, () => { if (!isFull()) light(null); });
       p.addEventListener('focus', preview);
       p.addEventListener('blur', () => { if (!isFull() && body.dataset.level === '1' && !stepping) light(null); });
       p.addEventListener('click', () => { if (isFull()) fold(); enter(p.dataset.k); });
@@ -1139,8 +1142,29 @@ const PT = (() => {
       const left = Math.min(Math.max(innerWidth / 2 - mid, m), innerWidth - m - W);
       caption.style.left = left + 'px'; caption.style.translate = '0 0';
     }
+    // B's strokes round the work I am on now: long and short in turn, evenly apart along a rounded oval, so a longer line
+    // of words has more of them. All in ems, so they keep to the size of the writing.
+    function drawRays() {
+      const path = capt.querySelector('.rays path'); if (!path) return;
+      const l1 = path.closest('.l1'), w = l1.offsetWidth, h = l1.offsetHeight, em = parseFloat(getComputedStyle(l1).fontSize);
+      const GAP = 1.08 * em, N = 2.7, a = w / 2 + .21 * em, b = h / 2 + .25 * em, pow = (v, p) => Math.sign(v) * Math.abs(v) ** p;
+      const pts = [], STEPS = 1500; let len = 0;
+      for (let i = 0; i <= STEPS; i++) {
+        const t = i / STEPS * 2 * Math.PI, p = [a * pow(Math.cos(t), 2 / N), b * pow(Math.sin(t), 2 / N)];
+        if (i) len += Math.hypot(p[0] - pts[i - 1].p[0], p[1] - pts[i - 1].p[1]);
+        pts.push({ p, len });
+      }
+      const n = 2 * Math.round(len / GAP / 2); let d = ''; // even, so long and short alternate all the way round
+      for (let i = 0; i < n; i++) {
+        const [x, y] = pts.find(q => q.len >= (i + .5) / n * len).p;
+        let nx = pow(x / a, N - 1) / a, ny = pow(y / b, N - 1) / b, k = Math.hypot(nx, ny); // straight out of the oval, leaning away from the middle
+        nx = nx / k + .75 * x / a; ny /= k; k = Math.hypot(nx, ny) / ((i % 2 ? .175 : .32) * em);
+        d += `M${(w / 2 + x).toFixed(1)} ${(h / 2 + y).toFixed(1)}l${(nx / k).toFixed(1)} ${(ny / k).toFixed(1)}`;
+      }
+      path.setAttribute('d', d);
+    }
     function placeFz() {
-      centreCap();
+      centreCap(); drawRays();
       const fz = capt.querySelector('.fz'); if (!fz) return;
       const r = e => ({ x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }); // laid-out boxes: the button's grow on hover is not counted
       const a = r(capt.querySelector('.l1')), b = r(capt.querySelector('.site')), [f1, f2] = fz.querySelectorAll('i'), neck = fz.querySelector('b');
@@ -1221,6 +1245,12 @@ const PT = (() => {
       tick();
     }
     track.addEventListener('pointerdown', () => { clearTimeout(nearTimer); track.classList.add('near'); endNudge(); });
+    // The small map's marks are smaller than a fingertip: a tap between them goes to the nearest
+    mini.addEventListener('click', e => {
+      if (e.target.closest('.mk') || !matchMedia('(pointer: coarse)').matches) return;
+      const far = b => { const r = b.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); };
+      [...mini.querySelectorAll('.mk')].sort((a, b) => far(a) - far(b))[0]?.click();
+    });
     // The label: what the reel holds, drawn as a Venn diagram, and the cross it opens, where that is changed in place.
     // One direction from each axis can stand together; the opposite one takes the other's place; pressed again, one lets go.
     let fromMap = false; // the reel was opened from the whole map
@@ -1272,7 +1302,7 @@ const PT = (() => {
       neck.classList.add('on');
     }
     whereEl.querySelectorAll('.where-panel button').forEach(b => {
-      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') fuseWhere(b.dataset.k); }); b.addEventListener('pointerleave', () => fuseWhere());
+      point(b, () => fuseWhere(b.dataset.k), () => fuseWhere());
       b.addEventListener('focus', () => { if (b.matches(':focus-visible')) fuseWhere(b.dataset.k); }); b.addEventListener('blur', () => fuseWhere());
     });
     function choose(k) {
@@ -1283,7 +1313,14 @@ const PT = (() => {
       openScope(stays ? cur.id : walkerTarget(ks), ks, false);
     }
     whereBtn.addEventListener('click', () => openWhere(whereBtn.getAttribute('aria-expanded') !== 'true'));
-    whereEl.querySelector('.where-panel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.k); });
+    const wherePanel = whereEl.querySelector('.where-panel');
+    wherePanel.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.k); });
+    // A finger chooses as it lifts, without waiting for the browser to make a click of it (an iPhone may not, the first time)
+    wherePanel.addEventListener('touchend', e => {
+      const b = e.target.closest('button'), t = e.changedTouches[0];
+      if (!b || !e.cancelable || e.touches.length || document.elementFromPoint(t.clientX, t.clientY)?.closest('button') !== b) return;
+      e.preventDefault(); b.click(); // the click it would have made is not made twice
+    });
     addEventListener('pointerdown', e => { if (!whereEl.contains(e.target)) openWhere(false); });
     const scopeOfUrl = () => { const q = new URLSearchParams(location.search).get('in'); if (!q) return null; if (q === 'all') return [];
       const ks = q.toUpperCase().split(''); return ks.length <= 2 && ks.every(k => NAME[k]) ? ks : null; };
@@ -1307,7 +1344,7 @@ const PT = (() => {
       at = wrap(i); wake();
       const w = list[at];
       if (body.dataset.level === '3' && location.pathname + location.search !== reelUrl(w.id)) history.replaceState(history.state, '', reelUrl(w.id));
-      capt.innerHTML = `<a class="l1" href="${w.href}">${w.now ? '<i class="fan"></i><i class="fan"></i>' : ''}<span class="t">${w.name}${w.now ? ' <i>now</i>' : ''}</span><span class="go">View project</span></a>`
+      capt.innerHTML = `<a class="l1" href="${w.href}">${w.now ? '<svg class="rays" aria-hidden="true"><path /></svg>' : ''}<span class="t">${w.name}${w.now ? ' <i>now</i>' : ''}</span><span class="go">View project</span></a>`
         + (w.open ? `<span class="fz" aria-hidden="true"><b></b><i class="f1"></i><i class="f2"></i><svg><path /></svg></span><a class="site" href="${w.open.url}" target="_blank" rel="noopener" aria-label="${w.open.label}"><svg class="out" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.6 C7 9.4 9.6 6.6 12.4 3.7"/><path d="M6.2 3.4 C8.3 3.6 10.4 3.5 12.6 3.4 C12.5 5.6 12.6 7.7 12.9 9.8"/></svg><span class="lb">${w.open.label}</span></a>` : ''); // the work's own site: a small round button, its name when pointed at
       capt.classList.toggle('fz-on', !!w.open); capt.classList.toggle('now', !!w.now); placeFz();
       const mk = mini.querySelectorAll('.mk')[at], ring = mini.querySelector('.ring');
@@ -1331,6 +1368,7 @@ const PT = (() => {
       if (zoomed || p.closest('.copy')) return;
       const r0 = p.getBoundingClientRect(), maxW = innerWidth * .9, maxH = innerHeight - 2 * 96;   // clear of the close above, as much below
       let el, from, fit;
+      sayTry(p.dataset.fig);
       body.classList.add('zoom');   // the layer shows first, so what goes in it can be measured
       if (p.tagName === 'IMG') {
         el = p.cloneNode(); el.removeAttribute('style');
@@ -1475,6 +1513,9 @@ const PT = (() => {
       'bread-decode': 'drag across the bread to scan it',
       'rabbit-opener': 'drag or scroll to turn the wheel · press the side button to replay',
     };
+    // The same for a finger, said on a phone under the enlarged figure (zoom)
+    const TOUCH = { ...TRY, 'witness-rooms': 'tap How much or Doing what', 'rabbit-opener': 'drag to turn the wheel' };
+    const tryWords = document.getElementById('try'), sayTry = fig => { const t = TOUCH[fig] || ''; tryWords.textContent = t.charAt(0).toUpperCase() + t.slice(1); };
     const keysHint = document.getElementById('keys');
     function hint() {
       const level = body.dataset.level;
@@ -1493,8 +1534,7 @@ const PT = (() => {
     // The hats roll only when the figure is the point: during the entrance, and while you point at it.
     // (Not while you explore: then the works are the point, and a busy head would steal from them.)
     let rolling = body.classList.contains('intro'), pointedAt = false;
-    walker.addEventListener('mouseenter', () => { pointedAt = true; });
-    walker.addEventListener('mouseleave', () => { pointedAt = false; });
+    point(walker, () => { pointedAt = true; }, () => { pointedAt = false; });
     setInterval(() => {
       const moving = body.dataset.level === '1' && (rolling || (pointedAt && !body.classList.contains('picking')));
       walker.classList.toggle('moving', moving);
@@ -1599,7 +1639,8 @@ const PT = (() => {
         if (n >= steps) { clearInterval(t); kiwi.classList.remove('walking', 'step1', 'step2'); kiwiWalking = false; }
       }, 140);
     }
-    kiwi.addEventListener('click', waddle);
+    let called = 0; // tapped, it says its name for a moment (a phone has no hover)
+    kiwi.addEventListener('click', () => { waddle(); kiwi.classList.add('called'); clearTimeout(called); called = setTimeout(() => kiwi.classList.remove('called'), 2200); });
     // It also wanders on its own: a few steps every 3 to 8 seconds, while the page is in view.
     (function wander() {
       setTimeout(() => { if (!document.hidden) waddle(); wander(); }, 3000 + Math.random() * 5000);
@@ -1899,17 +1940,16 @@ const PT = (() => {
     }
     for (const n of nodes) {
       const preview = () => { if (canOpen(n)) pickNode(n); };
-      n.addEventListener('mouseenter', preview);
+      point(n, preview, () => releaseNode(n));
       n.addEventListener('focus', preview);
       n.addEventListener('click', e => { if (!canOpen(n)) return; e.preventDefault(); releaseNode(n);
         openScope(n.dataset.id, isFull() ? [] : phone.matches ? [n.dataset.v] : [n.dataset.v, n.dataset.h]); }); // unfolded: every work; from the cross: its quarter (a phone knows only halves)
-      n.addEventListener('mouseleave', () => releaseNode(n));
       n.addEventListener('blur', () => releaseNode(n));
     }
     // Pointing at Lino in the introduction finds it on the map
     const linoLink = document.querySelector('.who a.lino'), linoNode = nodes.find(n => n.classList.contains('now'));
-    for (const on of ['mouseenter', 'focus']) linoLink.addEventListener(on, () => { if (canOpen(linoNode)) pickNode(linoNode); });
-    for (const off of ['mouseleave', 'blur']) linoLink.addEventListener(off, () => releaseNode(linoNode));
+    const findLino = () => { if (canOpen(linoNode)) pickNode(linoNode); }, leaveLino = () => releaseNode(linoNode);
+    point(linoLink, findLino, leaveLino); linoLink.addEventListener('focus', findLino); linoLink.addEventListener('blur', leaveLino);
     // ── Woods ────────────────────────────────────────────────────────────────────────────────────
     // Forests are grown, not placed: on every screen size, each one looks for the most open ground near
     // where it lives on the map, then fills it with trees (Poisson-disc sampling inside a lumpy outline),
@@ -2206,8 +2246,7 @@ const PT = (() => {
     let over = false, flashing = 0;
     const showMine = () => woods.classList.toggle('mine-lit', (over || flashing > 0) && mine.length > 0);
     const flashMine = () => { flashing++; showMine(); setTimeout(() => { flashing--; showMine(); }, 3200); }; // just planted: show it for a moment
-    plantBtn.addEventListener('mouseenter', () => { over = true; showMine(); });
-    plantBtn.addEventListener('mouseleave', () => { over = false; showMine(); });
+    point(plantBtn, () => { over = true; showMine(); }, () => { over = false; showMine(); });
     plantBtn.addEventListener('focus', () => { over = true; showMine(); });
     plantBtn.addEventListener('blur', () => { over = false; showMine(); });
     let planting = false;
@@ -2261,5 +2300,6 @@ const PT = (() => {
     }
   </script>
 
+<script>import '../scripts/touch.js';</script>
 </body>
 </html>

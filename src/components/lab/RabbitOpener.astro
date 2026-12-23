@@ -19,7 +19,7 @@ const start = 0, rest = 1; // the one answer, and the reply the wheel stops on
     <button class="wo-button" type="button" aria-label="Play the opening again"><img src="/media/works/rethinking-rabbit-r1/screen/side-button.webp" alt="" width="12" height="52" draggable="false" /></button>
   </div>
   <p class="wo-note">What if it handed you the wheel?</p>
-  <p class="wo-hint">Drag, scroll or use the arrow keys to turn the wheel.</p>
+  <p class="wo-hint"><span class="fine">Drag, scroll or use the arrow keys to turn the wheel.</span><span class="coarse">Drag to turn the wheel.</span></p>
 </div>
 
 <style is:inline>
@@ -27,6 +27,7 @@ const start = 0, rest = 1; // the one answer, and the reply the wheel stops on
   .wo-lead { margin: 0; font-size: clamp(22px, 3vw, 36px); font-weight: 300; line-height: 1.2; letter-spacing: -.01em; max-width: 24ch; text-wrap: balance; color: var(--fg) }
   .wo-note { margin: 0; font-size: clamp(18px, 2.4vw, 26px); font-weight: 300; color: var(--fg); opacity: 0; transition: opacity .8s }
   .wo-hint { margin: -8px 0 0; font-size: 13px; color: var(--dim); opacity: 0; transition: opacity .8s }
+  .wo-hint .coarse { display: none } @media (pointer: coarse) { .wo-hint .fine { display: none } .wo-hint .coarse { display: inline } }
   .wo.done .wo-note, .wo.done .wo-hint { opacity: 1 }
   /* the device box keeps the picture's ratio; the screen, the wheel and the side button are placed in its percentages */
   /* the R1's wheel: ridges slide over it as it turns, showing more the faster it goes */
