@@ -725,7 +725,7 @@ const PT = (() => {
       .book:is(:hover, :focus-visible) .b-closed { opacity: 0 }
       .book:is(:hover, :focus-visible) .b-open { opacity: 1 }
       :is(.book, .kiwi) .tag { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; font: 700 18px/1 Caveat, cursive; color: var(--fg); opacity: 0; transition: opacity .2s; pointer-events: none } /* written like Chris's links */
-      :is(.book, .kiwi):is(:hover, :focus-visible) .tag { opacity: 1 }
+      :is(.book, .kiwi):is(:hover, :focus-visible) .tag, .kiwi.called .tag { opacity: 1 }
       .kiwi { transition: left .25s linear, top .25s linear, opacity .2s } .kiwi:is(:hover, :focus-visible) { opacity: 1; outline: none } /* comes forward when pointed at, so its name is in full ink */
       .book:is(:hover, :focus-visible) { opacity: 1 }
       .ufo svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; transition: translate .25s }
@@ -984,6 +984,8 @@ const PT = (() => {
       el.innerHTML = (keys || []).map(k => `<span><b>${NAME[k]}</b> ${DEF[k]}</span>`).join('');
     }
     const body = document.body;
+    // Pointing is a mouse's: a finger's tap would count as pointing first, and an iPhone may then hold back its click.
+    const point = (el, on, off) => { for (const [t, f] of [['pointerenter', on], ['pointerleave', off]]) el.addEventListener(t, e => { if (e.pointerType === 'mouse') f(); }); };
     const FW = 920, FIG = {};   // the figures drawn for the reel (fig:<name>), at their page width
     // A still copy of a figure, for the reel's copy pages. Its ids are renamed, or the live figure's references
     // (an SVG filter, the paths its labels run along) would find the copy's elements first.
@@ -1041,8 +1043,7 @@ const PT = (() => {
     function arm() { nodes.forEach(n => n.tabIndex = canOpen(n) ? 0 : -1); }
     for (const p of pills) {
       const preview = () => light([p.dataset.k]);
-      p.addEventListener('mouseenter', () => { if (!isFull()) preview(); });
-      p.addEventListener('mouseleave', () => { if (!isFull()) light(null); });
+      point(p, () => { if (!isFull()) preview(); }, () => { if (!isFull()) light(null); });
       p.addEventListener('focus', preview);
       p.addEventListener('blur', () => { if (!isFull() && body.dataset.level === '1' && !stepping) light(null); });
       p.addEventListener('click', () => { if (isFull()) fold(); enter(p.dataset.k); });
@@ -1272,7 +1273,7 @@ const PT = (() => {
       neck.classList.add('on');
     }
     whereEl.querySelectorAll('.where-panel button').forEach(b => {
-      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') fuseWhere(b.dataset.k); }); b.addEventListener('pointerleave', () => fuseWhere());
+      point(b, () => fuseWhere(b.dataset.k), () => fuseWhere());
       b.addEventListener('focus', () => { if (b.matches(':focus-visible')) fuseWhere(b.dataset.k); }); b.addEventListener('blur', () => fuseWhere());
     });
     function choose(k) {
@@ -1283,7 +1284,14 @@ const PT = (() => {
       openScope(stays ? cur.id : walkerTarget(ks), ks, false);
     }
     whereBtn.addEventListener('click', () => openWhere(whereBtn.getAttribute('aria-expanded') !== 'true'));
-    whereEl.querySelector('.where-panel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.k); });
+    const wherePanel = whereEl.querySelector('.where-panel');
+    wherePanel.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.k); });
+    // A finger chooses as it lifts, without waiting for the browser to make a click of it (an iPhone may not, the first time)
+    wherePanel.addEventListener('touchend', e => {
+      const b = e.target.closest('button'), t = e.changedTouches[0];
+      if (!b || !e.cancelable || e.touches.length || document.elementFromPoint(t.clientX, t.clientY)?.closest('button') !== b) return;
+      e.preventDefault(); b.click(); // the click it would have made is not made twice
+    });
     addEventListener('pointerdown', e => { if (!whereEl.contains(e.target)) openWhere(false); });
     const scopeOfUrl = () => { const q = new URLSearchParams(location.search).get('in'); if (!q) return null; if (q === 'all') return [];
       const ks = q.toUpperCase().split(''); return ks.length <= 2 && ks.every(k => NAME[k]) ? ks : null; };
@@ -1493,8 +1501,7 @@ const PT = (() => {
     // The hats roll only when the figure is the point: during the entrance, and while you point at it.
     // (Not while you explore: then the works are the point, and a busy head would steal from them.)
     let rolling = body.classList.contains('intro'), pointedAt = false;
-    walker.addEventListener('mouseenter', () => { pointedAt = true; });
-    walker.addEventListener('mouseleave', () => { pointedAt = false; });
+    point(walker, () => { pointedAt = true; }, () => { pointedAt = false; });
     setInterval(() => {
       const moving = body.dataset.level === '1' && (rolling || (pointedAt && !body.classList.contains('picking')));
       walker.classList.toggle('moving', moving);
@@ -1599,7 +1606,8 @@ const PT = (() => {
         if (n >= steps) { clearInterval(t); kiwi.classList.remove('walking', 'step1', 'step2'); kiwiWalking = false; }
       }, 140);
     }
-    kiwi.addEventListener('click', waddle);
+    let called = 0; // tapped, it says its name for a moment (a phone has no hover)
+    kiwi.addEventListener('click', () => { waddle(); kiwi.classList.add('called'); clearTimeout(called); called = setTimeout(() => kiwi.classList.remove('called'), 2200); });
     // It also wanders on its own: a few steps every 3 to 8 seconds, while the page is in view.
     (function wander() {
       setTimeout(() => { if (!document.hidden) waddle(); wander(); }, 3000 + Math.random() * 5000);
@@ -1899,17 +1907,16 @@ const PT = (() => {
     }
     for (const n of nodes) {
       const preview = () => { if (canOpen(n)) pickNode(n); };
-      n.addEventListener('mouseenter', preview);
+      point(n, preview, () => releaseNode(n));
       n.addEventListener('focus', preview);
       n.addEventListener('click', e => { if (!canOpen(n)) return; e.preventDefault(); releaseNode(n);
         openScope(n.dataset.id, isFull() ? [] : phone.matches ? [n.dataset.v] : [n.dataset.v, n.dataset.h]); }); // unfolded: every work; from the cross: its quarter (a phone knows only halves)
-      n.addEventListener('mouseleave', () => releaseNode(n));
       n.addEventListener('blur', () => releaseNode(n));
     }
     // Pointing at Lino in the introduction finds it on the map
     const linoLink = document.querySelector('.who a.lino'), linoNode = nodes.find(n => n.classList.contains('now'));
-    for (const on of ['mouseenter', 'focus']) linoLink.addEventListener(on, () => { if (canOpen(linoNode)) pickNode(linoNode); });
-    for (const off of ['mouseleave', 'blur']) linoLink.addEventListener(off, () => releaseNode(linoNode));
+    const findLino = () => { if (canOpen(linoNode)) pickNode(linoNode); }, leaveLino = () => releaseNode(linoNode);
+    point(linoLink, findLino, leaveLino); linoLink.addEventListener('focus', findLino); linoLink.addEventListener('blur', leaveLino);
     // ── Woods ────────────────────────────────────────────────────────────────────────────────────
     // Forests are grown, not placed: on every screen size, each one looks for the most open ground near
     // where it lives on the map, then fills it with trees (Poisson-disc sampling inside a lumpy outline),
@@ -2206,8 +2213,7 @@ const PT = (() => {
     let over = false, flashing = 0;
     const showMine = () => woods.classList.toggle('mine-lit', (over || flashing > 0) && mine.length > 0);
     const flashMine = () => { flashing++; showMine(); setTimeout(() => { flashing--; showMine(); }, 3200); }; // just planted: show it for a moment
-    plantBtn.addEventListener('mouseenter', () => { over = true; showMine(); });
-    plantBtn.addEventListener('mouseleave', () => { over = false; showMine(); });
+    point(plantBtn, () => { over = true; showMine(); }, () => { over = false; showMine(); });
     plantBtn.addEventListener('focus', () => { over = true; showMine(); });
     plantBtn.addEventListener('blur', () => { over = false; showMine(); });
     let planting = false;
@@ -2261,5 +2267,6 @@ const PT = (() => {
     }
   </script>
 
+<script>import '../scripts/touch.js';</script>
 </body>
 </html>

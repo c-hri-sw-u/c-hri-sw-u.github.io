@@ -590,5 +590,6 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: 0.25 });
     document.querySelectorAll('video').forEach(v => io.observe(v));
   </script>
+<script>import '../../scripts/touch.js';</script>
 </body>
 </html>
