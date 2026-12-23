@@ -26,16 +26,26 @@ const sections = [
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resume · Yixi (Chris) Wu</title>
   <meta name="description" content={`${person.name}, ${person.title}.`}>
   <link rel="icon" type="image/svg+xml" href="/icon/walking.svg">
+  <script is:inline>try { document.documentElement.dataset.style = localStorage.getItem('style') || (matchMedia('(prefers-color-scheme: light)').matches ? 'b' : 'a'); } catch {}</script>
+  <!-- the bar's letters, as on the map; the sheet's own are bundled -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Caveat:wght@700&display=swap" />
 </head>
 <body>
+<!-- The top of every page here: back in the middle, change at the right (works/[id].astro), and this page's own, the PDF, at the left -->
 <header class="rs-bar">
-  <a class="home" href="/"><span aria-hidden="true">←</span> Yixi (Chris) Wu</a>
   <a class="dl" id="dl" href={pdfFor(LOOKS[0])} download="Yixi-Chris-Wu-Resume.pdf">Download PDF</a>
+  <a class="back" href="/" aria-label="Back to the map"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+  <button class="change" type="button" aria-label="Change the style"><span class="t">change</span><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><g class="spin">
+    <path class="o" d="M14 4.6 C19.4 4.5 23.5 8.7 23.4 14.1 C23.3 19.5 19.2 23.5 13.9 23.4 C8.6 23.3 4.6 19.3 4.7 14 C4.8 8.6 8.7 4.7 14 4.6 Z" />
+    <path class="d" d="M14 5 C14.2 11 14.1 17.2 13.9 23.1 C8.8 23 5 19.2 5.1 14 C5.2 8.8 8.9 5.1 14 5 Z" />
+  </g></svg></button>
 </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter></svg>
 
 <main class="sheet">
   <header class="rs-head">
@@ -108,6 +118,12 @@ const sections = [
 </main>
 
 <script>
+  // change: the page around the sheet swaps its style in place, and the choice is kept for every page
+  document.querySelector('.change')!.addEventListener('click', () => {
+    const root = document.documentElement, next = root.dataset.style === 'a' ? 'b' : 'a';
+    root.dataset.style = next;
+    try { localStorage.setItem('style', next); } catch {}
+  });
   // On screen the figure changes its look every couple of seconds, and "Download PDF" always points at the PDF printed
   // with the look showing that moment. ?look=<id> holds one look still: the PDF script prints each look that way.
   const looks = [...document.querySelectorAll<HTMLElement>('#walker .rs-look')];
@@ -127,20 +143,42 @@ const sections = [
   /* One Letter sheet (8.5 × 11 in). One typeface, three sizes, two greys: the hierarchy does the work.
      The work runs down the wide left column; reference facts sit in the narrow right one. */
   :root {
-    --bg: #f4f3f0; --paper: #ffffff; --fg: #111111; --body: #3d3c39; --muted: #85837d; --line: rgba(17, 17, 17, .12);
+    --ground: #fbfaf5; --paper: #ffffff; --fg: #111111; --body: #3d3c39; --muted: #85837d; --line: rgba(17, 17, 17, .12);
     --font-body: "Poppins", "Helvetica Neue", Arial, sans-serif;
     color-scheme: light;
   }
   * { box-sizing: border-box }
-  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); -webkit-font-smoothing: antialiased }
+  html, body { margin: 0; background: var(--ground); color: var(--fg); font-family: var(--font-body); -webkit-font-smoothing: antialiased }
   a { color: inherit; text-decoration: none }
 
-  .rs-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: calc(8.5in + 32px); margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 16px }
-  .home { font-weight: 500; font-size: 13.5px; color: var(--muted) }
-  .home:hover { color: var(--fg) }
-  .dl { font-size: 12.5px; font-weight: 500; color: var(--paper); background: var(--fg); border-radius: 999px; padding: 9px 16px }
-  .dl:hover { opacity: .85 }
-  .dl:focus-visible, .home:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px }
+  /* The sheet is paper in both styles; the page it lies on, and the bar, are the site's (works/[id].astro: .back, .change) */
+  [data-style='a'] { --ground: #000 }
+  .rs-bar { --m: 24px; --ink: #1d1d1b; position: relative; height: calc(var(--m) * 2 + 44px); font-family: Inter, system-ui, sans-serif; color: var(--ink) }
+  [data-style='a'] .rs-bar { --ink: #ededed }
+  .rs-bar > * { position: absolute; top: var(--m); outline: none }
+  .back { left: 50%; translate: -50% 0; width: 44px; height: 44px; display: grid; place-items: center; transition: transform .2s, background-color .2s }
+  .back:hover { transform: scale(1.06) }
+  .dl { left: var(--m); height: 44px; display: flex; align-items: center; white-space: nowrap; transition: background-color .2s }
+  [data-style='a'] :is(.back, .dl) { border-radius: 99px; background: #1b1b1b; color: #f2f2f2 }
+  [data-style='a'] :is(.back, .dl):is(:hover, :focus-visible) { background: #333 } [data-style='a'] :is(.back, .dl):active { background: #555; transition: none }
+  [data-style='a'] .back svg { width: 18px } [data-style='a'] .dl { padding: 0 18px; font-size: 14px }
+  [data-style='b'] .rs-bar > * { filter: url(#pencil) } [data-style='b'] .back svg { width: 26px }
+  [data-style='b'] .dl { padding: 0 14px; font: 700 24px/1 Caveat, cursive }
+  [data-style='b'] :is(.back, .dl)::after { content: ''; position: absolute; inset: -4px -6px; border: 1.6px solid var(--ink); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; opacity: 0; transform: rotate(-3deg) scale(.9); transition: opacity .2s, transform .3s; pointer-events: none }
+  [data-style='b'] .back:is(:hover, :focus-visible)::after { opacity: 1; transform: rotate(-3deg) }
+  [data-style='b'] .dl::after { inset: 2px 0; opacity: 1; transform: rotate(-1.5deg) } /* the page's one action: its ring is always drawn */
+  [data-style='b'] .dl:is(:hover, :focus-visible)::after { border-width: 2.2px }
+  .change { right: var(--m); width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer }
+  .change .ic { display: block; width: 100%; height: 100%; overflow: visible; transition: scale .25s }
+  .change .ic path { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round }
+  .change .o { fill: var(--ground) } .change .d { fill: var(--ink); stroke: none }
+  .change .spin { transform-box: fill-box; transform-origin: center } [data-style='a'] .change .spin { rotate: 180deg }
+  .change:is(:hover, :focus-visible) .ic { scale: 1.1 }
+  .change .t { position: absolute; top: 100%; right: -6px; translate: 0 2px; font: 700 18px/1 Caveat, cursive; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s }
+  .change:is(:hover, :focus-visible) .t { opacity: 1; translate: 0 5px }
+  [data-style='a'] .change .ic { opacity: .8 } [data-style='a'] .change:is(:hover, :focus-visible) .ic { opacity: 1 }
+  [data-style='a'] .change .t { font: 12px/1 Inter, sans-serif; color: #b3b3b3 }
+  @media (max-width: 700px) { .rs-bar { --m: 16px } [data-style='a'] .dl { padding: 0 16px; font-size: 13px } [data-style='b'] .dl { font-size: 22px } }
 
   .sheet {
     position: relative; width: 8.5in; height: 11in; margin: 0 auto 48px; padding: .5in .65in .4in; background: var(--paper);
@@ -207,7 +245,7 @@ const sections = [
 
   /* Below a sheet's width the page reflows into one column at a readable size; the PDF keeps the Letter sheet. */
   @media screen and (max-width: 860px) {
-    .sheet { width: auto; height: auto; overflow: visible; margin: 0 0 24px; padding: 28px 16px 0; box-shadow: none; font-size: 14px }
+    .sheet { width: auto; height: auto; overflow: visible; overflow-x: clip; /* the figure's empty side */ margin: 0; padding: 28px 16px 64px; box-shadow: none; font-size: 14px }
     .rs-head h1 { font-size: 32px }
     .rs-title { font-size: 16px }
     .rs-contact { font-size: 14px }
