@@ -566,7 +566,7 @@ const PT = (() => {
       .where-b > div { position: absolute; inset: 0; pointer-events: none }
       .where-b i { position: absolute; top: 0; bottom: 0; border-radius: 99px; transition: left .5s cubic-bezier(.3, .8, .3, 1), width .5s cubic-bezier(.3, .8, .3, 1), opacity .3s, background-color .2s }
       .where-b:not(.both) .over .r { opacity: 0 }
-      [data-style='a'] .where-b .under { filter: url(#goo) } [data-style='a'] .where-b .under i { background: #1b1b1b }
+      [data-style='a'] .where-b.both .under { filter: url(#goo3) } /* one word alone has nothing to run into: a plain capsule, which the goo would swell */ [data-style='a'] .where-b .under i { background: #1b1b1b }
       [data-style='a'] .where-b .over i { background: rgba(255, 255, 255, .09) }
       [data-style='a'] .where-b:is(:hover, :focus-visible, [aria-expanded='true']) .under i { background: #333 }
       [data-style='b'] .where { --ox: 28px; --wx: 22px; --wy: 8px; --wn: 18px }
@@ -593,7 +593,7 @@ const PT = (() => {
       .where-fuse svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
       .where-fuse path { fill: none; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .5s cubic-bezier(.3, .8, .3, 1), stroke .3s, opacity .1s .4s }
       .where-fuse path.on { stroke-dashoffset: 0; opacity: 1; transition-delay: 0s }
-      [data-style='a'] .where-fuse { filter: url(#goo3) } [data-style='a'] .where-fuse i { background: #2c2c2c } [data-style='a'] .where-fuse i.sel { background: #404040 }
+      [data-style='a'] .where-fuse:has(path.on) { filter: url(#goo3) } [data-style='a'] .where-fuse i { background: #2c2c2c } [data-style='a'] .where-fuse i.sel { background: #404040 }
       [data-style='a'] .where-fuse path { stroke: #2c2c2c; stroke-width: 14 } [data-style='a'] .where-fuse path.sel { stroke: #404040 }
       [data-style='b'] .where-fuse { filter: url(#pencil) } [data-style='b'] .where-fuse i { border: 1.5px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: -2deg } [data-style='b'] .where-fuse i.sel { border-style: solid }
       [data-style='b'] .where-fuse path { stroke: var(--fg); stroke-width: 1.5 }
@@ -833,8 +833,7 @@ const PT = (() => {
   <!-- Pencil: lines wobble, and the wobble moves a little, like a flip-book (style B). -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <!-- Goo: blur, then sharpen the edge again, so capsules that touch flow into one (style A). -->
-    <filter id="goo3"><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter> <!-- the goo for small capsules: they keep their round ends -->
-    <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter>
+    <filter id="goo3" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter> <!-- the goo for small capsules: they keep their round ends, and in sRGB their dark grey stays even -->
     <filter id="goo2" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter> <!-- the goo, with the shapes kept sharp on top (the caption's join) -->
     <filter id="sheet" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" /></filter> <!-- a long line drawn by hand: slower and wider than the pencil, which would nick it -->
     <filter id="pencil"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter>
