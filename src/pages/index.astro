@@ -596,6 +596,33 @@ const PT = (() => {
       [data-style='b'] .where-fuse { filter: url(#pencil) } [data-style='b'] .where-fuse i { border: 1.5px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: -2deg } [data-style='b'] .where-fuse i.sel { border-style: solid }
       [data-style='b'] .where-fuse path { stroke: var(--fg); stroke-width: 1.5 }
       [data-style='b'] .where-panel button { font: 700 21px/18px Caveat, cursive; padding-inline: 18px } /* in B, the cross is written as on the map */
+      /* A phone's card (.me-b, over the name, opens it): in the middle, the page veiled behind it as behind an enlarged picture; the panels' sheet again.
+         It springs up, the name writes itself, and the words and the buttons follow. It leaves at once. */
+      .me-b, .me-back, .me-card { display: none }
+      @media (max-width: 700px) {
+        .sig { position: relative } .me-b { display: block; position: absolute; inset: -10px -8px -4px; padding: 0; border: 0; background: none; cursor: pointer } .me-b:focus-visible { outline: 2px solid var(--dim); border-radius: 10px }
+        body:not([data-level='1']) .me-b { display: none } /* the name is away, and so is its button */
+        .me-back { display: block; position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+        .me-card { display: block; position: fixed; z-index: 61; inset: 0; margin: auto; width: min(340px, 100% - 2 * var(--m)); height: fit-content; box-sizing: border-box; padding: 32px 22px 22px; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: balance; outline: none; translate: 0 18px; scale: .9 }
+        .me-back, .me-card { opacity: 0; visibility: hidden; transition: opacity .16s, translate 0s .16s, scale 0s .16s, visibility 0s .16s }
+        body.me :is(.me-back, .me-card) { opacity: 1; visibility: visible; translate: none; scale: none; transition: opacity .2s, translate .45s cubic-bezier(.3, 1.5, .5, 1), scale .45s cubic-bezier(.3, 1.5, .5, 1) }
+        .me-sig { width: 210px; margin: 0 auto 20px; line-height: 0 } .me-sig svg { display: block; width: 100%; overflow: visible } [data-style='b'] .me-sig svg { filter: url(#pencil) }
+        .me-sig :is(path, circle) { stroke: var(--fg); stroke-width: 2.3; stroke-dasharray: 1; stroke-dashoffset: 1 } body.me .me-sig :is(path, circle) { animation: write .26s cubic-bezier(.5, 0, .3, 1) calc(.18s + var(--i) * .045s) forwards }
+        body.me .me-card :is(p, .reach > *) { animation: me-in .4s cubic-bezier(.2, .8, .2, 1) calc(.16s + var(--n, 0) * .05s) backwards } .me-card .reach > :nth-child(1) { --n: 1 } .me-card .reach > :nth-child(2) { --n: 2 } .me-card .reach > :nth-child(3) { --n: 3 } .me-card .reach > :nth-child(4) { --n: 4 }
+        @keyframes me-in { from { opacity: 0; translate: 0 10px } }
+        .me-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bg) }
+        [data-style='a'] .me-card::before { border-radius: 16px; background: #1b1b1b; box-shadow: 0 0 0 1px #2b2b2b, 0 18px 56px #000000b3 }
+        [data-style='b'] .me-card::before { border: 1.7px solid color-mix(in srgb, var(--fg) 70%, var(--bg)); border-radius: 26px 34px 24px 38px / 32px 24px 36px 26px; filter: url(#sheet) }
+        .me-card p { margin: 0 0 22px } .me-card p a { color: inherit; text-decoration: underline 1px; text-underline-offset: 4px }
+        .me-card nav.reach { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; translate: none }
+        .me-card nav.reach a { box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 44px; border-radius: 99px; color: var(--fg); text-decoration: none }
+        [data-style='a'] .me-card nav.reach a { background: #2c2c2c } [data-style='a'] .me-card nav.reach a:active { background: #444 }
+        [data-style='b'] .me-card nav.reach a { position: relative; font: 700 21px/1 Caveat, cursive } [data-style='b'] .me-card nav.reach a:active { color: var(--now) }
+        [data-style='b'] .me-card nav.reach a::before { content: ''; position: absolute; inset: 0; border: 1.4px solid color-mix(in srgb, var(--fg) 55%, var(--bg)); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; filter: url(#pencil) }
+        .me-card .mail a { transition: color .2s } .me-card .mail:has(i.on) a { color: transparent } /* its word gives way to "Copied" */
+        .me-card nav.reach .mail i { inset: 0; translate: none; display: grid; place-items: center; color: var(--fg); font-size: inherit } [data-style='b'] .me-card nav.reach .mail i { font-size: 21px } .me-card nav.reach .mail i.long { font-size: 13px }
+        @media (prefers-reduced-motion: reduce) { body .me-back.me-back, body .me-card.me-card { transition: none } .me-card.me-card * { animation: none !important; stroke-dashoffset: 0 !important } }
+      }
       @media (prefers-reduced-motion: reduce) { .where-b i, .where-panel, .where-fuse :is(i, path) { transition: none } }
       .caption a:hover { color: var(--fg) }
       .caption .y { color: var(--dim) }
@@ -742,8 +769,7 @@ const PT = (() => {
         [data-style="b"] .node .thumb { width: 76px; height: 66px; top: -36px; padding: 3px 3px 9px }
         :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw } /* equal, so the axes cross where the figure stands */
         .node .nm { display: none }
-        .who nav.reach .mail i { top: calc(100% - 4px) } /* the links are taller here, to be tapped: close up under the word */
-        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { --wx: 14px; --wy: 8px; --wn: 13px } [data-style='a'] .where-b { font-size: 13px } [data-style='b'] .where { --wy: 8px } [data-style='b'] .where-b { font-size: 22px } .where-panel { left: 50% } .reach { margin-top: -8px } .who .reach a { padding: 10px 0 } /* taller to the finger than to the eye; no introduction beside them here, so no underline to tell them apart */
+        .who { font-size: 13px } .who > :is(span, .reach) { display: none !important } /* the name alone: it opens the card, which has both */ .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { --wx: 14px; --wy: 8px; --wn: 13px } [data-style='a'] .where-b { font-size: 13px } [data-style='b'] .where { --wy: 8px } [data-style='b'] .where-b { font-size: 22px } .where-panel { left: 50% }
         body:not([data-level='1']) .hint, .hint .h-cross { display: none } .hint .h-phone { display: inline } /* on the cross only */
         .def { bottom: calc(var(--m) + 24px) } [data-style='b'] :is(.hint, .def) { font-size: 18px } /* what is lit, above how to go on */
         .node.l .thumb { right: 10px }
@@ -830,11 +856,19 @@ const PT = (() => {
   <header class="who open"> <!-- the introduction is always out while the map is folded -->
     <h1 class="sig" aria-label="Yixi (Chris) Wu">
         <Signature />
+        <button class="me-b" type="button" aria-label="About Chris" aria-expanded="false" aria-controls="me-card"></button>
       </h1>
 
     <span id="about">Design engineer, founder of <a class="lino" href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</span>
     <Reach />
   </header>
+  <!-- On a phone the name opens this: the introduction, which has no room beside the map there, and the links as buttons. -->
+  <div class="me-back" id="me-back" aria-hidden="true"></div>
+  <section class="me-card" id="me-card" role="dialog" aria-modal="true" aria-label="About Chris" tabindex="-1">
+    <div class="me-sig"><Signature /></div>
+    <p>Design engineer, founder of <a href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</p>
+    <Reach />
+  </section>
 
   <!-- The whole map, always there, faint. Hovering a direction lights its half. -->
   <span class="map-spark" hidden aria-hidden="true"></span>
@@ -1412,6 +1446,15 @@ const PT = (() => {
     };
     raiseReach(); addEventListener('resize', raiseReach); document.fonts?.ready.then(raiseReach);
     const whoEl = document.querySelector('.who');
+    // On a phone the name opens a card: who Chris is, and the links. A tap outside or esc closes it.
+    const meBtn = document.querySelector('.me-b');
+    const meCard = document.getElementById('me-card');
+    const openMe = on => { body.classList.toggle('me', on); meBtn.setAttribute('aria-expanded', String(on)); if (on) meCard.focus({ preventScroll: true }); };
+    meBtn.addEventListener('click', () => openMe(true));
+    document.getElementById('me-back').addEventListener('click', () => openMe(false));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('me')) { e.stopImmediatePropagation(); openMe(false); meBtn.focus(); } }, true);
+    matchMedia('(max-width: 700px)').addEventListener('change', () => openMe(false));
+    addEventListener('pageshow', e => e.persisted && openMe(false));
     // The hint says all you can do here: on the map, on the reel, in its label's panel, and with a picture enlarged.
     // The drawn figures that answer the hand once enlarged, and how; the rest only play.
     const TRY = {
@@ -1675,7 +1718,7 @@ const PT = (() => {
       const marks = pts.map(([x,y]) => rect(x-17,y-19,34,38));
       marks.push(rect(W/2-27,H/2-32,54,64));
       if (!full) {
-        for (const button of document.querySelectorAll('.pill:not([hidden]), #back' + (phone.matches ? ', .corner button, .sig, .reach a' : ''))) { // a phone's photos reach the top edge: off the buttons, the name and the links
+        for (const button of document.querySelectorAll('.pill:not([hidden]), #back' + (phone.matches ? ', .corner button, .sig' : ''))) { // a phone's photos reach the top edge: off the buttons and the name
           if (getComputedStyle(button).pointerEvents === 'none') continue;
           const r = button.getBoundingClientRect();
           marks.push(rect(r.left-map.offsetLeft-4,r.top-map.offsetTop-4,r.width+8,r.height+8));
