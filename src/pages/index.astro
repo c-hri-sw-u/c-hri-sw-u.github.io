@@ -251,7 +251,8 @@ const PT = (() => {
       .lines path { fill: none; vector-effect: non-scaling-stroke }
       .lines .ax { stroke: var(--axis); stroke-width: 1; opacity: 0; transition: opacity .6s }
       body.full .lines .ax { opacity: 1 } /* folded, the buttons are the axes; the lines come back only with the whole map */
-      .lines .trail { stroke: var(--trail); stroke-width: 1; transition: stroke .5s }
+      /* The way through time shows with the whole map alone, where the works it joins have their names: unfolding draws it, work by work (drawTrail); folding, it fades */
+      .lines .trail { stroke: var(--trail-full); stroke-width: 1; opacity: 0; transition: opacity .3s }
       .node { position: absolute; width: 0; height: 0; color: inherit; text-decoration: none; pointer-events: none }
       .node .nm small { font-size: .85em; opacity: .6 }
       .walker { background: none; border: 0; padding: 0; cursor: pointer }
@@ -278,7 +279,7 @@ const PT = (() => {
       body.full .node { pointer-events: auto; opacity: 1 }
       body.full .node .g { opacity: 1; transform: scale(1.15) }
       body.full .node .nm { opacity: 1 }
-      body.full .lines .trail { stroke: var(--trail-full) }
+      body.full .lines .trail { opacity: 1; transition: none }
       body:is(.full, .picking) .walker { transform: scale(.62) } /* also on the cross, while a work that stays out is pointed at: it goes to its door */
       /* Keep each mark and its touch target above every photo, even while dimming. */
       .node::before { z-index: 6 }
@@ -687,10 +688,9 @@ const PT = (() => {
   
       /* —— A: as cool as Humansize —— */
       [data-style='a'] {
-        --bg: #050505; --fg: #f2f2f2; --dim: #7c7c7c; --link: #b8b8b8; --chip: #161616; --axis: rgba(255,255,255,.12); --trail: rgba(255,255,255,.09);
-        --ink: #e9e9e9; --paper: #050505; --trail-full: rgba(255,255,255,.3); --glyph-o: .32; --walker: 96px; --walker-filter: none; --reach: 112px; --reach-x: 172px;
+        --bg: #050505; --fg: #f2f2f2; --dim: #7c7c7c; --link: #b8b8b8; --chip: #161616; --axis: rgba(255,255,255,.12);
+        --ink: #e9e9e9; --paper: #050505; --trail-full: rgba(255,255,255,.3); --ground: .17; --glyph-o: .5; --walker: 96px; --walker-filter: none; --reach: 112px; --reach-x: 172px;
       }
-      [data-style='a'] body.hot .lines .trail { stroke: rgba(255,255,255,.16) }
       [data-style='a'] .pill, [data-style='a'] .back, [data-style='a'] button.arrow { background: #1b1b1b; border: 0; border-radius: 99px; padding: 15px 28px; font-size: 19px; color: #f2f2f2 }
       [data-style='a'] .pill:hover, [data-style='a'] .pill:focus-visible { background: #333; outline: none }
       [data-style='a'] .back, [data-style='a'] button.arrow { width: 44px; height: 44px; padding: 0; display: grid; place-items: center }
@@ -730,8 +730,8 @@ const PT = (() => {
   
       /* —— B: personal and clean, like Sam Peitz: pencil on paper —— */
       [data-style='b'] {
-        --bg: #fbfaf5; --fg: #1d1d1b; --dim: #8b8a84; --link: #4f4e49; --chip: #efede4; --axis: #1d1d1b; --trail: rgba(29,29,27,.28);
-        --ink: #1d1d1b; --paper: #fbfaf5; --trail-full: rgba(29,29,27,.55); --glyph-o: .55; --walker: 84px; --walker-filter: invert(1); --reach: 104px; --reach-x: 150px;
+        --bg: #fbfaf5; --fg: #1d1d1b; --dim: #8b8a84; --link: #4f4e49; --chip: #efede4; --axis: #1d1d1b;
+        --ink: #1d1d1b; --paper: #fbfaf5; --trail-full: rgba(29,29,27,.55); --ground: .26; --glyph-o: .55; --walker: 84px; --walker-filter: invert(1); --reach: 104px; --reach-x: 150px;
       }
       [data-style='b'] .lines, [data-style='b'] .node .g, [data-style='b'] .walker, [data-style='b'] .deco, [data-style='b'] .pill, [data-style='b'] .back, [data-style='b'] .sig svg { filter: url(#pencil) }
       [data-style='b'] .walker img { filter: invert(1) }
@@ -740,6 +740,8 @@ const PT = (() => {
       [data-style='b'] .lines .trail.dash { stroke-dasharray: 2 4 }
       [data-style='b'] .deco > img { position: absolute; translate: -50% -50%; opacity: .5 }
       .pt, .sl { position: absolute; translate: -50% -50%; opacity: .5; overflow: visible }
+      @media (min-width: 701px) { :is(.pt, .sl, .kiwi, .ufo, .book) { scale: 1.1 } }
+      @media (min-width: 1100px) { :is(.pt, .sl, .kiwi, .ufo, .book) { scale: 1.25 } :is(.book, .kiwi) .tag { scale: .85; transform-origin: 50% 100% } }
       /* The slide: point at it (or tap it) and a child comes down, leaning with the chute. The path runs along the
          chute's top at the drawing's size (42 × 37.8); the anchor is the child's seat. */
       .sl { width: 42px; height: 37.8px; pointer-events: auto; cursor: pointer }
@@ -762,6 +764,8 @@ const PT = (() => {
       /* Drawn like the woods: a paper-coloured fill that hides what is behind, one thin line. */
       .hand { overflow: visible } .hand :is(path, circle) { stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round }
       .hand .o { fill: var(--bg) } .hand .l { fill: none } .hand .d { fill: var(--fg); stroke: none }
+      .ground { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: var(--ground); transition: opacity .5s } body.full .ground { opacity: calc(var(--ground) * .55) } /* unfolded, the way through time is the line to follow */
+      .ground .index { stroke-width: 1.7 } .ground .dash { stroke-dasharray: 4 5 } .ground path { opacity: 0; transition: opacity .8s; fill: none; stroke: var(--fg); stroke-linecap: round; stroke-linejoin: round }
       .woods { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: .55 }
       .woods .forest { pointer-events: auto; cursor: pointer }
       .woods path { stroke: var(--fg); stroke-width: var(--sw, 1); stroke-linecap: round; stroke-linejoin: round }
@@ -847,7 +851,6 @@ const PT = (() => {
         [data-style='b'] :is(.pt, .sl, .kiwi, .ufo, .book) { scale: .7 }
         [data-style='b'] body .deco { opacity: .45 }
         [data-style='b'] body { --glyph-o: .4 }
-        [data-style='b'] .lines .trail { opacity: .55 }
       }
       /* The entrance, after humansize.de's: the figure stands alone, big, trying on its hats; then it settles to its size,
          the four directions come out of it, and the rest of the page arrives around them. Any key or click skips it. */
@@ -942,6 +945,7 @@ const PT = (() => {
     </svg>
     <!-- The map's inhabitants, drawn in pencil (shown in the pencil style). -->
     <div class="deco">
+      <svg class="ground" id="ground" aria-hidden="true"><path class="fine" /><path class="index" /><path class="dash" /></svg> <!-- the lie of the land, drawn by contours() -->
       <svg class="woods" id="woods" aria-hidden="true"></svg> <!-- grown by growWoods() -->
       <!-- As on the map page (src/components/MapView.astro): the standing kiwi has its feet; the same places. -->
       <!-- The kiwi: standing, or walking in three frames. It leads to X: click it and it waddles off as X opens. -->
@@ -1867,12 +1871,28 @@ const PT = (() => {
       });
       return px.map(([x,y])=>[50+x*100/W,50+y*100/H]);
     }
-    let shown = null;
+    let shown = null, drawn = 0; // drawn: how many steps of the way are on the map; the last one may be part of the way
     function place(pts) {
       nodes.forEach((n, i) => { n.style.left = pts[i][0] + '%'; n.style.top = pts[i][1] + '%'; });
-      const steps = cross => pts.slice(1).map((b, i) => [i, b]).filter(([i]) => (nodes[i].dataset.s !== nodes[i + 1].dataset.s) === cross).map(([i, b]) => `M${pts[i][0]} ${pts[i][1]}L${b[0]} ${b[1]}`).join('');
+      const steps = cross => pts.slice(1).map((b, i) => [i, b]).filter(([i]) => (nodes[i].dataset.s !== nodes[i + 1].dataset.s) === cross).filter(([i]) => i < drawn).map(([i, b]) => { const [x, y] = pts[i], k = Math.min(1, drawn - i); return `M${x} ${y}L${x + (b[0] - x) * k} ${y + (b[1] - y) * k}`; }).join('');
       trail.setAttribute('d', steps(false)); trailX.setAttribute('d', steps(true));
       shown = pts;
+    }
+    // The way is drawn in the order the works were made, each step reaching its work as that work's photo comes up (peek)
+    const PEEK = { wait: 550, each: 100 };
+    let pen;
+    function drawTrail(show) {
+      cancelAnimationFrame(pen);
+      const all = nodes.length - 1, t0 = performance.now();
+      drawn = show && !reduce ? 0 : all;
+      if (shown) place(shown);
+      if (drawn === all) return;
+      const step = now => {
+        drawn = Math.max(0, Math.min(all, (now - t0 - PEEK.wait) / PEEK.each));
+        if (drawn) place(shown);
+        if (drawn < all) pen = requestAnimationFrame(step);
+      };
+      pen = requestAnimationFrame(step);
     }
     let flight;
     function glide(to, ms = 750) {
@@ -1910,6 +1930,10 @@ const PT = (() => {
       if (rest) for (const el of [whoEl, ...document.querySelectorAll('.corner button')]) {
         const r = el.getBoundingClientRect();
         marks.push(rect(r.left-map.offsetLeft-10,r.top-map.offsetTop-10,r.width+20,r.height+20));
+      }
+      if (full) { // Aurora House stands right beside the temple: its name keeps off it
+        const r = document.querySelector('.pt').getBoundingClientRect();
+        marks.push(rect(r.left-map.offsetLeft,r.top-map.offsetTop,r.width,r.height));
       }
       const bounds = rect(8-map.offsetLeft,8-map.offsetTop,innerWidth-16,innerHeight-16);
       const overlap = (a,b) => Math.max(0, Math.min(a.r,b.r)-Math.max(a.x,b.x))
@@ -2029,6 +2053,7 @@ const PT = (() => {
       walker.setAttribute('aria-label', 'Fold the map');
       nodes.forEach(n => n.tabIndex = 0);
       fitNames();
+      drawTrail(show);
       glide(truePlaces());
       setTitle();
       if (show) peek(out);
@@ -2049,7 +2074,7 @@ const PT = (() => {
       if (reduce) return;
       nodes.forEach((n, i) => {
         if (out.includes(n)) n.classList.add('peek');
-        peeks.push(setTimeout(() => n.classList.add('peek'), 550 + i * 100), setTimeout(() => n.classList.remove('peek'), 1350 + i * 100));
+        peeks.push(setTimeout(() => n.classList.add('peek'), PEEK.wait + i * PEEK.each), setTimeout(() => n.classList.remove('peek'), PEEK.wait + 800 + i * PEEK.each));
       });
     }
     function fold() {
@@ -2187,6 +2212,8 @@ const PT = (() => {
         const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('class', c); p.setAttribute('d', d); return p;
       }));
     }
+    const whenIdle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 200), cancelIdle = window.cancelIdleCallback ?? clearTimeout;
+    let landTimer;
     function growWoods() {
       const mr = map.getBoundingClientRect(), W = mr.width, H = mr.height;
       if (!W || !H) return;
@@ -2203,7 +2230,13 @@ const PT = (() => {
         const cs = getComputedStyle(root);
         ex = Math.max(ex, parseFloat(cs.getPropertyValue('--reach-x')) + 110); ey = Math.max(ey, parseFloat(cs.getPropertyValue('--reach')) + 70); // the clearing, as in cleared()
         spots.push(...[...cleared(), ...truePlaces()].map(([x, y]) => [x * W / 100, y * H / 100]));
-        boxes.push(...[...document.querySelectorAll('.who, .change, .plant')].map(rect).filter(Boolean));
+        boxes.push(...[...document.querySelectorAll('.who, .change, .plant, .hint')].map(rect).filter(Boolean));
+        // Grounded and Speculative, as large as they can be, where the unfolded map has them: at its two ends
+        if (!phone.matches) for (const at of ['left', 'right']) {
+          const pill = document.querySelector(`.pill[data-at='${at}']`), pw = pill.offsetWidth, ph = pill.offsetHeight, m = parseFloat(cs.getPropertyValue('--m')) || 24;
+          const x = at === 'left' ? m - mr.left : innerWidth - m - mr.left - pw;
+          boxes.push([x, H / 2 - ph / 2, x + pw, H / 2 + ph / 2]);
+        }
         // the names the unfolded map writes beside its works (measured beside each work, moved to where the map puts it)
         truePlaces().forEach(([x, y], i) => {
           const nm = nodes[i].querySelector('.nm'), at = nodes[i].getBoundingClientRect(), b = nm && nm.getBoundingClientRect();
@@ -2223,11 +2256,11 @@ const PT = (() => {
       }
       root.dataset.style = shown; fitNames();
       if (!wasOpen) whoEl.classList.remove('open'); void whoEl.offsetHeight; whoEl.classList.remove('measuring');
-      const size = Math.max(13, Math.min(22, W * .016)); // a tree's height
-      const R = Math.max(42, Math.min(105, Math.min(W, H) * .11)); // a forest's reach
+      const size = Math.max(13, Math.min(25, W * .017)); // a tree's height
+      const R = Math.max(42, Math.min(180, Math.min(W, H) * (W > 700 ? .155 : .11))); // a forest's reach
       const trees = [];
       const toBox = (x, y, b) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
-      const forests = []; // { kind, at: [x, y] }: the two the plan grows, then any that planting starts
+      const forests = []; // { kind, at: [x, y] }: the three the plan grows, then any that planting starts
 
       // The drawings find their ground the way the woods do: each goes to the free spot nearest its corner of
       // the map, off the cross, the axes, the works (folded and unfolded), their names and one another.
@@ -2252,11 +2285,15 @@ const PT = (() => {
       for (const pr of props) {
         const [w, h] = sizes.get(pr.el);
         const ax = pr.at[0] * W / 100, ay = pr.at[1] * H / 100;
-        let best = null;
-        for (let y = h / 2; y < H - h / 2; y += step) for (let x = w / 2; x < W - w / 2; x += step) {
-          const d = Math.hypot(x - ax, (y - ay) * 1.2);
-          if ((!best || d < best.d) && freeBox(x, y, w, h)) best = { x, y, d };
-        }
+        const find = () => {
+          let best = null;
+          for (let y = h / 2; y < H - h / 2; y += step) for (let x = w / 2; x < W - w / 2; x += step) {
+            const d = Math.hypot(x - ax, (y - ay) * 1.2);
+            if ((!best || d < best.d) && freeBox(x, y, w, h)) best = { x, y, d };
+          }
+          return best;
+        };
+        let best = find();
         if (!best) best = { x: ax, y: ay };
         pr.el.style.left = (best.x / W * 100) + '%'; pr.el.style.top = (best.y / H * 100) + '%';
         if (pr.roam) {
@@ -2275,28 +2312,34 @@ const PT = (() => {
         for (const t of trees) if (t.f !== cur && Math.hypot(cx - t.x, cy - t.y + t.h / 2) < rad + t.h * .45 + 10) return false;
         return true;
       }
-      // where each forest would like to be (from the old map), and its kind
-      const plan = [{ at: [18.5, 40], kind: 'c' }, { at: [27, 31], kind: 'd' }];
+      // where each forest would like to be (the first from the old map), and its kind: left, below and right.
+      // The third is a young one, half as many trees, so there is ground left for those visitors plant.
+      const plan = [{ at: [18.5, 40], kind: 'c' }, { at: [36, 86], kind: 'd' }, { at: [84, 70], kind: 'c', young: true }];
       const sun = Array.from({ length: 48 }, (_, i) => { const a = i * 2.39996, d = Math.sqrt((i + .5) / 48); return [Math.cos(a) * d, Math.sin(a) * d]; });
       const centres = [];
       let cur = -1;
       plan.forEach((f, n) => {
         cur = n;
         const ax = f.at[0] * W / 100, ay = f.at[1] * H / 100, diag = Math.hypot(W, H);
-        let best = null;
-        for (let y = R * .6; y < H - R * .3; y += R / 3) for (let x = R * .5; x < W - R * .5; x += R / 3) {
-          if (centres.some(([qx, qy]) => Math.hypot(x - qx, y - qy) < R * 2.1)) continue;
-          const room = sun.filter(([u, v]) => free(x + u * R, y + v * R * .8, size)).length / sun.length;
-          const score = room - 1.4 * Math.hypot(x - ax, y - ay) / diag;
-          if (room > .5 && (!best || score > best.score)) best = { x, y, score };
+        let best = null, reach = R;
+        for (const k of [1, .8, .64]) { // where it lives has no room for all of it: a smaller wood there, sooner than a whole one far off
+          const q = R * k; let b = null;
+          for (let y = q * .6; y < H - q * .3; y += q / 3) for (let x = q * .5; x < W - q * .5; x += q / 3) {
+            if (centres.some(([qx, qy, qr]) => Math.hypot(x - qx, y - qy) < (q + qr) * 1.05)) continue;
+            const room = sun.filter(([u, v]) => free(x + u * q, y + v * q * .8, size)).length / sun.length;
+            const away = Math.hypot(x - ax, y - ay) / diag, score = room - 1.4 * away;
+            if (room > .5 && (!b || score > b.score)) b = { x, y, score, away };
+          }
+          if (b && (!best || b.away < best.away - .08)) { best = b; reach = q; }
+          if (best?.away < .14) break;
         }
         if (!best) { forests[n] = { kind: f.kind, at: null }; return; }
-        centres.push([best.x, best.y]); forests[n] = { kind: f.kind, at: [best.x, best.y] };
+        centres.push([best.x, best.y, reach]); forests[n] = { kind: f.kind, at: [best.x, best.y] };
         // Poisson-disc inside a lumpy outline; spacing is wider than tall, so rows overlap like a wood seen from above-front
         const r = rng(woodSeed + n * 7919), p1 = r() * 6.3, p2 = r() * 6.3;
-        const inside = (x, y) => { const a = Math.atan2(y - best.y, x - best.x); return Math.hypot(x - best.x, (y - best.y) / .8) < R * (1 + .2 * Math.sin(3 * a + p1) + .1 * Math.sin(5 * a + p2)); };
+        const inside = (x, y) => { const a = Math.atan2(y - best.y, x - best.x); return Math.hypot(x - best.x, (y - best.y) / .8) < reach * (f.young ? .75 : 1) * (1 + .2 * Math.sin(3 * a + p1) + .1 * Math.sin(5 * a + p2)); };
         const sx = size * .78, sy = size * .5, pts = [[best.x, best.y]], active = [0];
-        const most = Math.max(14, Math.min(34, Math.round(R * R / (size * size) * 1.6))); // the forest's size follows the ground it has
+        const most = Math.max(14, Math.min(48, Math.round(reach * reach / (size * size) * 1.6))) * (f.young ? .5 : 1); // the forest's size follows the ground it has
         const near = (x, y) => pts.some(([qx, qy]) => ((x - qx) / sx) ** 2 + ((y - qy) / sy) ** 2 < 1);
         while (active.length && pts.length < most) {
           const i = active[Math.floor(r() * active.length)], [px, py] = pts[i];
@@ -2397,6 +2440,97 @@ const PT = (() => {
         trees.filter(t => t.f === n).sort((a, b) => a.y - b.y).forEach(t => g.append(treeEl(t)));
         return g;
       }));
+      cancelIdle(landTimer); landTimer = whenIdle(contours); // it takes a moment, and nothing waits for it
+      if (isFull()) fitNames(); // the temple may have moved
+
+      // The lie of the land: the contour lines of one uneven ground, with spurs and gullies, a little higher under
+      // the woods. They show in patches, where neighbouring lines come and go together, as a map half
+      // surveyed; and never round the cross, the works and their names. In the way maps have of saying things:
+      //   every fourth line is heavier; a line goes over into dashes where the survey ends, and then stops;
+      //   where the ground is nearly level a dashed line is put in at half the interval;
+      //   a hollow has teeth pointing down into it, and a hilltop a small triangle.
+      function contours() {
+        const q = Math.min(W, H), hills = [];
+        forests.slice(0, plan.length).forEach(f => f.at && hills.push([f.at[0], f.at[1], .2, q * .24]));
+        // smooth noise: a slope at every corner of a grid, blended between them
+        const slopes = new Map();
+        const slope = (i, j, o) => { const k = ((i + 512) * 1024 + j + 512) * 8 + o; let v = slopes.get(k); if (!v) { const a = rng(woodSeed + i * 374761 + j * 668265 + o * 9176)() * 6.283; slopes.set(k, v = [Math.cos(a), Math.sin(a)]); } return v; };
+        const noise = (x, y, o) => {
+          const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, fade = t => t * t * t * (t * (t * 6 - 15) + 10), a = fade(u), b = fade(v);
+          const dot = (di, dj) => { const [gx, gy] = slope(i + di, j + dj, o); return gx * (u - di) + gy * (v - dj); };
+          return (dot(0, 0) * (1 - a) + dot(1, 0) * a) * (1 - b) + (dot(0, 1) * (1 - a) + dot(1, 1) * a) * b;
+        };
+        const big = q * .42; // from one hilltop to the next, about
+        const height = (x, y) => {
+          const X = x / big, Y = y / big, wx = X + noise(X * 1.3, Y * 1.3, 1) * .75, wy = Y + noise(X * 1.3, Y * 1.3, 2) * .75; // bent, so no slope is even
+          return noise(wx, wy, 3) + noise(wx * 2.1, wy * 2.1, 4) * .34 + noise(wx * 4.3, wy * 4.3, 5) * .1
+            + hills.reduce((s, [hx, hy, a, w]) => s + a * Math.exp(-(((x - hx) / w) ** 2 + ((y - hy) / w / .7) ** 2)), 0);
+        };
+        const surveyed = (x, y) => noise(x / (q * .3), y / (q * .3), 6) + noise(x / (q * .11), y / (q * .11), 7) * .22; // where the survey got to
+        const clear = (x, y) => ((x - W / 2) / (ex * .96)) ** 2 + ((y - H / 2) / (ey * .96)) ** 2 > 1
+          && !spots.some(([px, py]) => Math.hypot(x - px, y - py) < 20) && !boxes.some(b => toBox(x, y, b) < 8);
+        // marching squares: where each level crosses the sides of a square, joined up into lines
+        const g = 9, x0 = -q * .03, y0 = -q * .03, nx = Math.ceil((W - 2 * x0) / g), ny = Math.ceil((H - 2 * y0) / g);
+        const z = Array.from({ length: ny + 1 }, (_, j) => Array.from({ length: nx + 1 }, (_, i) => height(x0 + i * g, y0 + j * g)));
+        const out = { fine: '', index: '', dash: '' };
+        // the same share of the free ground is surveyed each time, whatever ground it is
+        const looks = []; for (let y = 0; y < H; y += H / 16) for (let x = 0; x < W; x += W / 28) if (clear(x, y)) looks.push(surveyed(x, y));
+        const edge = looks.sort((a, b) => a - b)[Math.floor(looks.length * .64)] ?? 1, FADE = .13, STEP = .075;
+        const cell = (x, y) => [Math.max(1, Math.min(nx - 1, Math.round((x - x0) / g))), Math.max(1, Math.min(ny - 1, Math.round((y - y0) / g)))];
+        const fall = (x, y) => { const [i, j] = cell(x, y); return [(z[j][i - 1] - z[j][i + 1]) / (2 * g), (z[j - 1][i] - z[j + 1][i]) / (2 * g)]; }; // downhill
+        const level = STEP / 34; // flatter than one line in 34px
+        const stroke = (kind, run, least) => {
+          if (run.length < least) return;
+          const p = run.filter((_, i) => i % 2 === 0 || i === run.length - 1);
+          out[kind] += `M${f1(p[0][0])} ${f1(p[0][1])}` + p.slice(1, -1).map((c, i) => `Q${f1(c[0])} ${f1(c[1])} ${f1((c[0] + p[i + 2][0]) / 2)} ${f1((c[1] + p[i + 2][1]) / 2)}`).join('');
+        };
+        for (let n = -16; n < 28; n++) {
+          const lv = n * STEP / 2 + .0011, half = n % 2 !== 0, whole = n % 8 === 0 ? 'index' : 'fine'; // odd: the ones at half the interval
+          const at = new Map(), links = new Map(); // a crossing's name: its side of the grid
+          const cross = (i, j, v) => { // v: the side runs down, else to the right
+            const a = z[j][i], b = v ? z[j + 1][i] : z[j][i + 1]; if ((a > lv) === (b > lv)) return null;
+            const key = (j * 4096 + i) * 2 + (v ? 1 : 0), t = (lv - a) / (b - a);
+            at.set(key, [x0 + (i + (v ? 0 : t)) * g, y0 + (j + (v ? t : 0)) * g]); return key;
+          };
+          for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+            const c = [cross(i, j, false), cross(i + 1, j, true), cross(i, j + 1, false), cross(i, j, true)].filter(k => k !== null);
+            for (let k = 0; k + 1 < c.length; k += 2) { for (const [a, b] of [[c[k], c[k + 1]], [c[k + 1], c[k]]]) links.set(a, [...(links.get(a) || []), b]); }
+          }
+          const seen = new Set();
+          for (const start of [...links.keys()].sort((a, b) => links.get(a).length - links.get(b).length)) {
+            if (seen.has(start)) continue;
+            const line = []; let k = start, last = start;
+            while (k !== undefined && !seen.has(k)) { seen.add(k); line.push(at.get(k)); last = k; k = links.get(k).find(o => !seen.has(o)); }
+            if (line.length < 8) continue;
+            const ring = links.get(start).length > 1 && links.get(last).includes(start); if (ring) line.push(line[0]);
+            let run = [], kind = null;
+            const put = next => { stroke(kind ?? whole, run, 13); run = next && run.length ? [run[run.length - 1]] : []; };
+            for (const [x, y] of line) {
+              const s = surveyed(x, y) - edge, now = !clear(x, y) || s < -FADE ? null : half ? (s > 0 && Math.hypot(...fall(x, y)) < level ? 'dash' : null) : s > 0 ? whole : 'dash';
+              if (now !== kind) { put(now && kind); kind = now; }
+              if (now) run.push([x, y]);
+            }
+            put();
+            // a ring whose inside is lower is a hollow
+            if (ring && !half && line.length > 13 && line.length < 60 && line.every(([x, y]) => clear(x, y) && surveyed(x, y) > edge)) { // only a whole one: teeth without their ring are crumbs
+              const mx = line.reduce((a, p) => a + p[0], 0) / line.length, my = line.reduce((a, p) => a + p[1], 0) / line.length;
+              const inward = line.reduce((a, [x, y]) => { const [u, v] = fall(x, y); return a + Math.sign(u * (mx - x) + v * (my - y)); }, 0);
+              if (inward > line.length * .5) for (let i = 0; i < line.length - 1; i += 3) {
+                const [x, y] = line[i], [u, v] = fall(x, y), m = Math.hypot(u, v) || 1;
+                out.fine += `M${f1(x)} ${f1(y)}l${f1(u / m * 5)} ${f1(v / m * 5)}`;
+              }
+            }
+          }
+        }
+        // hilltops: higher than everything within a few steps
+        for (let j = 5; j < ny - 4; j++) for (let i = 5; i < nx - 4; i++) {
+          const x = x0 + i * g, y = y0 + j * g, top = z[j][i];
+          if (surveyed(x, y) < edge || !clear(x, y) || trees.some(t => Math.hypot(t.x - x, t.y - t.h / 2 - y) < t.h)) continue;
+          let high = true; for (let v = -4; v <= 4 && high; v++) for (let u = -4; u <= 4; u++) if ((u || v) && z[j + v][i + u] >= top) { high = false; break; }
+          if (high) out.index += `M${f1(x)} ${f1(y - 4.5)}L${f1(x + 4.2)} ${f1(y + 3)}L${f1(x - 4.2)} ${f1(y + 3)}Z`;
+        }
+        for (const [k, d] of Object.entries(out)) { const el = document.querySelector(`#ground .${k}`); el.setAttribute('d', d); el.style.opacity = 1; }
+      }
     }
     // Click a forest and its trees turn over one after another, left to right: conifers ↔ broadleaves.
     woods.addEventListener('click', e => {
