@@ -490,12 +490,12 @@ const PT = (() => {
       .caption { position: absolute; z-index: 2; left: 50%; bottom: 7vh; translate: -50% 0; display: flex; gap: 16px; align-items: center; white-space: nowrap }
       /* A phone has no arrows: a dot a page stands where the desktop says which keys turn it, and the mark on them goes with the finger.
          A: the mark is a capsule. B: a pencil ring, as on the small map. A work I am on now has its orange. */
-      .dots { display: none; --step: 14px; position: absolute; z-index: 2; left: 50%; bottom: var(--foot); translate: -50% 0; height: 6px; pointer-events: none }
+      .dots { display: none; --step: 14px; --more: 13px; /* how much wider the mark is than a dot: the dots make room for it, so every gap is the same */ position: absolute; z-index: 2; left: 50%; bottom: var(--foot); translate: -50% 0; height: 6px; pointer-events: none }
       .dots i { flex: none; width: var(--step); height: 6px; display: grid; place-items: center } .dots i::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--dim); opacity: .55 }
       .dots i.now::before { background: var(--now); opacity: .9 }
       .dots b { position: absolute; left: calc(var(--step) / 2); top: 3px; width: 18px; height: 6px; margin: -3px 0 0 -9px; border-radius: 99px; background: var(--fg); transition: background-color .2s, border-color .2s } .dots b.now { background: var(--now) }
       [data-style='b'] .dots i::before { background: var(--fg); opacity: .4 } [data-style='b'] .dots i.now::before { background: var(--now); opacity: .9 }
-      [data-style='b'] .dots b { width: 14px; height: 13px; margin: -6.5px 0 0 -7px; background: none; border: 1.4px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45% } [data-style='b'] .dots b.now { border-color: var(--now) }
+      [data-style='b'] .dots { --more: 9px } [data-style='b'] .dots b { box-sizing: border-box; width: 14px; height: 13px; margin: -6.5px 0 0 -7px; background: none; border: 1.4px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45% } [data-style='b'] .dots b.now { border-color: var(--now) }
       .mini { position: relative; flex: none; width: 112px; height: 72px }
       .mini svg.mt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
       .mini .tr { fill: none; stroke: var(--dim); stroke-width: 1; opacity: .5 }
@@ -1066,6 +1066,9 @@ const PT = (() => {
       const x = !over ? p : over < .5 ? last : n - 1 - last;
       mark.style.transform = `translateX(calc(var(--step) * ${x}))`; mark.style.opacity = over ? Math.abs(1 - 2 * Math.min(over, 1)) : 1;
       mark.classList.toggle('now', !!list[Math.round(x)]?.now);
+      // the dots on either side stand half the mark's extra width further off; round the end they pass from the one place to the other
+      const side = (i, at) => Math.max(-1, Math.min(1, i - at)), o = Math.min(over, 1), end = over ? last : p;
+      dots.querySelectorAll('i').forEach((d, i) => { d.style.transform = `translateX(calc(var(--more) / 2 * ${side(i, end) * (1 - o) + side(i, n - 1 - last) * o}))`; });
     }
     function drawMini(ws) {
       const W = mini.clientWidth || 112, H = mini.clientHeight || 72, P = 16; // room for the mark shown (A's disc, B's ring) inside the tile
