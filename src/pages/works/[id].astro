@@ -118,7 +118,6 @@ const firstTitle = p.intro.indexOf(p.title);
 // Articles inside the page: which one each section belongs to (-1: before the first, always shown)
 const entries = p.sections.flatMap(s => s.entry ?? []);
 const entryOf = p.sections.map((_, i) => p.sections.slice(0, i + 1).filter(s => s.entry).length - 1);
-const partOf = (s: (typeof p.sections)[number]) => s.groupTitle ?? (s.heading === 'chapter' ? s.title : undefined); // a part's name, on the section that opens it
 // A file made in both styles: its address waits in data-, and the script after the page fills in the style shown
 const inBoth = (attr: 'src' | 'poster', v?: string) => v?.includes('{style}') ? { [`data-${attr}`]: v } : { [attr]: v };
 const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
@@ -265,10 +264,6 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     .text p[id] { scroll-margin-top: 90px }
     section { margin-top: 120px }
     /* the articles' tabs: small pills, the open one filled */
-    .contents { display: grid; justify-content: center; justify-items: center; gap: 10px; margin-top: 72px; font-size: 15px }
-    .contents a { color: var(--dim); text-decoration: none; transition: color .15s } .contents a:hover { color: var(--fg) }
-    @media (min-width: 701px) { .contents { display: none } } /* the rail down the side has them there */
-    section[id^='part-'] { scroll-margin-top: 88px }
     .entries { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 120px }
     .entries button { border: 0; padding: 6px 14px; border-radius: 999px; font: 500 13px/1.4 Inter, system-ui, sans-serif; background: none; color: var(--dim); cursor: pointer }
     .entries button:hover { color: var(--fg) }
@@ -364,7 +359,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       addEventListener('DOMContentLoaded', () => { if (!stops().length) bar.hidden = true; });
     })();
   </script>}
-  <main class:list={{ long: zh || p.contents }}>
+  <main class:list={{ long: zh || p.lineBreaks }}>
     <header>
       {p.icon && <img class="icon" src={p.icon} alt="" width="80" height="80" />}
       {!p.icon && glyph && <span class:list={["glyph", { now }]} set:html={glyph} />}
@@ -377,7 +372,6 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {isVideo(p.hero) ? <video {...inBoth('src', p.hero.src)} {...inBoth('poster', p.hero.poster)} muted loop playsinline preload="metadata" aria-label={p.hero.alt}></video> : <img src={p.hero.src} alt={p.hero.alt} />}
       </div>
     </figure>}
-    {p.contents && <nav class="contents" aria-label="Contents">{p.sections.map((s, i) => partOf(s) && <a href={`#part-${i}`}>{partOf(s)}</a>)}</nav>}
 
     {p.sections.map((s, i) => {
       /* mediaAfter: the pictures go between paragraphs (after that many), the drawn figure after all the text */
@@ -398,7 +392,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
           ));
       return (<>
       {s.entry && entryOf[i] === 0 && <div class="entries" role="group" aria-label="Articles">{entries.map((name, n) => <button type="button" aria-pressed={n === 0 ? 'true' : 'false'}>{name}</button>)}</div>}
-      <section id={p.contents && partOf(s) ? `part-${i}` : undefined} class:list={{ supporting: s.heading === 'detail', evolution: s.evolution }} data-entry={entryOf[i] < 0 ? undefined : entryOf[i]} hidden={entryOf[i] > 0}>
+      <section class:list={{ supporting: s.heading === 'detail', evolution: s.evolution }} data-entry={entryOf[i] < 0 ? undefined : entryOf[i]} hidden={entryOf[i] > 0}>
         {s.evolution && p.sections[i + 1]?.evolution && <svg class="evolution-path" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="0.7" stroke-linejoin="round"><path /></svg>}
         {(marks ? marks[i].group : s.groupTitle) && <h2 class="group-title">{marks ? <Fragment set:html={marks[i].group} /> : s.groupTitle}</h2>}
         {s.heading === 'detail' ? <h4>{s.title}</h4>

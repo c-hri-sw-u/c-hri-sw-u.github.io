@@ -8,7 +8,7 @@ export type PageSection = { title: string; evolution?: boolean; anchors?: Record
 // part between the sections before it and Try it changes.
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
 export type WorkPage = {
-  contents?: boolean; // a long page: its parts are listed under the first picture, each a link
+  lineBreaks?: boolean; // a line break in its text starts a new line: short lists
   title: string;
   // What the map's reel shows, the first as the cover: pictures (animated ones too), or 'fig:<name>', a figure drawn
   // in code, live on the reel (the map page lists which), or 'icon', the page's app icon, unframed. {style} in a
