@@ -321,23 +321,22 @@ const PT = (() => {
       /* One thing, in many places, which is Lino's own idea: two copies slide out from behind it, stay a while, and go back in */
       .node.now .g svg { position: absolute; inset: 0 }
       .node.now .g svg:first-child { --x: 15px; --y: -11px; opacity: .4 } .node.now .g svg:nth-child(2) { --x: 7.5px; --y: -5.5px; opacity: .7 }
-      :is(.node.now .g svg:not(:last-child), .fan) { animation: fan 5s cubic-bezier(.3, .7, .3, 1) infinite }
+      .node.now .g svg:not(:last-child) { animation: fan 5s cubic-bezier(.3, .7, .3, 1) infinite }
       @keyframes fan { 0%, 12%, 90%, 100% { translate: 0 0 } 35%, 70% { translate: var(--x) var(--y) } }
-      @media (prefers-reduced-motion: reduce) { :is(.node.now .g svg:not(:last-child), .fan) { animation: none; translate: var(--x) var(--y) } }
+      @media (prefers-reduced-motion: reduce) { .node.now .g svg:not(:last-child) { animation: none; translate: var(--x) var(--y) } }
       .cap-t.now .l1 { position: relative }
-      .fan { position: absolute; z-index: -1; inset: 0; border: 1px solid var(--now); border-radius: 99px; background: var(--bg); pointer-events: none }
-      .fan:first-child { --x: 10px; --y: -9px; opacity: .4 } .fan:nth-child(2) { --x: 5px; --y: -4.5px; opacity: .7 }
-      .l1.kp .fan, .cap-t:has(.site:is(:hover, :focus-visible)) .fan { visibility: hidden } /* pressed, or joined to the site's button: the capsule alone */
-      [data-style='b'] .fan { inset: -6px -12px; border-width: 1.6px; border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: -2deg; filter: url(#pencil) }
       :is(.node .nm, .cap-t .t) i { font: italic 400 1em/1 Georgia, serif; color: var(--now) } [data-style='b'] :is(.node .nm, .cap-t .t) i { font: inherit }
       body[data-level='1']:not(.full) .node.now { pointer-events: auto }
       body[data-level='1']:not(.full, .hot) .node.now .nm { display: block; opacity: 1; color: var(--fg); translate: calc(50% + 14px) -8px }
       body[data-level='1']:not(.full, .hot) .node.now .thumb { translate: calc(100% + 58px) 0 } /* on the open side, clear of the name at the top left */
       body:is(.hot, .full, :not([data-level='1'])) .who a.lino { visibility: hidden } /* the introduction is away: its link too */
-      /* In the reel its capsule is edged in orange: A a fine line, B a drawn oval */
-      [data-style='a'] .cap-t.now .l1 { box-shadow: inset 0 0 0 1px rgba(233,140,92,.55) }
+      /* In the reel its capsule glows: A an even orange light inside its edge; B short strokes going out all round it (drawRays) */
+      [data-style='a'] .cap-t.now .l1 { box-shadow: inset 0 0 14px rgba(233,140,92,.75) }
       [data-style='a'] .cap-t.now:has(.site:is(:hover, :focus-visible)) .l1 { box-shadow: none } /* joined to the site's button: the shape behind carries it */
-      [data-style='b'] .cap-t.now .l1::after { opacity: 1; border-color: var(--now); transform: rotate(-2deg); z-index: -1; background: var(--bg) } /* paper-filled: it covers the copies behind it */
+      .rays { display: none } [data-style='b'] .rays { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: url(#pencil) }
+      .rays path { fill: none; stroke: var(--now); stroke-width: .067em; stroke-linecap: round }
+      [data-style='b'] .cap-t.now .l1::after { border-color: var(--now) }
+      :is(.l1:is(:hover, :focus-visible, :active, .kp), .cap-t:has(.site:is(:hover, :focus-visible)) .l1) .rays { visibility: hidden } /* its ring is drawn: the ring alone */
       [data-style='a'] .mk.now:not([aria-current]) { opacity: 1 }
 
       .cross { position: fixed; inset: 0; z-index: 2; pointer-events: none; container-type: size } /* its children measure from it (cqh, cqw): on a phone 100vh runs on under the browser's bars, this box doesn't */
@@ -1143,8 +1142,29 @@ const PT = (() => {
       const left = Math.min(Math.max(innerWidth / 2 - mid, m), innerWidth - m - W);
       caption.style.left = left + 'px'; caption.style.translate = '0 0';
     }
+    // B's strokes round the work I am on now: long and short in turn, evenly apart along a rounded oval, so a longer line
+    // of words has more of them. All in ems, so they keep to the size of the writing.
+    function drawRays() {
+      const path = capt.querySelector('.rays path'); if (!path) return;
+      const l1 = path.closest('.l1'), w = l1.offsetWidth, h = l1.offsetHeight, em = parseFloat(getComputedStyle(l1).fontSize);
+      const GAP = 1.08 * em, N = 2.7, a = w / 2 + .21 * em, b = h / 2 + .25 * em, pow = (v, p) => Math.sign(v) * Math.abs(v) ** p;
+      const pts = [], STEPS = 1500; let len = 0;
+      for (let i = 0; i <= STEPS; i++) {
+        const t = i / STEPS * 2 * Math.PI, p = [a * pow(Math.cos(t), 2 / N), b * pow(Math.sin(t), 2 / N)];
+        if (i) len += Math.hypot(p[0] - pts[i - 1].p[0], p[1] - pts[i - 1].p[1]);
+        pts.push({ p, len });
+      }
+      const n = 2 * Math.round(len / GAP / 2); let d = ''; // even, so long and short alternate all the way round
+      for (let i = 0; i < n; i++) {
+        const [x, y] = pts.find(q => q.len >= (i + .5) / n * len).p;
+        let nx = pow(x / a, N - 1) / a, ny = pow(y / b, N - 1) / b, k = Math.hypot(nx, ny); // straight out of the oval, leaning away from the middle
+        nx = nx / k + .75 * x / a; ny /= k; k = Math.hypot(nx, ny) / ((i % 2 ? .175 : .32) * em);
+        d += `M${(w / 2 + x).toFixed(1)} ${(h / 2 + y).toFixed(1)}l${(nx / k).toFixed(1)} ${(ny / k).toFixed(1)}`;
+      }
+      path.setAttribute('d', d);
+    }
     function placeFz() {
-      centreCap();
+      centreCap(); drawRays();
       const fz = capt.querySelector('.fz'); if (!fz) return;
       const r = e => ({ x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }); // laid-out boxes: the button's grow on hover is not counted
       const a = r(capt.querySelector('.l1')), b = r(capt.querySelector('.site')), [f1, f2] = fz.querySelectorAll('i'), neck = fz.querySelector('b');
@@ -1324,7 +1344,7 @@ const PT = (() => {
       at = wrap(i); wake();
       const w = list[at];
       if (body.dataset.level === '3' && location.pathname + location.search !== reelUrl(w.id)) history.replaceState(history.state, '', reelUrl(w.id));
-      capt.innerHTML = `<a class="l1" href="${w.href}">${w.now ? '<i class="fan"></i><i class="fan"></i>' : ''}<span class="t">${w.name}${w.now ? ' <i>now</i>' : ''}</span><span class="go">View project</span></a>`
+      capt.innerHTML = `<a class="l1" href="${w.href}">${w.now ? '<svg class="rays" aria-hidden="true"><path /></svg>' : ''}<span class="t">${w.name}${w.now ? ' <i>now</i>' : ''}</span><span class="go">View project</span></a>`
         + (w.open ? `<span class="fz" aria-hidden="true"><b></b><i class="f1"></i><i class="f2"></i><svg><path /></svg></span><a class="site" href="${w.open.url}" target="_blank" rel="noopener" aria-label="${w.open.label}"><svg class="out" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.6 C7 9.4 9.6 6.6 12.4 3.7"/><path d="M6.2 3.4 C8.3 3.6 10.4 3.5 12.6 3.4 C12.5 5.6 12.6 7.7 12.9 9.8"/></svg><span class="lb">${w.open.label}</span></a>` : ''); // the work's own site: a small round button, its name when pointed at
       capt.classList.toggle('fz-on', !!w.open); capt.classList.toggle('now', !!w.now); placeFz();
       const mk = mini.querySelectorAll('.mk')[at], ring = mini.querySelector('.ring');
