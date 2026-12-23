@@ -69,7 +69,7 @@ export const publications: Publication[] = [
 export const projects: Project[] = [
   { name: 'Risee', icon: '/media/works/risee/app-icon-ios.webp', href: 'https://gochris.work/works/risee', site: 'risee.gochris.work', meta: 'Mac app, 2025 – now · solo',
     line: 'Select text in any app and a ring of LLM actions opens around it. Words you look up stay on screen, in a panel that folds into a pair of eyes.' },
-  { name: 'JustJazz', href: 'https://gochris.work/works/justjazz', site: 'justjazz.gochris.work', meta: 'Web, Dec 2026 · solo',
+  { name: 'JustJazz', icon: '/media/works/justjazz/icon.png', href: 'https://gochris.work/works/justjazz', site: 'justjazz.gochris.work', meta: 'Web, Dec 2026 · solo',
     line: 'A jazz band anyone can join from a keyboard: each key fits the chord. Code writes the band’s replies; a small model picks which of 14 to play.' },
   { name: 'Nightshift', icon: '/media/works/nightshift/app-icon-mac.png', href: 'https://gochris.work/works/nightshift', site: 'nightshift.gochris.work', meta: 'Mac app, Dec 2026 · solo',
     line: 'DJ decks in the Mac’s notch that scratch and mix whatever is already playing.' },
