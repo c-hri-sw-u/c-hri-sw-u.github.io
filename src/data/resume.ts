@@ -15,17 +15,18 @@ export const person = {
   contact: [
     { label: 'cwu14932@gmail.com', href: 'mailto:cwu14932@gmail.com' },
     { label: '+1 878 600 1596', href: 'tel:+18786001596' },
-    { kind: 'Portfolio', label: 'c-hri-sw-u.github.io', href: 'https://c-hri-sw-u.github.io' },
+    { kind: 'Portfolio', label: 'gochris.work', href: 'https://gochris.work' },
     { kind: 'LinkedIn', label: 'linkedin.com/in/yixi-chris-wu', href: 'https://www.linkedin.com/in/yixi-chris-wu/' },
+    { kind: 'GitHub', label: 'github.com/c-hri-sw-u', href: 'https://github.com/c-hri-sw-u' },
   ],
   about: 'Trained as an architect, now designing and building AI products, in software and hardware.',
 };
 
 export const work: Entry[] = [
   {
-    org: 'Lino', icon: '/media/works/lino-app/app-icon.webp', href: 'https://lino.one', site: 'lino.one', page: 'https://c-hri-sw-u.github.io/works/lino-app', when: 'Dec 2025 – Present', role: 'Solo Founder',
+    org: 'Lino', icon: '/media/works/lino-app/app-icon.webp', href: 'https://lino.one', site: 'lino.one', page: 'https://gochris.work/works/lino-app', when: 'Dec 2025 – Present', role: 'Solo Founder',
     lines: [
-      'Design, build and run Lino, a canvas that people and an AI agent share. Its core idea: [Intent Engineering](https://medium.com/@gochris/intent-engineering-42af3438bdc5).',
+      'Design, build and run Lino, a canvas that people and an AI agent share. Its core idea: [Intent Engineering](https://www.lino.one/blog/intent-engineering).',
       'Engineered the agent: its context from the canvas, user and canvas memory, tools and skills, permission modes and human-in-the-loop review.',
       'Did the rest alone too: product strategy, interaction design, the infinite canvas and editor, sync, subscriptions and the website.',
       'Launched on macOS in Sep 2026 after ~3,000 commits; Windows in beta.',
@@ -41,7 +42,7 @@ export const work: Entry[] = [
 
 export const research: Entry[] = [
   {
-    org: 'CMU', href: 'https://c-hri-sw-u.github.io/works/space-self-log', when: 'Spring 2026', role: 'Master’s Thesis: Witness',
+    org: 'CMU', href: 'https://gochris.work/works/space-self-log', when: 'Spring 2026', role: 'Master’s Thesis: Witness',
     lines: [
       'Built a system that lets a personal agent see the physical world: a Swift capture app, a vision-language pipeline and a three-tier memory.',
       'Lived with it for 157 hours and found that seeing was the easy part. The hard part is deciding which moments actually matter.',
@@ -64,9 +65,9 @@ export const publications: Publication[] = [
 ];
 
 export const projects: Project[] = [
-  { name: 'Risee', icon: '/media/works/risee/app-icon-ios.webp', href: 'https://c-hri-sw-u.github.io/works/risee', meta: '2025 · solo',
+  { name: 'Risee', icon: '/media/works/risee/app-icon-ios.webp', href: 'https://gochris.work/works/risee', meta: '2025 · solo',
     line: 'LLM actions orbit any text you select, as a ring you turn with the arrow keys. Any prompt becomes an action; short text runs on faster, cheaper models.' },
-  { name: 'Piko', href: 'https://c-hri-sw-u.github.io/works/piko', meta: '2025 · led a team of 4',
+  { name: 'Piko', href: 'https://gochris.work/works/piko', meta: '2025 · led a team of 4',
     line: 'A wearable AI companion that catches you doomscrolling. Built its hardware: a 3D-printed skeleton (up to 10 versions per part) and the code that moves it.' },
 ];
 
