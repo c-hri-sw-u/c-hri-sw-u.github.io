@@ -2801,7 +2801,7 @@ const SITE = (() => {
         const both = (pts, curve) => ({ curve, p: pts.flatMap(([x, y]) => [x, y, ...toFold(x, y)]) });
         // the same share of the free ground is surveyed each time, whatever ground it is
         const looks = []; for (let y = 0; y < H; y += H / 16) for (let x = 0; x < W; x += W / 28) if (clear(x, y)) looks.push(surveyed(x, y));
-        const edge = looks.sort((a, b) => a - b)[Math.floor(looks.length * .56)] ?? 1, FADE = .13, STEP = .075;
+        const edge = looks.sort((a, b) => a - b)[Math.floor(looks.length * .64)] ?? 1, FADE = .13, STEP = .075;
         const cell = (x, y) => [Math.max(1, Math.min(nx - 1, Math.round((x - x0) / g))), Math.max(1, Math.min(ny - 1, Math.round((y - y0) / g)))];
         const fall = (x, y) => { const [i, j] = cell(x, y); return [(z[j][i - 1] - z[j][i + 1]) / (2 * g), (z[j - 1][i] - z[j + 1][i]) / (2 * g)]; }; // downhill
         const level = STEP / 34; // flatter than one line in 34px
