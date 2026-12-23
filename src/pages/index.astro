@@ -566,7 +566,7 @@ const PT = (() => {
       .where-b > div { position: absolute; inset: 0; pointer-events: none }
       .where-b i { position: absolute; top: 0; bottom: 0; border-radius: 99px; transition: left .5s cubic-bezier(.3, .8, .3, 1), width .5s cubic-bezier(.3, .8, .3, 1), opacity .3s, background-color .2s }
       .where-b:not(.both) .over .r { opacity: 0 }
-      [data-style='a'] .where-b .under { filter: url(#goo) } [data-style='a'] .where-b .under i { background: #1b1b1b }
+      [data-style='a'] .where-b.both .under { filter: url(#goo3) } /* one word alone has nothing to run into: a plain capsule, which the goo would swell */ [data-style='a'] .where-b .under i { background: #1b1b1b }
       [data-style='a'] .where-b .over i { background: rgba(255, 255, 255, .09) }
       [data-style='a'] .where-b:is(:hover, :focus-visible, [aria-expanded='true']) .under i { background: #333 }
       [data-style='b'] .where { --ox: 28px; --wx: 22px; --wy: 8px; --wn: 18px }
@@ -593,21 +593,28 @@ const PT = (() => {
       .where-fuse svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
       .where-fuse path { fill: none; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .5s cubic-bezier(.3, .8, .3, 1), stroke .3s, opacity .1s .4s }
       .where-fuse path.on { stroke-dashoffset: 0; opacity: 1; transition-delay: 0s }
-      [data-style='a'] .where-fuse { filter: url(#goo3) } [data-style='a'] .where-fuse i { background: #2c2c2c } [data-style='a'] .where-fuse i.sel { background: #404040 }
+      [data-style='a'] .where-fuse:has(path.on) { filter: url(#goo3) } [data-style='a'] .where-fuse i { background: #2c2c2c } [data-style='a'] .where-fuse i.sel { background: #404040 }
       [data-style='a'] .where-fuse path { stroke: #2c2c2c; stroke-width: 14 } [data-style='a'] .where-fuse path.sel { stroke: #404040 }
       [data-style='b'] .where-fuse { filter: url(#pencil) } [data-style='b'] .where-fuse i { border: 1.5px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: -2deg } [data-style='b'] .where-fuse i.sel { border-style: solid }
       [data-style='b'] .where-fuse path { stroke: var(--fg); stroke-width: 1.5 }
       [data-style='b'] .where-panel button { font: 700 21px/18px Caveat, cursive; padding-inline: 18px } /* in B, the cross is written as on the map */
       /* A phone's card (.me-b, over the name, opens it): in the middle, the page veiled behind it as behind an enlarged picture; the panels' sheet again.
          It springs up, the name writes itself, and the words and the buttons follow. It leaves at once. */
-      .me-b, .me-back, .me-card { display: none }
+      .me-b, .me-back, .me-card, .me-x.me-x { display: none }
       @media (max-width: 700px) {
         .sig { position: relative } .me-b { display: block; position: absolute; inset: -10px -8px -4px; padding: 0; border: 0; background: none; cursor: pointer } .me-b:focus-visible { outline: 2px solid var(--dim); border-radius: 10px }
+        /* Under the name, what a tap on it opens, in the hand of the links that stand there on a computer. It comes once the name is written. */
+        .sig { padding-bottom: 27px } .me-b span { position: absolute; left: 10px; bottom: 6px; display: flex; align-items: center; gap: 5px; font: 700 17px/1 Caveat, cursive; color: var(--dim); animation: me-word .5s ease 1.6s backwards } @keyframes me-word { from { opacity: 0 } }
+        .sig .me-b svg { width: 10px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round } .sig .me-b path { animation: none; stroke-dasharray: none; stroke-dashoffset: 0 }
+        body.intro .me-b span { animation-play-state: paused } @media (prefers-reduced-motion: reduce) { .me-b span { animation: none } }
         body:not([data-level='1']) .me-b { display: none } /* the name is away, and so is its button */
         .me-back { display: block; position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
         .me-card { display: block; position: fixed; z-index: 61; inset: 0; margin: auto; width: min(340px, 100% - 2 * var(--m)); height: fit-content; box-sizing: border-box; padding: 32px 22px 22px; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: balance; outline: none; translate: 0 18px; scale: .9 }
         .me-back, .me-card { opacity: 0; visibility: hidden; transition: opacity .16s, translate 0s .16s, scale 0s .16s, visibility 0s .16s }
         body.me :is(.me-back, .me-card) { opacity: 1; visibility: visible; translate: none; scale: none; transition: opacity .2s, translate .45s cubic-bezier(.3, 1.5, .5, 1), scale .45s cubic-bezier(.3, 1.5, .5, 1) }
+        /* The close an enlarged picture has, in the same place: the middle of the top */
+        .me-x.me-x.me-x { display: grid; place-items: center; box-sizing: border-box; position: fixed; z-index: 61; left: 50%; top: calc(var(--m) + 22px); width: 44px; height: 44px; cursor: pointer; visibility: hidden; transition: opacity .16s, visibility 0s .16s }
+        body.me .me-x.me-x.me-x { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s }
         .me-sig { width: 210px; margin: 0 auto 20px; line-height: 0 } .me-sig svg { display: block; width: 100%; overflow: visible } [data-style='b'] .me-sig svg { filter: url(#pencil) }
         .me-sig :is(path, circle) { stroke: var(--fg); stroke-width: 2.3; stroke-dasharray: 1; stroke-dashoffset: 1 } body.me .me-sig :is(path, circle) { animation: write .26s cubic-bezier(.5, 0, .3, 1) calc(.18s + var(--i) * .045s) forwards }
         body.me .me-card :is(p, .reach > *) { animation: me-in .4s cubic-bezier(.2, .8, .2, 1) calc(.16s + var(--n, 0) * .05s) backwards } .me-card .reach > :nth-child(1) { --n: 1 } .me-card .reach > :nth-child(2) { --n: 2 } .me-card .reach > :nth-child(3) { --n: 3 } .me-card .reach > :nth-child(4) { --n: 4 }
@@ -833,8 +840,7 @@ const PT = (() => {
   <!-- Pencil: lines wobble, and the wobble moves a little, like a flip-book (style B). -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <!-- Goo: blur, then sharpen the edge again, so capsules that touch flow into one (style A). -->
-    <filter id="goo3"><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter> <!-- the goo for small capsules: they keep their round ends -->
-    <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter>
+    <filter id="goo3" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter> <!-- the goo for small capsules: they keep their round ends, and in sRGB their dark grey stays even -->
     <filter id="goo2" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter> <!-- the goo, with the shapes kept sharp on top (the caption's join) -->
     <filter id="sheet" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" /></filter> <!-- a long line drawn by hand: slower and wider than the pencil, which would nick it -->
     <filter id="pencil"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter>
@@ -860,7 +866,7 @@ const PT = (() => {
   <header class="who open"> <!-- the introduction is always out while the map is folded -->
     <h1 class="sig" aria-label="Yixi (Chris) Wu">
         <Signature />
-        <button class="me-b" type="button" aria-label="About Chris" aria-expanded="false" aria-controls="me-card"></button>
+        <button class="me-b" type="button" aria-expanded="false" aria-controls="me"><span>About me <svg viewBox="0 0 12 9" aria-hidden="true"><path d="M1.5 2l4.5 4.6L10.5 2" /></svg></span></button>
       </h1>
 
     <span id="about">Design engineer, founder of <a class="lino" href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</span>
@@ -868,11 +874,14 @@ const PT = (() => {
   </header>
   <!-- On a phone the name opens this: the introduction, which has no room beside the map there, and the links as buttons. -->
   <div class="me-back" id="me-back" aria-hidden="true"></div>
-  <section class="me-card" id="me-card" role="dialog" aria-modal="true" aria-label="About Chris" tabindex="-1">
+  <div id="me" role="dialog" aria-modal="true" aria-label="About Chris">
+  <button class="back me-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+  <section class="me-card" id="me-card" tabindex="-1">
     <div class="me-sig"><Signature /></div>
     <p>Design engineer, founder of <a href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</p>
     <Reach />
   </section>
+  </div>
 
   <!-- The whole map, always there, faint. Hovering a direction lights its half. -->
   <span class="map-spark" hidden aria-hidden="true"></span>
@@ -1497,12 +1506,12 @@ const PT = (() => {
     };
     raiseReach(); addEventListener('resize', raiseReach); document.fonts?.ready.then(raiseReach);
     const whoEl = document.querySelector('.who');
-    // On a phone the name opens a card: who Chris is, and the links. A tap outside or esc closes it.
+    // On a phone the name opens a card: who Chris is, and the links. The cross, a tap outside or esc closes it.
     const meBtn = document.querySelector('.me-b');
     const meCard = document.getElementById('me-card');
     const openMe = on => { body.classList.toggle('me', on); meBtn.setAttribute('aria-expanded', String(on)); if (on) meCard.focus({ preventScroll: true }); };
     meBtn.addEventListener('click', () => openMe(true));
-    document.getElementById('me-back').addEventListener('click', () => openMe(false));
+    for (const el of document.querySelectorAll('#me-back, .me-x')) el.addEventListener('click', () => openMe(false));
     addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('me')) { e.stopImmediatePropagation(); openMe(false); meBtn.focus(); } }, true);
     matchMedia('(max-width: 700px)').addEventListener('change', () => openMe(false));
     addEventListener('pageshow', e => e.persisted && openMe(false));

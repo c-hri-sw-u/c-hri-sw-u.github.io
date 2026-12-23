@@ -38,14 +38,10 @@ const sections = [
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Caveat:wght@700&display=swap" />
 </head>
 <body>
-<!-- The top of every page here: back in the middle, change at the right (works/[id].astro), and this page's own, the PDF, at the left -->
+<!-- The top of every page here: back in the middle (works/[id].astro), and this page's own, the PDF, at the left. No change here: it keeps the style you came in -->
 <header class="rs-bar">
   <a class="dl" id="dl" href={pdfFor(LOOKS[0])} download="Yixi-Chris-Wu-Resume.pdf">Download PDF</a>
   <a class="back" href="/" aria-label="Back to the map"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
-  <button class="change" type="button" aria-label="Change the style"><span class="t">change</span><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><g class="spin">
-    <path class="o" d="M14 4.6 C19.4 4.5 23.5 8.7 23.4 14.1 C23.3 19.5 19.2 23.5 13.9 23.4 C8.6 23.3 4.6 19.3 4.7 14 C4.8 8.6 8.7 4.7 14 4.6 Z" />
-    <path class="d" d="M14 5 C14.2 11 14.1 17.2 13.9 23.1 C8.8 23 5 19.2 5.1 14 C5.2 8.8 8.9 5.1 14 5 Z" />
-  </g></svg></button>
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter></svg>
 
@@ -120,12 +116,6 @@ const sections = [
 </main>
 
 <script>
-  // change: the page around the sheet swaps its style in place, and the choice is kept for every page
-  document.querySelector('.change')!.addEventListener('click', () => {
-    const root = document.documentElement, next = root.dataset.style === 'a' ? 'b' : 'a';
-    root.dataset.style = next;
-    try { localStorage.setItem('style', next); } catch {}
-  });
   // On screen the figure changes its look every couple of seconds, and "Download PDF" always points at the PDF printed
   // with the look showing that moment. ?look=<id> holds one look still: the PDF script prints each look that way.
   const looks = [...document.querySelectorAll<HTMLElement>('#walker .rs-look')];
@@ -153,7 +143,7 @@ const sections = [
   html, body { margin: 0; background: var(--ground); color: var(--fg); font-family: var(--font-body); -webkit-font-smoothing: antialiased }
   a { color: inherit; text-decoration: none }
 
-  /* The sheet is paper in both styles; the page it lies on, and the bar, are the site's (works/[id].astro: .back, .change) */
+  /* The sheet is paper in both styles; the page it lies on, and the bar, are the site's (works/[id].astro: .back) */
   [data-style='a'] { --ground: #000 }
   .rs-bar { --m: 24px; --ink: #1d1d1b; position: relative; height: calc(var(--m) * 2 + 44px); font-family: Inter, system-ui, sans-serif; color: var(--ink) }
   [data-style='a'] .rs-bar { --ink: #ededed }
@@ -170,16 +160,6 @@ const sections = [
   [data-style='b'] .back:is(:hover, :focus-visible)::after { opacity: 1; transform: rotate(-3deg) }
   [data-style='b'] .dl::after { inset: 2px 0; opacity: 1; transform: rotate(-1.5deg) } /* the page's one action: its ring is always drawn */
   [data-style='b'] .dl:is(:hover, :focus-visible)::after { border-width: 2.2px }
-  .change { right: var(--m); width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer }
-  .change .ic { display: block; width: 100%; height: 100%; overflow: visible; transition: scale .25s }
-  .change .ic path { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round }
-  .change .o { fill: var(--ground) } .change .d { fill: var(--ink); stroke: none }
-  .change .spin { transform-box: fill-box; transform-origin: center } [data-style='a'] .change .spin { rotate: 180deg }
-  .change:is(:hover, :focus-visible) .ic { scale: 1.1 }
-  .change .t { position: absolute; top: 100%; right: -6px; translate: 0 2px; font: 700 18px/1 Caveat, cursive; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s }
-  .change:is(:hover, :focus-visible) .t { opacity: 1; translate: 0 5px }
-  [data-style='a'] .change .ic { opacity: .8 } [data-style='a'] .change:is(:hover, :focus-visible) .ic { opacity: 1 }
-  [data-style='a'] .change .t { font: 12px/1 Inter, sans-serif; color: #b3b3b3 }
   @media (max-width: 700px) { .rs-bar { --m: 16px } [data-style='a'] .dl { padding: 0 16px; font-size: 13px } [data-style='b'] .dl { font-size: 22px } }
 
   .sheet {

@@ -13,7 +13,7 @@ export const linoEn: WorkPage = {
   hero: { src: `${L}/hero-{style}.mp4`, poster: `${L}/hero-{style}-poster.jpg`, alt: 'A musician gathers references for a live show and asks Lino AI to build a visual from them.' },
   thumb: `${L}/window-b.webp`, // the light window, in both styles
   reel: [`${L}/window-{style}.webp@1`, 'fig:lino-spark@1.02', 'fig:lino-monkey@.56', 'icon@.34'], // Lino itself, not what is made in it: its window, light or dark (the monkey without the winter hat of the page's film); its AI's panel with the monkey on it, at work, live; the monkey itself, in its three looks; the icon
-  contents: true,
+  lineBreaks: true,
   sections: [
     {
       title: 'The idea',
