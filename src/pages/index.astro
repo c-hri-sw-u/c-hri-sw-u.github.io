@@ -603,6 +603,10 @@ const PT = (() => {
       .me-b, .me-back, .me-card { display: none }
       @media (max-width: 700px) {
         .sig { position: relative } .me-b { display: block; position: absolute; inset: -10px -8px -4px; padding: 0; border: 0; background: none; cursor: pointer } .me-b:focus-visible { outline: 2px solid var(--dim); border-radius: 10px }
+        /* Under the name, what a tap on it opens, in the hand of the links that stand there on a computer. It comes once the name is written. */
+        .sig { padding-bottom: 27px } .me-b span { position: absolute; left: 10px; bottom: 6px; display: flex; align-items: center; gap: 5px; font: 700 17px/1 Caveat, cursive; color: var(--dim); animation: me-word .5s ease 1.6s backwards } @keyframes me-word { from { opacity: 0 } }
+        .sig .me-b svg { width: 10px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round } .sig .me-b path { animation: none; stroke-dasharray: none; stroke-dashoffset: 0 }
+        body.intro .me-b span { animation-play-state: paused } @media (prefers-reduced-motion: reduce) { .me-b span { animation: none } }
         body:not([data-level='1']) .me-b { display: none } /* the name is away, and so is its button */
         .me-back { display: block; position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
         .me-card { display: block; position: fixed; z-index: 61; inset: 0; margin: auto; width: min(340px, 100% - 2 * var(--m)); height: fit-content; box-sizing: border-box; padding: 32px 22px 22px; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: balance; outline: none; translate: 0 18px; scale: .9 }
@@ -859,7 +863,7 @@ const PT = (() => {
   <header class="who open"> <!-- the introduction is always out while the map is folded -->
     <h1 class="sig" aria-label="Yixi (Chris) Wu">
         <Signature />
-        <button class="me-b" type="button" aria-label="About Chris" aria-expanded="false" aria-controls="me-card"></button>
+        <button class="me-b" type="button" aria-expanded="false" aria-controls="me-card"><span>About me <svg viewBox="0 0 12 9" aria-hidden="true"><path d="M1.5 2l4.5 4.6L10.5 2" /></svg></span></button>
       </h1>
 
     <span id="about">Design engineer, founder of <a class="lino" href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</span>
