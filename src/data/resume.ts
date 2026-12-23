@@ -25,7 +25,7 @@ export const person = {
 
 export const work: Entry[] = [
   {
-    org: 'Lino', icon: '/media/works/lino-app/app-icon.webp', href: 'https://lino.one', site: 'lino.one', page: 'https://gochris.work/works/lino-app', when: 'Dec 2025 – Present', role: 'Solo Founder, Designer and Engineer',
+    org: 'Lino', icon: '/media/works/lino-app/app-icon.webp', href: 'https://www.lino.one', site: 'lino.one', page: 'https://gochris.work/works/lino-app', when: 'Dec 2025 – Present', role: 'Solo Founder, Designer and Engineer',
     lines: [
       'An infinite canvas for thinking: notes, images, sketches and tables side by side, and an AI agent working on the same canvas.',
       'Built around [Intent Engineering](https://www.lino.one/blog/intent-engineering): once agents can execute, the earliest and weakest link is a person working out what they want.',
@@ -37,7 +37,7 @@ export const work: Entry[] = [
   {
     org: 'Glance (Veryloving, Inc.)', href: 'https://gochris.work/works/t1', when: 'Jun – Aug 2024', role: 'AI Product Design Intern',
     lines: [
-      'Designed a concept for AI earphones: the case has a screen and docks as a robot.',
+      'A concept for AI earphones: the case has a screen and docks as a robot.',
     ],
   },
 ];
