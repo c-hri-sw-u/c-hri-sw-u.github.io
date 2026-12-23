@@ -1,0 +1,2 @@
+SALT=only-for-local-runs
+ORIGINS=http://localhost:4321,http://localhost:4322

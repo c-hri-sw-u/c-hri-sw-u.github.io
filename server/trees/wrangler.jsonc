@@ -1,0 +1,13 @@
+{
+  "name": "trees",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  // workers.dev stays on for pages opened before the move; it is often blocked in mainland China
+  "workers_dev": true,
+  "routes": [{ "pattern": "trees.gochris.work", "custom_domain": true }],
+  "vars": { "ORIGINS": "https://gochris.work" },
+  "d1_databases": [
+    // made with `wrangler d1 create trees`; not a secret
+    { "binding": "DB", "database_name": "trees", "database_id": "6a8d58ff-d76d-48cf-b780-21f30717f23a" }
+  ]
+}

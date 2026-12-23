@@ -32,6 +32,7 @@ import { replies } from '../components/lab/rabbit-replies';
 import RabbitOpener from '../components/lab/RabbitOpener.astro';
 import RabbitLoop from '../components/lab/RabbitLoop.astro';
 import { linoAlts } from '../data/lino-en';
+import { treesUrl } from '../data/trees';
 import LinoSpark from '../components/lab/LinoSpark.astro';
 import LinoMonkey from '../components/lab/LinoMonkey.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
@@ -937,7 +938,7 @@ const PT = (() => {
   </section>
   <div class="figs" aria-hidden="true">{reelFigs.map(k => { const C = FIGS[k]; return <div class="fig" data-fig={k}><C alt={k === 'lino-spark' ? linoAlts[k] : undefined} first={!!reelAt && !!newPages[reelAt]?.reel?.some(m => m.split('@')[0] === `fig:${k}`)} /></div>; })}</div>
 
-  <script define:vars={{ items, MAN }}>
+  <script define:vars={{ items, MAN, treesUrl }}>
     const NAME = { D: 'Digital', P: 'Physical', R: 'Grounded', V: 'Speculative' };
     // What each direction means, said once, under the cross while you point at it (or step to it).
     // Up and down: what a work is mostly made of. Left and right: how far it reached past its own time, as it was made
@@ -2079,7 +2080,7 @@ const PT = (() => {
         return t;
       }
       for (const seed of planted) plantOne(seed);
-      plantInto = seed => { const t = plantOne(seed); if (t) addTree(t, true); return t; };
+      plantInto = (seed, fresh) => { const t = plantOne(seed); if (t) addTree(t, fresh); return t; };
 
       // draw, back to front
       const treeEl = t => {
@@ -2126,11 +2127,18 @@ const PT = (() => {
           setTimeout(() => { t.dataset.kind = t.dataset.kind === 'c' ? 'd' : 'c'; drawTree(t, t.dataset.kind, +t.dataset.h, +t.dataset.seed); t.classList.remove('flip'); }, 60);
         }, reduce ? 0 : i * 25));
     });
-    // The planted trees. For now they live in this browser (a stand-in for the shared list the server will keep,
-    // which every visitor will see). One tree a day each. Yours stay yours: point at the button to find them.
-    const PLANTED_KEY = 'lab-planted', MINE_KEY = 'lab-mine', DAY_KEY = 'lab-planted-day';
-    const planted = JSON.parse(localStorage.getItem(PLANTED_KEY) || '[]'), mine = JSON.parse(localStorage.getItem(MINE_KEY) || '[]');
-    const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local
+    // The planted trees. The list is shared: the server (server/trees) keeps it, and every visitor sees it. One tree
+    // a day each, by the server's day (UTC). Which ones are yours only this browser knows: point at the button to find them.
+    // Yours are planted first, so a small map that cannot hold every tree still holds them.
+    const MINE_KEY = 'trees-mine', DAY_KEY = 'trees-day';
+    for (const k of ['lab-planted', 'lab-mine', 'lab-planted-day']) localStorage.removeItem(k); // from before the list was shared
+    const mine = JSON.parse(localStorage.getItem(MINE_KEY) || '[]'), planted = [...mine];
+    const today = () => new Date().toISOString().slice(0, 10);
+    const askTrees = async method => {
+      const res = await fetch(treesUrl, { method, signal: AbortSignal.timeout(8000) });
+      if (!res.ok && res.status !== 429) throw new Error(`trees: ${res.status}`);
+      return res.status === 429 ? null : res.json();
+    };
     let plantInto = null;
     const plantBtn = document.getElementById('plant'), plantT = document.getElementById('plant-t');
     let plantMsg = 0;
@@ -2148,17 +2156,21 @@ const PT = (() => {
     plantBtn.addEventListener('mouseleave', () => { over = false; showMine(); });
     plantBtn.addEventListener('focus', () => { over = true; showMine(); });
     plantBtn.addEventListener('blur', () => { over = false; showMine(); });
-    plantBtn.addEventListener('click', () => {
-      if (!plantInto) return;
+    let planting = false;
+    plantBtn.addEventListener('click', async () => {
+      if (!plantInto || planting) return;
       if (plantedToday()) { flashMine(); return say('one a day · back tomorrow'); }
-      const seed = (Math.random() * 1e9) | 0;
-      mine.push(seed); // before it grows, so it is drawn as yours
-      const t = plantInto(seed);
-      if (!t) { mine.pop(); return say('no room left'); }
-      planted.push(seed);
-      localStorage.setItem(PLANTED_KEY, JSON.stringify(planted)); localStorage.setItem(MINE_KEY, JSON.stringify(mine)); localStorage.setItem(DAY_KEY, today());
-      say(`planted · ${planted.length} in all`);
-      setTimeout(flashMine, 500); // once it has come up
+      planting = true; say('planting…', 9000);
+      try {
+        const got = await askTrees('POST');
+        if (!got) return say('one a day per network');
+        mine.push(got.seed); planted.unshift(got.seed); // before it grows, so it is drawn as yours
+        localStorage.setItem(MINE_KEY, JSON.stringify(mine)); localStorage.setItem(DAY_KEY, today());
+        if (!plantInto(got.seed, true)) growWoods(); // no room: grow the woods again with yours first
+        say(`planted · ${got.total} in all`);
+        setTimeout(flashMine, 500); // once it has come up
+      } catch { say('no answer · try again later'); }
+      finally { planting = false; }
     });
     // it sits just left of the change button, whatever width that has in each style
     const seatPlant = () => {}; // the corner lays itself out now
@@ -2166,6 +2178,15 @@ const PT = (() => {
     addEventListener('resize', () => { clearTimeout(woodsTimer); woodsTimer = setTimeout(growWoods, 200); });
     place(cleared()); addEventListener('resize', () => place(isFull() ? truePlaces() : cleared()));
     growWoods();
+    // Everyone's trees come in when the list does; without it the map keeps its own woods.
+    if (treesUrl) askTrees('GET').then(({ seeds }) => {
+      const rest = seeds.filter(seed => !planted.includes(seed));
+      (function some() { // a few a frame, so the page stays light
+        for (const seed of rest.splice(0, 3)) if (!planted.includes(seed)) { planted.push(seed); plantInto?.(seed, false); }
+        if (rest.length) requestAnimationFrame(some);
+      })();
+    }).catch(() => {});
+    else plantBtn.hidden = true;
     level1();
     // Leaving for a work, the map keeps where you were (the level, the reel and its work, unfolded or not);
     // coming back, it opens there again, once.
