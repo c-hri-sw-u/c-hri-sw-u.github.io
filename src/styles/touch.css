@@ -4,6 +4,14 @@
 /* The iPhone enlarges text in anything laid out wider than its screen, as the figures are (then scaled down): it outgrows
    its boxes. No desktop emulation does this. Pages in iframes say it themselves. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+/* A phone lays a grey rectangle over what is tapped: off. What is pressed answers in the page's own way instead: in A the
+   solid buttons light up (each page's own rule), in B the pencil ring comes round it, and the rest step back a little. */
+html { -webkit-tap-highlight-color: transparent }
+@media (hover: none) {
+  :is(a, button):active:not(.back, .pill, .l1, .arrow, .dl) { opacity: .55 }
+  [data-style='b'][data-style] :is(.back, .pill, .cap-t .l1, .caption a.site):active::after { opacity: 1; transform: rotate(-3deg); transition: none }
+  [data-style='b'][data-style] .dl:active::after { border-width: 2.4px }
+}
 /* Under a finger, small buttons reach past what they show, as far as their neighbours leave room. They look the same. */
 @media (pointer: coarse) {
   :where(.change, .plant, .book, .lab-fold-toggle, .rm-row button, .reye .pb, .reye .eye-toggle, [role='group'][class$='-tabs'] button)::after { content: ''; position: absolute; inset: -8px -2px }

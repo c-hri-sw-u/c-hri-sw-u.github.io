@@ -10,3 +10,5 @@ if (matchMedia('(hover: none)').matches) {
   };
   for (const s of document.styleSheets) { try { unhover(s.cssRules); } catch { /* another site's sheet cannot be read */ } }
 }
+// An iPhone shows :active, what a button looks like while pressed, only on a page that listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
