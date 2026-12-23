@@ -4,10 +4,11 @@
 // In any line, [words](url) is a link, [words](!url) a key link (the few that matter most; let its words be its address,
 // so it works on paper), and **words** is bold. Keep each line to one fact.
 
+// A project's href is its page here; site is the product's own address, printed after the name.
 // href links the org (or, without a site, the role); page links the role to a page about it.
 export interface Entry { org: string; icon?: string; href?: string; site?: string; page?: string; when: string; role: string; lines: string[] }
 export interface Publication { title: string; authors: string; venue: string }
-export interface Project { name: string; icon?: string; href?: string; meta: string; line: string }
+export interface Project { name: string; icon?: string; href?: string; site?: string; meta: string; line: string }
 
 export const person = {
   name: 'Yixi (Chris) Wu',
@@ -19,23 +20,24 @@ export const person = {
     { kind: 'LinkedIn', label: 'linkedin.com/in/yixi-chris-wu', href: 'https://www.linkedin.com/in/yixi-chris-wu/' },
     { kind: 'GitHub', label: 'github.com/c-hri-sw-u', href: 'https://github.com/c-hri-sw-u' },
   ],
-  about: 'Trained as an architect, now designing and building AI products, in software and hardware.',
+  about: 'Trained as an architect, now designing and building software and hardware, most of it with AI inside.',
 };
 
 export const work: Entry[] = [
   {
-    org: 'Lino', icon: '/media/works/lino-app/app-icon.webp', href: 'https://lino.one', site: 'lino.one', page: 'https://gochris.work/works/lino-app', when: 'Dec 2025 – Present', role: 'Solo Founder',
+    org: 'Lino', icon: '/media/works/lino-app/app-icon.webp', href: 'https://lino.one', site: 'lino.one', page: 'https://gochris.work/works/lino-app', when: 'Dec 2025 – Present', role: 'Solo Founder, Designer and Engineer',
     lines: [
-      'Design, build and run Lino, a canvas that people and an AI agent share. Its core idea: [Intent Engineering](https://www.lino.one/blog/intent-engineering).',
-      'Engineered the agent: its context from the canvas, user and canvas memory, tools and skills, permission modes and human-in-the-loop review.',
-      'Did the rest alone too: product strategy, interaction design, the infinite canvas and editor, sync, subscriptions and the website.',
-      'Launched on macOS in Sep 2026 after ~3,000 commits; Windows in beta.',
+      'An infinite canvas for thinking: notes, images, sketches and tables side by side, and an AI agent working on the same canvas.',
+      'Built around [Intent Engineering](https://www.lino.one/blog/intent-engineering): once agents can execute, the earliest and weakest link is a person working out what they want.',
+      'Designed it to ask for little attention: one card can be on many canvases, mentioning a card connects it, and words AI wrote are marked.',
+      'Engineered its general agent around tools and context, not fixed steps, and Connectors (beta), which let Claude and ChatGPT use the canvas.',
+      'Founded the company (Jul 2026) and released 1.0 on macOS (Sep 2026), then the web. Also does the onboarding, website, essays and promotion.',
     ],
   },
   {
     org: 'Glance (Veryloving, Inc.)', href: 'https://gochris.work/works/t1', when: 'Jun – Aug 2024', role: 'AI Product Design Intern',
     lines: [
-      'Designed concept, interaction and form for AI earphones whose case has a screen: one docks into a desktop robot, another’s screen slides open like a lid.',
+      'Designed a concept for AI earphones: the case has a screen and docks as a robot.',
     ],
   },
 ];
@@ -44,8 +46,8 @@ export const research: Entry[] = [
   {
     org: 'CMU', href: 'https://gochris.work/works/space-self-log', when: 'Spring 2026', role: 'Master’s Thesis: Witness',
     lines: [
-      'Built a system that lets a personal agent see the physical world: a Swift capture app, a vision-language pipeline and a three-tier memory.',
-      'Lived with it for 157 hours and found that seeing was the easy part. The hard part is deciding which moments actually matter.',
+      'Gave a personal agent a first-person view of the day: a Swift capture app on a chest-worn iPhone, a vision-language pipeline and a three-tier memory.',
+      'Lived with it for three weeks. The hard part: deciding what is worth remembering.',
     ],
   },
   {
@@ -65,10 +67,14 @@ export const publications: Publication[] = [
 ];
 
 export const projects: Project[] = [
-  { name: 'Risee', icon: '/media/works/risee/app-icon-ios.webp', href: 'https://gochris.work/works/risee', meta: '2025 · solo',
-    line: 'LLM actions orbit any text you select, as a ring you turn with the arrow keys. Any prompt becomes an action; short text runs on faster, cheaper models.' },
-  { name: 'Piko', href: 'https://gochris.work/works/piko', meta: '2025 · led a team of 4',
-    line: 'A wearable AI companion that catches you doomscrolling. Built its hardware: a 3D-printed skeleton (up to 10 versions per part) and the code that moves it.' },
+  { name: 'Risee', icon: '/media/works/risee/app-icon-ios.webp', href: 'https://gochris.work/works/risee', site: 'risee.gochris.work', meta: 'Mac app, 2025 – now · solo',
+    line: 'Select text in any app and a ring of LLM actions opens around it. Words you look up stay on screen, in a panel that folds into a pair of eyes.' },
+  { name: 'JustJazz', href: 'https://gochris.work/works/justjazz', site: 'justjazz.gochris.work', meta: 'Web, Dec 2026 · solo',
+    line: 'A jazz band anyone can join from a keyboard: each key fits the chord. Code writes the band’s replies; a small model picks which of 14 to play.' },
+  { name: 'Nightshift', icon: '/media/works/nightshift/app-icon-mac.png', href: 'https://gochris.work/works/nightshift', site: 'nightshift.gochris.work', meta: 'Mac app, Dec 2026 · solo',
+    line: 'DJ decks in the Mac’s notch that scratch and mix whatever is already playing.' },
+  { name: 'Piko', href: 'https://gochris.work/works/piko', meta: 'Wearable, 2025 · led a team of 4',
+    line: 'A koala you wear that catches you scrolling. Designed its moving skeleton.' },
 ];
 
 export const education = [
@@ -78,7 +84,7 @@ export const education = [
 ];
 
 export const skills: { t: string; d: string }[] = [
-  { t: 'AI', d: 'Human–AI interaction; agent design and engineering (context, memory, tools and skills)' },
+  { t: 'AI', d: 'Human–AI interaction; agent design and engineering (context, memory, tools, permissions, MCP)' },
   { t: 'ML', d: 'Sensor data collection, gesture recognition, data pipelines, recommender systems, model deployment' },
   { t: 'Engineering', d: 'TypeScript, React, Electron, Swift, Python, Supabase (PostgreSQL, Edge Functions)' },
   { t: 'Design', d: 'Interaction design, design systems, software and hardware prototyping, Figma' },
