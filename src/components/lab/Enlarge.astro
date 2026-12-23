@@ -22,7 +22,7 @@
   .zoom-hint { position: fixed; z-index: 27; left: 0; right: 0; bottom: var(--m); margin: 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--dim); pointer-events: none; opacity: 0; transition: opacity .3s }
   [data-style='b'] .zoom-hint { font: 500 20px/25px Caveat, cursive }
   .zoom-in .zoom-hint { opacity: 1 }
-  @media (max-width: 700px) { .zoom-hint { display: none } }
+  @media (max-width: 700px) { .zoom-hint { bottom: calc(var(--m) + 16px); padding: 0 var(--m); font-size: 13px } } /* on a phone it only says what the figure does */
   .back .x { display: none } .zoom .back .x { display: block } .zoom .back .r { display: none }
   .back.kp { animation: zoom-kp .32s cubic-bezier(.3, .7, .4, 1) }
   @keyframes zoom-kp { 30% { scale: .84 } 70% { scale: 1.07 } }
@@ -58,11 +58,12 @@
     });
     // What the hint says a drawn figure does. One that says it in its own words, inside it, needs none.
     const TRY = { lspark: 'drag S once the curve is there', lsees: 'point at a card', nstouch: 'drag on the trackpad to scratch', nsnotch: 'point at the notch', nsminute: 'drag across the picture', bdecode: 'drag across the bread to scan it', pktaps: "tap Piko's head", 'jj-away': 'tap the cup' };
+    const TOUCH = { lsees: 'touch a card', nsnotch: 'tap the notch' }, finger = matchMedia('(hover: none)').matches; // where a finger does it otherwise
     function does(p) {
       const own = Object.keys(TRY).find(c => p.classList.contains(c));
-      if (own) return TRY[own];
+      if (own) return (finger && TOUCH[own]) || TRY[own];
       if (p.querySelector('[class$="-hint"], .interaction-hint, .boldbeta figcaption')) return '';
-      if (p.querySelector('[class$="-tabs"] button')) return 'click a label to switch';
+      if (p.querySelector('[class$="-tabs"] button')) return `${finger ? 'tap' : 'click'} a label to switch`;
       return p.querySelector('.lab-play') ? 'pause, or drag the bar' : '';
     }
     const CLOSE = { wo: 'esc or', rrings: '↑ or' }; // the R1's wheel takes ↑ once touched, Risee's panel Esc
@@ -79,7 +80,7 @@
       if (zoomed || closing) return;
       const { w, h, more } = sizeOf(p), x = (innerWidth - w) / 2, y = (innerHeight - h) / 2;
       const close = Object.keys(CLOSE).find(c => p.classList.contains(c)), can = drawn.includes(p) ? does(p) : '';
-      hint.textContent = `${can ? can + ' · ' : ''}${close ? CLOSE[close] : '↑, esc or'} click outside to close`;
+      hint.textContent = phone.matches ? can.charAt(0).toUpperCase() + can.slice(1) : `${can ? can + ' · ' : ''}${close ? CLOSE[close] : '↑, esc or'} click outside to close`;
       p.classList.remove('can-zoom');
       if (drawn.includes(p)) {
         zoomed = { p, x, y, k: more }; p.classList.add('grown');

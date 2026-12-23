@@ -451,6 +451,7 @@ const PT = (() => {
       .zoomer { position: fixed; inset: 0; z-index: 25; display: none; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s }
       body.zoom .zoomer { display: block } body.zoom.zoom-in .zoomer { opacity: 1 }
       .zoomer > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: none }
+      .zoomer > .try { display: none }
       .zoomer > img { width: var(--w); height: var(--h); object-fit: contain }
       .zoomer > .fig { translate: none; left: var(--x); top: var(--y); transform: scale(var(--z)) }
       [data-style='a'] .zoomer > :is(img, .fig) { border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.7); overflow: hidden }
@@ -779,6 +780,8 @@ const PT = (() => {
         [data-style='b'] .caption { font-size: 24px !important } .caption a.site { width: 38px; height: 38px } .cap-t { --grow: 1.2105 } [data-style='b'] .cap-t { gap: 18px } .site .lb { left: auto; right: 0; top: 100%; translate: 0 2px } .site:is(:hover, :focus-visible) .lb { translate: 0 5px } /* no room beside it: under it, kept clear of the edge as change's is */
         [data-style='a'] .cap-t .l1 { font-size: 16px; gap: 8px; padding: 12px 16px } [data-style='b'] .cap-t .l1 { font-size: 24px; gap: 8px; padding: 4px } [data-style='b'] .caption { gap: 8px } /* tight enough that the longest name leaves the site's button on the screen */
         .mini { width: 84px; height: 56px }
+        /* enlarged, a figure that answers the hand says how, where the hint would be */
+        .zoomer > .try { display: block; left: 0; right: 0; top: auto; bottom: calc(var(--foot) + 16px); translate: none; margin: 0; padding: 0 var(--m); text-align: center; font-size: 13px; line-height: 18px; color: var(--dim); pointer-events: none } [data-style='b'] .zoomer > .try { font: 500 20px/24px Caveat, cursive }
         :root { --foot: max(var(--m), env(safe-area-inset-bottom)) } .dots { display: flex }
         body[data-level='3'] .caption, [data-style='b'] body[data-level='3'] .caption { bottom: calc(var(--foot) + 20px) } /* the dots in the hint's place */
         .track.near .slide :is(img, .fs):not(.fig *) { opacity: 1; transform: rotate(var(--r)) } /* the works either side are in already, so a drag shows the next one from its first pixel */
@@ -968,7 +971,7 @@ const PT = (() => {
     <button class="arrow next" id="next" aria-label="Next"><svg class="ar" viewBox="0 0 34 26" aria-hidden="true"><path d="M31 13.4 C23 12.6 14 13.8 5 13" /><path d="M12.5 5.5 C9.5 8.6 7.2 10.8 4.6 13.1 C7.6 15.4 10 17.8 12.8 21" /></svg></button>
     <div class="caption" id="caption"><div class="mini" id="mini"></div><div class="cap-t" id="capt"></div></div>
     <div class="dots" id="dots" aria-hidden="true"></div>
-    <div class="zoomer" id="zoomer"></div>
+    <div class="zoomer" id="zoomer"><p class="try" id="try"></p></div>
   </section>
   <div class="figs" aria-hidden="true">{reelFigs.map(k => { const C = FIGS[k]; return <div class="fig" data-fig={k}><C alt={k === 'lino-spark' ? linoAlts[k] : undefined} first={!!reelAt && !!newPages[reelAt]?.reel?.some(m => m.split('@')[0] === `fig:${k}`)} /></div>; })}</div>
 
@@ -1222,6 +1225,12 @@ const PT = (() => {
       tick();
     }
     track.addEventListener('pointerdown', () => { clearTimeout(nearTimer); track.classList.add('near'); endNudge(); });
+    // The small map's marks are smaller than a fingertip: a tap between them goes to the nearest
+    mini.addEventListener('click', e => {
+      if (e.target.closest('.mk') || !matchMedia('(pointer: coarse)').matches) return;
+      const far = b => { const r = b.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); };
+      [...mini.querySelectorAll('.mk')].sort((a, b) => far(a) - far(b))[0]?.click();
+    });
     // The label: what the reel holds, drawn as a Venn diagram, and the cross it opens, where that is changed in place.
     // One direction from each axis can stand together; the opposite one takes the other's place; pressed again, one lets go.
     let fromMap = false; // the reel was opened from the whole map
@@ -1339,6 +1348,7 @@ const PT = (() => {
       if (zoomed || p.closest('.copy')) return;
       const r0 = p.getBoundingClientRect(), maxW = innerWidth * .9, maxH = innerHeight - 2 * 96;   // clear of the close above, as much below
       let el, from, fit;
+      sayTry(p.dataset.fig);
       body.classList.add('zoom');   // the layer shows first, so what goes in it can be measured
       if (p.tagName === 'IMG') {
         el = p.cloneNode(); el.removeAttribute('style');
@@ -1483,6 +1493,9 @@ const PT = (() => {
       'bread-decode': 'drag across the bread to scan it',
       'rabbit-opener': 'drag or scroll to turn the wheel · press the side button to replay',
     };
+    // The same for a finger, said on a phone under the enlarged figure (zoom)
+    const TOUCH = { ...TRY, 'witness-rooms': 'tap How much or Doing what', 'rabbit-opener': 'drag to turn the wheel' };
+    const tryWords = document.getElementById('try'), sayTry = fig => { const t = TOUCH[fig] || ''; tryWords.textContent = t.charAt(0).toUpperCase() + t.slice(1); };
     const keysHint = document.getElementById('keys');
     function hint() {
       const level = body.dataset.level;

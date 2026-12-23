@@ -4,3 +4,20 @@
 /* The iPhone enlarges text in anything laid out wider than its screen, as the figures are (then scaled down): it outgrows
    its boxes. No desktop emulation does this. Pages in iframes say it themselves. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+/* Under a finger, small buttons reach past what they show, as far as their neighbours leave room. They look the same. */
+@media (pointer: coarse) {
+  :where(.change, .plant, .book, .lab-fold-toggle, .rm-row button, .reye .pb, .reye .eye-toggle, [role='group'][class$='-tabs'] button)::after { content: ''; position: absolute; inset: -8px -2px }
+  :is(.change, .plant)::after { inset: -7px -6px } /* 12px apart */
+  .book::after { inset: -9px }
+  /* a figure's labels: their corners no longer cut the reach, and wrapped rows stand further apart, so none covers another */
+  [role='group'][class$='-tabs'][class] button[type] { overflow: visible }
+  [role='group'][class$='-tabs'][class][role] { row-gap: 12px }
+  :is(.lab-fold-toggle, .rm-row button) { position: relative } /* or the reach would be measured from the whole figure */
+  .rm-pick.rm-pick { gap: 14px; padding: 7px 0; margin: -4px 0 10px } .rm-row button::after { inset: -7px -2px } /* the rows are cut at their box */
+  /* Risee's panel: up freely, down only to its cards */
+  .reye :is(.pb, .eye-toggle) { position: relative }
+  .reye .pb::after { inset: -13px 0 -5px } .reye .eye-toggle::after { inset: -12px -2px -4px -10px }
+  /* Play and its bar draw with their own ::before and ::after: these grow by a clear border and by height */
+  .lab-ctl .lab-play { box-sizing: content-box; padding: 0; border: 8px solid transparent; background-clip: padding-box; margin: -8px }
+  .lab-ctl .lab-bar { height: 36px; margin-block: -9px; touch-action: pan-y }
+}
