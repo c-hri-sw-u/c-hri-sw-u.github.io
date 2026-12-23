@@ -81,6 +81,7 @@
       const { w, h, more } = sizeOf(p), x = (innerWidth - w) / 2, y = (innerHeight - h) / 2;
       const close = Object.keys(CLOSE).find(c => p.classList.contains(c)), can = drawn.includes(p) ? does(p) : '';
       hint.textContent = phone.matches ? can.charAt(0).toUpperCase() + can.slice(1) : `${can ? can + ' · ' : ''}${close ? CLOSE[close] : '↑, esc or'} click outside to close`;
+      hint.classList.toggle('plays', !!can && !can.startsWith('pause')); // the hand, as on the page; playing back is not playing with
       p.classList.remove('can-zoom');
       if (drawn.includes(p)) {
         zoomed = { p, x, y, k: more }; p.classList.add('grown');

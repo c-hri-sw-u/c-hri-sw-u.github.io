@@ -15,7 +15,7 @@ export type WorkPage = {
   // picture's path becomes a or b. '…@1.2' sets a picture's size by hand (else its place in the list decides: the
   // cover 1, then .9, .82…; its shape does the rest).
   reel?: string[];
-  reelCaptions?: Record<string, string>; // under a picture enlarged on the reel, by its path: only where the page has no caption for it, or one that needs its neighbours
+  reelNotes?: string[]; // one for each picture of the reel, in its order: said under it when it is enlarged. First, in bold, what it is, in a few words; then what the picture cannot show (the idea, the reason, how it works)
   thumb?: string; // the map's small picture, when the reel's first still would not say what the work is. One picture for both styles, the light one: no {style} here
   icon?: string; // the app's own icon as it ships (on macOS: the rounded square with its margin), above the title
   years: string;
@@ -46,7 +46,13 @@ export const pages: Record<string, WorkPage> = {
   'hill-making': {
     title: 'Hill Making',
     reel: [`${HM}/painting.webp@1.1`, `${HM}/trees.webp@.72`, `${HM}/clouds.webp@.72`, `${HM}/cave-tall.webp@.72`, `${HM}/stone-white.webp@.6`], // the painting with its glowing rock; three generated projections of one size (a tree, clouds, the cave wall cropped to match); the sensing stone taken apart
-    reelCaptions: { [`${HM}/trees.webp`]: 'Generated light in the cave: trees.', [`${HM}/clouds.webp`]: 'Generated light in the cave: clouds.' },
+    reelNotes: [
+      '**A hill that answers your hand.** In a landscape painting, your eye wanders into the mountain. Here you walk in, and it replies in light and sound.',
+      '**Trees, projected in the cave.** They send out new shoots when the stone reads your pulse as stimulation.',
+      '**Clouds, projected in the cave.** They come when the stone reads stress. I wanted to give a restless thought somewhere to drift.',
+      '**The cave wall, lit by the projection.** I installed it in a real rock garden, in the kind of place where the path lets you pause.',
+      '**The sensing stone, taken apart.** An Arduino inside follows your pulse and skin to make a rough guess at how you feel.',
+    ],
     years: 'Fall 2023',
     intro: 'As a child, I loved getting lost inside a miniature mountain in a park near home. Years later, I built an installation inside one. Rest your hand on a stone and a Chinese landscape painting unfolds around you in light and sound.',
     hero: { src: `${HM}/painting.webp`, alt: 'A Chinese landscape painting in grey, with a glowing green rock at its centre' },
@@ -111,6 +117,11 @@ export const pages: Record<string, WorkPage> = {
   'vive-towers': {
     title: 'Vive Towers',
     reel: [`${VT}/tower.webp@1.2`, `${VT}/spaces.webp@.8`, `${VT}/story.webp@.7`], // tower, shared spaces, residents’ comic
+    reelNotes: [
+      '**An unfinished housing estate, in my version of 2030.** The people living there decide what gets built next, in the gaps between the towers.',
+      '**Four ways the towers could grow.** The same framework could hold a vertical farm, classrooms or a theatre, depending on what the neighbours support.',
+      '**A day on the estate, as a comic.** One resident spends a token on an emergency exit. Elsewhere, a crowd gathers for a party.',
+    ],
     years: 'Fall 2022',
     intro: 'What happens when construction stops but people move in anyway? In 2022, I drew a possible future for an unfinished housing estate in China. In my version of 2030, the residents decide what gets built next.',
     hero: { src: `${VT}/tower.webp`, alt: 'A concrete tower wrapped in a soft, see-through lattice with gardens and platforms' },
@@ -166,6 +177,10 @@ export const pages: Record<string, WorkPage> = {
   't1': {
     title: 'T1',
     reel: [`${T1}/open.webp@1.2`, `${T1}/iterations.webp@.9`],
+    reelNotes: [
+      '**T1, an earbud case with a voice assistant.** It gets half the screen for a face. Slide the screen up and the earbuds are underneath.',
+      '**Four studies of the case.** Where do the screen and the buttons go on something this small?',
+    ],
     years: 'Summer 2024',
     intro: 'What would a voice assistant look like if it lived in your earbud case? I designed T1 during a summer internship to explore that idea. I gave the assistant half the screen for a face and left the other half for the album cover. Slide the screen up and the earbuds are right underneath.',
     hero: { src: `${T1}/open.mp4`, poster: `${T1}/open-poster.jpg`, alt: 'A grey earphone case with a screen showing a smiling face and a song; its lid slides open and the earbuds come out' },
@@ -177,6 +192,11 @@ export const pages: Record<string, WorkPage> = {
   'aurora-house': {
     title: 'Aurora House',
     reel: [`${AH}/house.webp@1.6`, `${AH}/ar.webp@.7`, `${AH}/team.webp@.62`], // the house; the facade through AR; the team on the bare foundation
+    reelNotes: [
+      '**Aurora House, two homes around a courtyard.** Each steel module had to fit on the back of a truck, which gave us 3.6 metres to work with.',
+      '**The bamboo facade, seen through a HoloLens 2.** Each of its five angles has its own colour, so we knew which way to tilt the next tile.',
+      '**Our team on the bare foundation.** The pandemic kept our partners in Denmark from coming, so we adapted the design and built it ourselves.',
+    ],
     years: '2021 – 2022',
     intro: 'Four trucks brought two homes to a building site in Zhangjiakou, China. Our team had the structures up and the solar panels in place in under 20 days. I led the interior design group for Aurora House, our entry in Solar Decathlon China 2021.',
     hero: { src: `${AH}/house.webp`, alt: 'Aurora House: a timber-clad house under a slatted roof, a field of orange flowers in front' },
@@ -230,6 +250,12 @@ export const pages: Record<string, WorkPage> = {
     intro: 'My bananas kept getting bruised in my backpack. The plastic cases I found were all molded to one particular curve. So I designed a 3D-printed case that bends to fit the banana I happen to have that morning.',
     hero: { src: `${B}/hero.webp`, alt: 'An orange 3D-printed case of ribs and spines wrapped around a ripe banana' },
     reel: [`${B}/hero.webp@1.2`, `${B}/dataset.webp@.8`, 'fig:banana-fit@.55', 'fig:banana-case@.6'], // in the order of the work: the case on a real banana; the dataset played fast (an animated webp, its blue ground cut away: the reel shows no video); the ring fitting short and straight bananas; from lines to ribs, three in one; the last two live
+    reelNotes: [
+      '**A 3D-printed case for any banana.** The ones I found were molded to one curve. This one bends to fit the banana I happen to have that morning.',
+      '**My collection of 1,382 bananas.** I needed to know how much their curves differ and couldn’t find a set of outlines, so I made one.',
+      '**One ring, fitted around ten bananas.** Each step nudges its 24 points to close the gaps without cutting into the fruit.',
+      '**From a flat ring to a case.** Each straight edge turns into a block, thin joints let the blocks bend, and ribs grow out to wrap the fruit.',
+    ],
     process: [
       { media: [{ src: `${B}/to-3d-joined.webp`, alt: 'Three steps: the ring squeezed by hand, a chain of the same units bent to a banana outline, and the printed case held in a hand', caption: 'The ring, the ring bent to an outline, the case.' }] },
       { media: [{ src: `${B}/cases.webp`, alt: 'Three white printed cases, ribs on a curved spine, each bent to a different banana shape', caption: 'A case for each of the three groups I chose.' }] },
@@ -319,6 +345,11 @@ export const pages: Record<string, WorkPage> = {
     hero: { src: '/media/works/justjazz/band.mp4', alt: '' }, // unused: the opening replaces it
     opening: ['justjazz-stage'],
     reel: ['fig:justjazz-stage@1', 'fig:justjazz-window@.62', 'fig:justjazz-angel@.42'], // the page as it is, live, with a visitor playing; the window on the street; the angel, who is the model
+    reelNotes: [
+      '**JustJazz, a jazz show you can join.** The keys change with the chords, so you can improvise with the band without reading a note of music.',
+      '**The window behind the band.** As the playing picks up, more people on the street stop to listen and stay a little longer.',
+      '**The angel, a small decision model.** When you pause, she looks up and weighs fourteen ways the band could answer you.',
+    ],
     sections: [
       {
         title: 'The idea',
@@ -520,7 +551,11 @@ export const pages: Record<string, WorkPage> = {
   'piko': {
     title: 'Piko',
     reel: ['/media/works/piko/apart.webp@1', '/media/works/piko/caught-reel.webp@.8', '/media/works/piko/happy-reel.webp@.5'], // the puppet beside its skeleton; caught scrolling, worn; happy clapping (both animated webps: the reel shows no video)
-    reelCaptions: { '/media/works/piko/caught-reel.webp': 'Caught scrolling. Piko wiggles, and the phone goes down.', '/media/works/piko/happy-reel.webp': 'Happy.' },
+    reelNotes: [
+      '**Piko and its skeleton.** I picked a hand puppet because it already had a way in. The skeleton slips through the opening and comes out again for repairs.',
+      '**Piko, catching someone on their phone.** I could swipe away a screen time reminder. Explaining myself to a disappointed koala is harder.',
+      '**Piko, happy.** Its smile never changes, so its feelings had to come from movement.',
+    ],
     years: 'Spring 2025',
     intro: 'Piko is a koala you wear on your chest. Pick up your phone and it might wiggle, make a sad little sound and wait for your excuse. I led a team of four at Carnegie Mellon to build this prototype. My job was to figure out how to make a hand puppet come alive without a hand inside.',
     hero: { src: '/media/works/piko/caught.mp4', poster: '/media/works/piko/caught-poster.jpg', alt: 'A student scrolls a phone with Piko worn on the chest; the koala wiggles, and the phone goes down' },
@@ -629,6 +664,11 @@ export const pages: Record<string, WorkPage> = {
     title: 'Witness',
     thumb: '/media/works/space-self-log/cover.jpg', // the map's picture: the rooms plan, still, with a pie of what was done in each room and the counts beside it, so it reads as data
     reel: ['fig:witness-log@1', '/media/works/space-self-log/device-side.webp@.6', 'fig:witness-rooms@.8'], // a day of its log replayed; the iPhone on its mount; the rooms of the study, by count and by activity
+    reelNotes: [
+      '**One real day, replayed from Witness’s log.** Every mark on the line is something it wrote down about me on April 24, 2026.',
+      '**The iPhone I wore on my chest.** At a quiet desk it took a picture every twelve seconds. When something happened, every two.',
+      '**My apartment, by where Witness wrote its notes.** More than half came from my home office. The living room barely registered.',
+    ],
     years: 'Spring 2026',
     intro: 'Could my personal AI agent understand me better if it could see how I spend my day? I built Witness to find out. It turns images from a wearable camera into notes about my daily routines and adds them to the agent’s memory. For my master’s thesis at Carnegie Mellon, I lived with Witness for three weeks to see what it picked up on and where it got me wrong.',
     hero: { src: '/media/works/space-self-log/frame.webp', alt: 'A blurred frame from the chest camera' },
@@ -733,6 +773,11 @@ export const pages: Record<string, WorkPage> = {
     intro: 'How much data is in a slice of bread? To a scanner, about two megabytes. To Bread Reader, a 150-byte poem. When visitors pushed the lever down, a language model turned words hidden in their slice into a poem. A voice read it aloud through my laptop speakers.',
     hero: { src: '/media/works/bread-reader/machine.webp', alt: 'Bread Reader at the exhibition, from above: a stripped toaster wired to a handheld scanner along its side, a slice in its slot, another slice on the table' },
     reel: ['/media/works/bread-reader/machine.webp@1', '/media/works/bread-reader/letter.webp', 'fig:bread-decode'], // the machine, what it prints (the slice in letters, its poem, the name; redrawn from the print template), the slice read as data, live
+    reelNotes: [
+      '**Bread Reader, a $10 toaster with a scanner on its side.** Push the lever down and your slice of bread gets read.',
+      '**The poem from one slice of bread.** The words in capitals were found in the bread. A language model wrote the lines around them.',
+      '**How a slice becomes words.** Each shade of the scan turns into a letter, then the program looks for a word around every hole.',
+    ],
     sections: [
       {
         title: 'The idea',
@@ -815,6 +860,12 @@ export const pages: Record<string, WorkPage> = {
     title: 'Risee',
     icon: '/media/works/risee/app-icon-mac.webp',
     reel: ['fig:risee-quick@.62', 'fig:risee-orbit', 'fig:risee-screen@1', 'icon@.42'], // the page's own figures, live
+    reelNotes: [
+      '**Risee’s quick panel, open on a sentence.** I pick what to do with the words and in which language, and the answer appears right there.',
+      '**The idea behind Risee, in one picture.** Actions ride the inner ring, languages the outer one. Line up a pair and the words become the answer.',
+      '**Risee at work in an article.** I used to leave what I was reading to go and ask a chatbot. Now the help comes to the text, in any app.',
+      '**Risee’s app icon.** The name blends “re-see” and “rise.” The words you look up stay on screen, so you see them again.',
+    ],
     years: '2025 – now',
     intro: 'Select text anywhere on your Mac and bring up Risee. It puts a ring of LLM-powered tools around your selection. You can translate the text, get an explanation, polish the wording, and more. I originally designed Risee for people who switch between languages. The words you look up stay on screen so you see them again. The name Risee blends “re-see” and “rise”.',
     opening: ['risee-orbit', 'risee-screen'],
@@ -903,6 +954,12 @@ export const pages: Record<string, WorkPage> = {
     intro: 'Nightshift lets you DJ with the music you’re already listening to on your Mac. Two decks slide out of the notch at the top of your screen. Pick your music source, whether it’s Spotify, Apple Music, or a browser playing YouTube. You can scratch, loop a beat, and mix one song into the next.',
     opening: ['nightshift-screen'],
     reel: ['fig:nightshift-screen@1', 'fig:nightshift-light@.62', 'fig:nightshift-touch@.5', 'icon@.42'], // the page's own figures, live
+    reelNotes: [
+      '**Nightshift, two decks that slide out of the notch.** The song can come from Spotify, Apple Music or a browser tab.',
+      '**A record on Nightshift’s deck.** The whole console is black metal with white light coming through. Play with the sound and the cover breaks into squares.',
+      '**A DJ’s jog wheel and a MacBook’s trackpad.** Scratching is the same back-and-forth I make with two fingers every day. So the trackpad became the record.',
+      '**Nightshift’s app icon.** I wanted to play around with whatever I was already listening to, without putting together a library of tracks first.',
+    ],
     hero: { src: '/media/works/nightshift/app-icon-mac.png', alt: '' }, // unused: the opening replaces it
     sections: [
       {
@@ -983,6 +1040,10 @@ export const pages: Record<string, WorkPage> = {
     intro: 'The Rabbit R1 is a pocket-sized AI assistant. Hold down a button, ask it a question and it talks back. After the initial buzz, I soon stopped hearing about it. But it got me thinking about how we interact with AI. I wondered what it could do for me when I didn’t quite know what to ask. In 2024, I redesigned the R1’s interface and the logic behind its conversations.',
     hero: { src: '/media/works/rethinking-rabbit-r1/tokyo.webp', alt: 'The R1 screen: a dialogue about the first day of a trip in Tokyo, linked to weather, GPS and schedule widgets' },
     reel: ['fig:rabbit-opener@1.2', 'fig:rabbit-loop@.8'], // the R1 with its wheel of replies, live and turnable (its other screens are the same device again); the loop of Input, Memorize, Stimulate, each step lighting
+    reelNotes: [
+      '**The R1, with my wheel of replies.** Instead of stopping at a single answer, I can turn the wheel to explore what else I might do.',
+      '**My model of a conversation.** What the R1 learns shapes what it suggests, and what I choose starts the next turn.',
+    ],
     opening: ['rabbit-opener'],
     sections: [
       {
@@ -1090,6 +1151,10 @@ export const pages: Record<string, WorkPage> = {
   'playground-os': {
     title: 'Playground OS',
     reel: ['/media/works/playground-os/frames/program-02.webp@1.25', '/media/works/playground-os/sketch-white.webp@.55'], // the program over the counter, the whole frame with its header (the moment 1-9 shows); the playground sketch it all came from (1-5 is see-through: on white here, so A's dark map can show it)
+    reelNotes: [
+      '**A recipe finder, built on the kitchen counter.** I put it together from pieces other people shared, drawing lines between blocks instead of writing code.',
+      '**The playground behind Playground OS.** If a sandcastle collapses, you smooth the sand and try again. Its parts became the parts of the system.',
+    ],
     years: 'Fall 2024',
     intro: 'Inspired by Alan Kay’s vision for the Dynabook, I imagined an operating system that would make creating things as easy as consuming them. Playground OS works like a children’s playground. Anyone can take apart a tool someone else made, put the pieces together in a new way and share the result for the next person to build on.',
     hero: { src: '/media/works/playground-os/frames/program-02.webp', alt: 'In the kitchen, a program of blocks over the counter: a camera, an Ingredient Inspector, Chinese recipes and a Smart Filter, wired together; you ask about spicy dishes and the assistant answers' }, // the whole frame, header and all, of the moment 1-9 shows (1-9 stays the cover, first in the reel)

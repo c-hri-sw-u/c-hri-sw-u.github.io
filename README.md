@@ -17,7 +17,6 @@ npm run build    # static site in dist/
 - `src/content/works/*.md`: one file per work (icon, map position, dates). Generated once from the legacy `works.js` by `npm run extract-works`.
 - `src/content/details/*.md`: the older detail pages (`/works/<id>`), for works with no long page yet. Read `docs/detail-pages.md` before making or changing one.
 - `src/data/resume.ts`: the resume at `/resume/`. Its PDF (`/Yixi-Chris-Wu-Resume.pdf`, also served at the old `/Assets/cv.pdf`) is printed from the built page by `npm run resume-pdf`, which the deploy workflow runs after the build. It must stay one Letter page; the script stops if it doesn't. Neither carries a phone number: `npm run resume-private` prints the copy to send, with the number in `private/phone.txt`, into `private/` (not in git).
-- `src/data/playground.ts`: the Playground page (`/playground/`), a card per experiment.
 - `scripts/make-home-media.sh`: rebuilds the small homepage media in `public/media/home` from `public/Assets` (needs ffmpeg).
 - `public/`: copied to the site as is: `Assets/` (source images), `icon/` and `media/`.
 - Risee's product page lives at https://risee.gochris.work, from the `website` branch of the Risee repo. `/Risee` and other spellings are sent there by `public/404.html`.

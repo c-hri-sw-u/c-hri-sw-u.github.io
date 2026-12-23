@@ -66,7 +66,7 @@ const PINNED = ['lino-app'];
 const NAMED: Record<string, 'up' | 'down'> = { risee: 'up', nightshift: 'down', 'space-self-log': 'down', piko: 'down' };
 const items = works.map(w => {
   const d = details[w.id];
-  const { media, caps, thumb } = mapPictures(w);
+  const { media, notes, thumb } = mapPictures(w);
   const [x,y] = coords[w.id];
   return {
     id: w.id,
@@ -81,7 +81,7 @@ const items = works.map(w => {
     media,
     thumb: thumb?.startsWith('/') ? `/thumb/${w.id}.webp` : thumb, // small, for the map (src/pages/thumb)
     href: newPages[w.id] ? `/works/${w.id}` : d ? `/works/${w.id}` : (w.data.legacyUrl ?? '#'), // the new long page, where there is one
-    open: OPEN[w.id], caps,
+    open: OPEN[w.id], notes,
     now: w.id === NOW,
     named: NAMED[w.id],
     pin: PINNED.includes(w.id) ? PINNED.indexOf(w.id) : null,
@@ -489,12 +489,20 @@ const PT = (() => {
       .zoomer > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: none }
       .zoomer > .try { display: none }
       .zoomer > img { width: var(--w); height: var(--h); object-fit: contain }
-      /* What the picture is, under it, as on the work's page; under an app icon, the app's own site, which the icon opens too */
-      .zoomer > .said { top: calc(50% + var(--under)); translate: -50% 0; margin: 0; width: max-content; max-width: min(90vw, 560px); font: 13px/1.45 Inter, sans-serif; color: var(--dim); text-align: center; text-wrap: balance }
-      .zoomer > a.said { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; font-size: 14px; color: var(--fg); text-decoration: none }
-      .zoomer > a.said svg { width: 13px; height: 13px; transition: translate .2s } .zoomer > a.said:is(:hover, :focus-visible) svg { translate: 2px -2px }
+      /* Under it, what it cannot show by itself, and the way to the project */
+      .zoomer > .tells { z-index: 1; translate: -50% 0; width: min(560px, 100vw - 40px); display: grid; justify-items: center; gap: 14px; text-align: center; color: var(--fg); font: 15px/1.5 Inter, sans-serif }
+      .tells p { margin: 0; text-wrap: balance; color: color-mix(in srgb, var(--fg) 74%, var(--bg)) } .tells strong { font-weight: 600; color: var(--fg) }
+      .tells div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 16px }
+      .tells a { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none }
+      .tells .to { padding: 9px 18px; border-radius: 99px; background: #1b1b1b; transition: background-color .2s } .tells .to:is(:hover, :focus-visible) { background: #333 }
+      .tells .own { padding: 9px 4px } .tells .own:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px }
+      .tells svg { width: 13px; height: 13px; transition: translate .2s } .tells a:is(:hover, :focus-visible) svg { translate: 2px -2px }
       .zoomer > img.ic.opens { cursor: pointer }
-      [data-style='b'] .zoomer > .said { font: 500 20px/24px Caveat, cursive } [data-style='b'] .zoomer > a.said { font-size: 24px }
+      [data-style='b'] .zoomer > .tells { font: 500 23px/27px Caveat, cursive; gap: 10px }
+      [data-style='b'] .tells strong { font-weight: 700 }
+      [data-style='b'] .tells .to { position: relative; padding: 6px 16px; background: none; font-weight: 700 }
+      [data-style='b'] .tells .to::after { content: ''; position: absolute; inset: 0; border: 1.6px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; filter: url(#pencil); transform: rotate(-2deg); transition: transform .3s; pointer-events: none }
+      [data-style='b'] .tells .to:is(:hover, :focus-visible)::after { transform: rotate(1deg) scale(1.06) }
       .zoomer > .fig { translate: none; left: var(--x); top: var(--y); transform: scale(var(--z)) }
       [data-style='a'] .zoomer > :is(img, .fig) { border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.7); overflow: hidden }
       [data-style='b'] .zoomer > :is(img, .fig) { box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 10px 30px rgba(0,0,0,.12) }
@@ -1459,43 +1467,59 @@ const PT = (() => {
     let zoomed = null;
     function zoom(p) {
       if (zoomed || p.closest('.copy')) return;
-      const r0 = p.getBoundingClientRect(), maxW = innerWidth * .9, maxH = innerHeight - 2 * 96;   // clear of the close above, as much below
-      let el, from, fit, said;
+      const r0 = p.getBoundingClientRect(), w0 = list[at], icon = p.classList.contains('ic'), note = w0.notes?.[+p.style.getPropertyValue('--i')];
+      let el, from;
       sayTry(p.dataset.fig);
       body.classList.add('zoom');   // the layer shows first, so what goes in it can be measured
+      // Under it: what the picture cannot show, the way to the project and, with an app icon, to the app's own site, which the icon opens too
+      const said = document.createElement('div'); said.className = 'tells';
+      if (note) { // **what it is**, then what it cannot show
+        const [, what, why] = note.match(/^\*\*(.+?)\*\* ?(.*)$/) ?? [, '', note], line = document.createElement('p');
+        if (what) line.append(Object.assign(document.createElement('strong'), { textContent: what }), ' ');
+        line.append(why); said.append(line);
+      }
+      const ways = document.createElement('div'); said.append(ways);
+      ways.append(Object.assign(document.createElement('a'), { className: 'to', href: w0.href, textContent: 'View project', ariaLabel: `View project: ${w0.name}` }));
+      if (icon && w0.open) {
+        const site = Object.assign(document.createElement('a'), { className: 'own', href: w0.open.url, target: '_blank', rel: 'noopener', ariaLabel: w0.open.label, textContent: new URL(w0.open.url).host.replace(/^www\./, '') });
+        site.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l7-7M6 4.5h5.5V10" /></svg>');
+        ways.append(site);
+      }
+      lb.append(said);
+      // The picture and its words are one group, in the middle of what the close above and the hint below leave free
+      const TOP = 88, GAP = 20;
+      const room = () => Math.max(120, innerHeight - TOP - (innerWidth < 700 ? 88 : 72) - said.offsetHeight - GAP);
+      const seatAt = h => { const y = TOP + (room() - h) / 2; said.style.top = y + h * (icon ? .92 : 1) + GAP + 'px'; return y; }; // an icon carries its own margin
+      const refly = () => { if (zoomed) { zoomed.from = from; zoomed.fly?.effect.setKeyframes([{ transform: from }, { transform: el.dataset.to }]); } };
+      let fit;
       if (p.tagName === 'IMG') {
-        el = p.cloneNode(); el.removeAttribute('style');
-        const w0 = list[at], icon = p.classList.contains('ic'), text = w0.caps?.[+p.style.getPropertyValue('--i')], site = icon && w0.open;
-        const a = p.naturalWidth / p.naturalHeight, w = Math.min(maxW, (maxH - (text ? 36 : 0)) * a, icon ? 384 : p.naturalWidth * 1.5); // an app icon opens to one size, whatever its file's
-        el.style.cssText = `--w:${w}px;--h:${w / a}px`; lb.append(el);
-        const r1 = el.getBoundingClientRect();
-        from = `translate(${r0.left + r0.width / 2 - r1.left - r1.width / 2}px, ${r0.top + r0.height / 2 - r1.top - r1.height / 2}px) scale(${r0.width / r1.width})`;
-        el.dataset.to = 'none';
-        if (site || text) {
-          said = document.createElement(site ? 'a' : 'p'); said.className = 'said';
-          said.textContent = site ? new URL(site.url).host.replace(/^www\./, '') : text;
-          if (site) { Object.assign(said, { href: site.url, target: '_blank', rel: 'noopener', ariaLabel: site.label }); said.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l7-7M6 4.5h5.5V10" /></svg>'); el.classList.add('opens'); el.onclick = () => said.click(); }
-          said.style.setProperty('--under', w / a * (icon ? .41 : .5) + 14 + 'px'); // an icon carries its own margin
-          lb.append(said);
-        }
+        el = p.cloneNode(); el.removeAttribute('style'); el.dataset.to = 'none'; lb.append(el);
+        if (icon && w0.open) { el.classList.add('opens'); el.onclick = () => said.querySelector('.own').click(); }
+        const a = p.naturalWidth / p.naturalHeight;
+        fit = () => {
+          const w = Math.min(innerWidth * .9, room() * a, icon ? 384 : p.naturalWidth * 1.5), h = w / a, y = seatAt(h); // an app icon opens to one size, whatever its file's
+          el.style.cssText = `--w:${w}px;--h:${h}px;top:${y + h / 2}px`;
+          from = `translate(${r0.left + r0.width / 2 - innerWidth / 2}px, ${r0.top + r0.height / 2 - y - h / 2}px) scale(${r0.width / w})`;
+          refly();
+        };
       } else {
         el = p.firstElementChild; p.dataset.a = el.offsetWidth / el.offsetHeight;
         lb.append(el);
         fit = () => {
           if (innerWidth < 700) el.style.setProperty('--fw', innerWidth - 24 + 'px');   // a phone: the figure lays itself out at the phone's width, as on its page
           else el.style.removeProperty('--fw');
-          const fw = el.offsetWidth, fh = el.offsetHeight, z = Math.min(innerWidth * .9 / fw, (innerHeight - 2 * 96) / fh, 1.15), x = (innerWidth - fw * z) / 2, y = (innerHeight - fh * z) / 2;
+          const fw = el.offsetWidth, fh = el.offsetHeight, z = Math.min(innerWidth * .9 / fw, room() / fh, 1.15), x = (innerWidth - fw * z) / 2, y = seatAt(fh * z);
           Object.entries({ '--z': z, '--x': x + 'px', '--y': y + 'px' }).forEach(([k, v]) => el.style.setProperty(k, v));
           from = `translate(${r0.left - x}px, ${r0.top - y}px) scale(${r0.width / fw})`; el.dataset.to = `scale(${z})`;
-          if (zoomed) { zoomed.from = from; zoomed.fly?.effect.setKeyframes([{ transform: from }, { transform: el.dataset.to }]); }
+          refly();
         };
-        fit();
       }
+      fit();
       zoomed = { p, el, from, said }; p.style.visibility = 'hidden'; hint();
       requestAnimationFrame(() => body.classList.add('zoom-in'));
       if (!reduce) zoomed.fly = el.animate([{ transform: from }, { transform: el.dataset.to }], { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       // Some figures change shape once they see their new width (Bread Reader's turns upright), after it was measured: place it again
-      if (fit) { zoomed.fit = fit; (zoomed.ro = new ResizeObserver(fit)).observe(el); }
+      zoomed.fit = fit; if (p.tagName !== 'IMG') (zoomed.ro = new ResizeObserver(fit)).observe(el);
     }
     addEventListener('resize', () => zoomed?.fit?.());
     function unzoom(instant) {
@@ -1616,9 +1640,10 @@ const PT = (() => {
     };
     // The same for a finger, said on a phone under the enlarged figure (zoom)
     const TOUCH = { ...TRY, 'witness-rooms': 'tap How much or Doing what', 'rabbit-opener': 'drag to turn the wheel' };
-    const tryWords = document.getElementById('try'), sayTry = fig => { const t = TOUCH[fig] || ''; tryWords.textContent = t.charAt(0).toUpperCase() + t.slice(1); };
+    const tryWords = document.getElementById('try'), sayTry = fig => { const t = TOUCH[fig] || ''; tryWords.textContent = t.charAt(0).toUpperCase() + t.slice(1); tryWords.classList.toggle('plays', !!t); };
     const keysHint = document.getElementById('keys');
     function hint() {
+      keysHint.classList.toggle('plays', !!zoomed && zoomed.p.dataset.fig in TRY); // the hand, before what can be played with
       const level = body.dataset.level;
       if (level === '1') keysHint.innerHTML = `↑ ↓ ← → to walk · space, enter or ${MAN} for all ${nodes.length} works`;
       else if (zoomed) { // the R1's wheel takes ↑ once touched

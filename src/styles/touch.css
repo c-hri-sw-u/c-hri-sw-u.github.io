@@ -29,3 +29,5 @@ html { -webkit-tap-highlight-color: transparent }
   .lab-ctl .lab-play { box-sizing: content-box; padding: 0; border: 8px solid transparent; background-clip: padding-box; margin: -8px }
   .lab-ctl .lab-bar { height: 36px; margin-block: -9px; touch-action: pan-y }
 }
+/* The hand before a hint that says how to play with a figure, enlarged: the one its own instruction has on a work page */
+.plays::before { content: ''; display: inline-block; vertical-align: -.22em; width: 1.25em; height: 1.25em; margin-right: .32em; background: currentColor; -webkit-mask: url('/icons/interaction.svg') center / contain no-repeat; mask: url('/icons/interaction.svg') center / contain no-repeat }

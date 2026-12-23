@@ -218,7 +218,7 @@ python3 scripts/clear-white.py "$SRC/MOREDANCE/1.webp" "$OUT/more-dance/device.w
 clip  more-dance "MOREDANCE/1.gif"                      parts
 
 # Playground (one page, a card per experiment, in public/media/playground)
-PG=public/media/playground
+PG=legacy/playground/media
 mkdir -p "$PG"
 pgclip() { # source, name
   ffmpeg -nostdin -v error -y -i "$1" -vf "fps=30,scale='min(1200,iw)':-2:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 27 -movflags +faststart -an "$PG/$2.mp4"
