@@ -262,7 +262,7 @@ const SITE = (() => {
       [data-style='a'] :is(.kiwi, .ufo, .book, .pt, .sl) { opacity: .45 }
       [data-style='a'] .book:is(:hover, :focus-visible) { opacity: .9 }
       [data-style='a'] .ufo-shadow { background: radial-gradient(circle, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 100%) }
-      [data-style='a'] :is(.book, .kiwi) .tag { font: 13px/1 Inter, sans-serif }
+      [data-style='a'] :is(.book, .kiwi, .ufo) .tag { font: 13px/1 Inter, sans-serif }
       [data-style='a'] .woods { opacity: .4 }
       .who { position: fixed; z-index: 5; top: var(--m); left: calc(var(--m) + 6px); /* the signature is drawn 6px out to the left */ max-width: 312px; transition: opacity .4s }
       /* One column: the name, the introduction, then the ways to reach me */
@@ -425,7 +425,7 @@ const SITE = (() => {
         body[data-level='1']:not(.full, .hot) .node.named:is([data-id='risee'], [data-id='nightshift']) .g { opacity: var(--glyph-o) }
       }
       body:is(.hot, .full, :not([data-level='1'])) .who a.lino { visibility: hidden } /* the introduction is away: its link too */
-      /* In the reel its capsule glows: A an even orange light inside its edge; B short strokes going out all round it (drawRays) */
+      /* In the reel its capsule glows: A an even orange light inside its edge; B three strokes off the end of "now" (drawRays) */
       [data-style='a'] .cap-t.now .l1 { box-shadow: inset 0 0 14px rgba(233,140,92,.75) }
       [data-style='a'] .cap-t.now:has(.site:is(:hover, :focus-visible)) .l1 { box-shadow: none } /* joined to the site's button: the shape behind carries it */
       .rays { display: none } [data-style='b'] .rays { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: url(#pencil) }
@@ -829,7 +829,7 @@ const SITE = (() => {
       .note-card p:nth-of-type(2) { --n: 1 } .note-card p:nth-of-type(3) { --n: 2 } .note-card p:nth-of-type(4) { --n: 3 }
       @media (prefers-reduced-motion: reduce) { body .note-back.note-back, body .note-card.note-card { transition: none } .note-card.note-card * { animation: none !important; stroke-dashoffset: 0 !important } }
       @media (min-width: 701px) { :is(.pt, .sl, .kiwi, .ufo, .book) { scale: 1.1 } }
-      @media (min-width: 1100px) { :is(.pt, .sl, .kiwi, .ufo, .book) { scale: 1.25 } :is(.book, .kiwi) .tag { scale: .85; transform-origin: 50% 100% } }
+      @media (min-width: 1100px) { :is(.pt, .sl, .kiwi, .ufo, .book) { scale: 1.25 } :is(.book, .kiwi, .ufo) .tag { scale: .85; transform-origin: 50% 100% } }
       /* The slide: point at it (or tap it) and a child comes down, leaning with the chute. The path runs along the
          chute's top at the drawing's size (42 × 37.8); the anchor is the child's seat. */
       .sl { width: 42px; height: 37.8px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; transition: opacity .2s } .sl::after { content: ''; position: absolute; inset: -6px }
@@ -867,15 +867,15 @@ const SITE = (() => {
       .kiwi .la, .kiwi .lb, .kiwi.walking .ls, .kiwi.walking.step2 .la { display: none } /* standing; walking, its legs swap at each step */
       .kiwi.walking .la, .kiwi.walking.step2 .lb { display: inline }
       .kiwi.left .kiwi-body { transform: scaleX(-1) }
-      .ufo { z-index: 4; width: 40px; height: 32px }
+      .ufo { z-index: 4; width: 40px; height: 32px; transition: opacity .2s } .ufo.ufo.ufo:is(:hover, :focus-visible, .up) { opacity: 1 } .ufo.ufo.ufo.up .tag { opacity: 0; transition: none } /* its words make way as it lifts */
       .book { position: absolute; z-index: 4; width: 36px; height: 36px; translate: -50% -50%; pointer-events: auto; opacity: .5; transition: opacity .2s }
       .book svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
       .book .b-closed { opacity: 1 }
       .book:is(:hover, :focus-visible) { opacity: .9; outline: none }
       .book:is(:hover, :focus-visible) .b-closed { opacity: 0 }
       .book:is(:hover, :focus-visible) .b-open { opacity: 1 }
-      :is(.book, .kiwi) .tag { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; font: 700 18px/1 Caveat, cursive; color: var(--fg); opacity: 0; transition: opacity .2s; pointer-events: none } /* written like Chris's links */
-      :is(.book, .kiwi):is(:hover, :focus-visible) .tag, .kiwi.called .tag { opacity: 1 }
+      :is(.book, .kiwi, .ufo) .tag { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; font: 700 18px/1 Caveat, cursive; color: var(--fg); opacity: 0; transition: opacity .2s; pointer-events: none } /* written like Chris's links */
+      :is(.book, .kiwi, .ufo):is(:hover, :focus-visible) .tag, .kiwi.called .tag { opacity: 1 }
       .kiwi { transition: left .25s linear, top .25s linear, opacity .2s } .kiwi:is(:hover, :focus-visible) { opacity: 1; outline: none } /* comes forward when pointed at, so its name is in full ink */
       .book:is(:hover, :focus-visible) { opacity: 1 }
       .ufo svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; transition: translate .25s }
@@ -1047,6 +1047,7 @@ const SITE = (() => {
     </svg>
     <p>This will be my playground.</p>
     <p>Little things I make for fun, and maybe a few small games. Nothing serious.</p>
+    <p>Under construction.</p>
   </section>
   </div>
 
@@ -1084,8 +1085,8 @@ const SITE = (() => {
         <path class="o" d="M8.6 6.8L17.6 6.6L17.7 9.2L8.7 9.4Z" />
         <path class="o" d="M17.4 6.8C22.4 7.2 24.6 15.4 28.4 22.8C30.6 27 33.4 29.4 37.6 29.6L37.4 32C32.2 31.8 28.8 29 26.4 24.4C22.8 17.4 21 10.2 17.6 9.4Z" />
       </svg><svg class="hand kid" viewBox="0 0 14 14" aria-hidden="true"><path class="l" d="M4.7 5.4L4.5 10.1L9.8 10.4L12.1 9.5M4.9 6.6L2.2 3.7M4.9 6.6L8 4.3" /><circle class="o" cx="5" cy="3.3" r="1.9" /></svg></button>
-      <!-- The UFO: click and it wobbles, lifts and drops back while its shadow spreads; a second click soon after sends it higher. -->
-      <button class="ufo" id="ufo" style="left:85%;top:89%" aria-label="A UFO"><svg class="hand" viewBox="0 0 36 28" aria-hidden="true"><g transform="rotate(-8 18 14)"><path class="o" d="M3.7 14.9C3.4 11.7 10 9.9 18.4 10C26.8 10.1 33 12.3 32.6 15.4C32.2 18.6 25.8 20.4 17.8 20.2C9.6 20 3.9 18 3.7 14.9Z" /><path class="o" d="M11.5 13C11.1 6.6 14.9 3.7 18.6 3.9C22.5 4.1 25.6 7.3 24.9 13.1C21.4 14.5 15 14.5 11.5 13Z" /><path class="l" d="M5.2 15.6C10.4 17.8 26 17.9 31.3 15.7M14.6 7.4q1.4-1.6 3.2-1.8" /><circle class="o" cx="8.5" cy="16.4" r=".95" /><circle class="o" cx="18" cy="18.2" r=".95" /><circle class="o" cx="27.6" cy="16.5" r=".95" /></g></svg><i class="ufo-shadow"></i></button>
+      <!-- The UFO: click and it wobbles, lifts and drops back while its shadow spreads, then a work picked at random opens; every second trip goes higher. -->
+      <button class="ufo" id="ufo" style="left:85%;top:89%" aria-label="Open a random work"><span class="tag" aria-hidden="true">Random work</span><svg class="hand" viewBox="0 0 36 28" aria-hidden="true"><g transform="rotate(-8 18 14)"><path class="o" d="M3.7 14.9C3.4 11.7 10 9.9 18.4 10C26.8 10.1 33 12.3 32.6 15.4C32.2 18.6 25.8 20.4 17.8 20.2C9.6 20 3.9 18 3.7 14.9Z" /><path class="o" d="M11.5 13C11.1 6.6 14.9 3.7 18.6 3.9C22.5 4.1 25.6 7.3 24.9 13.1C21.4 14.5 15 14.5 11.5 13Z" /><path class="l" d="M5.2 15.6C10.4 17.8 26 17.9 31.3 15.7M14.6 7.4q1.4-1.6 3.2-1.8" /><circle class="o" cx="8.5" cy="16.4" r=".95" /><circle class="o" cx="18" cy="18.2" r=".95" /><circle class="o" cx="27.6" cy="16.5" r=".95" /></g></svg><i class="ufo-shadow"></i></button>
       <!-- It opens a small card: Chris and architecture. -->
       <button class="pt" id="temple" type="button" style="left:17%;top:86%;width:64px" aria-label="Chris and architecture" aria-expanded="false" aria-controls="temple-note"><svg class="hand" viewBox="0 0 52 42" aria-hidden="true">{PT.map(p => <path class={p.c} d={p.d} />)}</svg></button>
     </div>
@@ -1329,26 +1330,17 @@ const SITE = (() => {
       const left = Math.min(Math.max(innerWidth / 2 - mid, m), innerWidth - m - W);
       caption.style.left = left + 'px'; caption.style.translate = '0 0';
     }
-    // B's strokes round the work I am on now: long and short in turn, evenly apart along a rounded oval, so a longer line
-    // of words has more of them. All in ems, so they keep to the size of the writing.
+    // B's mark on the work I am on now: three strokes off the last letter of "now", as you would flick them with a pen.
+    // All in ems, so they keep to the size of the writing.
     function drawRays() {
       const path = capt.querySelector('.rays path'); if (!path) return;
-      const l1 = path.closest('.l1'), w = l1.offsetWidth, h = l1.offsetHeight, em = parseFloat(getComputedStyle(l1).fontSize);
-      const GAP = 1.08 * em, N = 2.7, a = w / 2 + .21 * em, b = h / 2 + .25 * em, pow = (v, p) => Math.sign(v) * Math.abs(v) ** p;
-      const pts = [], STEPS = 1500; let len = 0;
-      for (let i = 0; i <= STEPS; i++) {
-        const t = i / STEPS * 2 * Math.PI, p = [a * pow(Math.cos(t), 2 / N), b * pow(Math.sin(t), 2 / N)];
-        if (i) len += Math.hypot(p[0] - pts[i - 1].p[0], p[1] - pts[i - 1].p[1]);
-        pts.push({ p, len });
-      }
-      const n = 2 * Math.round(len / GAP / 2); let d = ''; // even, so long and short alternate all the way round
-      for (let i = 0; i < n; i++) {
-        const [x, y] = pts.find(q => q.len >= (i + .5) / n * len).p;
-        let nx = pow(x / a, N - 1) / a, ny = pow(y / b, N - 1) / b, k = Math.hypot(nx, ny); // straight out of the oval, leaning away from the middle
-        nx = nx / k + .75 * x / a; ny /= k; k = Math.hypot(nx, ny) / ((i % 2 ? .175 : .32) * em);
-        d += `M${(w / 2 + x).toFixed(1)} ${(h / 2 + y).toFixed(1)}l${(nx / k).toFixed(1)} ${(ny / k).toFixed(1)}`;
-      }
-      path.setAttribute('d', d);
+      const l1 = path.closest('.l1'), word = l1.querySelector('.t i'), em = parseFloat(getComputedStyle(l1).fontSize);
+      const a = l1.getBoundingClientRect(), b = word.getBoundingClientRect(), k = l1.offsetWidth / a.width || 1; // the capsule may be growing
+      const x = (b.right - a.left) * k - .07 * em, y = (b.top + b.height / 2 - a.top) * k - .14 * em;
+      path.setAttribute('d', [[-100, .42, .19], [-63, .42, .3], [-28, .41, .19]].map(([deg, from, long]) => {
+        const c = Math.cos(deg * Math.PI / 180) * em, s = Math.sin(deg * Math.PI / 180) * em;
+        return `M${(x + c * from).toFixed(1)} ${(y + s * from).toFixed(1)}l${(c * long).toFixed(1)} ${(s * long).toFixed(1)}`;
+      }).join(''));
     }
     function placeFz() {
       centreCap(); drawRays();
@@ -1938,7 +1930,7 @@ const SITE = (() => {
     for (const el of [noteX, document.getElementById('note-back')]) el.addEventListener('click', () => openNote(null));
     addEventListener('keydown', e => {
       const press = e.key === 'Enter' || e.key === ' ';
-      if (!noteOf) { if ((e.target === temple || e.target === slide) && press) e.stopImmediatePropagation(); return; } // the button's own press, not the map's
+      if (!noteOf) { if ((e.target === temple || e.target === slide || e.target.id === 'ufo') && press) e.stopImmediatePropagation(); return; } // the button's own press, not the map's
       e.stopImmediatePropagation();
       if (e.key === 'Escape') openNote(null)?.focus({ preventScroll: true });
       else if (e.key === 'Tab') { e.preventDefault(); noteX.focus(); } // the one thing there is to reach
@@ -1947,9 +1939,9 @@ const SITE = (() => {
 
     const ufo = document.getElementById('ufo');
     const ufoImg = ufo.querySelector('svg'), ufoShadow = ufo.querySelector('.ufo-shadow');
-    let ufoBusy = false, ufoLast = 0;
+    let ufoBusy = false, ufoTrips = 0, ufoBag = [];
     function lift(height, steps, hold, spread) {
-      ufoBusy = true;
+      ufoBusy = true; ufo.classList.add('up');
       let n = 0;
       const t = setInterval(() => {
         ufoImg.style.rotate = n % 2 ? '-10deg' : '3deg';
@@ -1960,14 +1952,19 @@ const SITE = (() => {
       setTimeout(() => {
         ufoImg.style.translate = '0 0';
         Object.assign(ufoShadow.style, { opacity: '0', transform: 'scale(0)' });
-        setTimeout(() => { ufoBusy = false; }, 300);
+        setTimeout(() => { ufoBusy = false; ufo.classList.remove('up'); }, 300);
       }, hold);
+      return hold + 300; // when it is down again
     }
     ufo.addEventListener('click', () => {
-      if (ufoBusy || reduce) return;
-      const again = Date.now() - ufoLast < 2500;
-      ufoLast = Date.now();
-      if (again) lift(80, 12, 800, 'scale(3, 1.5)'); else lift(30, 10, 600, 'scale(1.4, .7)');
+      if (ufoBusy) return;
+      // Every work once, in a shuffled order, before any comes twice.
+      if (!ufoBag.length) ufoBag = items.map(w => [Math.random(), w.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      const id = ufoBag.pop();
+      if (reduce) return openScope(id, []);
+      warm(items.find(w => w.id === id)); // fetched while it flies
+      const down = ufoTrips++ % 2 ? lift(80, 12, 800, 'scale(3, 1.5)') : lift(30, 10, 600, 'scale(1.4, .7)');
+      setTimeout(() => { if (body.dataset.level !== '3' && !noteOf && !body.classList.contains('me')) openScope(id, []); }, down); // unless you went elsewhere meanwhile
     });
 
     const root = document.documentElement, turb = document.getElementById('turb'); let seed = 1;
