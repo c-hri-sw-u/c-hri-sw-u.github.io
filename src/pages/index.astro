@@ -149,6 +149,64 @@ const PT = (() => {
   }
   return shapes;
 })();
+// The temple's card has it where it stands: high on its rock, seen from below. Only the two of them: the rock
+// broken and uneven, its larger lines full and its small cracks fainter. Same hand.
+const SCENE = (() => {
+  let a = 8128;
+  const j = (m: number) => { a = (a * 16807) % 2147483647; return ((a / 2147483647) * 2 - 1) * m; };
+  const n = (v: number) => v.toFixed(1);
+  type S = { c: string; d: string };
+  type L = [number, number][];
+  const hard = (pts: L, m = .7) => 'M' + pts.map(([x, y]) => `${n(x + j(m))} ${n(y + j(m))}`).join('L');
+  const line = (pts: L, m = .9): S => ({ c: 'l', d: hard(pts, m) }), faint = (...ls: L[]): S => ({ c: 'l dim', d: ls.map(l => hard(l, .8)).join('') });
+  const stone = (x: number, y: number, w: number): S[] => [{ c: 'o', d: hard([[x - w, y], [x - w * .85, y - w * .65], [x - w * .15, y - w], [x + w * .7, y - w * .65], [x + w, y]], w * .1) + 'Z' }, faint([[x - w * .15, y - w], [x + w * .1, y - w * .4], [x - w * .1, y]])];
+  // The top is level ground with a front and a back, at the temple's own slant: the outline runs behind the temple, the
+  // lip before it, so it stands in the middle. Below the lip the rock breaks off in faces, cracks and ledges, no two alike.
+  const rock: S[] = [
+    { c: 'o', d: hard([[3, 206], [15, 191], [31, 182], [35, 167], [50, 159], [48, 144], [61, 135], [58, 119], [70, 110], [68, 99], [82, 91], [95, 80], [109, 69], [127, 61], [160, 57], [205, 54], [236, 53], [251, 60], [248, 75], [239, 85], [237, 99], [249, 109], [251, 126], [266, 135], [270, 152], [285, 163], [298, 183]], .9) },
+    line([[82, 91], [94, 97], [108, 94], [131, 98], [150, 94], [171, 98], [192, 94], [208, 98], [217, 87], [231, 81], [236, 71], [251, 60]], .6), // the lip
+    // the wall along it, of large blocks, one end down
+    { c: 'o', d: hard([[106, 95], [131, 98], [150, 94.4], [150, 101], [144, 102], [143, 109], [107, 108]], .3) + 'Z' },
+    faint([[106, 101.5], [144, 102]], [[116, 96], [116, 101.5]], [[127, 97.5], [127, 101.8]], [[139, 96.5], [139, 102]], [[111, 101.6], [111, 108]], [[121, 101.8], [122, 108.4]], [[133, 102], [133, 108.7]]),
+    // cracks that fork: two run far down, the others give out early
+    line([[82, 91], [87, 104], [81, 118], [92, 131], [88, 147], [99, 160], [96, 175]]), faint([[87, 104], [98, 109], [101, 121]], [[81, 118], [71, 125], [73, 140], [63, 152], [66, 165]], [[92, 131], [105, 136], [108, 150]]),
+    line([[122, 109], [118, 119], [124, 128]]), faint([[143, 109], [148, 117], [145, 125]]),
+    line([[192, 94], [187, 109], [196, 124], [184, 140], [193, 156], [186, 171], [195, 186]]), faint([[187, 109], [172, 114], [165, 128], [152, 136]], [[196, 124], [206, 129], [205, 142]], [[193, 156], [207, 162], [212, 175]]),
+    line([[208, 98], [213, 109], [209, 117]]), line([[231, 81], [227, 95], [235, 108], [231, 122], [242, 136], [238, 151]]), faint([[235, 108], [224, 114], [222, 127]], [[242, 136], [254, 143], [253, 155], [262, 165]]),
+    faint([[50, 159], [57, 169], [52, 181]], [[35, 167], [42, 178]], [[285, 163], [277, 173], [280, 186]]),
+    // ledges, running out from the cracks
+    line([[184, 140], [168, 146], [150, 144], [138, 150]], .7), line([[99, 160], [116, 164], [127, 160]], .7),
+    // what has come down lies in two heaps
+    ...stone(134, 190, 6), ...stone(112, 197, 11), ...stone(127, 202, 7), ...stone(99, 203, 5), ...stone(144, 199, 3.5), ...stone(240, 192, 5), ...stone(253, 200, 9), ...stone(238, 204, 6), ...stone(172, 203, 4),
+  ];
+  return { rock, temple: PT };
+})();
+// The slide's card: the map's slide large, nobody on it yet, and a barrier before it.
+const SITE = (() => {
+  const o = (d: string) => ({ c: 'o', d }), l = (d: string) => ({ c: 'l', d }), f = (v: number) => v.toFixed(1);
+  // a board from x0 to x1, a little out of level
+  const y = (x: number, at: number) => at - (x - 137) * .014, board = (x0: number, x1: number, at: number, h: number) => `M${x0} ${f(y(x0, at))}L${x1} ${f(y(x1, at) + .4)}L${x1 + .5} ${f(y(x1, at) + h)}L${x0 - .4} ${f(y(x0, at) + h + .3)}Z`;
+  const stripes = Array.from({ length: 8 }, (_, i) => { const x = 60 + i * 19.8; return `M${f(x)} ${f(y(x, 156.6) + 10.4)}L${f(x + 8)} ${f(y(x, 156.6) + .3)}L${f(x + 17)} ${f(y(x, 156.6) + .3)}L${f(x + 9)} ${f(y(x, 156.6) + 10.4)}Z`; }).join('');
+  const post = (x: number) => [o(`M${x - 2} 126L${x + 2.4} 125.8L${x + 8.4} 176L${x + 4} 176.2Z`), o(`M${x - 2.2} 126L${x + 2} 125.8L${x - 4.2} 176.4L${x - 8.6} 176.2Z`), o(`M${x - 4} 126L${x - 3.8} 120.4C${x - 3.6} 114.6 ${x + 3.8} 114.4 ${x + 4} 120.2L${x + 4.2} 125.8Z`)]; // two legs and a lamp
+  return [
+    l('M74 122.4L118 121.8M136 122.2L183 121.6M196 121.9L206 122M246 122L264 121.6'), // the ground
+    o('M212 122.4C219 116.4 229 114.8 236 117.2C243 118.6 248 120.4 252 122.2'), // sand to land in
+    // the ladder's far rail, its rungs, its near rail
+    o('M129.6 122L142.4 24L146.2 24.2L133.8 122.2Z'),
+    ...[107, 91, 75, 59, 43].map((v, i) => o(`M${f(114.6 + i * 2.1)} ${v}L${f(133.4 + i * 2)} ${v + .5}L${f(133.1 + i * 2)} ${v + 3.6}L${f(114.2 + i * 2.1)} ${v + 3.2}Z`)),
+    o('M109.4 122.2L122.6 22.6L126.4 22.8L113.8 122.4Z'),
+    l('M123.4 23C124.6 11.4 131 7.2 139 8C149 9 154.6 17 156.2 27.4M143.4 24.2C145 17.6 149 15.6 152.6 17.8'), // what you hold on to
+    o('M188.6 92L192.6 98.6L193 122L189 122.2Z'), // the chute's leg
+    o('M154.6 27.6C174 30 181.4 58 194.4 84.4C202.4 100 212.4 108 231 109.2L230.6 117.6C209.4 116.6 196 107.4 186.8 89.6C175 64 168.6 39.4 155.2 35.8Z'),
+    l('M155.8 31.4C172.4 34.4 178.8 61 191.6 86.8C200.2 103.4 211.2 111.4 230 112.4'),
+    o('M121 27.8L156 27.2L156.4 35L121.2 35.6Z'),
+    // the barrier: the sign, and a striped board under it
+    ...post(64), ...post(212),
+    o(board(50, 225, 132, 19)), o(board(54, 222, 156.4, 11)), { c: 'd', d: stripes },
+    // a cone beside it
+    o('M247 173.4L255.4 143.6C256.4 141.4 260 141.4 261 143.4L270 173Z'), l('M251.8 157.4C256 159.6 261 159.4 265 157M249.6 165C255.6 167.8 262.4 167.4 267.4 164.6'), o('M241.6 173.4L275.4 172.8L276 177.2L241.2 177.6Z'),
+  ];
+})();
 ---
 <!doctype html>
 <html lang="en" data-style={style}>
@@ -223,7 +281,7 @@ const PT = (() => {
       .who.measuring > span { transition: none !important }
       /* It only opens where the introduction can show: on the cross, at rest. Elsewhere the chevron folds away and the links close up. */
       .reach { transition: translate 0s .4s, opacity .4s, visibility .4s } body:not([data-level='1']) .reach { opacity: 0; visibility: hidden } /* the links come and go with the signature: off the first level, both step away */
-      body[data-level='1']:is(.hot, .full) .reach { translate: 0 calc(-1 * var(--skip, 0px)); transition-delay: 0s } /* the introduction steps back: close up under the name. No motion, so it does not catch the eye while you go over the filters: it leaves at once, and is back .4s after the last one, not in the gaps between them */
+      body.full .who .reach { opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s } /* unfolded, "About me" stands for the introduction and the links both */ body[data-level='1'].hot:not(.full) .reach { translate: 0 calc(-1 * var(--skip, 0px)); transition-delay: 0s } /* the introduction steps back: close up under the name. No motion, so it does not catch the eye while you go over the filters: it leaves at once, and is back .4s after the last one, not in the gaps between them */
       /* Every link at the top left is the same, Lino in the introduction and the row under it: written by hand like the name above, a step stronger than the introduction's grey; pointed at, orange and underlined (a fine line in A, a wavy one in B) */
       .who :is(.reach a, a.lino) { color: var(--link); text-decoration: none; font: 700 1.3em/1 Caveat, cursive; transition: color .2s }
       .who a.lino { line-height: 0 } /* larger letters, the same lines */
@@ -648,40 +706,49 @@ const PT = (() => {
       [data-style='b'] .where-fuse { filter: url(#pencil) } [data-style='b'] .where-fuse i { border: 1.5px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: -2deg } [data-style='b'] .where-fuse i.sel { border-style: solid }
       [data-style='b'] .where-fuse path { stroke: var(--fg); stroke-width: 1.5 }
       [data-style='b'] .where-panel button { font: 700 21px/18px Caveat, cursive; padding-inline: 18px } /* in B, the cross is written as on the map */
-      /* A phone's card (.me-b, over the name, opens it): in the middle, the page veiled behind it as behind an enlarged picture; the panels' sheet again.
-         It springs up, the name writes itself, and the words and the buttons follow. It leaves at once. */
-      .me-b, .me-back, .me-card, .me-x.me-x { display: none }
-      @media (max-width: 700px) {
-        .sig { position: relative } .me-b { display: block; position: absolute; inset: -10px -8px -4px; padding: 0; border: 0; background: none; cursor: pointer } .me-b:focus-visible { outline: 2px solid var(--dim); border-radius: 10px }
-        /* Under the name, what a tap on it opens, in the hand of the links that stand there on a computer. It comes once the name is written. */
-        .sig { padding-bottom: 27px } .me-b span { position: absolute; left: 10px; bottom: 6px; display: flex; align-items: center; gap: 5px; font: 700 17px/1 Caveat, cursive; color: var(--dim); animation: me-word .5s ease 1.6s backwards } @keyframes me-word { from { opacity: 0 } }
-        .sig .me-b svg { width: 10px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round } .sig .me-b path { animation: none; stroke-dasharray: none; stroke-dashoffset: 0 }
-        body.intro .me-b span { animation-play-state: paused } @media (prefers-reduced-motion: reduce) { .me-b span { animation: none } }
-        body:not([data-level='1']) .me-b { display: none } /* the name is away, and so is its button */
-        .me-back { display: block; position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
-        .me-card { display: block; position: fixed; z-index: 61; inset: 0; margin: auto; width: min(340px, 100% - 2 * var(--m)); height: fit-content; box-sizing: border-box; padding: 32px 22px 22px; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: balance; outline: none; translate: 0 18px; scale: .9 }
-        .me-back, .me-card { opacity: 0; visibility: hidden; transition: opacity .16s, translate 0s .16s, scale 0s .16s, visibility 0s .16s }
-        body.me :is(.me-back, .me-card) { opacity: 1; visibility: visible; translate: none; scale: none; transition: opacity .2s, translate .45s cubic-bezier(.3, 1.5, .5, 1), scale .45s cubic-bezier(.3, 1.5, .5, 1) }
-        /* The close an enlarged picture has, in the same place: the middle of the top */
-        .me-x.me-x.me-x { display: grid; place-items: center; box-sizing: border-box; position: fixed; z-index: 61; left: 50%; top: calc(var(--m) + 22px); width: 44px; height: 44px; cursor: pointer; visibility: hidden; transition: opacity .16s, visibility 0s .16s }
-        body.me .me-x.me-x.me-x { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s }
-        .me-sig { width: 210px; margin: 0 auto 20px; line-height: 0 } .me-sig svg { display: block; width: 100%; overflow: visible } [data-style='b'] .me-sig svg { filter: url(#pencil) }
-        .me-sig :is(path, circle) { stroke: var(--fg); stroke-width: 2.3; stroke-dasharray: 1; stroke-dashoffset: 1 } body.me .me-sig :is(path, circle) { animation: write .26s cubic-bezier(.5, 0, .3, 1) calc(.18s + var(--i) * .045s) forwards }
-        body.me .me-card :is(p, .reach > *) { animation: me-in .4s cubic-bezier(.2, .8, .2, 1) calc(.16s + var(--n, 0) * .05s) backwards } .me-card .reach > :nth-child(1) { --n: 1 } .me-card .reach > :nth-child(2) { --n: 2 } .me-card .reach > :nth-child(3) { --n: 3 } .me-card .reach > :nth-child(4) { --n: 4 }
-        @keyframes me-in { from { opacity: 0; translate: 0 10px } }
-        .me-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bg) }
-        [data-style='a'] .me-card::before { border-radius: 16px; background: #1b1b1b; box-shadow: 0 0 0 1px #2b2b2b, 0 18px 56px #000000b3 }
-        [data-style='b'] .me-card::before { border: 1.7px solid color-mix(in srgb, var(--fg) 70%, var(--bg)); border-radius: 26px 34px 24px 38px / 32px 24px 36px 26px; filter: url(#sheet) }
-        .me-card p { margin: 0 0 22px } .me-card p a { color: inherit; text-decoration: underline 1px; text-underline-offset: 4px }
-        .me-card nav.reach { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; translate: none }
-        .me-card nav.reach a { box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 44px; border-radius: 99px; color: var(--fg); text-decoration: none }
-        [data-style='a'] .me-card nav.reach a { background: #2c2c2c } [data-style='a'] .me-card nav.reach a:active { background: #444 }
-        [data-style='b'] .me-card nav.reach a { position: relative; font: 700 21px/1 Caveat, cursive } [data-style='b'] .me-card nav.reach a:active { color: var(--now) }
-        [data-style='b'] .me-card nav.reach a::before { content: ''; position: absolute; inset: 0; border: 1.4px solid color-mix(in srgb, var(--fg) 55%, var(--bg)); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; filter: url(#pencil) }
-        .me-card .mail a { transition: color .2s } .me-card .mail:has(i.on) a { color: transparent } /* its word gives way to "Copied" */
-        .me-card nav.reach .mail i { inset: 0; translate: none; display: grid; place-items: center; color: var(--fg); font-size: inherit } [data-style='b'] .me-card nav.reach .mail i { font-size: 21px } .me-card nav.reach .mail i.long { font-size: 13px }
-        @media (prefers-reduced-motion: reduce) { body .me-back.me-back, body .me-card.me-card { transition: none } .me-card.me-card * { animation: none !important; stroke-dashoffset: 0 !important } }
+      /* The name's card (.me-b, over the name, opens it): in the middle, the page veiled behind it as behind an enlarged picture; the panels' sheet again.
+       It springs up, the name writes itself, and the words and the buttons follow. It leaves at once. */
+      .sig { position: relative } .me-b { display: block; position: absolute; inset: -10px -8px -4px; padding: 0; border: 0; background: none; cursor: pointer } .me-b:focus-visible { outline: 2px solid var(--dim); border-radius: 10px }
+      /* Under the name, what it opens, in the hand of the links. On a phone it is always there, and comes once the name is written;
+         on a computer it stands in for the introduction and the links while the map is unfolded. */
+      .me-b span { position: absolute; left: 10px; bottom: 6px; display: flex; align-items: center; gap: 5px; font: 700 17px/1 Caveat, cursive; color: var(--dim); animation: me-word .5s ease 1.6s backwards } @keyframes me-word { from { opacity: 0 } }
+      @media (max-width: 700px) { .sig { padding-bottom: 27px } }
+      @media (min-width: 701px) {
+        .me-b span { left: 14px; top: calc(100% + 4px); bottom: auto; width: max-content; font-size: 1.3em; color: var(--link); opacity: 0; visibility: hidden; animation: none; transition: color .2s }
+        .who { font-size: 15px } .me-b { font-size: 15px }
+        body.full .me-b { bottom: -34px } body.full .me-b span { top: auto; bottom: 4px; opacity: 1; visibility: visible; transition: opacity .3s .15s, color .2s }
+        body.full .me-b:is(:hover, :focus-visible) span { color: var(--now) }
       }
+      .sig .me-b svg { width: 10px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round } .sig .me-b path { animation: none; stroke-dasharray: none; stroke-dashoffset: 0 }
+      body.intro .me-b span { animation-play-state: paused } @media (prefers-reduced-motion: reduce) { .me-b span { animation: none } }
+      body:not([data-level='1']) .me-b { display: none } /* the name is away, and so is its button */
+      .me-back { display: block; position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+      .me-card { display: block; position: fixed; z-index: 61; inset: 0; margin: auto; width: min(340px, 100% - 2 * var(--m)); height: fit-content; box-sizing: border-box; padding: 32px 22px 22px; font-size: 15px; line-height: 1.5; text-align: left; text-wrap: pretty; outline: none; translate: 0 18px; scale: .9 }
+      .me-back, .me-card { opacity: 0; visibility: hidden; transition: opacity .16s, translate 0s .16s, scale 0s .16s, visibility 0s .16s }
+      body.me :is(.me-back, .me-card) { opacity: 1; visibility: visible; translate: none; scale: none; transition: opacity .2s, translate .45s cubic-bezier(.3, 1.5, .5, 1), scale .45s cubic-bezier(.3, 1.5, .5, 1) }
+      /* The close an enlarged picture has, in the same place: the middle of the top */
+      .me-x.me-x.me-x { display: grid; place-items: center; box-sizing: border-box; position: fixed; z-index: 61; left: 50%; top: calc(var(--m) + 22px); width: 44px; height: 44px; cursor: pointer; visibility: hidden; transition: opacity .16s, visibility 0s .16s }
+      body.me .me-x.me-x.me-x { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s }
+      .me-man { position: absolute; right: 5px; top: 20px; width: 68px; height: 68px; transform: scaleX(-1) } /* faces the name */
+      .me-man img { position: absolute; inset: 0; width: 100%; height: 100%; filter: var(--walker-filter); opacity: 0 } .me-man:not(.walks) .still, .me-man img.on { opacity: 1 }
+      [data-style='b'] .me-man { filter: url(#pencil) }
+      body.me .me-man { animation: me-man 1.1s cubic-bezier(.3, .4, .5, 1) .15s backwards } @keyframes me-man { from { opacity: 0; translate: 34px 0 } 30% { opacity: 1 } }
+      .me-sig { width: 240px; margin: -4px 0 20px -4px; line-height: 0 } .me-sig svg { display: block; width: 100%; overflow: visible } [data-style='b'] .me-sig svg { filter: url(#pencil) }
+      .me-sig :is(path, circle) { stroke: var(--fg); stroke-width: 2.3; stroke-dasharray: 1; stroke-dashoffset: 1 } body.me .me-sig :is(path, circle) { animation: write .26s cubic-bezier(.5, 0, .3, 1) calc(.18s + var(--i) * .045s) forwards }
+      body.me .me-card :is(p, .reach > *) { animation: me-in .4s cubic-bezier(.2, .8, .2, 1) calc(.16s + var(--n, 0) * .05s) backwards } .me-card .reach > :nth-child(1) { --n: 1 } .me-card .reach > :nth-child(2) { --n: 2 } .me-card .reach > :nth-child(3) { --n: 3 } .me-card .reach > :nth-child(4) { --n: 4 }
+      @keyframes me-in { from { opacity: 0; translate: 0 10px } }
+      .me-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bg) }
+      [data-style='a'] .me-card::before { border-radius: 16px; background: #1b1b1b; box-shadow: 0 0 0 1px #2b2b2b, 0 18px 56px #000000b3 }
+      [data-style='b'] .me-card::before { border: 1.7px solid color-mix(in srgb, var(--fg) 70%, var(--bg)); border-radius: 26px 34px 24px 38px / 32px 24px 36px 26px; filter: url(#sheet) }
+      .me-card p { margin: 0 0 22px } .me-card p a { color: inherit; text-decoration: underline 1px; text-underline-offset: 4px }
+      .me-card nav.reach { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; translate: none }
+      .me-card nav.reach a { box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 44px; border-radius: 99px; color: var(--fg); text-decoration: none }
+      [data-style='a'] .me-card nav.reach a { background: #2c2c2c } [data-style='a'] .me-card nav.reach a:is(:hover, :focus-visible) { background: #3a3a3a; outline: none } [data-style='a'] .me-card nav.reach a:active { background: #444 }
+      [data-style='b'] .me-card nav.reach a { position: relative; font: 700 21px/1 Caveat, cursive } [data-style='b'] .me-card nav.reach a:is(:hover, :focus-visible, :active) { color: var(--now); outline: none }
+      [data-style='b'] .me-card nav.reach a::before { content: ''; position: absolute; inset: 0; border: 1.4px solid color-mix(in srgb, var(--fg) 55%, var(--bg)); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; filter: url(#pencil) }
+      .me-card .mail a { transition: color .2s } .me-card .mail:has(i.on) a { color: transparent } /* its word gives way to "Copied" */
+      .me-card nav.reach .mail i { inset: 0; translate: none; display: grid; place-items: center; color: var(--fg); font-size: inherit } [data-style='b'] .me-card nav.reach .mail i { font-size: 21px } .me-card nav.reach .mail i.long { font-size: 13px }
+      @media (prefers-reduced-motion: reduce) { body .me-back.me-back, body .me-card.me-card { transition: none } .me-card.me-card * { animation: none !important; stroke-dashoffset: 0 !important } }
       @media (prefers-reduced-motion: reduce) { .where-b i, .where-panel, .where-fuse :is(i, path) { transition: none } }
       .caption a:hover { color: var(--fg) }
       .caption .y { color: var(--dim) }
@@ -740,11 +807,32 @@ const PT = (() => {
       [data-style='b'] .lines .trail.dash { stroke-dasharray: 2 4 }
       [data-style='b'] .deco > img { position: absolute; translate: -50% -50%; opacity: .5 }
       .pt, .sl { position: absolute; translate: -50% -50%; opacity: .5; overflow: visible }
+      .pt { z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; transition: opacity .2s } .pt svg { display: block; width: 100% }
+      .pt::after { content: ''; position: absolute; inset: -8px } /* a finger's room round it */
+      .pt.pt.pt:is(:hover, :focus-visible, [aria-expanded='true']), .sl.sl.sl:is(:hover, :focus-visible, [aria-expanded='true']) { opacity: 1; outline: none }
+      /* The cards that the temple and the slide open, on every screen as the name's is on a phone (.me-card): it springs up, the drawing draws itself, the words follow; it leaves at once */
+      .note-back { position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+      .note-card { --sheet: var(--bg); position: fixed; z-index: 61; inset: 0; margin: auto; width: min(380px, 100% - 2 * var(--m)); height: fit-content; max-height: calc(100% - 2 * var(--m) - 120px); overflow: visible; box-sizing: border-box; padding: 24px 26px 28px; font-size: 15px; line-height: 1.5; text-align: left; text-wrap: pretty; outline: none; translate: 0 18px; scale: .9 }
+      .note-back, .note-card { opacity: 0; visibility: hidden; transition: opacity .16s, translate 0s .16s, scale 0s .16s, visibility 0s .16s }
+      body.note :is(.note-back, .note-card.on) { opacity: 1; visibility: visible; translate: none; scale: none; transition: opacity .2s, translate .45s cubic-bezier(.3, 1.5, .5, 1), scale .45s cubic-bezier(.3, 1.5, .5, 1) }
+      .note-x.note-x.note-x { display: grid; place-items: center; box-sizing: border-box; position: fixed; z-index: 61; left: 50%; top: calc(var(--m) + 22px); width: 44px; height: 44px; cursor: pointer; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .16s, visibility 0s .16s }
+      body.note .note-x.note-x.note-x { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s }
+      .note-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bg) }
+      [data-style='a'] .note-card { --sheet: #1b1b1b } [data-style='a'] .note-card::before { border-radius: 16px; background: #1b1b1b; box-shadow: 0 0 0 1px #2b2b2b, 0 18px 56px #000000b3 }
+      [data-style='b'] .note-card::before { border: 1.7px solid color-mix(in srgb, var(--fg) 70%, var(--bg)); border-radius: 26px 34px 24px 38px / 32px 24px 36px 26px; filter: url(#sheet) }
+      .note-card p { margin: 0 } .note-card p + p { margin-top: 10px }
+      .scene { display: block; width: 100%; max-height: 34vh; margin: 0 0 18px } [data-style='b'] .scene { filter: url(#pencil) }
+      .scene.scene path { vector-effect: none; stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1 } .scene.scene g path { stroke-width: .5 } .scene .dim { opacity: .5 } .scene.scene .o { fill: var(--sheet) }
+      body.note .on .scene path { animation: write .5s cubic-bezier(.5, 0, .3, 1) calc(.15s + var(--i) * .014s) forwards }
+      body.note .note-card.on p { animation: note-in .4s cubic-bezier(.2, .8, .2, 1) calc(.2s + var(--n, 0) * .06s) backwards } @keyframes note-in { from { opacity: 0; translate: 0 10px } }
+      .scene .d, .scene text { animation: note-pop .3s .55s backwards !important } @keyframes note-pop { from { opacity: 0 } } .scene text { font: 700 15.5px/1 Caveat, cursive; letter-spacing: .05em; text-anchor: middle; fill: var(--fg) }
+      .note-card p:nth-of-type(2) { --n: 1 } .note-card p:nth-of-type(3) { --n: 2 } .note-card p:nth-of-type(4) { --n: 3 }
+      @media (prefers-reduced-motion: reduce) { body .note-back.note-back, body .note-card.note-card { transition: none } .note-card.note-card * { animation: none !important; stroke-dashoffset: 0 !important } }
       @media (min-width: 701px) { :is(.pt, .sl, .kiwi, .ufo, .book) { scale: 1.1 } }
       @media (min-width: 1100px) { :is(.pt, .sl, .kiwi, .ufo, .book) { scale: 1.25 } :is(.book, .kiwi) .tag { scale: .85; transform-origin: 50% 100% } }
       /* The slide: point at it (or tap it) and a child comes down, leaning with the chute. The path runs along the
          chute's top at the drawing's size (42 × 37.8); the anchor is the child's seat. */
-      .sl { width: 42px; height: 37.8px; pointer-events: auto; cursor: pointer }
+      .sl { width: 42px; height: 37.8px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; transition: opacity .2s } .sl::after { content: ''; position: absolute; inset: -6px }
       .sl .frame { display: block; width: 100%; height: 100% }
       .sl .kid { position: absolute; left: 0; top: 0; width: 14px; height: 14px; opacity: 0; pointer-events: none;
         offset-path: path("M18.3 7.1 C23.5 7.6 25.8 16.2 29.8 23.9 C32.1 28.4 35.1 30.9 39.5 31.1 L42 31.1");
@@ -918,20 +1006,47 @@ const PT = (() => {
   <header class="who open"> <!-- the introduction is always out while the map is folded -->
     <h1 class="sig" aria-label="Yixi (Chris) Wu">
         <Signature />
-        <button class="me-b" type="button" aria-expanded="false" aria-controls="me"><span>About me <svg viewBox="0 0 12 9" aria-hidden="true"><path d="M1.5 2l4.5 4.6L10.5 2" /></svg></span></button>
+        <button class="me-b" type="button" aria-label="About me" aria-expanded="false" aria-controls="me"><span>About me <svg viewBox="0 0 12 9" aria-hidden="true"><path d="M1.5 2l4.5 4.6L10.5 2" /></svg></span></button>
       </h1>
 
     <span id="about">Design engineer, founder of <a class="lino" href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</span>
     <Reach />
   </header>
-  <!-- On a phone the name opens this: the introduction, which has no room beside the map there, and the links as buttons. -->
+  <!-- The name opens this: the introduction, which has no room beside the map on a phone or once it is unfolded, and the links as buttons. -->
   <div class="me-back" id="me-back" aria-hidden="true"></div>
   <div id="me" role="dialog" aria-modal="true" aria-label="About Chris">
   <button class="back me-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
   <section class="me-card" id="me-card" tabindex="-1">
     <div class="me-sig"><Signature /></div>
+    <!-- The map's figure, on the other side: it walks in while the name writes itself, and stops beside it. -->
+    <span class="me-man" aria-hidden="true"><img class="still" src="/icon/walking/walking-default.svg" alt="" />{walkFrames.map(src => <img src={src} alt="" />)}</span>
     <p>Design engineer, founder of <a href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</p>
     <Reach />
+  </section>
+  </div>
+
+  <!-- What the temple and the slide open, as the name does: in the middle, the page veiled, a cross above; a drawing where that has the signature.
+       The words are Chris's, one thing to a line. -->
+  <div class="note-back" id="note-back" aria-hidden="true"></div>
+  <div class="note-in" id="note-in" role="dialog" aria-modal="true">
+  <button class="back note-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+  <section class="note-card" id="temple-note" tabindex="-1" aria-label="Chris and architecture">
+    <svg class="scene hand" viewBox="0 14 300 194" aria-hidden="true">
+      {SCENE.rock.map((p, i) => <path class={p.c} d={p.d} pathLength="1" style={`--i:${i * 2 + 2}`} />)}
+      <g transform="translate(114 3) scale(2)">{SCENE.temple.map((p, i) => <path class={p.c} d={p.d} pathLength="1" style={`--i:${i + 14}`} />)}</g>
+    </svg>
+    <p>I studied architecture in college.</p>
+    <p>My favorite architects are Louis&nbsp;Kahn, Toyo&nbsp;Ito and Rem&nbsp;Koolhaas.</p>
+    <p>I spent ten days in small villages in Fujian, learning how people there live with their gods.</p>
+    <p>I still love architecture. I&nbsp;plan&nbsp;trips&nbsp;around&nbsp;it.</p>
+  </section>
+  <section class="note-card" id="slide-note" tabindex="-1" aria-label="Playground, under construction">
+    <svg class="scene hand" viewBox="0 2 300 178" aria-hidden="true">
+      {SITE.map((p, i) => <path class={p.c} d={p.d} pathLength="1" style={`--i:${i * 1.6}`} />)}
+      <text x="137.5" y="146" transform="rotate(-.8 137 146)">UNDER CONSTRUCTION</text>
+    </svg>
+    <p>This will be my playground.</p>
+    <p>Little things I make for fun, and maybe a few small games. Nothing serious.</p>
   </section>
   </div>
 
@@ -962,16 +1077,17 @@ const PT = (() => {
         <svg class="b-closed hand" viewBox="0 0 32 32" aria-hidden="true"><path class="o" d="M9.5 23.3L27.2 22.5L27.3 24.7L9.6 25.5Z" /><path class="o" d="M6.6 11.9L23.6 11.2L27.2 22.5L9.5 23.3Z" /><path class="l" d="M21.3 11.3L24.6 22.6M9.3 23.9L27.2 23.2" /></svg>
         <svg class="b-open hand" viewBox="0 0 32 32" aria-hidden="true"><path class="o" d="M9.5 23.9L27.5 23.1L27.6 25.2L9.6 26Z" /><path class="o" d="M7 15.1L24.6 14.4L27.5 23.1L9.5 23.9Z" /><path class="l" d="M12.4 17.6L23.6 17.2M13.4 19.9L24.5 19.5M14.3 22.1L21.8 21.8" /><path class="o" d="M7 15.1L9.5 23.9L13.5 12.3L11 3.5Z" /><path class="l" d="M10.2 8.6L12.1 12.4" /></svg><span class="tag">Writings</span>
       </a>
-      <!-- The slide (not a link yet): a ladder up, a little platform, the chute curving down. -->
-      <div class="sl" id="slide" style="left:94%;top:55%" aria-hidden="true"><svg class="hand frame" viewBox="0 0 40 36">
+      <!-- The slide: a ladder up, a little platform, the chute curving down. It opens a card: the playground to come. -->
+      <button class="sl" id="slide" type="button" style="left:94%;top:55%" aria-label="Playground" aria-expanded="false" aria-controls="slide-note"><svg class="hand frame" viewBox="0 0 40 36" aria-hidden="true">
         <path class="l" d="M5.2 34.4L9.4 8.6M10.4 34.6L14.4 8.8M6.3 28.4L11.3 28.6M7.2 22.6L12.2 22.8M8.2 16.8L13.1 17M9.1 11.3L13.9 11.5" />
         <path class="l" d="M27.4 23.6L27.6 34.4M2.4 34.8L38.6 34.6" />
         <path class="o" d="M8.6 6.8L17.6 6.6L17.7 9.2L8.7 9.4Z" />
         <path class="o" d="M17.4 6.8C22.4 7.2 24.6 15.4 28.4 22.8C30.6 27 33.4 29.4 37.6 29.6L37.4 32C32.2 31.8 28.8 29 26.4 24.4C22.8 17.4 21 10.2 17.6 9.4Z" />
-      </svg><svg class="hand kid" viewBox="0 0 14 14"><path class="l" d="M4.7 5.4L4.5 10.1L9.8 10.4L12.1 9.5M4.9 6.6L2.2 3.7M4.9 6.6L8 4.3" /><circle class="o" cx="5" cy="3.3" r="1.9" /></svg></div>
+      </svg><svg class="hand kid" viewBox="0 0 14 14" aria-hidden="true"><path class="l" d="M4.7 5.4L4.5 10.1L9.8 10.4L12.1 9.5M4.9 6.6L2.2 3.7M4.9 6.6L8 4.3" /><circle class="o" cx="5" cy="3.3" r="1.9" /></svg></button>
       <!-- The UFO: click and it wobbles, lifts and drops back while its shadow spreads; a second click soon after sends it higher. -->
       <button class="ufo" id="ufo" style="left:85%;top:89%" aria-label="A UFO"><svg class="hand" viewBox="0 0 36 28" aria-hidden="true"><g transform="rotate(-8 18 14)"><path class="o" d="M3.7 14.9C3.4 11.7 10 9.9 18.4 10C26.8 10.1 33 12.3 32.6 15.4C32.2 18.6 25.8 20.4 17.8 20.2C9.6 20 3.9 18 3.7 14.9Z" /><path class="o" d="M11.5 13C11.1 6.6 14.9 3.7 18.6 3.9C22.5 4.1 25.6 7.3 24.9 13.1C21.4 14.5 15 14.5 11.5 13Z" /><path class="l" d="M5.2 15.6C10.4 17.8 26 17.9 31.3 15.7M14.6 7.4q1.4-1.6 3.2-1.8" /><circle class="o" cx="8.5" cy="16.4" r=".95" /><circle class="o" cx="18" cy="18.2" r=".95" /><circle class="o" cx="27.6" cy="16.5" r=".95" /></g></svg><i class="ufo-shadow"></i></button>
-      <svg class="pt hand" viewBox="0 0 52 42" aria-hidden="true" style="left:17%;top:86%;width:64px">{PT.map(p => <path class={p.c} d={p.d} />)}</svg>
+      <!-- It opens a small card: Chris and architecture. -->
+      <button class="pt" id="temple" type="button" style="left:17%;top:86%;width:64px" aria-label="Chris and architecture" aria-expanded="false" aria-controls="temple-note"><svg class="hand" viewBox="0 0 52 42" aria-hidden="true">{PT.map(p => <path class={p.c} d={p.d} />)}</svg></button>
     </div>
     {items.map(it => (
       <a class:list={['node', { l: it.x < 50, now: it.now, named: it.named, up: it.named === 'up' }]} href={it.href} tabindex={it.now || it.named ? 0 : -1} data-id={it.id} data-s={it.stage} data-v={it.v} data-h={it.h} data-x={it.x} data-y={it.y} style={`left:${it.x}%;top:${it.y}%`}>
@@ -1624,13 +1740,32 @@ const PT = (() => {
     };
     raiseReach(); addEventListener('resize', raiseReach); document.fonts?.ready.then(raiseReach);
     const whoEl = document.querySelector('.who');
-    // On a phone the name opens a card: who Chris is, and the links. The cross, a tap outside or esc closes it.
+    // The name opens a card: who Chris is, and the links. The cross, a tap outside or esc closes it. While it is up the page behind it gets no keys.
     const meBtn = document.querySelector('.me-b');
     const meCard = document.getElementById('me-card');
-    const openMe = on => { body.classList.toggle('me', on); meBtn.setAttribute('aria-expanded', String(on)); if (on) meCard.focus({ preventScroll: true }); };
+    const meMan = document.querySelector('.me-man'), meSteps = [...meMan.querySelectorAll('img:not(.still)')]; let meWalk = 0;
+    const walkIn = () => { // in step while it comes in, then it stands
+      clearInterval(meWalk);
+      if (reduceMe.matches) return;
+      const t0 = performance.now(); let i = 0;
+      const show = on => { meMan.classList.toggle('walks', on); meSteps.forEach((f, j) => f.classList.toggle('on', on && j === i % meSteps.length)); };
+      show(true);
+      meWalk = setInterval(() => { i++; const on = performance.now() - t0 < 1250; show(on); if (!on) clearInterval(meWalk); }, 90);
+    };
+    const reduceMe = matchMedia('(prefers-reduced-motion: reduce)');
+    const openMe = on => { body.classList.toggle('me', on); meBtn.setAttribute('aria-expanded', String(on)); if (on) { meCard.focus({ preventScroll: true }); walkIn(); } };
     meBtn.addEventListener('click', () => openMe(true));
     for (const el of document.querySelectorAll('#me-back, .me-x')) el.addEventListener('click', () => openMe(false));
-    addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('me')) { e.stopImmediatePropagation(); openMe(false); meBtn.focus(); } }, true);
+    addEventListener('keydown', e => {
+      const press = e.key === 'Enter' || e.key === ' ';
+      if (!body.classList.contains('me')) { if (e.target === meBtn && press) e.stopImmediatePropagation(); return; } // the button's own press, not the map's
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape') { openMe(false); meBtn.focus({ preventScroll: true }); }
+      else if (e.key === 'Tab') { // round the card's own links and its cross
+        const all = [...document.querySelectorAll('#me :is(a, button)')], at = all.indexOf(document.activeElement);
+        e.preventDefault(); all[(at + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
+      }
+    }, true);
     matchMedia('(max-width: 700px)').addEventListener('change', () => openMe(false));
     addEventListener('pageshow', e => e.persisted && openMe(false));
     // The hint says all you can do here: on the map, on the reel, in its label's panel, and with a picture enlarged.
@@ -1779,8 +1914,37 @@ const PT = (() => {
       setTimeout(() => { if (!document.hidden) waddle(); wander(); }, 3000 + Math.random() * 5000);
     })();
     // A tap sends one child down (a phone has no hover).
-    const slide = document.getElementById('slide');
-    slide.addEventListener('click', () => { slide.classList.remove('go'); void slide.offsetWidth; slide.classList.add('go'); setTimeout(() => slide.classList.remove('go'), 2200); });
+    // The temple and the slide open their cards. While one is up the page behind it gets no keys: Esc closes it, so do the cross and a click beside it.
+    const temple = document.getElementById('temple'), slide = document.getElementById('slide'), noteX = document.querySelector('.note-x');
+    let noteOf = null; // what opened it
+    const openNote = by => {
+      const was = noteOf; noteOf = by;
+      if (was) was.setAttribute('aria-expanded', 'false');
+      body.classList.toggle('note', !!by);
+      if (!by) return was;
+      by.setAttribute('aria-expanded', 'true');
+      for (const c of document.querySelectorAll('.note-card')) c.classList.toggle('on', c.id === by.getAttribute('aria-controls'));
+      document.getElementById(by.getAttribute('aria-controls')).focus({ preventScroll: true });
+    };
+    temple.addEventListener('click', () => openNote(temple));
+    // Pointed at, the slide has its child come down (see .sl). A finger can't point: there the child goes first, and the card opens as it lands.
+    let slideRun = 0;
+    slide.addEventListener('click', () => {
+      if (reduce || !matchMedia('(hover: none)').matches) return openNote(slide);
+      if (slideRun) return;
+      slide.classList.add('go');
+      slideRun = setTimeout(() => { slideRun = 0; slide.classList.remove('go'); if (body.dataset.level === '1' && !body.classList.contains('me') && !noteOf) openNote(slide); }, 1250);
+    });
+    for (const el of [noteX, document.getElementById('note-back')]) el.addEventListener('click', () => openNote(null));
+    addEventListener('keydown', e => {
+      const press = e.key === 'Enter' || e.key === ' ';
+      if (!noteOf) { if ((e.target === temple || e.target === slide) && press) e.stopImmediatePropagation(); return; } // the button's own press, not the map's
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape') openNote(null)?.focus({ preventScroll: true });
+      else if (e.key === 'Tab') { e.preventDefault(); noteX.focus(); } // the one thing there is to reach
+    }, true);
+    addEventListener('pageshow', e => e.persisted && openNote(null));
+
     const ufo = document.getElementById('ufo');
     const ufoImg = ufo.querySelector('svg'), ufoShadow = ufo.querySelector('.ufo-shadow');
     let ufoBusy = false, ufoLast = 0;
