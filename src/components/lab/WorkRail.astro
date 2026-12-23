@@ -3,11 +3,16 @@
 // reader is. Pointed at (or focused, or tapped), it opens into the headings by name. One list for the whole page: the article that is
 // open shows its parts, and the part being read its topics; the page's other articles take one line each, and a click opens them.
 // Built from the headings on the page, so a page needs nothing of its own. Left out on a phone, and on a page of one or two headings.
+// Across from it, on the right: to the top and to the end of the page. The one you are already at steps back.
 ---
 <nav class="rail" aria-label="Contents" hidden>
   <button type="button" class="rail-lines" aria-label="Contents" aria-expanded="false"></button>
-  <div class="rail-list"></div>
+  <div class="rail-paper"><div class="rail-list"></div></div>
 </nav>
+<div class="ends">
+  <button type="button" aria-label="To the top"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h12M7 15V5M2.8 9 7 4.8 11.2 9" /></svg></button>
+  <button type="button" aria-label="To the end"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 15h12M7 1v10M2.8 7 7 11.2 11.2 7" /></svg></button>
+</div>
 <style is:inline>
   .rail { position: fixed; z-index: 6; left: 0; top: 50%; translate: 0 -50%; font: 13px/1.35 Inter, system-ui, sans-serif; --step: 13px; --long: 40px; --edge: 24px }
   .rail.few { --step: 20px } /* room to spare: a short page's lines stand further apart */
@@ -17,12 +22,26 @@
   .rail-lines i::before { content: ''; width: calc(var(--long) * var(--w, .24)); height: 2px; border-radius: 1px; background: var(--fg); opacity: .2; transition: width .25s cubic-bezier(.2, .8, .2, 1), opacity .25s }
   [data-style='a'] .rail-lines i::before { opacity: .45 } /* the same grey shows less on black */
   .rail-lines i.now::before, [data-style='a'] .rail-lines i.now::before { opacity: 1 }
-  .rail-list { position: absolute; left: 12px; top: 50%; translate: -8px -50%; box-sizing: border-box; width: 292px; max-height: min(80vh, 680px); overflow-y: auto; overscroll-behavior: contain; padding: 10px; border-radius: 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 16px 48px -16px #0000003d; opacity: 0; visibility: hidden; transition: opacity .18s, translate .25s cubic-bezier(.2, .8, .2, 1), visibility 0s .18s }
-  .rail.open .rail-list { opacity: 1; visibility: visible; translate: 0 -50%; transition-delay: 0s } .rail.open .rail-lines { opacity: 0 }
+  .rail-paper { position: absolute; left: 12px; top: 50%; translate: -8px -50%; width: 292px; opacity: 0; visibility: hidden; transition: opacity .18s, translate .25s cubic-bezier(.2, .8, .2, 1), visibility 0s .18s }
+  /* The sheet is the reel's panel's (index.astro). A: the buttons' grey, so it stands off the black, with a faint edge. B: drawn round in pencil, no shadow. */
+  .rail-paper::before { content: ''; position: absolute; inset: 0; background: var(--bg) }
+  [data-style='a'] .rail-paper::before { border-radius: 16px; background: #1b1b1b; box-shadow: 0 0 0 1px #2b2b2b, 0 18px 56px #000000b3 }
+  [data-style='b'] .rail-paper::before { border: 1.7px solid color-mix(in srgb, var(--fg) 70%, var(--bg)); border-radius: 26px 34px 24px 38px / 32px 24px 36px 26px; filter: url(#sheet) }
+  .rail-list { position: relative; box-sizing: border-box; max-height: min(80vh, 680px); overflow-y: auto; overscroll-behavior: contain; padding: 10px } [data-style='b'] .rail-list { padding: 12px 14px; margin: 3px 0; max-height: min(80vh - 6px, 674px) }
+  .rail.open .rail-paper { opacity: 1; visibility: visible; translate: 0 -50%; transition-delay: 0s } .rail.open .rail-lines { opacity: 0 }
   .rail-list a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--dim); text-decoration: none; text-wrap: balance; transition: color .15s, background .15s }
   .rail-list a:hover { background: var(--chip); color: var(--fg) } .rail-list a:focus-visible, .rail-lines:focus-visible { outline: 2px solid var(--dim); outline-offset: -2px }
+  [data-style='a'] .rail-list a:hover { background: #2c2c2c }
   .rail-list a.now { color: var(--fg); font-weight: 500 }
   .rail-list a.in { padding-left: 22px } .rail-list a.deep { padding-left: 34px } .rail-list a.fold { display: none }
+  /* The contents' kin, not the reel's arrows': bare marks as quiet as its lines. They stand under the style button at the top right, centre under centre (it is 30 wide, they are 14) */
+  .ends { position: fixed; z-index: 5; right: 0; top: 50%; translate: 0 -50%; --edge: calc(var(--m) + 8px) }
+  .ends button { display: flex; align-items: center; justify-content: flex-end; box-sizing: border-box; width: calc(var(--edge) + 28px); height: 36px; margin: 0; padding: 0 var(--edge) 0 0; border: 0; background: none; color: var(--fg); cursor: pointer; outline: none }
+  .ends svg { flex: none; width: 14px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .3; transition: opacity .2s } [data-style='a'] .ends svg { opacity: .45 }
+  .ends.ends button:is(:hover, :focus-visible) svg { opacity: 1 }
+  .ends.ends button[aria-disabled='true'] { cursor: default } .ends.ends button[aria-disabled='true'] svg { opacity: .12 }
+  @media (max-width: 1099px) { .ends { --edge: 5px } .ends button { width: 24px } }
+  @media (max-width: 700px) { .ends { display: none } }
   @media (max-width: 1099px) { .rail { --edge: 5px; --long: 15px } .rail-lines { width: 24px } }
   @media (max-width: 700px) { .rail { display: none } }
   @media (prefers-reduced-motion: reduce) { .rail * { transition: none !important } }
@@ -35,8 +54,12 @@
     const words = el => { const c = el.cloneNode(true); c.querySelectorAll('del').forEach(d => d.remove()); return c.textContent.trim(); };
     // Pictures on the way load as they are passed and push the page down, so once it stops, it looks again and goes the rest of the way
     let goal = null, tries = 0;
-    const reach = () => { const off = goal.getBoundingClientRect().top - 100; if (Math.abs(off) < 6 || !tries--) { goal = null; return; } scrollBy({ top: off, behavior: still.matches || tries < 3 ? 'instant' : 'smooth' }); clearTimeout(reach.late); reach.late = setTimeout(() => goal && reach(), 1200); };
-    const go = el => { goal = el; tries = 4; reach(); };
+    const reach = () => { const off = goal(); // how far there is to go
+      if (Math.abs(off) < 6 || !tries--) { goal = null; return; } scrollBy({ top: off, behavior: still.matches || tries < 3 ? 'instant' : 'smooth' }); clearTimeout(reach.late); reach.late = setTimeout(() => goal && reach(), 1200); };
+    const to = far => { goal = far; tries = 4; reach(); }, go = el => to(() => el.getBoundingClientRect().top - 100);
+    const page = document.documentElement, left = () => page.scrollHeight - innerHeight - scrollY, [first, last] = document.querySelectorAll('.ends button');
+    first.addEventListener('click', () => to(() => -scrollY)); last.addEventListener('click', () => to(left));
+    const ends = () => { first.setAttribute('aria-disabled', scrollY < 4); last.setAttribute('aria-disabled', left() < 4); };
     addEventListener('scrollend', () => goal && setTimeout(() => goal && reach(), 120));
     ['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, () => { goal = null; }, { passive: true }));
     const row = (text, cls, act) => {
@@ -95,9 +118,9 @@
     rail.addEventListener('focusout', e => !rail.contains(e.relatedTarget) && !rail.matches(':hover') && open(false));
     addEventListener('keydown', e => e.key === 'Escape' && open(false));
     addEventListener('pointerdown', e => !rail.contains(e.target) && open(false));
-    let due = 0; const soon = () => { due ||= requestAnimationFrame(() => { due = 0; mark(); }); };
+    let due = 0; const soon = () => { due ||= requestAnimationFrame(() => { due = 0; mark(); ends(); }); };
     addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon);
     tabs.forEach(t => t.addEventListener('click', () => setTimeout(build)));
-    build();
+    build(); ends();
   })();
 </script>

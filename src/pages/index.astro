@@ -7,11 +7,8 @@ import Reach from '../components/Reach.astro';
 // and the choice is kept in the browser (localStorage 'style'). /reel/<id> renders this page too, open at that work.
 import T1Colour from '../components/lab/T1Colour.astro';
 import { getCollection } from 'astro:content';
-import { studyShape } from '../lib/studyShape';
-import { studies, complexity, personalPicks } from '../data/ability-studies';
-import { labPositions } from '../lib/labMap';
-import projection from '../data/map-projections.json';
-import { works as sheet, onMap } from '../data/map-scores';
+import { workGlyph } from '../lib/workGlyph';
+import { mapWorks, mapName, coords, trail, NOW } from '../lib/mapWorks';
 import { pages as newPages } from '../data/work-pages';
 import { mapPictures } from '../lib/mapPictures';
 import RiseeScreen from '../components/lab/RiseeScreen.astro';
@@ -46,21 +43,7 @@ const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 const style = 'a'; // as served; the script in the head sets the visitor's own before anything paints
 const reelAt = (Astro.params as { id?: string }).id, atReel = !!reelAt; // the reel's own address renders this page too: it opens straight onto the reel
 
-// Only the works picked for the map (see pick in the sheet); the rest stay in the full list.
-// Dates are written by hand ("2024 Fall", "March 2021 - Aug. 2022", "2025 – Present"): read each end as year + month.
-const MONTH: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, winter: 12, spring: 3, summer: 6, fall: 9, autumn: 9 };
-const when = (s: string | undefined, fallback: number) => {
-  if (!s || /present|now/i.test(s)) return fallback;
-  const y = Number(s.match(/\d{4}/)?.[0]), m = MONTH[(s.toLowerCase().match(/[a-z]+/) ?? [''])[0].slice(0, 3)] ?? MONTH[(s.toLowerCase().match(/winter|spring|summer|fall|autumn/) ?? [''])[0]] ?? 1;
-  return y * 100 + m;
-};
-const span = (d: string) => { const [a, b] = d.split(/\s[-–]\s/); const s = when(a, 0); return [s, b ? when(b, 999999) : s]; };
-// In time order: the stage as set by hand, then when the work began, then when it ended (first finished, first),
-// then the old hand order for works that began and ended together.
-const works = (await getCollection('works')).filter(w => !sheet[w.id] || onMap(sheet[w.id])).sort((a, b) => {
-  const [as, ae] = span(a.data.date), [bs, be] = span(b.data.date);
-  return a.data.stage.localeCompare(b.data.stage) || as - bs || ae - be || a.data.order - b.data.order;
-});
+const works = await mapWorks(); // in time order (src/lib/mapWorks.ts)
 // Each work's number counts only the works on the map, so it runs 1, 2, 3 within each stage.
 const num: Record<string, number> = {};
 { const seen: Record<string, number> = {}; for (const w of works) num[w.id] = seen[w.data.stage] = (seen[w.data.stage] ?? 0) + 1; }
@@ -76,27 +59,15 @@ const OPEN: Record<string, { label: string; url: string }> = {
   nightshift: { label: 'Try it in your browser', url: 'https://nightshift.gochris.work' },
   bold: { label: 'Visit BOLD’s website', url: 'https://bold.gochris.work' },
 };
-// What I am working on now. It carries one sign everywhere, an orange mark and the word "now": on the map at every level, and in the reel.
-const NOW = 'lino-app';
 // Pinned works come first in every reel that holds them, in this order; the rest follow, newest first.
 const PINNED = ['lino-app'];
-// Shared with Coordinate Studies. Keep margins around the landmarks and labels.
-const coords = Object.fromEntries(projection.points.map(({id},i) => [
-  id, labPositions[i].map(value=>50+value/4)
-]));
-function workGlyph(id:string){
-  const [breadth,scope,depth,smooth,closed]=studies[id];
-  const path=studyShape(complexity[breadth][scope],depth,!!smooth);
-  const tilt=personalPicks.has(id)?'skewX(-15)':'';
-  return `<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="${path}" transform="${tilt}" fill="${closed?'var(--ink)':'var(--paper)'}" stroke="var(--ink)" stroke-width="${closed?0:2.2}" stroke-linejoin="round"/></svg>`;
-}
 const items = works.map(w => {
   const d = details[w.id];
   const { media, thumb } = mapPictures(w);
   const [x,y] = coords[w.id];
   return {
     id: w.id,
-    name: w.id === 'lino-app' ? 'Lino' : w.data.listTitle.replace(/\s*\(.*\)$/, ''), // Lino stands for all three Linos
+    name: mapName(w),
     code: `${w.data.stage}${num[w.id]}`,
     stage: w.data.stage, // a stretch of the path: steps within one are drawn whole, steps between two dashed
     year: w.data.date.match(/\d{4}/)?.[0] ?? '',
@@ -112,9 +83,7 @@ const items = works.map(w => {
     pin: PINNED.includes(w.id) ? PINNED.indexOf(w.id) : null,
   };
 });
-// The path through time, as on the map: whole within a stage, dashed where it crosses into the next.
-const steps = (cross: boolean) => items.slice(1).map((b, i) => [items[i], b]).filter(([a, b]) => (a.stage !== b.stage) === cross).map(([a, b]) => `M${a.x} ${a.y}L${b.x} ${b.y}`).join('');
-const path = steps(false), pathX = steps(true);
+const { path, pathX } = trail(items);
 const walkFrames = Array.from({ length: 9 }, (_, i) => `/icon/walking/walking-${i + 1}.svg`);
 // The figure, for the hints: in outline, with a cursor on it, since it is there to be clicked. The cursor is solid, as the heads of the arrows beside it are.
 const MAN = `<svg class="man" viewBox="0 0 19 20" role="img" aria-label="the figure"><g transform="translate(-4.6 -4.1) scale(.0232)"><path d="M 732 564 L 636 528 L 576 417 C 572 412 571 410 568 407 L 561 399 C 536 374 501 371 469 385 L 301 442 C 287 446 276 460 273 474 L 259 607 C 255 628 273 650 294 653 L 298 653 C 319 653 337 639 337 618 L 348 514 L 412 492 C 401 517 390 542 383 560 C 369 593 369 636 387 671 L 276 929 C 266 954 276 986 301 997 C 306 998 310 999 312 999 C 314 999 316 999 319 999 C 341 999 365 986 373 965 L 455 779 C 504 868 561 972 561 975 C 572 993 590 1004 608 1004 C 615 1004 626 1001 633 997 C 658 983 668 950 654 925 C 650 918 565 757 508 661 L 558 550 L 576 582 C 579 593 590 596 597 600 L 707 643 C 711 643 718 646 722 646 C 739 646 754 636 761 618 C 764 596 754 571 732 564 M 561 364 C 604 364 640 328 640 285 C 640 242 604 206 561 206 C 519 206 483 242 483 285 C 483 328 519 364 561 364"/></g><path class="cur" d="M10.6 10.4L18.2 13.7L14.9 15L13.6 18.3Z"/></svg>`;
@@ -204,6 +173,8 @@ const PT = (() => {
       [data-style='a'] .change .spin { rotate: 180deg } /* the inked half turns over with the style */
       .plant.saying .t { opacity: 1; translate: 0 5px } /* planted, or one a day: said under it for a moment */
       .plant { transition: opacity .3s, visibility .3s }
+      /* At the reel's own address the browser draws this page before the script at its end opens the reel: until then, only the ground */
+      @media (scripting: enabled) { body.boot[data-level='1'] > * { opacity: 0 !important } }
       body.boot *, body.boot *::before, body.boot *::after { transition: none !important } body.boot .plant { visibility: hidden } /* opening on the reel: nothing of the map shows first, nothing fades out */
       body[data-level='3'] .plant { opacity: 0; visibility: hidden; pointer-events: none } /* the trees are on the map: off the map, no planting */
       /* a planted tree comes up out of the ground */
@@ -582,7 +553,7 @@ const PT = (() => {
       .caption a { color: var(--dim); text-decoration: none }
       /* Where you are, and the way to change it: one shape for one direction, two that overlap for two, and what the reel holds
          is the overlap, counted. A: capsules that melt together; B: pencil ovals that cross. Pressed, it opens the cross below it. */
-      .where { position: absolute; z-index: 3; top: calc(var(--m) + 22px); left: calc(50% + 36px); translate: 0 -50%; --wx: 18px; --wy: 11px; --wn: 14px }
+      .where { position: absolute; z-index: 3; top: calc(var(--m) + 22px); left: calc(50% + var(--ox)); translate: 0 -50%; --ox: 36px; --wx: 18px; --wy: 11px; --wn: 14px }
       .where-b { position: relative; display: flex; align-items: center; margin: 0; padding: 0; border: 0; background: none; color: var(--fg); white-space: nowrap; cursor: pointer; outline: none; font: 400 14px/18px Inter, system-ui, sans-serif }
       .where-b > :is(span, b) { position: relative; font-weight: inherit }
       .where-b > span { padding: var(--wy) var(--wx) } .where-b > span:empty { display: none }
@@ -595,18 +566,21 @@ const PT = (() => {
       [data-style='a'] .where-b .under { filter: url(#goo) } [data-style='a'] .where-b .under i { background: #1b1b1b }
       [data-style='a'] .where-b .over i { background: rgba(255, 255, 255, .09) }
       [data-style='a'] .where-b:is(:hover, :focus-visible, [aria-expanded='true']) .under i { background: #333 }
-      [data-style='b'] .where { left: calc(50% + 28px); --wx: 22px; --wy: 8px; --wn: 18px }
+      [data-style='b'] .where { --ox: 28px; --wx: 22px; --wy: 8px; --wn: 18px }
       [data-style='b'] .where-b { font: 700 26px/1 Caveat, cursive; filter: url(#pencil) } [data-style='b'] .where-b > b { color: var(--dim); font-size: .74em }
       [data-style='b'] .where-b .over i { border: 1.3px solid var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: 2deg } [data-style='b'] .where-b .over .r { rotate: -2deg }
       [data-style='b'] .where-b:is(:hover, :focus-visible, [aria-expanded='true']) .over i { border-width: 1.8px }
       /* The panel is the work pages' contents (WorkRail.astro), its rows set as the cross: every work in the middle, where the figure stands */
-      .where-panel { --line: #dddbd2; --chip: #efede4; position: absolute; top: calc(100% + 12px); left: 0; box-sizing: border-box; width: 344px; padding: 14px; display: grid; grid-template: '. up .' 'left mid right' '. down .' / 1fr auto 1fr; gap: 12px 0; justify-items: center;
-        border-radius: 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 16px 48px -16px #0000003d; font: 13px/1.35 Inter, system-ui, sans-serif;
-        opacity: 0; visibility: hidden; translate: 0 -8px; transition: opacity .18s, translate .25s cubic-bezier(.2, .8, .2, 1), visibility 0s .18s }
-      [data-style='a'] .where-panel { --line: #474747; --chip: #1f1f1f }
-      .where-b[aria-expanded='true'] + .where-panel { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s }
+      .where-panel { position: absolute; top: calc(100% + 14px); left: calc(-1 * var(--ox)); /* the middle of the page, under the way back */ box-sizing: border-box; width: 344px; padding: 14px; display: grid; grid-template: '. up .' 'left mid right' '. down .' / 1fr auto 1fr; gap: 12px 0; justify-items: center;
+        font: 13px/1.35 Inter, system-ui, sans-serif;
+        opacity: 0; visibility: hidden; translate: -50% -8px; transition: opacity .18s, translate .25s cubic-bezier(.2, .8, .2, 1), visibility 0s .18s }
+      /* The sheet it is on, the same as the contents'. A: the buttons' grey, so it stands off the black, with a faint edge. B: drawn round in pencil, no shadow. */
+      .where-panel::before { content: ''; position: absolute; inset: 0; background: var(--bg); pointer-events: none }
+      [data-style='a'] .where-panel::before { border-radius: 16px; background: #1b1b1b; box-shadow: 0 0 0 1px #2b2b2b, 0 18px 56px #000000b3 }
+      [data-style='b'] .where-panel::before { border: 1.7px solid color-mix(in srgb, var(--fg) 70%, var(--bg)); border-radius: 26px 34px 24px 38px / 32px 24px 36px 26px; filter: url(#sheet) }
+      .where-b[aria-expanded='true'] + .where-panel { opacity: 1; visibility: visible; translate: -50% 0; transition-delay: 0s }
       .where-panel button { margin: 0; padding: 8px 20px; border: 0; border-radius: 99px; background: none; color: var(--dim); font: inherit; cursor: pointer; transition: color .15s, background .15s }
-      .where-panel button { position: relative }
+      .where-panel button { position: relative } [data-style='a'] .where-panel { --dim: #9c9c9c } /* on the lighter ground */
       .where-panel button:hover { color: var(--fg) } .where-panel button::after { content: ''; position: absolute; inset: -5px 0 } /* taller to the finger than to the eye */ .where-panel button:focus-visible { outline: 2px solid var(--dim); outline-offset: -2px }
       .where-panel button[aria-pressed='true'] { color: var(--fg) }
       /* The chosen directions fuse. Point at one from the other axis and the chosen one flows over to it; let go and it draws back; press, and it holds.
@@ -722,7 +696,7 @@ const PT = (() => {
       .book:is(:hover, :focus-visible) { opacity: .9; outline: none }
       .book:is(:hover, :focus-visible) .b-closed { opacity: 0 }
       .book:is(:hover, :focus-visible) .b-open { opacity: 1 }
-      :is(.book, .kiwi) .tag { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; font: 700 18px/1 Caveat, cursive; color: var(--fg); opacity: 0; transition: opacity .2s; pointer-events: none } /* written like the names under Resume, LinkedIn, Email */
+      :is(.book, .kiwi) .tag { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; font: 700 18px/1 Caveat, cursive; color: var(--fg); opacity: 0; transition: opacity .2s; pointer-events: none } /* written like Chris's links */
       :is(.book, .kiwi):is(:hover, :focus-visible) .tag { opacity: 1 }
       .kiwi { transition: left .25s linear, top .25s linear, opacity .2s } .kiwi:is(:hover, :focus-visible) { opacity: 1; outline: none } /* comes forward when pointed at, so its name is in full ink */
       .book:is(:hover, :focus-visible) { opacity: 1 }
@@ -767,7 +741,8 @@ const PT = (() => {
         [data-style="b"] .node .thumb { width: 76px; height: 66px; top: -36px; padding: 3px 3px 9px }
         :root { --m: 16px; --mt: 11vh; --mb: 11vh; --mx: 3vw } /* equal, so the axes cross where the figure stands */
         .node .nm { display: none }
-        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { --wx: 14px; --wy: 8px; --wn: 13px } [data-style='a'] .where-b { font-size: 13px } [data-style='b'] .where { --wy: 8px } [data-style='b'] .where-b { font-size: 22px } .where-panel { left: 50%; translate: -50% -8px } .where-b[aria-expanded='true'] + .where-panel { translate: -50% 0 } .reach { margin-top: -8px } .who .reach a { padding: 10px 0 } /* taller to the finger than to the eye; no introduction beside them here, so no underline to tell them apart */
+        .who nav.reach .mail i { top: calc(100% - 4px) } /* the links are taller here, to be tapped: close up under the word */
+        .who { font-size: 13px } .who > span { display: none !important } .where { left: 50% !important; translate: -50% 0; top: calc(var(--m) + 54px) } /* under back, as on the work pages */ [data-style='a'] .where { --wx: 14px; --wy: 8px; --wn: 13px } [data-style='a'] .where-b { font-size: 13px } [data-style='b'] .where { --wy: 8px } [data-style='b'] .where-b { font-size: 22px } .where-panel { left: 50% } .reach { margin-top: -8px } .who .reach a { padding: 10px 0 } /* taller to the finger than to the eye; no introduction beside them here, so no underline to tell them apart */
         body:not([data-level='1']) .hint, .hint .h-cross { display: none } .hint .h-phone { display: inline } /* on the cross only */
         .def { bottom: calc(var(--m) + 24px) } [data-style='b'] :is(.hint, .def) { font-size: 18px } /* what is lit, above how to go on */
         .node.l .thumb { right: 10px }
@@ -830,6 +805,7 @@ const PT = (() => {
     <filter id="goo3"><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter> <!-- the goo for small capsules: they keep their round ends -->
     <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter>
     <filter id="goo2" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter> <!-- the goo, with the shapes kept sharp on top (the caption's join) -->
+    <filter id="sheet" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" /></filter> <!-- a long line drawn by hand: slower and wider than the pencil, which would nick it -->
     <filter id="pencil"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter>
   </svg>
 
@@ -1333,13 +1309,13 @@ const PT = (() => {
         Object.entries({ '--z': z, '--x': x + 'px', '--y': y + 'px' }).forEach(([k, v]) => el.style.setProperty(k, v)); lb.append(el);
         from = `translate(${r0.left - x}px, ${r0.top - y}px) scale(${r0.width / fw})`; el.dataset.to = `scale(${z})`;
       }
-      zoomed = { p, el, from }; p.style.visibility = 'hidden';
+      zoomed = { p, el, from }; p.style.visibility = 'hidden'; hint();
       requestAnimationFrame(() => body.classList.add('zoom-in'));
       if (!reduce) el.animate([{ transform: from }, { transform: el.dataset.to }], { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
     }
     function unzoom(instant) {
       if (!zoomed) return;
-      const { p, el, from } = zoomed; zoomed = null;
+      const { p, el, from } = zoomed; zoomed = null; hint();
       const done = () => { if (p.classList.contains('fs')) { el.getAnimations().forEach(a => a.cancel()); el.style.removeProperty('--fw'); p.append(el); } else el.remove(); p.style.visibility = ''; body.classList.remove('zoom'); };
       body.classList.remove('zoom-in');
       if (instant || reduce) return done();
@@ -1361,6 +1337,7 @@ const PT = (() => {
     // Arrow keys walk the figure through the map, one step a press, and the way you came is the way back:
     //   the cross: ↑ Digital, ↓ Physical, ← Grounded, → Speculative.
     //   the reel: ← → turn the pages, ↓ opens the work, ↑ goes back (the back button is at the top).
+    //   a picture enlarged: ↑ closes it.
     // Esc always goes back one. Each press first lights the button it means, so you see where you are going.
     let stepping = false;
     const backBtn = document.getElementById('back');
@@ -1394,7 +1371,12 @@ const PT = (() => {
     });
     addEventListener('keydown', e => {
       const k = { ArrowUp: 'D', ArrowDown: 'P', ArrowLeft: 'R', ArrowRight: 'V' }[e.key];
-      if (body.classList.contains('zoom')) { if (e.key === 'Escape') unzoom(); return; } // the enlarged picture keeps the keys (a figure may use them)
+      if (body.classList.contains('zoom')) { // enlarged: ↑ or Esc closes it, and the picture keeps the other keys (a figure may use them, or ↑ itself)
+        if (e.key === 'Escape') unzoom();
+        else if (k === 'D' && !e.repeat && !stepping && !e.defaultPrevented && !e.target.closest?.('input:not([type=range]), textarea, select, [contenteditable]')) { e.preventDefault(); document.activeElement?.blur?.(); press(backBtn, () => unzoom()); }
+        return;
+      }
+      if (k === 'D' && e.repeat && body.dataset.level === '3') return e.preventDefault(); // held down, it closes the picture and stops there
       if (whereBtn.getAttribute('aria-expanded') === 'true') { // the label's cross is open: the arrows choose on it
         if (e.key === 'Escape') { openWhere(false); return whereBtn.focus(); }
         if (k) { e.preventDefault(); return choose(k); }
@@ -1429,14 +1411,27 @@ const PT = (() => {
     };
     raiseReach(); addEventListener('resize', raiseReach); document.fonts?.ready.then(raiseReach);
     const whoEl = document.querySelector('.who');
-    // The hint says what the arrows do here.
+    // The hint says all you can do here: on the map, on the reel, in its label's panel, and with a picture enlarged.
+    // The drawn figures that answer the hand once enlarged, and how; the rest only play.
+    const TRY = {
+      'lino-spark': 'drag S to bend the curve',
+      'nightshift-touch': 'drag on the trackpad to scratch',
+      'witness-rooms': 'click How much or Doing what',
+      'bread-decode': 'drag across the bread to scan it',
+      'rabbit-opener': 'drag or scroll to turn the wheel · press the side button to replay',
+    };
     const keysHint = document.getElementById('keys');
     function hint() {
       const level = body.dataset.level;
       if (level === '1') keysHint.innerHTML = `↑ ↓ ← → to walk · space, enter or ${MAN} for the whole map`;
-      else keysHint.textContent = '← → to turn the page · ↓ open · ↑ back';
+      else if (zoomed) { // the R1's wheel takes ↑ once touched
+        const fig = zoomed.p.dataset.fig, does = TRY[fig];
+        keysHint.textContent = `${does ? does + ' · ' : ''}${fig === 'rabbit-opener' ? '' : '↑, '}esc or click outside to close`;
+      } else if (whereBtn.getAttribute('aria-expanded') === 'true') keysHint.textContent = '↑ ↓ ← → or click to choose · esc to close';
+      else keysHint.textContent = '← → to turn the page · click a picture to enlarge · ↓ open · ↑ back';
     }
     new MutationObserver(hint).observe(body, { attributes: true, attributeFilter: ['data-level'] });
+    new MutationObserver(hint).observe(whereBtn, { attributes: true, attributeFilter: ['aria-expanded'] });
 
     // The figure walks while something is lit, and stands still otherwise.
     const faces = [...walker.querySelectorAll('.face')].map(f => [...f.querySelectorAll('.f')]); let fi = 0;

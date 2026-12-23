@@ -1,0 +1,135 @@
+---
+// A picture on a work page comes up large when clicked, as on the reel (index.astro: zoom): it flies from its place to the
+// middle, the way back turns into a close, and ↑, Esc, the close or the dimmed page puts it back. A picture or a clip
+// (.shot) goes up as a copy. A figure drawn in code grows where it is, over the dimmed page, and is never moved in the
+// document: it keeps running, and a page inside it doesn't load again. What has a use of its own (a button, a slider,
+// something to drag, words to select) keeps it: the cursor says which, a magnifier where a click enlarges.
+---
+<div class="zoomer" id="zoomer"></div>
+<p class="zoom-hint" aria-hidden="true">↑, esc or click outside to close</p>
+<style is:inline>
+  .can-zoom { cursor: zoom-in }
+  .zoomer { position: fixed; inset: 0; z-index: 25; display: none; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s }
+  .zoom .zoomer { display: block } .zoom.zoom-in .zoomer { opacity: 1 }
+  .zoom :is(.back, .change) { z-index: 30 }
+  main .grown.grown { position: relative; z-index: 26; transform-origin: 0 0 }
+  .zoom .concept { overflow: visible }
+  .zoomer > :is(.shot, .shot.phone, svg) { position: absolute; max-width: none; margin: 0; transform-origin: 0 0 } /* .shot.phone: over the page's own rule for it */
+  .zoomer > .shot:not(.phone) > :is(img, video) { width: 100%; height: 100%; max-width: none }
+  .zoomer > :not(.phone, .bare) { border-radius: 12px }
+  [data-style='a'] .zoomer > :not(.phone, .bare) { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 20px 60px rgba(0,0,0,.7) }
+  [data-style='b'] .zoomer > :not(.phone, .bare) { box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 10px 30px rgba(0,0,0,.12) }
+  .zoom-hint { position: fixed; z-index: 27; left: 0; right: 0; bottom: var(--m); margin: 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--dim); pointer-events: none; opacity: 0; transition: opacity .3s }
+  [data-style='b'] .zoom-hint { font: 500 20px/25px Caveat, cursive }
+  .zoom-in .zoom-hint { opacity: 1 }
+  @media (max-width: 700px) { .zoom-hint { display: none } }
+  .back .x { display: none } .zoom .back .x { display: block } .zoom .back .r { display: none }
+  .back.kp { animation: zoom-kp .32s cubic-bezier(.3, .7, .4, 1) }
+  @keyframes zoom-kp { 30% { scale: .84 } 70% { scale: 1.07 } }
+  @media (prefers-reduced-motion: reduce) { .zoomer, .zoom-hint { transition: none } .back.kp { animation: none } }
+</style>
+<script is:inline>
+  (() => {
+    const root = document.documentElement, lb = document.getElementById('zoomer'), back = document.querySelector('.back');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(max-width: 700px)');
+    const drawn = [...document.querySelectorAll('main :is(figure, .wo)')].filter(f => !f.querySelector('.shot, .memex-desk') && !f.parentElement.closest('figure, .wo'));
+    const pics = [...document.querySelectorAll('main :is(.shot, .memex-desk)'), ...drawn], hint = document.querySelector('.zoom-hint'), label = back.getAttribute('aria-label');
+    let zoomed = null, closing = false;
+    // How large it can come up: clear of the close above and as much below, and not past what the file can bear.
+    function sizeOf(p) {
+      const isDrawn = drawn.includes(p), r = p.getBoundingClientRect(), m = p.matches('.shot') ? p.querySelector('img, video') : null;
+      if (!r.width || !r.height) return null;
+      const a = r.width / r.height, own = m ? m.naturalWidth || m.videoWidth : 848, cap = isDrawn ? r.width * 2 : own ? own * 1.5 : Infinity;
+      const w = Math.min(phone.matches ? innerWidth - 16 : innerWidth * .9, (innerHeight - 2 * (phone.matches ? 80 : 96)) * a, cap);
+      return { r, w, h: w / a, more: w / r.width };
+    }
+    // On a phone, one as wide as the screen already would come up no larger: it stays. A tall one on a computer comes up whole.
+    const mark = p => { const s = sizeOf(p); p.classList.toggle('can-zoom', !!s && (!phone.matches || s.more > 1.08)); };
+    pics.forEach(p => {
+      p.addEventListener('pointerenter', () => mark(p));
+      let down = null; // a drag ends in a click too: that one is not for this
+      p.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; }, true);
+      p.addEventListener('click', e => {
+        if (zoomed || closing || (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5)) return;
+        mark(p);
+        if (!p.classList.contains('can-zoom') || e.target.closest('a, button, input, select, textarea, label')) return;
+        if (['zoom-in', 'default', 'auto'].includes(getComputedStyle(e.target).cursor)) zoom(p);
+      });
+    });
+    // What the hint says a drawn figure does. One that says it in its own words, inside it, needs none.
+    const TRY = { lspark: 'drag S once the curve is there', lsees: 'point at a card', nstouch: 'drag on the trackpad to scratch', nsnotch: 'point at the notch', nsminute: 'drag across the picture', bdecode: 'drag across the bread to scan it', pktaps: "tap Piko's head", 'jj-away': 'tap the cup' };
+    function does(p) {
+      const own = Object.keys(TRY).find(c => p.classList.contains(c));
+      if (own) return TRY[own];
+      if (p.querySelector('[class$="-hint"], .interaction-hint, .boldbeta figcaption')) return '';
+      if (p.querySelector('[class$="-tabs"] button')) return 'click a label to switch';
+      return p.querySelector('.lab-play') ? 'pause, or drag the bar' : '';
+    }
+    const CLOSE = { wo: 'esc or', rrings: '↑ or' }; // the R1's wheel takes ↑ once touched, Risee's panel Esc
+    const flight = (p, x, y, w) => { const r = p.getBoundingClientRect(); return `translate(${r.left - x}px, ${r.top - y}px) scale(${r.width / w})`; };
+    // A drawn one: the transform that takes it from its own place to the middle, wherever the page is now.
+    function grow(z) {
+      const { p, x, y, k } = z, was = p.style.transform; p.style.transform = 'none';
+      const r = p.getBoundingClientRect(); p.style.transform = was;
+      return `translate(${x - r.left}px, ${y - r.top}px) scale(${k})`;
+    }
+    const FLY = { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' }, HOME = { duration: 300, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' };
+    function open() { root.classList.add('zoom'); back.setAttribute('aria-label', 'Close the picture'); void lb.offsetWidth; root.classList.add('zoom-in'); } // shown first, so it fades in
+    function zoom(p) {
+      if (zoomed || closing) return;
+      const { w, h, more } = sizeOf(p), x = (innerWidth - w) / 2, y = (innerHeight - h) / 2;
+      const close = Object.keys(CLOSE).find(c => p.classList.contains(c)), can = drawn.includes(p) ? does(p) : '';
+      hint.textContent = `${can ? can + ' · ' : ''}${close ? CLOSE[close] : '↑, esc or'} click outside to close`;
+      p.classList.remove('can-zoom');
+      if (drawn.includes(p)) {
+        zoomed = { p, x, y, k: more }; p.classList.add('grown');
+        const to = grow(zoomed); p.style.transform = to; open();
+        if (!reduce) p.animate([{ transform: 'translate(0px, 0px) scale(1)' }, { transform: to }], FLY);
+        return;
+      }
+      const el = p.cloneNode(true);
+      el.classList.remove('can-zoom'); el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+      el.querySelectorAll('img').forEach(i => { i.loading = 'eager'; });
+      lb.append(el);
+      const v = p.querySelector('video'), v2 = el.querySelector('video'); // a clip goes on from where it was
+      if (v2) { v2.muted = true; v2.currentTime = v.currentTime; v2.play().catch(() => {}); }
+      zoomed = { p, el, x, y, w }; p.style.visibility = 'hidden'; open();
+      if (!reduce) el.animate([{ transform: flight(p, x, y, w) }, { transform: 'none' }], FLY);
+    }
+    function unzoom() {
+      if (!zoomed) return;
+      const { p, el, x, y, w } = zoomed; zoomed = null; closing = true;
+      root.classList.remove('zoom-in'); back.setAttribute('aria-label', label);
+      let over = false, flying = null;
+      const end = () => { // a timer calls it too: finish events are not always sent
+        if (over) return; over = true; closing = false;
+        if (el) {
+          const v = p.querySelector('video'), v2 = el.querySelector('video'); if (v2) v.currentTime = v2.currentTime;
+          el.remove(); p.style.visibility = '';
+        } else { flying?.cancel(); p.classList.remove('grown'); p.style.transform = ''; }
+        root.classList.remove('zoom');
+      };
+      if (reduce) return end();
+      flying = el ? el.animate([{ transform: 'none' }, { transform: flight(p, x, y, w) }], HOME) : p.animate([{ transform: p.style.transform }, { transform: 'translate(0px, 0px) scale(1)' }], HOME);
+      flying.onfinish = end;
+      setTimeout(end, 340);
+    }
+    lb.addEventListener('click', e => { if (e.target === lb) unzoom(); });
+    back.addEventListener('click', e => { if (zoomed || closing) { e.preventDefault(); unzoom(); } });
+    // Enlarged, the page under it holds still; two fingers still zoom.
+    const still = () => root.classList.contains('zoom');
+    addEventListener('wheel', e => { if (still() && !e.ctrlKey) e.preventDefault(); }, { passive: false });
+    addEventListener('touchmove', e => { if (still() && e.touches.length === 1 && !e.target.closest('input')) e.preventDefault(); }, { passive: false });
+    addEventListener('scroll', () => { if (zoomed && !zoomed.el) zoomed.p.style.transform = grow(zoomed); }, { passive: true }); // the page moved anyway: it stays in the middle
+    addEventListener('keydown', e => {
+      if (!still() || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key) && !e.target.closest?.('a, button, input:not([type=range]), textarea')) e.preventDefault();
+      if (e.key === 'ArrowUp') e.preventDefault();
+      if (e.repeat || !zoomed || (e.key !== 'ArrowUp' && e.key !== 'Escape')) return;
+      if (e.key === 'ArrowUp') { back.classList.remove('kp'); void back.offsetWidth; back.classList.add('kp'); }
+      unzoom();
+    });
+    back.addEventListener('animationend', () => back.classList.remove('kp'));
+    addEventListener('resize', unzoom);
+  })();
+</script>

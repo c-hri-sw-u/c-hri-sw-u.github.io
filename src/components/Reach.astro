@@ -1,9 +1,34 @@
 ---
-// Chris's links, the same three wherever they stand: under the name on the map, and at the end of every work page.
+// Chris's links, the same wherever they stand: under the name on the map, and at the end of every work page.
 import { links } from '../data/home';
 ---
 <nav class="reach" aria-label="Get in touch">
   <a href={links.resume}>Resume</a>
   <a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-  <a href={`mailto:${links.email}`}>Email</a>
+  <a href={links.github} target="_blank" rel="noopener">GitHub</a>
+  <span class="mail"><a href={`mailto:${links.email}`}>Email</a><i role="status"></i></span>
 </nav>
+<style>
+  .mail { position: relative; display: inline-flex }
+  /* Written under the word like the other small labels (index.astro, works: .change .t): plain in A, by hand in B */
+  .mail i { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; font: 12px/1 Inter, system-ui, sans-serif; color: var(--dim); opacity: 0; transition: opacity .2s; pointer-events: none }
+  :global([data-style='b']) .mail i { font: 700 18px/1 Caveat, cursive; color: var(--fg) }
+  .mail i.on { opacity: 1 }
+  .mail i.long { left: auto; right: 0; translate: none; pointer-events: auto; user-select: all } /* the address itself: too long to centre at the window's edge */
+</style>
+<script>
+  // Email opens the visitor's mail app, but many computers have none set up and then nothing happens at all. So a click also
+  // copies the address and says so; where copying isn't allowed, it shows the address to copy by hand.
+  for (const mail of document.querySelectorAll('.mail')) {
+    const a = mail.querySelector('a')!, note = mail.querySelector('i')!, address = a.getAttribute('href')!.slice(7);
+    let timer = 0;
+    a.addEventListener('click', async () => {
+      let copied = false;
+      try { await navigator.clipboard.writeText(address); copied = true; } catch {}
+      note.textContent = copied ? 'Copied' : address;
+      note.classList.toggle('long', !copied); note.classList.add('on');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => note.classList.remove('on'), copied ? 2400 : 12000);
+    });
+  }
+</script>

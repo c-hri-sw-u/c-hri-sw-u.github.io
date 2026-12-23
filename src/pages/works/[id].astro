@@ -6,6 +6,7 @@ import Reach from '../../components/Reach.astro';
 // a few paragraphs and their media; then how to try it, and the info. The style is the
 // visitor's own, as on the map (index.astro). Works with no long page keep their older one ([older].astro).
 // Content: src/data/work-pages.ts.
+import Enlarge from '../../components/lab/Enlarge.astro';
 import T1Colour from '../../components/lab/T1Colour.astro';
 import { pages as works, type Media } from '../../data/work-pages';
 import { linoEn, linoAlts } from '../../data/lino-en';
@@ -88,6 +89,9 @@ import LinoAssign from '../../components/lab/LinoAssign.astro';
 import LinoNav from '../../components/lab/LinoNav.astro';
 import LinoSteps from '../../components/lab/LinoSteps.astro';
 import LinoFewSteps from '../../components/lab/LinoFewSteps.astro';
+import { works as sheet, onMap } from '../../data/map-scores';
+import { workGlyph, hasGlyph } from '../../lib/workGlyph';
+import WorkMap from '../../components/WorkMap.astro';
 import WorkRail from '../../components/lab/WorkRail.astro';
 import LinoRoad from '../../components/lab/LinoRoad.astro';
 
@@ -103,6 +107,9 @@ const linoZh = drafts['lino-zh']?.linoZh, linoZhPrev = drafts['lino-zh-prev']?.l
 const pages: typeof works = { ...works, ...(import.meta.env.DEV ? { 'lino-zh': linoZh, 'lino-en': linoEn } : {}) };
 const p = pages[id];
 const zh = id === 'lino-zh';
+const mapId = id.startsWith('lino-') ? 'lino-app' : id, now = mapId === 'lino-app'; // its place on the map; the one I am working on now is orange, here as there
+const up = !sheet[mapId] || onMap(sheet[mapId]) ? `/reel/${mapId}` : '/'; // one not on the map has no reel
+const glyph = hasGlyph(mapId) ? workGlyph(mapId) : '';
 const alt = (name: string) => id === 'lino-app' || id === 'lino-en' ? linoAlts[name] : undefined; // a Lino figure's description, in English there
 const before = zh ? linoZhPrev : id === 'lino-en' ? linoEnPrev : undefined; // a draft as it stood before the latest round
 const marks = before && changes(before, p); // the latest round's edits, shown in place
@@ -181,6 +188,11 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     header { text-align: center; margin: 72px auto 0 }
     header .icon { display: block; width: 80px; height: 80px; margin: 0 auto 6px } /* macOS icons carry their own margin */
     header h1 { margin: 0; font-size: 16px; font-weight: 500 }
+    /* The work's own shape, as on the map: over its name where it has no app icon, and always before its name at the top */
+    .glyph { --ink: currentColor; --paper: var(--bg); position: relative; display: inline-block; width: 1.25em; height: 1.25em; margin-right: .45em; vertical-align: -.28em }
+    .glyph svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+    [data-style='a'] .glyph.now { --ink: #e98c5c } [data-style='b'] .glyph.now { --ink: #c2562e }
+    header .glyph { display: block; width: 44px; height: 44px; margin: 0 auto 10px } [data-style='b'] header .glyph { filter: url(#pencil) }
     header .years { color: var(--dim); font-size: 14px }
     .intro { max-width: var(--col); margin: 56px auto 0; font-size: 17px }
     figure { margin: 0 auto }
@@ -318,9 +330,9 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
 <body>
   {p === pages.t1 && <T1Colour />}
   <div class="veil" aria-hidden="true"></div>
-  <p class="mini" aria-hidden="true">{p.title}</p>
-  <a class="back" href="/" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter></svg>
+  <p class="mini" aria-hidden="true">{glyph && <span class:list={["glyph", { now }]} set:html={glyph} />}{p.title}</p>
+  <a class="back" href={up} aria-label={up === "/" ? "Back to the map" : "Back to the reel"}><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><svg class="r" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sheet" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter></svg>
   <button class="change" type="button" aria-label="Change the style"><span class="t">change</span><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><g class="spin">
     <path class="o" d="M14 4.6 C19.4 4.5 23.5 8.7 23.4 14.1 C23.3 19.5 19.2 23.5 13.9 23.4 C8.6 23.3 4.6 19.3 4.7 14 C4.8 8.6 8.7 4.7 14 4.6 Z" />
     <path class="d" d="M14 5 C14.2 11 14.1 17.2 13.9 23.1 C8.8 23 5 19.2 5.1 14 C5.2 8.8 8.9 5.1 14 5 Z" />
@@ -349,6 +361,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
   <main class:list={{ long: zh || p.contents }}>
     <header>
       {p.icon && <img class="icon" src={p.icon} alt="" width="80" height="80" />}
+      {!p.icon && glyph && <span class:list={["glyph", { now }]} set:html={glyph} />}
       <h1>{p.title}</h1>
       <div class="years">{p.years}</div>
     </header>
@@ -488,6 +501,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     )}
   </main>
   <footer class="me">
+    <WorkMap id={mapId} />
     <a class="sig" href="/" aria-label="Yixi (Chris) Wu, to the map"><Signature /></a>
     <Reach />
   </footer>
@@ -538,15 +552,20 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     })();
   </script>
   <WorkRail />
+  <Enlarge />
   <script is:inline>
-    // Back goes where you came from: the map as you left it, or the work page that linked here. Remembered per work, so
-    // changing the style (which reloads the page) keeps it.
+    // Back is one step up: the reel you came in by, turned to the work you are reading now, however many works you went
+    // through on the way (the browser's own Back goes to the one before). A work that reel doesn't hold, or a page opened
+    // from outside, goes to the reel of its own directions (index.astro: openAt).
     (() => {
-      const back = document.querySelector('.back'), id = location.pathname.split('/').filter(Boolean).pop(), key = 'back-' + id;
-      let from = null; try { const r = new URL(document.referrer); if (r.origin === location.origin) from = r.pathname; } catch {}
-      if (from && !from.replace(/\/$/, '').endsWith('/works/' + id)) sessionStorage.setItem(key, from);
-      const to = sessionStorage.getItem(key);
-      if (to) back.href = to;
+      const back = document.querySelector('.back'); let from = null;
+      try { const r = new URL(document.referrer); if (r.origin === location.origin) from = r; } catch {}
+      try {
+        if (!from) sessionStorage.removeItem('reel-in');
+        else if (from.pathname.startsWith('/reel/')) sessionStorage.setItem('reel-in', from.searchParams.get('in') ?? '');
+        const reel = sessionStorage.getItem('reel-in');
+        if (reel && back.pathname.startsWith('/reel/')) back.search = '?in=' + reel;
+      } catch {}
     })();
   </script>
   <script is:inline>

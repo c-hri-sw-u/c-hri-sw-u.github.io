@@ -73,4 +73,5 @@ export const links = {
   email: 'cwu14932@gmail.com',
   medium: 'https://medium.com/@gochris',
   linkedin: 'https://www.linkedin.com/in/yixi-chris-wu/',
+  github: 'https://github.com/c-hri-sw-u',
 };

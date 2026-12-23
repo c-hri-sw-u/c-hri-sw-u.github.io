@@ -1,0 +1,71 @@
+---
+// The small map at the end of a work page: every work where it stands on the map, this one lit, and the path through time
+// between them. Names are written on this work and the ones before and after it; the rest say theirs when pointed at.
+import { mapWorks, mapName, coords, trail, NOW } from '../lib/mapWorks';
+import { workGlyph } from '../lib/workGlyph';
+const { id } = Astro.props as { id: string };
+const works = await mapWorks();
+// Zoomed to the works themselves, as the reel's small map is: they fill the tile, in the map's own proportions each way
+const range = (k: 0 | 1) => { const v = works.map(w => coords[w.id][k]), lo = Math.min(...v), hi = Math.max(...v); return (n: number) => ((n - lo) / (hi - lo)) * 100; };
+const fx = range(0), fy = range(1);
+const at = works.findIndex(w => w.id === id);
+const items = works.map((w, i) => ({ id: w.id, name: mapName(w), stage: w.data.stage, x: +fx(coords[w.id][0]).toFixed(2), y: +fy(coords[w.id][1]).toFixed(2), near: at >= 0 && Math.abs(i - at) === 1 }));
+const { path, pathX } = trail(items);
+---
+<nav class="wmap" aria-label="Other works">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="ax" d={`M${fx(50)} -8V108M-6 ${fy(50)}H106`} />
+    <path d={path} /><path class="x" d={pathX} />
+  </svg>
+  {items.map(w => (
+    <a href={`/works/${w.id}`} class:list={{ now: w.id === NOW, near: w.near }} aria-current={w.id === id ? 'page' : undefined} style={`left:${w.x}%;top:${w.y}%`}>
+      <span class="g" set:html={workGlyph(w.id)} /><span class="nm">{w.name}</span>
+    </a>
+  ))}
+</nav>
+<style is:global>
+  .wmap { position: relative; width: min(460px, 100% - 88px); height: 270px; margin: 0 0 76px; font-size: 13px; line-height: 16px }
+  .wmap > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .wmap path { vector-effect: non-scaling-stroke } .wmap > svg path { fill: none; stroke: var(--dim); stroke-width: 1; opacity: .5 }
+  .wmap > svg .x { stroke-dasharray: 4 4 } .wmap > svg .ax { stroke: var(--line); opacity: .6 }
+  .wmap a { --ink: var(--fg); --paper: var(--bg); position: absolute; width: 16px; height: 16px; translate: -50% -50%; text-decoration: none; color: var(--dim); outline: none }
+  .wmap a::before { content: ''; position: absolute; inset: -7px } /* easier to hit than it looks */
+  .wmap a[aria-current]::after { content: ''; position: absolute; z-index: -1; inset: -8px; border-radius: 50%; background: #333 }
+  .wmap a[aria-current] { z-index: 1; color: var(--fg) } .wmap a.now { --ink: #e98c5c }
+  .wmap .g { display: block; width: 100%; height: 100%; opacity: .5; transition: opacity .2s, scale .2s } .wmap .g svg { display: block; width: 100%; height: 100%; overflow: visible }
+  .wmap a:is([aria-current], .near, .now) .g { opacity: 1 }
+  .wmap a:not([aria-current]):is(:hover, :focus-visible) { z-index: 2; color: var(--fg) } .wmap a:not([aria-current]):is(:hover, :focus-visible) .g { opacity: 1; scale: 1.3 }
+  .wmap .nm { position: absolute; left: 50%; top: calc(100% + 8px); translate: calc(-50% + var(--dx, 0px)) 0; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; background: var(--bg); padding: 0 3px; border-radius: 2px }
+  .wmap .nm.up { top: auto; bottom: calc(100% + 8px) } .wmap .nm.r { left: calc(100% + 8px); top: 0; translate: none } .wmap .nm.l { left: auto; right: calc(100% + 8px); top: 0; translate: none }
+  .wmap a:is([aria-current], .near, :hover, :focus-visible) .nm { opacity: 1 }
+  .wmap:has(a:not([aria-current]):is(:hover, :focus-visible)) a:not(:hover, :focus-visible) .nm { opacity: 0 } /* one name at a time while you point */
+  [data-style='b'] .wmap { font: 700 19px/20px Caveat, cursive } [data-style='b'] .wmap a { color: var(--fg) } [data-style='b'] .wmap a.now { --ink: #c2562e }
+  [data-style='b'] .wmap :is(svg, .g) { filter: url(#pencil) } [data-style='b'] .wmap .g svg { filter: none }
+  [data-style='b'] .wmap a[aria-current]::after { background: none; border: 1.4px dashed var(--fg); inset: -7px -9px; border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: 4deg; filter: url(#pencil) }
+  @media (max-width: 700px) { .wmap { height: 250px; margin-bottom: 60px } }
+</style>
+<script>
+  // Each name goes on the side of its mark where it covers the least: other marks first, then the names already shown.
+  const map = document.querySelector<HTMLElement>('.wmap');
+  if (map) {
+    const place = () => {
+      const all = [...map.querySelectorAll<HTMLElement>('a')], rank = (a: Element) => a.hasAttribute('aria-current') ? 0 : a.classList.contains('near') ? 1 : 2;
+      const marks = all.map(a => a.getBoundingClientRect()), put: DOMRect[] = [];
+      const over = (p: DOMRect, q: DOMRect, g = 3) => Math.max(0, Math.min(p.right, q.right + g) - Math.max(p.left, q.left - g)) * Math.max(0, Math.min(p.bottom, q.bottom + g) - Math.max(p.top, q.top - g));
+      for (const a of [...all].sort((p, q) => rank(p) - rank(q))) {
+        const nm = a.querySelector<HTMLElement>('.nm')!; let best = Infinity, side = '', slide = 0;
+        for (const s of ['', 'up', 'r', 'l']) for (const k of s === 'r' || s === 'l' ? [0] : [0, -.35, .35]) { // over or under, it can also slide along
+          nm.className = 'nm ' + s; nm.style.setProperty('--dx', '0px'); let b = nm.getBoundingClientRect();
+          let dx = k * b.width; if (s !== 'r' && s !== 'l') dx = Math.max(8 - b.left, Math.min(innerWidth - 8 - b.right, dx)); // and stays on the screen
+          b = new DOMRect(b.x + dx, b.y, b.width, b.height);
+          const cost = marks.reduce((n, m, i) => n + (all[i] === a ? 0 : over(b, m)), 0) + put.reduce((n, m) => n + 2 * over(b, m), 0) + 1e4 * (Math.max(0, 7 - b.left) + Math.max(0, b.right - innerWidth + 7)) + Math.abs(dx) / 50;
+          if (cost < best) { best = cost; side = s; slide = s === 'r' || s === 'l' ? 0 : dx; }
+        }
+        nm.style.setProperty('--dx', slide + 'px');
+        nm.className = 'nm ' + side; if (rank(a) < 2) put.push(nm.getBoundingClientRect());
+      }
+    };
+    place(); addEventListener('resize', place); document.fonts?.ready.then(place);
+    new MutationObserver(place).observe(document.documentElement, { attributeFilter: ['data-style'] });
+  }
+</script>
