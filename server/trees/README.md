@@ -16,7 +16,7 @@ npm run trees   # http://localhost:8787/trees, beside `npm run dev`
 
 ## How it was put online (in `server/trees`)
 
-It runs at https://trees.gochris.workers.dev/trees. After a change to the Worker, only step 4 is needed.
+It runs at https://trees.gochris.work/trees. After a change to the Worker, only step 4 is needed.
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create trees`, and put the `database_id` it prints in `wrangler.jsonc`
