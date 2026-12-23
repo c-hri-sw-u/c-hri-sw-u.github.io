@@ -174,16 +174,21 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
       -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent) }
     .mini { position: fixed; z-index: 5; top: calc(var(--m) + 22px); left: calc(50% + 36px); translate: 0 calc(-50% + 4px); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(50% - 160px);
-      pointer-events: none; opacity: 0; transition: opacity .25s, translate .25s }
-    [data-style='a'] .mini { border-radius: 99px; padding: 11px 18px; font-size: 14px; line-height: 18px; box-shadow: inset 0 0 0 1px #4d4d4d; color: #a3a3a3 }
-    [data-style='b'] .mini { left: calc(50% + 40px); overflow: visible; padding: 4px 10px; font: 700 26px/1 Caveat, cursive; color: var(--fg); filter: url(#pencil) }
-    [data-style='b'] .mini::after { content: ''; position: absolute; inset: -6px -12px; border: 1.6px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; transform: rotate(2deg) }
-    .mini.on { opacity: 1; translate: 0 -50% }
+      pointer-events: none; transition: translate .25s }
+    /* Its shape, its ring and its words fade each on their own: inside anything faded or filtered, the shape would have no page to blur */
+    .mini::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit }
+    .mini::before, .mini::after, .mini .in { opacity: 0; transition: opacity .25s } .mini.on::before, .mini.on::after, .mini.on .in { opacity: 1 }
+    [data-style='a'] .mini { border-radius: 99px; padding: 11px 18px; font-size: 14px; line-height: 18px; color: #a3a3a3 } [data-style='a'] .mini::before { box-shadow: inset 0 0 0 1px #4d4d4d }
+    [data-style='b'] .mini { left: calc(50% + 40px); overflow: visible; padding: 4px 10px; font: 700 26px/1 Caveat, cursive; color: var(--fg) } [data-style='b'] .mini .in { display: inline-block; filter: url(#pencil) }
+    [data-style='b'] .mini::before, [data-style='b'] .mini::after { inset: -6px -12px; border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; transform: rotate(2deg) }
+    [data-style='b'] .mini::after { content: ''; position: absolute; border: 1.6px dashed var(--fg); filter: url(#pencil) }
+    .mini.on { translate: 0 -50% }
     /* A phone has no room beside back: the name goes under it, as on the map's reel (the same width) */
     @media (max-width: 700px) {
       :root { --m: 16px }
       .mini { top: calc(var(--m) + 54px); left: 50%; translate: -50% 4px; max-width: calc(100% - 48px) } [data-style='b'] .mini { left: 50% }
       .mini.on { translate: -50% 0 }
+      .mini::before { background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) } /* the veil has faded out by here, and the words pass right under it: it is glass */
       [data-style='a'] .mini { padding: 8px 14px; font-size: 13px } [data-style='b'] .mini { font-size: 22px } /* as the map's label on a phone */
       .veil { height: calc(var(--m) + 104px) }
     }
@@ -332,7 +337,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
 <body>
   {p === pages.t1 && <T1Colour />}
   <div class="veil" aria-hidden="true"></div>
-  <p class="mini" aria-hidden="true">{glyph && <span class:list={["glyph", { now }]} set:html={glyph} />}{p.title}</p>
+  <p class="mini" aria-hidden="true"><span class="in">{glyph && <span class:list={["glyph", { now }]} set:html={glyph} />}{p.title}</span></p>
   <a class="back" href={up} aria-label={up === "/" ? "Back to the map" : "Back to the reel"}><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><svg class="r" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sheet" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter></svg>
   <button class="change" type="button" aria-label="Change the style"><span class="t">change</span><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><g class="spin">
