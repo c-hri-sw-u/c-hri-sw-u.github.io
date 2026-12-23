@@ -156,7 +156,9 @@ const PT = (() => {
   <meta name="description" content="Yixi (Chris) Wu, design engineer and founder of Lino, building things across software, hardware and space.">
   {reelAt && <link rel="canonical" href={new URL(items.find(w => w.id === reelAt)!.href, Astro.site)} />}
   <script is:inline>try { document.documentElement.dataset.style = localStorage.getItem('style') || (matchMedia('(prefers-color-scheme: light)').matches ? 'b' : 'a'); } catch {}</script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/icon/walking.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@600&family=Caveat:wght@500;700&display=swap">
   <style is:inline>
       * { box-sizing: border-box }

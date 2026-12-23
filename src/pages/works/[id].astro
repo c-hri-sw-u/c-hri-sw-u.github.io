@@ -130,7 +130,9 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{`${p.title} · Yixi (Chris) Wu`}</title>
   <meta name="description" content={p.intro.replace(/[*]/g, '')}>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/icon/walking.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script is:inline>try { document.documentElement.dataset.style = localStorage.getItem('style') || (matchMedia('(prefers-color-scheme: light)').matches ? 'b' : 'a'); } catch {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" />
