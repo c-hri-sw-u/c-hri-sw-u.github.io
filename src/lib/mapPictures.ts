@@ -12,5 +12,9 @@ export function mapPictures(w: CollectionEntry<'works'>) {
   if (!own) for (const sc of d?.scenes ?? []) for (const m of [sc.media ?? []].flat()) if (isStill(m) && !media.includes(m)) media.push(m);
   // the map's small picture is a still one, the same in both styles: the light one, where there are two
   const thumb = (np?.thumb ?? media.find(m => !/^(fig|icon):/.test(m))?.split('@')[0])?.replace('{style}', 'b') ?? w.data.preview;
-  return { media: media.slice(0, 6), thumb };
+  // What is written under each picture enlarged: its caption on the work's page, or one the page gives it for the reel
+  const said: Record<string, string> = {};
+  (function look(o: unknown) { if (!o || typeof o !== 'object') return; const m = o as { src?: string; caption?: string }; if (m.src && m.caption) said[m.src] ??= m.caption; Object.values(o).forEach(look); })(np);
+  const shown = media.slice(0, 6), caps = shown.map(m => { const src = m.split('@')[0]; return np?.reelCaptions?.[src] ?? said[src] ?? ''; });
+  return { media: shown, caps, thumb };
 }

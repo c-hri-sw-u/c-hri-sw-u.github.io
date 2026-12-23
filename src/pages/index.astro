@@ -66,7 +66,7 @@ const PINNED = ['lino-app'];
 const NAMED: Record<string, 'up' | 'down'> = { risee: 'up', nightshift: 'down', 'space-self-log': 'down', piko: 'down' };
 const items = works.map(w => {
   const d = details[w.id];
-  const { media, thumb } = mapPictures(w);
+  const { media, caps, thumb } = mapPictures(w);
   const [x,y] = coords[w.id];
   return {
     id: w.id,
@@ -81,7 +81,7 @@ const items = works.map(w => {
     media,
     thumb: thumb?.startsWith('/') ? `/thumb/${w.id}.webp` : thumb, // small, for the map (src/pages/thumb)
     href: newPages[w.id] ? `/works/${w.id}` : d ? `/works/${w.id}` : (w.data.legacyUrl ?? '#'), // the new long page, where there is one
-    open: OPEN[w.id],
+    open: OPEN[w.id], caps,
     now: w.id === NOW,
     named: NAMED[w.id],
     pin: PINNED.includes(w.id) ? PINNED.indexOf(w.id) : null,
@@ -489,6 +489,12 @@ const PT = (() => {
       .zoomer > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: none }
       .zoomer > .try { display: none }
       .zoomer > img { width: var(--w); height: var(--h); object-fit: contain }
+      /* What the picture is, under it, as on the work's page; under an app icon, the app's own site, which the icon opens too */
+      .zoomer > .said { top: calc(50% + var(--under)); translate: -50% 0; margin: 0; width: max-content; max-width: min(90vw, 560px); font: 13px/1.45 Inter, sans-serif; color: var(--dim); text-align: center; text-wrap: balance }
+      .zoomer > a.said { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; font-size: 14px; color: var(--fg); text-decoration: none }
+      .zoomer > a.said svg { width: 13px; height: 13px; transition: translate .2s } .zoomer > a.said:is(:hover, :focus-visible) svg { translate: 2px -2px }
+      .zoomer > img.ic.opens { cursor: pointer }
+      [data-style='b'] .zoomer > .said { font: 500 20px/24px Caveat, cursive } [data-style='b'] .zoomer > a.said { font-size: 24px }
       .zoomer > .fig { translate: none; left: var(--x); top: var(--y); transform: scale(var(--z)) }
       [data-style='a'] .zoomer > :is(img, .fig) { border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.7); overflow: hidden }
       [data-style='b'] .zoomer > :is(img, .fig) { box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 10px 30px rgba(0,0,0,.12) }
@@ -1454,16 +1460,24 @@ const PT = (() => {
     function zoom(p) {
       if (zoomed || p.closest('.copy')) return;
       const r0 = p.getBoundingClientRect(), maxW = innerWidth * .9, maxH = innerHeight - 2 * 96;   // clear of the close above, as much below
-      let el, from, fit;
+      let el, from, fit, said;
       sayTry(p.dataset.fig);
       body.classList.add('zoom');   // the layer shows first, so what goes in it can be measured
       if (p.tagName === 'IMG') {
         el = p.cloneNode(); el.removeAttribute('style');
-        const a = p.naturalWidth / p.naturalHeight, w = Math.min(maxW, maxH * a, p.classList.contains('ic') ? 384 : p.naturalWidth * 1.5); // an app icon opens to one size, whatever its file's
+        const w0 = list[at], icon = p.classList.contains('ic'), text = w0.caps?.[+p.style.getPropertyValue('--i')], site = icon && w0.open;
+        const a = p.naturalWidth / p.naturalHeight, w = Math.min(maxW, (maxH - (text ? 36 : 0)) * a, icon ? 384 : p.naturalWidth * 1.5); // an app icon opens to one size, whatever its file's
         el.style.cssText = `--w:${w}px;--h:${w / a}px`; lb.append(el);
         const r1 = el.getBoundingClientRect();
         from = `translate(${r0.left + r0.width / 2 - r1.left - r1.width / 2}px, ${r0.top + r0.height / 2 - r1.top - r1.height / 2}px) scale(${r0.width / r1.width})`;
         el.dataset.to = 'none';
+        if (site || text) {
+          said = document.createElement(site ? 'a' : 'p'); said.className = 'said';
+          said.textContent = site ? new URL(site.url).host.replace(/^www\./, '') : text;
+          if (site) { Object.assign(said, { href: site.url, target: '_blank', rel: 'noopener', ariaLabel: site.label }); said.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l7-7M6 4.5h5.5V10" /></svg>'); el.classList.add('opens'); el.onclick = () => said.click(); }
+          said.style.setProperty('--under', w / a * (icon ? .41 : .5) + 14 + 'px'); // an icon carries its own margin
+          lb.append(said);
+        }
       } else {
         el = p.firstElementChild; p.dataset.a = el.offsetWidth / el.offsetHeight;
         lb.append(el);
@@ -1477,7 +1491,7 @@ const PT = (() => {
         };
         fit();
       }
-      zoomed = { p, el, from }; p.style.visibility = 'hidden'; hint();
+      zoomed = { p, el, from, said }; p.style.visibility = 'hidden'; hint();
       requestAnimationFrame(() => body.classList.add('zoom-in'));
       if (!reduce) zoomed.fly = el.animate([{ transform: from }, { transform: el.dataset.to }], { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       // Some figures change shape once they see their new width (Bread Reader's turns upright), after it was measured: place it again
@@ -1486,8 +1500,8 @@ const PT = (() => {
     addEventListener('resize', () => zoomed?.fit?.());
     function unzoom(instant) {
       if (!zoomed) return;
-      const { p, el, from, ro } = zoomed; zoomed = null; ro?.disconnect(); hint();
-      const done = () => { if (p.classList.contains('fs')) { el.getAnimations().forEach(a => a.cancel()); el.style.removeProperty('--fw'); p.append(el); } else el.remove(); p.style.visibility = ''; body.classList.remove('zoom'); };
+      const { p, el, from, ro, said } = zoomed; zoomed = null; ro?.disconnect(); hint();
+      const done = () => { if (p.classList.contains('fs')) { el.getAnimations().forEach(a => a.cancel()); el.style.removeProperty('--fw'); p.append(el); } else el.remove(); said?.remove(); p.style.visibility = ''; body.classList.remove('zoom'); };
       body.classList.remove('zoom-in');
       if (instant || reduce) return done();
       let over = false; const end = () => { if (!over) { over = true; done(); } };   // a timer too: finish events are not always sent

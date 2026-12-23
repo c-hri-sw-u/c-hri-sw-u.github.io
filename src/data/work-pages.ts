@@ -15,6 +15,7 @@ export type WorkPage = {
   // picture's path becomes a or b. '…@1.2' sets a picture's size by hand (else its place in the list decides: the
   // cover 1, then .9, .82…; its shape does the rest).
   reel?: string[];
+  reelCaptions?: Record<string, string>; // under a picture enlarged on the reel, by its path: only where the page has no caption for it, or one that needs its neighbours
   thumb?: string; // the map's small picture, when the reel's first still would not say what the work is. One picture for both styles, the light one: no {style} here
   icon?: string; // the app's own icon as it ships (on macOS: the rounded square with its margin), above the title
   years: string;
@@ -45,6 +46,7 @@ export const pages: Record<string, WorkPage> = {
   'hill-making': {
     title: 'Hill Making',
     reel: [`${HM}/painting.webp@1.1`, `${HM}/trees.webp@.72`, `${HM}/clouds.webp@.72`, `${HM}/cave-tall.webp@.72`, `${HM}/stone-white.webp@.6`], // the painting with its glowing rock; three generated projections of one size (a tree, clouds, the cave wall cropped to match); the sensing stone taken apart
+    reelCaptions: { [`${HM}/trees.webp`]: 'Generated light in the cave: trees.', [`${HM}/clouds.webp`]: 'Generated light in the cave: clouds.' },
     years: 'Fall 2023',
     intro: 'As a child, I loved getting lost inside a miniature mountain in a park near home. Years later, I built an installation inside one. Rest your hand on a stone and a Chinese landscape painting unfolds around you in light and sound.',
     hero: { src: `${HM}/painting.webp`, alt: 'A Chinese landscape painting in grey, with a glowing green rock at its centre' },
@@ -518,6 +520,7 @@ export const pages: Record<string, WorkPage> = {
   'piko': {
     title: 'Piko',
     reel: ['/media/works/piko/apart.webp@1', '/media/works/piko/caught-reel.webp@.8', '/media/works/piko/happy-reel.webp@.5'], // the puppet beside its skeleton; caught scrolling, worn; happy clapping (both animated webps: the reel shows no video)
+    reelCaptions: { '/media/works/piko/caught-reel.webp': 'Caught scrolling. Piko wiggles, and the phone goes down.', '/media/works/piko/happy-reel.webp': 'Happy.' },
     years: 'Spring 2025',
     intro: 'Piko is a koala you wear on your chest. Pick up your phone and it might wiggle, make a sad little sound and wait for your excuse. I led a team of four at Carnegie Mellon to build this prototype. My job was to figure out how to make a hand puppet come alive without a hand inside.',
     hero: { src: '/media/works/piko/caught.mp4', poster: '/media/works/piko/caught-poster.jpg', alt: 'A student scrolls a phone with Piko worn on the chest; the koala wiggles, and the phone goes down' },
