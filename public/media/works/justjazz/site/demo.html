@@ -57,6 +57,7 @@
   :root { --paper: #eceee5; --card: #f7f6ee; --ink: #1f5147; --home: #fffef9; --horn: #f7d56b; --fir: #8fc095; --red: #d8683f; --wobble: 14px 9px 12px 8px / 9px 13px 8px 12px; }
   :root { color-scheme: light; --on: var(--ink); }
   :root[data-theme="dark"] { color-scheme: dark; --paper: #0d1514; --card: #1e2d2a; --ink: #ece6d3; --home: #46544f; --horn: #ab7c1c; --fir: #2f6b4c; --red: #ee8a5f; --on: #14211f; }
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   * { box-sizing: border-box; touch-action: manipulation; } /* two quick taps are two taps, not a zoom; two fingers still are */
   body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .2 -.07'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
   #light { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }

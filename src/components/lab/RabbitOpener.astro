@@ -43,9 +43,9 @@ const start = 0, rest = 1; // the one answer, and the reply the wheel stops on
   .wo-button.press img { transform: translateX(-75%); filter: brightness(.6); transition-duration: .06s }
   .wo-button:focus-visible img { outline: 2px solid var(--dim); outline-offset: 3px; border-radius: 3px }
   @media (max-width: 420px) { .wo-pill { right: 1.32em } }
-  /* on the map's reel: the device alone, as wide as the figure is drawn there (920px) */
+  /* on the map's reel: the device alone, as wide as the figure is drawn there (--fw: 920px; the phone's width, enlarged on a phone); it is 32em wide */
   .fig .wo :is(.wo-lead, .wo-note, .wo-hint) { display: none }
-  .fig .wo-device { font-size: 28.75px }
+  .fig .wo-device { font-size: calc(var(--fw) / 32) }
   @media (prefers-reduced-motion: reduce) { .wo-note, .wo-hint { opacity: 1; transition: none } }
 </style>
 

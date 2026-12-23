@@ -1327,7 +1327,7 @@ const PT = (() => {
     function zoom(p) {
       if (zoomed || p.closest('.copy')) return;
       const r0 = p.getBoundingClientRect(), maxW = innerWidth * .9, maxH = innerHeight - 2 * 96;   // clear of the close above, as much below
-      let el, from;
+      let el, from, fit;
       body.classList.add('zoom');   // the layer shows first, so what goes in it can be measured
       if (p.tagName === 'IMG') {
         el = p.cloneNode(); el.removeAttribute('style');
@@ -1338,19 +1338,27 @@ const PT = (() => {
         el.dataset.to = 'none';
       } else {
         el = p.firstElementChild; p.dataset.a = el.offsetWidth / el.offsetHeight;
-        if (innerWidth < 700) el.style.setProperty('--fw', innerWidth - 24 + 'px');   // a phone: the figure lays itself out at the phone's width, as on its page
         lb.append(el);
-        const fw = el.offsetWidth, fh = el.offsetHeight, z = Math.min(maxW / fw, maxH / fh, 1.15), x = (innerWidth - fw * z) / 2, y = (innerHeight - fh * z) / 2;
-        Object.entries({ '--z': z, '--x': x + 'px', '--y': y + 'px' }).forEach(([k, v]) => el.style.setProperty(k, v)); lb.append(el);
-        from = `translate(${r0.left - x}px, ${r0.top - y}px) scale(${r0.width / fw})`; el.dataset.to = `scale(${z})`;
+        fit = () => {
+          if (innerWidth < 700) el.style.setProperty('--fw', innerWidth - 24 + 'px');   // a phone: the figure lays itself out at the phone's width, as on its page
+          else el.style.removeProperty('--fw');
+          const fw = el.offsetWidth, fh = el.offsetHeight, z = Math.min(innerWidth * .9 / fw, (innerHeight - 2 * 96) / fh, 1.15), x = (innerWidth - fw * z) / 2, y = (innerHeight - fh * z) / 2;
+          Object.entries({ '--z': z, '--x': x + 'px', '--y': y + 'px' }).forEach(([k, v]) => el.style.setProperty(k, v));
+          from = `translate(${r0.left - x}px, ${r0.top - y}px) scale(${r0.width / fw})`; el.dataset.to = `scale(${z})`;
+          if (zoomed) { zoomed.from = from; zoomed.fly?.effect.setKeyframes([{ transform: from }, { transform: el.dataset.to }]); }
+        };
+        fit();
       }
       zoomed = { p, el, from }; p.style.visibility = 'hidden'; hint();
       requestAnimationFrame(() => body.classList.add('zoom-in'));
-      if (!reduce) el.animate([{ transform: from }, { transform: el.dataset.to }], { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      if (!reduce) zoomed.fly = el.animate([{ transform: from }, { transform: el.dataset.to }], { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      // Some figures change shape once they see their new width (Bread Reader's turns upright), after it was measured: place it again
+      if (fit) { zoomed.fit = fit; (zoomed.ro = new ResizeObserver(fit)).observe(el); }
     }
+    addEventListener('resize', () => zoomed?.fit?.());
     function unzoom(instant) {
       if (!zoomed) return;
-      const { p, el, from } = zoomed; zoomed = null; hint();
+      const { p, el, from, ro } = zoomed; zoomed = null; ro?.disconnect(); hint();
       const done = () => { if (p.classList.contains('fs')) { el.getAnimations().forEach(a => a.cancel()); el.style.removeProperty('--fw'); p.append(el); } else el.remove(); p.style.visibility = ''; body.classList.remove('zoom'); };
       body.classList.remove('zoom-in');
       if (instant || reduce) return done();

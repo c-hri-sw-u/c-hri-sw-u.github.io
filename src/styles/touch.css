@@ -1,3 +1,6 @@
 /* On every page: two quick taps are two taps, not a zoom; two fingers still zoom.
    On each element, as touch-action is not inherited. What is dragged sets its own, which wins over this. */
 * { touch-action: manipulation }
+/* The iPhone enlarges text in anything laid out wider than its screen, as the figures are (then scaled down): it outgrows
+   its boxes. No desktop emulation does this. Pages in iframes say it themselves. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
