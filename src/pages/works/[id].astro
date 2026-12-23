@@ -176,7 +176,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     .mini { position: fixed; z-index: 5; top: calc(var(--m) + 22px); left: calc(50% + 36px); translate: 0 calc(-50% + 4px); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(50% - 160px);
       pointer-events: none; transition: translate .25s }
     /* Its shape, its ring and its words fade each on their own: inside anything faded or filtered, the shape would have no page to blur */
-    .mini::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit }
+    .mini::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) } /* glass: the veil fades out about here, and the page's words pass right under it */
     .mini::before, .mini::after, .mini .in { opacity: 0; transition: opacity .25s } .mini.on::before, .mini.on::after, .mini.on .in { opacity: 1 }
     [data-style='a'] .mini { border-radius: 99px; padding: 11px 18px; font-size: 14px; line-height: 18px; color: #a3a3a3 } [data-style='a'] .mini::before { box-shadow: inset 0 0 0 1px #4d4d4d }
     [data-style='b'] .mini { left: calc(50% + 40px); overflow: visible; padding: 4px 10px; font: 700 26px/1 Caveat, cursive; color: var(--fg) } [data-style='b'] .mini .in { display: inline-block; filter: url(#pencil) }
@@ -188,7 +188,6 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       :root { --m: 16px }
       .mini { top: calc(var(--m) + 54px); left: 50%; translate: -50% 4px; max-width: calc(100% - 48px) } [data-style='b'] .mini { left: 50% }
       .mini.on { translate: -50% 0 }
-      .mini::before { background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) } /* the veil has faded out by here, and the words pass right under it: it is glass */
       [data-style='a'] .mini { padding: 8px 14px; font-size: 13px } [data-style='b'] .mini { font-size: 22px } /* as the map's label on a phone */
       .veil { height: calc(var(--m) + 104px) }
     }
