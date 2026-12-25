@@ -63,13 +63,12 @@ import RabbitMemory from '../../components/lab/RabbitMemory.astro';
 import RabbitWheel from '../../components/lab/RabbitWheel.astro';
 import RabbitAlley from '../../components/lab/RabbitAlley.astro';
 import BoldDevices from '../../components/lab/BoldDevices.astro';
-import BoldMarks from '../../components/lab/BoldMarks.astro';
-import BoldLook from '../../components/lab/BoldLook.astro';
-import BoldAI from '../../components/lab/BoldAI.astro';
-import BoldWall from '../../components/lab/BoldWall.astro';
 import BoldShapes from '../../components/lab/BoldShapes.astro';
-import BoldFix from '../../components/lab/BoldFix.astro';
-import BoldBeta from '../../components/lab/BoldBeta.astro';
+import BoldTurn from '../../components/lab/BoldTurn.astro';
+import BoldLooks from '../../components/lab/BoldLooks.astro';
+import BoldTally from '../../components/lab/BoldTally.astro';
+import BoldRing from '../../components/lab/BoldRing.astro';
+import BoldMeadow from '../../components/lab/BoldMeadow.astro';
 import LinoSideBySide from '../../components/lab/LinoSideBySide.astro';
 import LinoTools from '../../components/lab/LinoTools.astro';
 import LinoSameView from '../../components/lab/LinoSameView.astro';
@@ -259,7 +258,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
     .shot.hero:has(img) { width: fit-content } .shot.hero img { width: auto; max-height: 80vh } /* a picture keeps its own shape: a tall one is not blown up to the full width */
     /* Mark the instruction or selectable caption. Playback-only figures keep their play controls. */
     main :is(.wo-hint, .rr-hint, .rm-hint, .re-hint, .jj-keys-hint, .nn-say, .nt-try,
-      .boldbeta figcaption, .wrooms figcaption > span, .lab-caption > span, .interaction-hint)::before {
+      .wrooms figcaption > span, .lab-caption > span, .interaction-hint)::before {
       content: ""; display: inline-block; vertical-align: -.22em; width: 1.25em; height: 1.25em;
       margin-right: .32em; background: currentColor;
       mask: url('/icons/interaction.svg') center / contain no-repeat;
@@ -375,7 +374,7 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
       <div class="years">{p.years}</div>
     </header>
     <p class="intro">{before && (zh || before.intro !== p.intro) ? <Fragment set:html={mark(before.intro, p.intro)} /> : firstTitle < 0 ? p.intro : <Fragment>{p.intro.slice(0, firstTitle)}<cite>{p.title}</cite>{p.intro.slice(firstTitle + p.title.length)}</Fragment>}</p>
-    {p.opening ? p.opening.map(o => o === 'bold-devices' ? <div class="context"><BoldDevices /><BoldMarks /></div> : o === 'bold-wall' ? <div class="context"><BoldWall /></div> : o === 'risee-orbit' ? <div class="concept"><RiseeOrbit /></div> : o === 'nightshift-screen' ? <div class="context"><NightshiftScreen /></div> : o === 'justjazz-stage' ? <div class="context"><JustJazzStage /></div> : o === 'witness-log' ? <div class="context"><WitnessLog /></div> : o === 'rabbit-opener' ? <div class="context"><RabbitOpener /></div> : <div class="context"><RiseeScreen /></div>) : <figure class="shots">
+    {p.opening ? p.opening.map(o => o === 'bold-devices' ? <div class="context"><BoldDevices /></div> : o === 'risee-orbit' ? <div class="concept"><RiseeOrbit /></div> : o === 'nightshift-screen' ? <div class="context"><NightshiftScreen /></div> : o === 'justjazz-stage' ? <div class="context"><JustJazzStage /></div> : o === 'witness-log' ? <div class="context"><WitnessLog /></div> : o === 'rabbit-opener' ? <div class="context"><RabbitOpener /></div> : <div class="context"><RiseeScreen /></div>) : <figure class="shots">
       <div class="shot hero">
         {isVideo(p.hero) ? <video {...inBoth('src', p.hero.src)} {...inBoth('poster', p.hero.poster)} muted loop playsinline preload="metadata" aria-label={p.hero.alt}></video> : <img src={p.hero.src} alt={p.hero.alt} />}
       </div>
@@ -418,11 +417,9 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {/* mediaLast: that many rows of pictures go after the later paragraphs instead */}
         {s.mediaAfter != null && (s.mediaLast ? shots.slice(0, -s.mediaLast) : shots)}
         {s.figure === 'rabbit-sizes' && <div class="context"><RabbitSizes /></div>}
-        {s.mediaAfter != null && s.figure !== 'bold-fix' && s.figure !== 'witness-profile' && <div class="text later">{s.text.slice(cut, s.mediaLastAfter).map(para)}</div>}
+        {s.mediaAfter != null && s.figure !== 'witness-profile' && <div class="text later">{s.text.slice(cut, s.mediaLastAfter).map(para)}</div>}
         {s.mediaAfter != null && s.mediaLast && shots.slice(-s.mediaLast)}
         {s.mediaLastAfter != null && <div class="text later">{s.text.slice(s.mediaLastAfter).map(para)}</div>}
-        {/* BOLD's fixes come after the paragraph about fixing, the one after the camera */}
-        {s.figure === 'bold-fix' && <><div class="text later">{s.text.slice(cut, cut + 1).map(para)}</div><div class="context"><BoldFix /></div><div class="text later">{s.text.slice(cut + 1).map(para)}</div></>}
         {s.figure === 'witness-profile' && <><div class="context"><WitnessProfile /></div><div class="text later">{s.text.slice(cut).map(para)}</div></>}
         {s.figure === 'risee-idea' && <div class="context"><RiseeIdea /></div>}
         {s.figure === 'risee-actions' && <div class="context"><RiseeActions /></div>}
@@ -444,9 +441,11 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'justjazz-details' && <JustJazzDetails text={s.text} />}
         {s.figure === 'justjazz-model' && <div class="context"><JustJazzModel /></div>}
         {s.figure === 'bold-shapes' && <div class="context"><BoldShapes /></div>}
-        {s.figure === 'bold-beta' && <div class="context"><BoldBeta /></div>}
-        {s.figure === 'bold-look' && <div class="context"><BoldLook /></div>}
-        {s.figure === 'bold-ai' && <div class="context"><BoldAI /></div>}
+        {s.figure === 'bold-turn' && <div class="context"><BoldTurn /></div>}
+        {s.figure === 'bold-looks' && <div class="context"><BoldLooks /></div>}
+        {s.figure === 'bold-tally' && <div class="context"><BoldTally /></div>}
+        {s.figure === 'bold-ring' && <div class="context"><BoldRing /></div>}
+        {s.figure === 'bold-meadow' && <div class="context"><BoldMeadow /></div>}
         {s.figure === 'banana-fit' && <div class="context"><BananaFit /></div>}
         {s.figure === 'banana-steps' && <div class="context"><BananaSteps /></div>}
         {s.figure === 'banana-shapes' && <div class="context"><BananaShapes /></div>}

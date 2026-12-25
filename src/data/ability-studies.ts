@@ -10,7 +10,7 @@ export const studies: Record<string, Study> = {
   'lino-app':[2,2,2,1,0,'Interaction design, data architecture and agent orchestration connect shared objects, synchronization and reviewable edits across desktop and web.'],
   'justjazz':[1,1,2,1,1,'Interaction design and audio programming turn jazz improvisation rules into a playable band. Rules generate notes and a decision model chooses how the band replies to the player.'],
   'nightshift':[1,1,2,1,1,'Interaction design and audio software engineering cover one mixing workflow, from trackpad gestures to buffered playback and beat matching. A one-minute delay makes two tracks from one sequential stream available for mixing at the same time.'],
-  'bold':[2,1,0,1,0,'Interface design, image segmentation experiments and 3D hold fitting support one route-recording workflow. The planned refinement server is excluded.'],
+  'bold':[2,1,0,1,0,'Interface design, image segmentation experiments and a measured 3D wall support one climbing log.'],
   'space-self-log':[2,1,1,0,1,'The self-study, sensing design and software engineering support one flow from capture to recall through an existing agent. The study reframes personal agent memory by extending it from digital records to observed daily life.'],
   'rethinking-rabbit-r1':[0,0,1,1,1,'Two scripted Figma scenarios explore a single conversational interaction. The device, memory and AI capabilities are assumed.'],
   'playground-os':[0,1,2,1,1,'The work focuses on interaction design across one kitchen workflow. Connecting blocks is the interaction being designed. The prototype assumes the underlying programming system.'],

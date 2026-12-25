@@ -3,7 +3,7 @@
 // that work's fact card. Shown at /works/<id>.
 import { linoEn } from './lino-en';
 export type Media = { src: string; poster?: string; alt: string; caption?: string; captionUrl?: string; phone?: boolean; bare?: boolean; small?: boolean; tiny?: boolean }; // phone: an iPhone screen, shown in the iPhone's own frame; bare: no card behind, square corners (a picture with see-through gaps); small: this one picture at the text's width; tiny: this one picture smaller still, about half the text's width
-export type PageSection = { title: string; evolution?: boolean; anchors?: Record<number, string>; placeholdersAfter?: Record<number, string>; dividersAfter?: number[]; drawnAfter?: Record<number, 'lino-side-by-side' | 'lino-tools' | 'lino-same-view' | 'lino-name' | 'lino-folders' | 'lino-one-card' | 'lino-related' | 'lino-wire' | 'lino-read' | 'lino-spark' | 'lino-own' | 'lino-sees' | 'lino-undo' | 'lino-inbox' | 'lino-ring' | 'lino-assign' | 'lino-nav' | 'lino-steps' | 'lino-few-steps' | 'lino-road'>; entry?: string; bullets?: string[]; groupTitle?: string; heading?: 'chapter' | 'topic' | 'detail'; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; mediaLastAfter?: number; mediaNarrow?: boolean; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'nightshift-light' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-fix' | 'bold-beta' | 'bold-look' | 'bold-ai' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'piko-arms' | 'piko-taps' | 'piko-system' | 'witness-rooms' | 'witness-memory' | 'witness-capture' | 'witness-tiers' | 'witness-profile' | 'rabbit-pizza' | 'rabbit-loop' | 'rabbit-sizes' | 'rabbit-process' | 'rabbit-memory' | 'rabbit-wheel' | 'rabbit-alley' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
+export type PageSection = { title: string; evolution?: boolean; anchors?: Record<number, string>; placeholdersAfter?: Record<number, string>; dividersAfter?: number[]; drawnAfter?: Record<number, 'lino-side-by-side' | 'lino-tools' | 'lino-same-view' | 'lino-name' | 'lino-folders' | 'lino-one-card' | 'lino-related' | 'lino-wire' | 'lino-read' | 'lino-spark' | 'lino-own' | 'lino-sees' | 'lino-undo' | 'lino-inbox' | 'lino-ring' | 'lino-assign' | 'lino-nav' | 'lino-steps' | 'lino-few-steps' | 'lino-road'>; entry?: string; bullets?: string[]; groupTitle?: string; heading?: 'chapter' | 'topic' | 'detail'; text: string[]; media?: Media[]; mediaAfter?: number; mediaRows?: number[]; mediaLast?: number; mediaLastAfter?: number; mediaNarrow?: boolean; figure?: 'risee-idea' | 'risee-actions' | 'risee-rings' | 'risee-match' | 'risee-eyes' | 'risee-versions' | 'nightshift-idea' | 'nightshift-touch' | 'nightshift-minute' | 'nightshift-tap' | 'nightshift-notch' | 'nightshift-light' | 'bread-decode' | 'bread-slices' | 'bread-scanner' | 'bread-poem' | 'justjazz-band' | 'justjazz-keys' | 'justjazz-answers' | 'justjazz-form' | 'justjazz-iterate' | 'justjazz-details' | 'justjazz-model' | 'bold-shapes' | 'bold-turn' | 'bold-looks' | 'bold-tally' | 'bold-ring' | 'bold-meadow' | 'banana-fit' | 'banana-steps' | 'banana-shapes' | 'banana-case' | 'banana-ring' | 'piko-arms' | 'piko-taps' | 'piko-system' | 'witness-rooms' | 'witness-memory' | 'witness-capture' | 'witness-tiers' | 'witness-profile' | 'rabbit-pizza' | 'rabbit-loop' | 'rabbit-sizes' | 'rabbit-process' | 'rabbit-memory' | 'rabbit-wheel' | 'rabbit-alley' | 'playground-spark' | 'playground-context' | 'playground-community' | 'playground-build' | 'playground-run' }; // figure: drawn in code, shown in place of media
 // entry: this section begins an article; a row of small tabs above the first one switches between articles, and only the
 // part between the sections before it and Try it changes.
 // In a section's text, [label](work:id) links to another work: its new long page where there is one, else its page.
@@ -22,7 +22,7 @@ export type WorkPage = {
   intro: string;
   hero: Media;
   // Pictures drawn in code that open the page, in order, in place of the hero: the concept, then the product in use.
-  opening?: ('witness-log' | 'bold-devices' | 'bold-wall' | 'risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage' | 'rabbit-opener')[];
+  opening?: ('witness-log' | 'bold-devices' | 'risee-orbit' | 'risee-screen' | 'nightshift-screen' | 'justjazz-stage' | 'rabbit-opener')[];
   sections: PageSection[];
   // a link to the work's own website (on gochris.work, or lino.one's front page) is drawn as the main button; every other link is secondary
   tryIt?: { text: string[]; code?: string; links: { label: string; url: string }[] };
@@ -460,92 +460,124 @@ export const pages: Record<string, WorkPage> = {
     ],
   },
   // Draft: the text, figures and photos are in; the reel is still to make (see 'bread-reader' in map-facts.ts).
-  // Draft: the whole page first, the figures to come (outline in map-facts.ts, 'bold'). Until then the sections show the
-  // app's own screenshots from its site (BOLD-website/img/shots), dark in A and light in B.
+  // How the app got simpler, told in the order it happened, then its one look. The app's screens show a made-up year of
+  // climbing (BOLD design/source/site_data.py); dark in A, light in B. No photo here shows other climbers.
   'bold': {
     title: 'BOLD',
     icon: '/media/works/bold/app-icon-mac.webp',
     years: 'December 2026 – now',
-    intro: 'An iPhone app for boulderers, in progress. Recording a problem takes one photo at the wall; it comes back as a 3D wall, to keep after the gym resets it and to study the way a setter would.',
-    hero: { src: '/media/works/bold/duo.webp', alt: '' }, // unused: the opening replaces it
+    intro: 'BOLD keeps track of your bouldering. After a session, tap a grade for each climb you did, and every one becomes a line of crayon. If there’s a route you want to remember, take a photo, and BOLD lays it over a 3D model of the wall. I’m still building it. For now, the only iPhone it runs on is mine.',
+    hero: { src: '/media/works/bold/shots/duo-b.webp', alt: '' }, // unused: the opening replaces it
     opening: ['bold-devices'],
     sections: [
       {
         title: 'The idea',
         text: [
-          'I boulder and I am learning to set. The best lessons in setting are the problems on the wall, and each one lasts a few weeks before the gym resets it. What I kept was a photo in my camera roll: flat, from one side, with the angle of the wall gone, and the angle changes a route a great deal.',
-          'I wanted recording a problem to be easy enough to do for every one I climb, and what I keep to be the problem itself, in 3D, to study hold by hold.',
+          'I boulder, and I’m learning to set, which means deciding where the holds go. The routes on the wall at my gym are the best teachers I have.',
+          'The trouble is, they don’t stay. Every few weeks the gym takes the holds down and puts up new ones. All I had left was a photo on my phone, and a photo is flat. It doesn’t show how far the wall leans, and that can turn an easy route into a hard one.',
+          'What if I could take one photo and get the whole wall back?',
         ],
         figure: 'bold-shapes',
       },
       {
-        title: 'Marker over grey',
+        title: 'Sorting a photo by color',
         text: [
-          'I tried hand-drawn art, glass buttons and realistic photos, and side by side they did not belong together. Marker over grey did. What is real stays grey: the holds, the wall. What I add is marker: the route, the beta, a send.',
+          'At my gym, the holds of one route are usually the same color. So in the summer of 2025, I thought I had it figured out. Find all the holds in the photo, sort them by color, and each pile is a route.',
+          'I used an image model called FastSAM to cut the photo into pieces, then grouped the pieces by color. It worked on one photo. Then I tried another phone, different light and another gym, and it fell apart. I put the project away for more than a year.',
         ],
-        figure: 'bold-look',
-      },
-      {
-        title: 'For climbing route collectors',
-        text: [
-          'After a send, I take one photo from the mat. The camera checks three things first: the whole route is in, the phone is upright, there is light. Then I tap one hold, and the phone finds every other hold of its colour, offline, in a few seconds.',
-          'Colour alone gets some of it wrong. Two holds that touch come out as one, a shadow splits one into three, chalk and mats pass for holds. So I fix it with a few strokes: paint across pieces to join them, draw a dashed loop to cut one out, erase what is not a hold. The outline does not need to be exact, only right in count, because each hold\'s shape comes from a library of hold shapes. I set the height and the angle, and a rough 3D route is there at once, without signal.',
-          'My first try, in summer 2025, used conventional computer vision: FastSAM to cut the photo into regions, k-means to group them by colour. It worked on one photo and broke on the next, with another phone, other light, another gym. I started again in December 2026 around an agent, because an agent can try another way, check it against the photo, and try again.',
-          'Once the phone has made the rough route, an agent on a server rebuilds it hold by hold. It redraws each outline from my picks, has a small model name the kind of hold, fits every shape of that kind by outline, shading, shadow and chalk, and asks for a photo from the side when it cannot tell. In my tests the small model named the right kind 19 times in 24 but the exact shape only 11, so it names the kind and a program picks the shape; a short list kept the right one 22 times in 24.',
-        ],
-        mediaAfter: 1, // the camera, after the paragraph that walks through it
-        figure: 'bold-fix', // the three fixes, drawn on the first wall's holds, after the paragraph about fixing
+        mediaRows: [3],
         media: [
-          { src: '/media/works/bold/shots/camera-{style}.jpg', alt: 'The camera on a climbing wall, with three checks: the whole route in, the phone upright, enough light', phone: true },
+          { src: '/media/works/bold/first-try/photo.webp', alt: 'A photo of a climbing wall with holds of several colours', caption: 'The photo' },
+          { src: '/media/works/bold/first-try/pieces.webp', alt: 'The same photo cut into pieces, each filled with its own colour', caption: 'Cut into pieces' },
+          { src: '/media/works/bold/first-try/colours.webp', alt: 'The pieces of the same photo sorted into groups by colour', caption: 'Grouped by color' },
         ],
       },
       {
-        title: 'Record the routes, recall your sessions',
+        title: 'Thirty-three holds',
         text: [
-          'Each route is a 3D wall at its real angle, the holds at their real size, the start and top taped in the grade\'s colour, as in the gym. It keeps the gym, the area, who set it, the colour and the day. I can turn it and look from the side, long after the wall is stripped.',
-          'Each visit is a session on the route\'s timeline, so I can see when I first tried it, how many times I came back, and the day it went.',
+          'In December 2026, I came back with a new plan. What if I built a library of holds in 3D? The computer would only have to recognize each one in my photo and put the matching model on the wall.',
+          'I made 33 shapes and tested the idea on 24 holds. A small AI model could tell what kind of hold it was looking at 19 times. It got the exact shape only 11 times. So I let it name the kind, and had a program try the shapes until one fit.',
+          'Then I took 55 photos at my gym and rebuilt eleven routes. The walls came out right. A lot of the holds didn’t.',
+        ],
+      },
+      {
+        title: 'Did the holds need to be 3D?',
+        text: [
+          'The wall did. How far it leans is exactly what a photo can’t show me. But the holds? They were already in the photo, looking just the way they do at the gym.',
+          'So I stopped modeling them. Now BOLD measures the wall and lays my photo over it. I tap the holds on my route, and they keep their color while everything else turns gray. Each one is cut out of the photo and floats four centimeters off the wall.',
+          'A hold can’t get the wrong shape anymore, because BOLD doesn’t have to guess it.',
+        ],
+        figure: 'bold-turn',
+      },
+      {
+        title: 'Someone to climb it',
+        text: [
+          'Now that I had real walls, I wanted to see someone climb them. BOLD already had a little figure, so I gave it joints and sent it up three routes. On this one, its feet come off the wall and it swings.',
+          'All I had to go on was the photos, so the moves are a guess. It’s only an experiment, and it isn’t in the app.',
         ],
         media: [
-          { src: '/media/works/bold/shots/route3d-{style}.jpg', alt: 'A route as a 3D wall, its holds in colour, with its grade, gym and day below', phone: true },
-          { src: '/media/works/bold/shots/details-{style}.jpg', alt: 'The route details: grade, gym, area, setter, hold colour, wall colour, the day it was added and the day it was sent, 11 holds', phone: true },
-          { src: '/media/works/bold/shots/sessions-{style}.jpg', alt: 'The sessions as a timeline, newest on top: scanned, two sessions not yet, then sent on the third', phone: true },
+          { src: '/media/works/bold/climb.mp4', poster: '/media/works/bold/climb-poster.jpg', alt: 'A black figure climbs a pink route on a 3D wall, move by move, to the top hold', small: true },
         ],
       },
       {
-        title: 'Read it like a setter',
+        title: 'Too much work',
         text: [
-          'I tap a hold to see which shape it is, picked from the library, or choose another. Then I draw the beta on the wall. A pen stroke is dropped onto the real surface and stored in wall coordinates. An arrow holds on to two holds and arches off the wall, like the path of a move. A note pins to one point and always faces me.',
-          'A setter builds a problem from holds and the moves between them, so that is how I want to study one. Beta belongs on the holds; drawn over a photo, it no longer lines up once the view turns.',
+          'The walls worked. But making one for every route I climbed was too much work. Most of the time, I only wanted to write down what I did that day.',
+          'So I turned the app around. Now I pick a day, tap a grade once for each climb, and I’m done. The 3D wall is still there when I want to study a route.',
+          'There’s also a place for my gyms, shoes and gear. I take a photo, and my phone cuts the thing out of its background.',
         ],
-        figure: 'bold-beta',
-      },
-      {
-        title: 'Climbing that adds up',
-        text: [
-          'Over the year the sends add up. Stats shows how often I really climb, which grades I climb most, and how far the next grade is.',
-          'Every send is worth showing, so the app makes each one a card to share.',
-        ],
-        mediaAfter: 1, // Stats under its paragraph, then the send and its card under the paragraph on sharing
-        mediaRows: [2, 2],
-        mediaLast: 1,
+        mediaAfter: 3,
+        mediaRows: [3],
         media: [
-          { src: '/media/works/bold/shots/year-{style}.jpg', alt: 'Stats: 88 routes this year, a mountain range with a peak a month, and a calendar with a shoe on each day climbed', phone: true },
-          { src: '/media/works/bold/shots/grades-{style}.jpg', alt: 'Stats: V6 hardest sent so far on a staircase of grades, and how many routes at each grade, mostly V2', phone: true },
-          { src: '/media/works/bold/shots/share-{style}.jpg', alt: 'The card to share, the route as a 3D wall, with its grade, gym and day', phone: true },
-          { src: '/media/works/bold/shots/share-photo-{style}.jpg', alt: 'The same card on the Photo tab: the route drawn in marker over its photo', phone: true },
+          { src: '/media/works/bold/shots/day-{style}.webp', alt: 'The form for one day: a row of grades with crayon strokes over V1, V2 and V3, then gym, time and diary', phone: true, caption: 'A day' },
+          { src: '/media/works/bold/shots/stats-{style}.webp', alt: 'Stats: 382 routes in 2026 in big crayon numbers, the months as piles of crayon strokes, and a calendar with rings round the days climbed', phone: true, caption: 'The year so far, with made-up data' },
+          { src: '/media/works/bold/shots/collection-{style}.webp', alt: 'The collection in two columns: climbing walls with their routes in colour, two pairs of shoes and a gym', phone: true, caption: 'The collection, with stand-in photos' },
         ],
       },
       {
-        title: 'Ask your own AI about your climbing',
+        title: 'Twenty-six home screens',
         text: [
-          'BOLD keeps the context: every route in 3D, its holds and grades, the sessions and the notes. I connect it once to the assistant I already use, read only over MCP, and ask there. My climbing stays in BOLD; the thinking happens in the app I choose.',
+          'I went back and forth on the look just as much. I started with eleven pictures I liked and had Claude draw the same home screen in ten different styles. None of them stuck, so we did sixteen more.',
+          'The one I kept looks like someone drew it with a wax crayon. The page is plain and the photos are mostly gray, so the crayon stands out.',
         ],
-        figure: 'bold-ai',
+        figure: 'bold-looks',
+      },
+      {
+        title: 'One climb, one line',
+        text: [
+          'Once I had a crayon, I wanted to draw on everything. So I made a rule: every line has to mean something.',
+          'One line is one climb, and its color is the grade. A star at the end means I got to the top. A lightning bolt means I did it on my first try. An X marks the spot where I fell.',
+          'It works the same way all over the app. Add a climb and it shows up as a line on the home screen, a ring around the day in the calendar and another layer on this month’s pile. On a 3D wall, it’s the way up. Try adding a few.',
+        ],
+        figure: 'bold-tally',
+      },
+      {
+        title: 'What do you draw on a chalk bag?',
+        text: [
+          'Shoes and gear were harder. They don’t have a grade, so what would a line on them even mean?',
+          'I tried anyway. I scribbled behind a chalk bag, wrapped it in a coil and sent a little climber up its side. It all looked messy. A plain outline looked wrong too, until I moved it closer. At 7.5 points it was a bubble around the bag. At 2 points, in a color picked from the photo, it looks like I cut the bag out by hand.',
+        ],
+        figure: 'bold-ring',
+      },
+      {
+        title: 'Flowers at the bottom',
+        text: [
+          'Two drawings in BOLD don’t count anything. One is a rope with climbing gear hanging from it, for the days I didn’t climb. The other is at the very bottom of the home screen.',
+          'Scroll all the way down, and a row of flowers grows, starting in the middle. I kept them a pale gray so nobody would mistake them for a climb.',
+          'Scroll up and come back, and they grow all over again.',
+        ],
+        figure: 'bold-meadow',
       },
     ],
-    thumb: '/media/works/bold/thumb-b.webp', // the home screen on the Duo in its frame, centred on a clear 4:3 so the map's crop leaves it whole (the stones alone do not say it is an app)
-    reel: ['fig:bold-devices@1', '/media/works/bold/look/stones.webp@.6', 'icon@.42'], // the home screen on an iPhone and an iPhone Duo; the look, other grey holds with marker (the site's hero stones, not the home screen's); the icon
-    info: [['Role', 'Design and development, solo'], ['Years', 'December 2026 – now'], ['Platform', 'iPhone, iOS 18 or later; foldables too'], ['Status', 'In progress; not yet installable'], ['Made with', 'SwiftUI, three.js, Node, Python'], ['Code', 'Private'], ['Site', 'bold.gochris.work', 'https://bold.gochris.work']],
+    thumb: '/media/works/bold/thumb-b.webp', // the home screen on the Duo in its frame, centred on a clear 4:3 so the map's crop leaves it whole
+    reel: ['fig:bold-devices@1', 'fig:bold-turn@.8', 'fig:bold-meadow@1.35', 'icon@.42'],
+    reelNotes: [
+      '**One line for every climb.** The higher it goes, the harder the climb. A star means I got to the top. The data here is made up.',
+      '**The same wall, built twice.** At first every hold was a 3D model, and a lot of them came out wrong. Now only the wall is 3D, and the holds come straight from the photo.',
+      '**Flowers at the bottom.** Scroll all the way down the home screen, and they grow.',
+      '**The icon.** The little climber from the app, holding up the hold it was after.',
+    ],
+    info: [['Role', 'Design and development, solo'], ['Years', 'December 2026 – now'], ['Platform', 'iPhone, iOS 18 or later; foldables too'], ['Status', 'In development, not available yet'], ['Made with', 'SwiftUI, three.js, Node, Python, Claude'], ['Code', 'Private'], ['Site', 'bold.gochris.work', 'https://bold.gochris.work'], ['Photo', 'The orange shoes in the screens: Brett Jordan, CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Five_ten_anasazi_pro_orange.jpg']],
   },
   // Draft: real recordings and photos first; figures in code to come, asked about before drawing (outline in map-facts.ts, 'piko').
   'piko': {

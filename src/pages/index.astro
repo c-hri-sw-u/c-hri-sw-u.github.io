@@ -26,6 +26,8 @@ import JustJazzStageReel from '../components/lab/JustJazzStageReel.astro';
 import JustJazzWindowReel from '../components/lab/JustJazzWindowReel.astro';
 import JustJazzAngelReel from '../components/lab/JustJazzAngelReel.astro';
 import BoldDevices from '../components/lab/BoldDevices.astro';
+import BoldTurn from '../components/lab/BoldTurn.astro';
+import BoldMeadow from '../components/lab/BoldMeadow.astro';
 import WitnessLog from '../components/lab/WitnessLog.astro';
 import WitnessRooms from '../components/lab/WitnessRooms.astro';
 import RabbitReplyScreen from '../components/lab/RabbitReplyScreen.astro';
@@ -38,7 +40,7 @@ import LinoSpark from '../components/lab/LinoSpark.astro';
 import LinoMonkey from '../components/lab/LinoMonkey.astro';
 // Pictures drawn in code that a work page puts on the reel ('fig:<name>' in its reel list). Each is drawn once, here,
 // out of sight, and the reel moves the live one onto its page (and into the enlarged view), so it keeps moving there.
-const FIGS = { 'lino-spark': LinoSpark, 'lino-monkey': LinoMonkey, 'rabbit-opener': RabbitOpener, 'rabbit-loop': RabbitLoop, 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'nightshift-light': NightshiftLightReel, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
+const FIGS = { 'lino-spark': LinoSpark, 'lino-monkey': LinoMonkey, 'rabbit-opener': RabbitOpener, 'rabbit-loop': RabbitLoop, 'risee-quick': RiseeQuick, 'risee-screen': RiseeScreen, 'risee-orbit': RiseeOrbit, 'nightshift-screen': NightshiftScreen, 'nightshift-touch': NightshiftTouch, 'nightshift-light': NightshiftLightReel, 'bread-decode': BreadDecode, 'banana-case': BananaCaseReel, 'banana-fit': BananaFitReel, 'banana-shapes': BananaShapes, 'justjazz-stage': JustJazzStageReel, 'justjazz-window': JustJazzWindowReel, 'justjazz-angel': JustJazzAngelReel, 'bold-devices': BoldDevices, 'bold-turn': BoldTurn, 'bold-meadow': BoldMeadow, 'witness-log': WitnessLog, 'witness-rooms': WitnessRooms } as const;
 const reelFigs = [...new Set(Object.values(newPages).flatMap(p => p.reel ?? []).filter(m => m.startsWith('fig:')).map(m => m.slice(4).split('@')[0]))] as (keyof typeof FIGS)[];
 const X_URL = 'https://x.com/gochriswu'; // the kiwi leads here
 
@@ -61,13 +63,15 @@ const OPEN: Record<string, { label: string; url: string }> = {
   nightshift: { label: 'Try it in your browser', url: 'https://nightshift.gochris.work' },
   bold: { label: 'Visit BOLD’s website', url: 'https://bold.gochris.work' },
 };
-// The products anyone can open today, turning at the foot of the name's card (.wheel), in this order.
+// The products, turning at the foot of the name's card (.wheel), in this order: those anyone can open today, then what is
+// still in development (dev), marked as such; its link goes to its page here, since there is nothing to open yet.
 const PRODUCTS = [
   { id: 'lino-app', name: 'Lino', icon: '/media/works/lino-app/app-icon.webp' },
   { id: 'nightshift', name: 'Nightshift', icon: '/media/works/nightshift/app-icon.webp' },
   { id: 'justjazz', name: 'JustJazz', icon: '/media/works/justjazz/icon-phone.png' },
   { id: 'risee', name: 'Risee', icon: '/media/works/risee/app-icon-ios.webp' },
-].map(p => ({ ...p, what: cells.find(c => c.id === p.id)!.what, url: OPEN[p.id].url }));
+  { id: 'bold', name: 'BOLD', icon: '/media/works/bold/app-icon.webp', what: 'Climbing log', dev: true },
+].map(p => ({ ...p, what: p.what ?? cells.find(c => c.id === p.id)!.what, url: p.dev ? `/works/${p.id}` : OPEN[p.id].url }));
 // Pinned works come first in every reel that holds them, in this order; the rest follow, newest first.
 const PINNED = ['lino-app'];
 // Works that stay out while the map is folded, and open at once, as Lino does: on a phone with the name, on a computer the mark alone, name and photo when pointed at. 'up', on a phone: the name goes over the mark, where another work sits just under it.
@@ -511,13 +515,11 @@ const SITE = (() => {
       .slide.in :is(img, .fs):not(.fig *) { opacity: 1; transform: rotate(var(--r)) }
       /* A figure on the reel: drawn at its page width (--fw) on the page's own ground, scaled to its place */
       .figs { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none }
-      .figs :is(.bd-phone, .bd-duo)::after, .figs :is(.nt-rim, .nt-disp) { background-image: none !important } /* their pictures come when the reel takes them */
+      .figs :is(.bd-phone, .bd-duo, .bmw-phone)::after, .figs :is(.nt-rim, .nt-disp) { background-image: none !important } /* their pictures come when the reel takes them */
       .fig { --cap: initial; --fw: 920px; width: var(--fw); background: var(--bg); transform-origin: 0 0 } /* the reel's --cap (the caption's height) is not the orbit's capsule colour */
       .fig :is(.rm-hint, .re-hint) { display: none } /* the hints are for the work page, where you can try it */
-      [data-style='b'] .slide .fs[data-fig='bold-devices']:not(.fig *), [data-style='b'] .zoomer > .fig[data-fig='bold-devices'] { box-shadow: none; border-radius: 0; overflow: visible }
-      [data-style='b'] .fig[data-fig='bold-devices'] { background: none }
-      /* BOLD's others in B lie on the page with no shadow: the grey holds, the icon */
-      [data-style='b'] :is(.slide, .zoomer) img[src$='/bold/look/stones.webp']:not(.fig *) { box-shadow: none; border-radius: 0; object-fit: contain }
+      [data-style='b'] .slide .fs:is([data-fig='bold-devices'], [data-fig='bold-turn'], [data-fig='bold-meadow']):not(.fig *), [data-style='b'] .zoomer > .fig:is([data-fig='bold-devices'], [data-fig='bold-turn'], [data-fig='bold-meadow']) { box-shadow: none; border-radius: 0; overflow: visible }
+      .fig:is([data-fig='bold-devices'], [data-fig='bold-turn'], [data-fig='bold-meadow']) { background: none } .fig[data-fig='bold-meadow'] { --fw: 320px } .fig[data-fig='bold-turn'] { --fw: 780px } .fig .btu-say { display: none }
       /* (BOLD's icon: see below, with every work's) */
       .fig :is(.nsscreen figcaption, .nsscreen .lab-ctl, .nstouch .nt-try) { display: none } /* Nightshift's: its words and controls are the page's */
       .fig .nstouch :is(.nt-tile p, .nt-cap) { display: none } /* on the reel, the two pictures alone */
@@ -761,7 +763,7 @@ const SITE = (() => {
       .says { display: grid; margin-top: 8px; text-align: center }
       .says a { grid-area: 1 / 1; justify-self: center; padding: 4px 12px; border-radius: 10px; color: var(--fg); text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s }
       .says a.on { opacity: 1; visibility: visible; transition: opacity .25s .1s, visibility 0s } .says a:focus-visible { outline: 2px solid var(--dim) }
-      .says :is(b, span) { display: block } .says b { font-weight: 600; line-height: 1.4 } .says span { font-size: 13px; line-height: 1.4; color: var(--dim) }
+      .says :is(b, span) { display: block } .says b { font-weight: 600; line-height: 1.4 } .says span { font-size: 13px; line-height: 1.4; color: var(--dim) } .says i { display: inline-block; margin-left: 7px; padding: 0 7px; border-radius: 99px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 30%, transparent); font-style: normal; font-size: 11px; line-height: 17px; color: var(--fg) } /* not out yet */
       [data-style='b'] .says b { font: 700 23px/1.1 Caveat, cursive } .says a:hover b, .drum:not(.held):has(.front:hover) + .says b { text-decoration: underline 1px; text-underline-offset: 4px }
       .says b { position: relative; width: fit-content; margin-inline: auto } .says svg { position: absolute; left: calc(100% + 5px); top: 50%; width: 9px; height: 9px; margin-top: -4px; fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: translate .2s, stroke .2s } /* out, to its site */
       :is(.says a:hover, .drum:not(.held):has(.front:hover) + .says) svg { stroke: var(--fg); translate: 2px -2px }
@@ -798,8 +800,8 @@ const SITE = (() => {
       .fig { user-select: none; -webkit-user-select: none } /* the figures drawn in code, in the reel and enlarged: dragging plays them, it does not select their words */
       [data-style='a'] .slide :is(img, .fs):not(.fig *) { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.6) }
       [data-style='a'] .zoomer > :is(img, .fig) { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 20px 60px rgba(0,0,0,.7) }
-      [data-style='a'] :is(.slide, .zoomer) :is(img.ic, img[src$='/bold/look/stones.webp'], img[src*='banana-exoskeleton/dataset']):not(.fig *) { box-shadow: none }
-      [data-style='a'] :is(.slide .fs, .zoomer > .fig):is([data-fig='bold-devices'], [data-fig='risee-orbit'], [data-fig='banana-fit'], [data-fig='banana-case'], [data-fig='bread-decode']):not(.fig *) { box-shadow: none } /* drawn straight on the page: no edge, no card */
+      [data-style='a'] :is(.slide, .zoomer) :is(img.ic, img[src*='banana-exoskeleton/dataset']):not(.fig *) { box-shadow: none }
+      [data-style='a'] :is(.slide .fs, .zoomer > .fig):is([data-fig='bold-devices'], [data-fig='bold-turn'], [data-fig='bold-meadow'], [data-fig='risee-orbit'], [data-fig='banana-fit'], [data-fig='banana-case'], [data-fig='bread-decode']):not(.fig *) { box-shadow: none } /* drawn straight on the page: no edge, no card */
       [data-style='a'] .caption { font-size: 16px }
       /* A's small map is a tile, as A's buttons are solid shapes: a rounded rectangle */
       [data-style='a'] .mini { background: #1b1b1b; border-radius: 14px } /* filled as A's buttons are, no outline */
@@ -1047,10 +1049,10 @@ const SITE = (() => {
     <span class="me-man" aria-hidden="true"><img class="still" src="/icon/walking/walking-default.svg" alt="" />{walkFrames.map(src => <img src={src} alt="" />)}</span>
     <p>Design engineer, founder of <a href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</p>
     <Reach />
-    <!-- What I made that you can open: the icons stand on a drum that turns; the one in front has its name and a line. Twice round, so both sides are always filled. -->
+    <!-- What I made that you can open, and what is on its way: the icons stand on a drum that turns; the one in front has its name and a line. Twice round, so both sides are always filled. -->
     <div class="wheel" id="wheel">
       <div class="drum" aria-hidden="true">{[...PRODUCTS, ...PRODUCTS].map(p => <img src={p.icon} alt="" draggable="false" />)}</div>
-      <div class="says">{PRODUCTS.map((p, i) => <a class:list={{ on: !i }} href={p.url} target="_blank" rel="noopener"><b>{p.name}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 8.5l7-7M3 1.5h5.5V7" /></svg></b><span>{p.what}</span></a>)}</div>
+      <div class="says">{PRODUCTS.map((p, i) => <a class:list={{ on: !i }} href={p.url} target={p.dev ? undefined : '_blank'} rel={p.dev ? undefined : 'noopener'}><b>{p.name}{!p.dev && <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 8.5l7-7M3 1.5h5.5V7" /></svg>}</b><span>{p.what}{p.dev && <i>In development</i>}</span></a>)}</div>
     </div>
   </section>
   </div>
@@ -1904,6 +1906,7 @@ const SITE = (() => {
       'nightshift-touch': 'drag on the trackpad to scratch',
       'witness-rooms': 'click How much or Doing what',
       'bread-decode': 'drag across the bread to scan it',
+      'bold-turn': 'drag to turn both walls',
       'rabbit-opener': 'drag or scroll to turn the wheel · press the side button to replay',
     };
     // The same for a finger, said on a phone under the enlarged figure (zoom)

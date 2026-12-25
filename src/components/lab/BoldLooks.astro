@@ -1,0 +1,34 @@
+---
+// The looks BOLD's home screen went through in December 2026: ten in the first round, sixteen in the second. The kept one,
+// number 14, has the app's crayon round it.
+const first = Array.from({ length: 10 }, (_, i) => i + 1), second = Array.from({ length: 16 }, (_, i) => i + 11), KEPT = 14;
+const src = (n: number) => `/media/works/bold/looks/${String(n).padStart(2, '0')}.webp`;
+---
+<figure class="boldlooks" aria-label="Twenty-six designs of the same home screen, side by side: ten from the first round, in very different styles, and sixteen from the second. One in the second round, drawn in wax crayon, is ringed.">
+  {[{ name: 'First round', list: first }, { name: 'Second round', list: second }].map((r) => (
+    <div class="blk-round"><span>{r.name}</span><div class="blk-row">{r.list.map((n) => <div class:list={{ kept: n === KEPT }}><img src={src(n)} alt="" loading="lazy" />{n === KEPT && <canvas></canvas>}</div>)}</div></div>
+  ))}
+</figure>
+
+<style is:inline>
+  .boldlooks { margin: 0 auto; max-width: 900px; padding: 0 16px; box-sizing: border-box; display: grid; gap: 32px }
+  .boldlooks .blk-round > span { display: block; margin-bottom: 12px; font-size: 14px; color: var(--dim) }
+  .boldlooks .blk-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 14px }
+  .boldlooks .blk-round:first-of-type .blk-row { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px }
+  .boldlooks .blk-row > div { position: relative } .boldlooks .blk-row > .kept { z-index: 1 }
+  .boldlooks img { display: block; width: 100%; height: auto; border-radius: 12% / 6%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 14%, transparent) }
+  .boldlooks canvas { position: absolute; left: -14px; top: -14px; width: calc(100% + 28px); height: calc(100% + 28px); pointer-events: none }
+  @media (max-width: 640px) { .boldlooks .blk-round:first-of-type .blk-row { grid-template-columns: repeat(5, minmax(0, 1fr)) } .boldlooks .blk-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const canvas = document.querySelector('figure.boldlooks canvas');
+    const wax = window.__boldWax ||= new Promise((r) => { const s = document.createElement('script'); s.src = '/media/works/bold/crayon.js'; s.onload = () => window.BoldCrayon.ready.then(() => r(window.BoldCrayon)); document.head.append(s); });
+    wax.then((C) => new ResizeObserver(() => C.draw(canvas, (w, W, H) => {
+      const m = 7, r = 16, P = [], arc = (x, y, a) => { for (let i = 0; i <= 5; i++) { const b = a + i / 5 * Math.PI / 2; P.push([x + Math.cos(b) * r, y + Math.sin(b) * r]); } }, side = (a, b) => { for (let i = 1; i < 5; i++) P.push([a[0] + (b[0] - a[0]) * i / 5 + w.next(1.2), a[1] + (b[1] - a[1]) * i / 5 + w.next(1.2)]); };
+      side([W * 0.5, m], [W - m - r, m]); arc(W - m - r, m + r, -Math.PI / 2); side([W - m, m + r], [W - m, H - m - r]); arc(W - m - r, H - m - r, 0); side([W - m - r, H - m], [m + r, H - m]); arc(m + r, H - m - r, Math.PI / 2); side([m, H - m - r], [m, m + r]); arc(m + r, m + r, Math.PI); side([m + r, m], [W * 0.62, m + 2]);
+      w.line(P, C.GRADES[4], 4.6);
+    }, { seed: 5 })).observe(canvas));
+  })();
+</script>

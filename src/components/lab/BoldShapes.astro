@@ -1,7 +1,7 @@
 ---
-// The idea: the angle changes a route. The five wall shapes BOLD asks for when it makes a route, seen from the side,
-// as the add-route screen draws them (GitHub/BOLD ios/BOLD/App AddPage.swift WallShape, Art.swift Pen.line and Shake),
-// with how steep each can be set. Ported exactly: the same points, the same seeded wobble, worked out here at build.
+// The idea: the angle changes a route. The four kinds of wall in BOLD, seen from the side,
+// as the add-route screen draws them (GitHub/BOLD ios/BOLD/App AddPage.swift WallShape, Art.swift Pen.line and Shake).
+// Ported exactly: the same points, the same seeded wobble, worked out here at build.
 
 // Shake: the app's random wobble, about -1...1, on 64-bit integers
 function shake(seed: bigint) {
@@ -25,15 +25,14 @@ function pen(points: number[][], seed: number, amount: number) {
 
 const BOX = 44, k = BOX / 34; // the app's tile: 44 pt, drawn from a 34-point side view
 const SHAPES = [
-  { name: 'Vertical', side: [[9, 30], [9, 4]], range: '0°' },
-  { name: 'Slab', side: [[13, 30], [5, 4]], range: '5–30°' },
-  { name: 'Overhang', side: [[6, 30], [19, 5]], range: '5–60°' },
-  { name: 'Bulge', side: [[7, 30], [7, 19], [14, 14], [9, 4]], range: '15–60°' },
-  { name: 'Roof', side: [[5, 30], [5, 17], [11, 11], [30, 10]], range: '50–85°' },
+  { name: 'Slab', side: [[13, 30], [5, 4]] },
+  { name: 'Vertical', side: [[9, 30], [9, 4]] },
+  { name: 'Overhang', side: [[6, 30], [19, 5]] },
+  { name: 'Mixed', side: [[7, 30], [7, 19], [14, 14], [9, 4]] },
 ].map((s) => ({ ...s, d: pen(s.side.map(([x, y]) => [x * k, y * k]), 3, 0.4) }));
 const floor = `M${2 * k} ${30.5 * k}H${32 * k}`;
 ---
-<figure class="boldshapes" aria-label="The five wall shapes BOLD asks for, seen from the side with the climber on the right: vertical; slab, leaning back, 5 to 30 degrees; overhang, leaning out, 5 to 60; bulge, a wall that bends out halfway, 15 to 60; roof, a wall that turns into a ceiling, 50 to 85.">
+<figure class="boldshapes" aria-label="The four kinds of wall, seen from the side with the climber on the right: slab, leaning back; vertical; overhang, leaning out; and mixed, which bends on the way up.">
   <ol>
     {SHAPES.map((s) => (
       <li>
@@ -42,21 +41,19 @@ const floor = `M${2 * k} ${30.5 * k}H${32 * k}`;
           <path class="bss-wall" d={s.d} />
         </svg>
         <b>{s.name}</b>
-        <span>{s.range}</span>
       </li>
     ))}
   </ol>
 </figure>
 
 <style is:inline>
-  .boldshapes { margin: 0 auto; max-width: 720px }
-  .boldshapes ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px }
+  .boldshapes { margin: 0 auto; max-width: 600px }
+  .boldshapes ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
   .boldshapes li { display: flex; flex-direction: column; align-items: center; text-align: center }
   .boldshapes svg { width: 100%; max-width: 128px; aspect-ratio: 1; display: block; overflow: visible }
   .boldshapes path { fill: none; stroke-linecap: round; stroke-linejoin: round }
   .boldshapes .bss-floor { stroke: currentColor; opacity: .3; stroke-width: 1.2 }
-  .boldshapes .bss-wall { stroke: #a8dc1f; stroke-width: 3 }
+  .boldshapes .bss-wall { stroke: currentColor; stroke-width: 3 }
   .boldshapes b { margin-top: 8px; font-weight: 600; font-size: 15px }
-  .boldshapes span { font-size: 14px; opacity: .6; font-variant-numeric: tabular-nums }
-  @media (max-width: 520px) { .boldshapes ol { gap: 4px } .boldshapes b { font-size: 13px } .boldshapes span { font-size: 12px } }
+  @media (max-width: 520px) { .boldshapes ol { gap: 4px } .boldshapes b { font-size: 13px } }
 </style>

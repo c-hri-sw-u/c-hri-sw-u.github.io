@@ -1,0 +1,44 @@
+---
+// The same problem from one photo, rebuilt two ways and turned together: every hold a 3D model from the library (BOLD at
+// abc6259), and the photo laid on the measured wall with the route's holds cut out of it (the app now). Seventeen
+// pictures of each from the app's own 3D page, 23 degrees to either side, in one strip. Drag to turn both.
+---
+<figure class="boldturn" aria-label="One gym wall in 3D, twice, turning together. Left, plain panels with every hold a smooth 3D model. Right, the photo of the wall laid over its measured panels, grey, with the green holds cut out of the photo in colour.">
+  <div class="btu-pair">
+    <div><i data-kind="modelled"></i><b>Every hold modeled in 3D</b><span>first</span></div>
+    <div><i data-kind="flat"></i><b>Holds from the photo</b><span>now</span></div>
+  </div>
+  <p class="btu-say">Drag to turn both.</p>
+</figure>
+
+<style is:inline>
+  .boldturn { margin: 0 auto; max-width: 780px; padding: 0 12px; box-sizing: border-box }
+  .boldturn .btu-pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 4vw, 48px); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none }
+  .boldturn .btu-pair.held { cursor: grabbing }
+  .boldturn .btu-pair > div { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0 }
+  .boldturn i { display: block; width: 100%; aspect-ratio: 400 / 620; background-size: 1700% 100%; background-repeat: no-repeat }
+  .boldturn b { margin-top: 6px; font-weight: 600; font-size: 15px } .boldturn span { font-size: 14px; color: var(--dim) }
+  .boldturn .btu-say { margin: 16px 0 0; text-align: center; font-size: 13px; color: var(--dim) }
+  @media (max-width: 520px) { .boldturn b { font-size: 13px } .boldturn span { font-size: 12px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.boldturn'), pair = fig.querySelector('.btu-pair'), walls = [...fig.querySelectorAll('i')], N = 17;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let at = 3, held = null, mine = false, visible = false, t = 0, last = 0, seen = -1, awake = false;
+    const skin = () => walls.forEach((i) => { i.style.backgroundImage = `url(/media/works/bold/wall/${i.dataset.kind}-${document.documentElement.dataset.style === 'b' ? 'b' : 'a'}.webp)`; });
+    const show = (v) => { at = Math.max(0, Math.min(N - 1, v)); const n = Math.round(at); if (n !== seen) { seen = n; walls.forEach((i) => { i.style.backgroundPosition = `${n / (N - 1) * 100}% 0`; }); } };
+    show(3); const wake = () => { if (awake) return; awake = true; skin(); }; new IntersectionObserver((l, o) => { if (l.some((e) => e.isIntersecting)) { o.disconnect(); wake(); } }, { rootMargin: '700px 0px' }).observe(fig); // on the map it waits for the reel
+    new MutationObserver(() => awake && skin()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
+    pair.addEventListener('pointerdown', (e) => { held = { x: e.clientX, at }; mine = true; pair.classList.add('held'); pair.setPointerCapture(e.pointerId); });
+    pair.addEventListener('pointermove', (e) => { if (held) show(held.at - (e.clientX - held.x) / pair.getBoundingClientRect().width * 30); });
+    for (const n of ['pointerup', 'pointercancel']) pair.addEventListener(n, () => { held = null; pair.classList.remove('held'); });
+    const run = (now) => {
+      requestAnimationFrame(run); const d = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;
+      wake(); if (mine || calm) return;
+      t += d; show(8 - Math.cos(t * 0.8) * 5 - 0.0001);
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) mine = false; }, { threshold: 0.3 }).observe(fig); requestAnimationFrame(run);
+  })();
+</script>
