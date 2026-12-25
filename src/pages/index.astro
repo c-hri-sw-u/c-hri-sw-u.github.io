@@ -2,6 +2,7 @@
 import '../styles/touch.css';
 import Signature from '../components/Signature.astro';
 import Reach from '../components/Reach.astro';
+import { selected as cells } from '../data/home';
 // The homepage: the map, folded into a cross of buttons (design/redesign.md). Two styles on one address: a, dark, the map as a
 // star chart; b, pencil on paper. A first visit follows the system's light or dark; the button at the top right changes it,
 // and the choice is kept in the browser (localStorage 'style'). /reel/<id> renders this page too, open at that work.
@@ -60,6 +61,13 @@ const OPEN: Record<string, { label: string; url: string }> = {
   nightshift: { label: 'Try it in your browser', url: 'https://nightshift.gochris.work' },
   bold: { label: 'Visit BOLD’s website', url: 'https://bold.gochris.work' },
 };
+// The products anyone can open today, turning at the foot of the name's card (.wheel), in this order.
+const PRODUCTS = [
+  { id: 'lino-app', name: 'Lino', icon: '/media/works/lino-app/app-icon.webp' },
+  { id: 'nightshift', name: 'Nightshift', icon: '/media/works/nightshift/app-icon.webp' },
+  { id: 'justjazz', name: 'JustJazz', icon: '/media/works/justjazz/icon-phone.png' },
+  { id: 'risee', name: 'Risee', icon: '/media/works/risee/app-icon-ios.webp' },
+].map(p => ({ ...p, what: cells.find(c => c.id === p.id)!.what, url: OPEN[p.id].url }));
 // Pinned works come first in every reel that holds them, in this order; the rest follow, newest first.
 const PINNED = ['lino-app'];
 // Works that stay out while the map is folded, and open at once, as Lino does: on a phone with the name, on a computer the mark alone, name and photo when pointed at. 'up', on a phone: the name goes over the mark, where another work sits just under it.
@@ -745,6 +753,20 @@ const SITE = (() => {
       [data-style='a'] .me-card nav.reach a { background: #2c2c2c } [data-style='a'] .me-card nav.reach a:is(:hover, :focus-visible) { background: #3a3a3a; outline: none } [data-style='a'] .me-card nav.reach a:active { background: #444 }
       [data-style='b'] .me-card nav.reach a { position: relative; font: 700 21px/1 Caveat, cursive } [data-style='b'] .me-card nav.reach a:is(:hover, :focus-visible, :active) { color: var(--now); outline: none }
       [data-style='b'] .me-card nav.reach a::before { content: ''; position: absolute; inset: 0; border: 1.4px solid color-mix(in srgb, var(--fg) 55%, var(--bg)); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; filter: url(#pencil) }
+      /* The products: icons on a drum seen from outside, the sides turning away and fading into the card */
+      .wheel { margin: 22px -22px 0 }
+      .drum { position: relative; height: 84px; perspective: 520px; overflow: hidden; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none } .drum.held { cursor: grabbing }
+      .drum img { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px; border-radius: 22.5%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 12%, transparent); backface-visibility: hidden; will-change: transform }
+      .says { display: grid; margin-top: 8px; text-align: center }
+      .says a { grid-area: 1 / 1; justify-self: center; padding: 4px 12px; border-radius: 10px; color: var(--fg); text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s }
+      .says a.on { opacity: 1; visibility: visible; transition: opacity .25s .1s, visibility 0s } .says a:focus-visible { outline: 2px solid var(--dim) }
+      .says :is(b, span) { display: block } .says b { font-weight: 600; line-height: 1.4 } .says span { font-size: 13px; line-height: 1.4; color: var(--dim) }
+      [data-style='b'] .says b { font: 700 23px/1.1 Caveat, cursive } .says a:hover b { text-decoration: underline 1px; text-underline-offset: 4px }
+      @media (max-height: 540px) and (min-width: 560px) { /* a phone on its side: beside the words, not under them */
+        .me-card.me-card { width: min(660px, 100% - 2 * var(--m)); padding-right: 322px } .me-card .me-man { right: 305px }
+        .wheel { position: absolute; right: 0; top: 0; bottom: 0; width: 300px; margin: 0; display: grid; align-content: center }
+      }
+      body.me .wheel { animation: me-in .4s cubic-bezier(.2, .8, .2, 1) .42s backwards }
       .me-card .mail a { transition: color .2s } .me-card .mail:has(i.on) a { color: transparent } /* its word gives way to "Copied" */
       .me-card nav.reach .mail i { inset: 0; translate: none; display: grid; place-items: center; color: var(--fg); font-size: inherit } [data-style='b'] .me-card nav.reach .mail i { font-size: 21px } .me-card nav.reach .mail i.long { font-size: 13px }
       @media (prefers-reduced-motion: reduce) { body .me-back.me-back, body .me-card.me-card { transition: none } .me-card.me-card * { animation: none !important; stroke-dashoffset: 0 !important } }
@@ -1022,6 +1044,11 @@ const SITE = (() => {
     <span class="me-man" aria-hidden="true"><img class="still" src="/icon/walking/walking-default.svg" alt="" />{walkFrames.map(src => <img src={src} alt="" />)}</span>
     <p>Design engineer, founder of <a href={`/works/${NOW}`}>Lino</a>.<br>Building things across software, hardware and space.</p>
     <Reach />
+    <!-- What I made that you can open: the icons stand on a drum that turns; the one in front has its name and a line. Twice round, so both sides are always filled. -->
+    <div class="wheel" id="wheel">
+      <div class="drum" aria-hidden="true">{[...PRODUCTS, ...PRODUCTS].map(p => <img src={p.icon} alt="" draggable="false" />)}</div>
+      <div class="says">{PRODUCTS.map((p, i) => <a class:list={{ on: !i }} href={p.url} target="_blank" rel="noopener"><b>{p.name}</b><span>{p.what}</span></a>)}</div>
+    </div>
   </section>
   </div>
 
@@ -1799,7 +1826,47 @@ const SITE = (() => {
       meWalk = setInterval(() => { i++; const on = performance.now() - t0 < 1250; show(on); if (!on) clearInterval(meWalk); }, 90);
     };
     const reduceMe = matchMedia('(prefers-reduced-motion: reduce)');
-    const openMe = on => { body.classList.toggle('me', on); meBtn.setAttribute('aria-expanded', String(on)); if (on) { meCard.focus({ preventScroll: true }); walkIn(); } };
+    // The drum of products on the card: it turns by itself, a step at a time, until you take it. Drag it, press a side one to bring
+    // it to the front, press the front one to open it; with its name focused, ← and → turn it.
+    const wheel = (() => {
+      const drum = document.querySelector('.drum'), tiles = [...drum.children], says = [...document.querySelectorAll('.says a')], n = tiles.length, m = says.length;
+      const STEP = 34, R = 150, still = matchMedia('(prefers-reduced-motion: reduce)');
+      let p = 0, to = 0, raf = 0, timer = 0, drag = null, moved = false, taken = false, over = false, front = 0;
+      const away = i => { const d = (((i - p) % n) + n) % n; return d > n / 2 ? d - n : d; }; // steps from the front, the short way round
+      function draw() {
+        tiles.forEach((t, i) => {
+          const d = away(i), a = Math.abs(d);
+          t.style.transform = `translateZ(${-R}px) rotateY(${d * STEP}deg) translateZ(${R}px)`;
+          t.style.opacity = Math.max(0, a < 1 ? 1 - .4 * a : .6 - .4 * (a - 1)); t.style.visibility = a > 2.5 ? 'hidden' : '';
+        });
+        const f = ((Math.round(p) % m) + m) % m;
+        if (f !== front) { const had = says[front] === document.activeElement; says[front].classList.remove('on'); says[front = f].classList.add('on'); if (had) says[f].focus({ preventScroll: true }); }
+      }
+      function run() { // the same pace at any refresh rate
+        cancelAnimationFrame(raf); let last = performance.now();
+        const tick = now => { p += (to - p) * (1 - Math.exp(-(now - last) / 130)); last = now;
+          if (Math.abs(to - p) < .002) { p = to; return draw(); }
+          draw(); raf = requestAnimationFrame(tick); };
+        if (still.matches) { p = to; draw(); } else raf = requestAnimationFrame(tick);
+      }
+      const turn = by => { taken = true; to = Math.round(to) + by; run(); };
+      drum.addEventListener('pointerdown', e => { if (e.button) return; taken = true; moved = false; cancelAnimationFrame(raf); drag = { x: e.clientX, p, v: 0, at: e.clientX, t: e.timeStamp }; });
+      drum.addEventListener('pointermove', e => {
+        if (!drag) return;
+        if (!moved && Math.abs(e.clientX - drag.x) < 5) return;
+        if (!moved) { moved = true; drum.setPointerCapture(e.pointerId); drum.classList.add('held'); }
+        const dt = Math.max(1, e.timeStamp - drag.t); drag.v = .6 * drag.v + .4 * (drag.at - e.clientX) / dt; drag.at = e.clientX; drag.t = e.timeStamp;
+        p = drag.p + (drag.x - e.clientX) / 84; draw();
+      });
+      const drop = e => { if (!drag) return; const flung = e.timeStamp - drag.t < 80 ? drag.v * 1.6 : 0; drag = null; drum.classList.remove('held'); to = Math.round(p + Math.max(-2, Math.min(2, flung))); run(); };
+      for (const t of ['pointerup', 'pointercancel', 'pointerleave']) drum.addEventListener(t, drop);
+      drum.addEventListener('click', e => { if (moved) return; const i = tiles.indexOf(e.target); if (i < 0) return; const d = Math.round(away(i)); d ? turn(d) : says[front].click(); });
+      const el = document.getElementById('wheel'); point(el, () => { over = true; }, () => { over = false; });
+      draw();
+      return { turn, has: t => says.includes(t), open(on) { clearInterval(timer); taken = false; if (!on) return; cancelAnimationFrame(raf); p = to = 0; draw();
+        if (!still.matches) timer = setInterval(() => { if (taken) return clearInterval(timer); if (!over && !document.hidden && !el.contains(document.activeElement)) { to += 1; run(); } }, 2800); } };
+    })();
+    const openMe = on => { wheel.open(on); body.classList.toggle('me', on); meBtn.setAttribute('aria-expanded', String(on)); if (on) { meCard.focus({ preventScroll: true }); walkIn(); } };
     meBtn.addEventListener('click', () => openMe(true));
     for (const el of document.querySelectorAll('#me-back, .me-x')) el.addEventListener('click', () => openMe(false));
     addEventListener('keydown', e => {
@@ -1808,9 +1875,10 @@ const SITE = (() => {
       e.stopImmediatePropagation();
       if (e.key === 'Escape') { openMe(false); meBtn.focus({ preventScroll: true }); }
       else if (e.key === 'Tab') { // round the card's own links and its cross
-        const all = [...document.querySelectorAll('#me :is(a, button)')], at = all.indexOf(document.activeElement);
+        const all = [...document.querySelectorAll('#me :is(a:not(.says a:not(.on)), button)')], at = all.indexOf(document.activeElement);
         e.preventDefault(); all[(at + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
       }
+      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && wheel.has(document.activeElement)) { e.preventDefault(); wheel.turn(e.key === 'ArrowLeft' ? -1 : 1); }
     }, true);
     matchMedia('(max-width: 700px)').addEventListener('change', () => openMe(false));
     addEventListener('pageshow', e => e.persisted && openMe(false));
