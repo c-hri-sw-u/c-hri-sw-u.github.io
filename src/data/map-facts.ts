@@ -233,17 +233,15 @@ export const facts: Record<string, Facts> = {
     state: 'In development: runs on one iPhone, nothing to install. Not built: Apple Health, a connection to other AI apps. Those must not be described as there.',
     page: {
       // The page is written in work-pages.ts. What each part stands on:
-      intro: 'how the app got simpler, and how it came to look like one thing',
+      // It shows the finished design, not the versions before it (Chris, December 25, 2026).
+      intro: 'a climbing log in one crayon',
       sections: [
-        { title: 'First try', why: 'Summer 2025, archived branch of the repo: FastSAM and k-means, three pictures from its own output on one gym photo.' },
-        { title: 'Second try', why: '33 shapes in the library; classification tests of 24 holds; 55 photos from one gym, 11 routes rebuilt. Chris: "walls are OK, holds have many errors".' },
-        { title: 'Wall 3D, holds flat', why: 'Decided December 24, 2026: photo on the measured wall, flat holds 4 cm off it. The figure turns pictures from the app\'s own 3D page, before and after.' },
-        { title: 'A climber who climbs', why: 'Experiment of December 24 (experiments/climb); the order of moves was guessed from photos and not checked. Not in the app.' },
-        { title: 'Checking in', why: 'Decided December 24, 11:31 PM; in the app since December 25. Screens show a made-up year.' },
-        { title: 'Looks', why: '11 reference pictures (other people\'s work, not shown), 10 looks, then 16; number 14 kept.' },
-        { title: 'One stroke', why: 'The rules in design/README.md: every line means something, colour is the grade, one climber.' },
-        { title: 'Crayon on gear', why: 'Mockups of December 24: six kinds, open outlines, a ring at 7.5 pt, then 2 pt in a colour from the photo (Ring.swift).' },
-        { title: 'Flowers', why: 'Meadow and GearLine in Garden.swift, both in the pale grey "plant".' },
+        { title: 'One climb, one line', why: 'The rules in design/README.md: every line means something, colour is the grade.' },
+        { title: 'The same crayon on every screen', why: 'design/README.md: one climber, one set of icons with one line width, neutral greys, black or white page.' },
+        { title: 'The wall, in gray', why: 'Photo on the measured wall, holds picked by tap, a line per session (cross where it ended, star when sent), the page after a first send.' },
+        { title: 'Shoes and gear', why: 'Cut out on the phone; ring in a colour from the photo, 2 pt off the edge (Ring.swift).' },
+        { title: 'A card to send', why: 'Share styles of the app, pictures as the app saves them.' },
+        { title: 'Flowers', why: 'Meadow and GearLine in Garden.swift.' },
       ],
     },
   },

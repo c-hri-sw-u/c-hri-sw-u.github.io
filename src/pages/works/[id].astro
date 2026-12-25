@@ -63,11 +63,8 @@ import RabbitMemory from '../../components/lab/RabbitMemory.astro';
 import RabbitWheel from '../../components/lab/RabbitWheel.astro';
 import RabbitAlley from '../../components/lab/RabbitAlley.astro';
 import BoldDevices from '../../components/lab/BoldDevices.astro';
-import BoldShapes from '../../components/lab/BoldShapes.astro';
 import BoldTurn from '../../components/lab/BoldTurn.astro';
-import BoldLooks from '../../components/lab/BoldLooks.astro';
 import BoldTally from '../../components/lab/BoldTally.astro';
-import BoldRing from '../../components/lab/BoldRing.astro';
 import BoldMeadow from '../../components/lab/BoldMeadow.astro';
 import LinoSideBySide from '../../components/lab/LinoSideBySide.astro';
 import LinoTools from '../../components/lab/LinoTools.astro';
@@ -440,11 +437,8 @@ const isVideo = (m: Media) => /\.mp4$/i.test(m.src);
         {s.figure === 'justjazz-iterate' && <div class="context"><JustJazzIterate /></div>}
         {s.figure === 'justjazz-details' && <JustJazzDetails text={s.text} />}
         {s.figure === 'justjazz-model' && <div class="context"><JustJazzModel /></div>}
-        {s.figure === 'bold-shapes' && <div class="context"><BoldShapes /></div>}
         {s.figure === 'bold-turn' && <div class="context"><BoldTurn /></div>}
-        {s.figure === 'bold-looks' && <div class="context"><BoldLooks /></div>}
         {s.figure === 'bold-tally' && <div class="context"><BoldTally /></div>}
-        {s.figure === 'bold-ring' && <div class="context"><BoldRing /></div>}
         {s.figure === 'bold-meadow' && <div class="context"><BoldMeadow /></div>}
         {s.figure === 'banana-fit' && <div class="context"><BananaFit /></div>}
         {s.figure === 'banana-steps' && <div class="context"><BananaSteps /></div>}
