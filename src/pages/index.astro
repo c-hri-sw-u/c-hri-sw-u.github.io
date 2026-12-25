@@ -62,7 +62,7 @@ const OPEN: Record<string, { label: string; url: string }> = {
 };
 // Pinned works come first in every reel that holds them, in this order; the rest follow, newest first.
 const PINNED = ['lino-app'];
-// Works that stay out while the map is folded, and open at once, as Lino does: the name, and on a computer the photo when pointed at. 'up', on a phone: the name goes over the mark, where another work sits just under it.
+// Works that stay out while the map is folded, and open at once, as Lino does: on a phone with the name, on a computer the mark alone, name and photo when pointed at. 'up', on a phone: the name goes over the mark, where another work sits just under it.
 const NAMED: Record<string, 'up' | 'down'> = { risee: 'up', nightshift: 'down', 'space-self-log': 'down', piko: 'down' };
 const items = works.map(w => {
   const d = details[w.id];
@@ -390,14 +390,14 @@ const SITE = (() => {
       .cap-t.now .l1 { position: relative }
       :is(.node .nm, .cap-t .t) i { font: italic 400 1em/1 Georgia, serif; color: var(--now) } [data-style='b'] :is(.node .nm, .cap-t .t) i { font: inherit }
       body[data-level='1']:not(.full) .node.now { pointer-events: auto }
-      /* A few more stand out on the cross as Lino does (NAMED), lit as on the whole map; Lino's alone is orange. On a computer each brings
-         out its photo when pointed at, placed by fitNames(); on a phone the name alone, centred on the mark, under it or over it. */
+      /* A few more stand out on the cross as Lino does (NAMED), lit as on the whole map; Lino's alone is orange. On a computer the mark alone, which brings
+         out its name and photo when pointed at, placed by fitNames(); on a phone the name alone, centred on the mark, under it or over it. */
       body[data-level='1']:not(.full) .node.named { pointer-events: auto }
       body[data-level='1']:not(.full, .hot) .node.named .g { opacity: .9 }
-      body[data-level='1']:not(.full, .hot) .node:is(.now, .named) .nm { display: block; opacity: 1; color: var(--fg) }
-      body[data-level='1']:not(.full, .hot) .node.named .nm { color: color-mix(in srgb, var(--fg) 88%, var(--bg)) } body[data-level='1']:not(.full, .hot) .node.named.pick .nm { color: var(--fg) }
-      body[data-level='1']:not(.full, .hot) .node.named .nm small { display: none }
       @media (max-width: 700px) {
+        body[data-level='1']:not(.full, .hot) .node:is(.now, .named) .nm { display: block; opacity: 1; color: var(--fg) }
+        body[data-level='1']:not(.full, .hot) .node.named .nm { color: color-mix(in srgb, var(--fg) 88%, var(--bg)) } body[data-level='1']:not(.full, .hot) .node.named.pick .nm { color: var(--fg) }
+        body[data-level='1']:not(.full, .hot) .node.named .nm small { display: none }
         body[data-level='1']:not(.full, .hot) .node.now .nm { translate: calc(50% + 14px) -8px }
         body[data-level='1']:not(.full, .hot) .node.named .nm { left: 0; right: auto; top: 18px; translate: -50% 0 }
         body[data-level='1']:not(.full, .hot) .node.named.up .nm { top: auto; bottom: 16px }
@@ -406,13 +406,11 @@ const SITE = (() => {
         /* The works without a name answer too: pointed at, the mark lights up and brings its name and photo, and it opens. */
         body[data-level='1']:not(.full, .hot) .node { pointer-events: auto } body[data-level='1']:not(.full, .hot) .node .nm small { display: none }
         body[data-level='1']:not(.full, .hot) .node.pick .g { opacity: 1; transform: scale(1.15) } body[data-level='1']:not(.full, .hot) .node.pick .nm { opacity: 1 }
-        /* The name at its mark; pointed at, or in its turn (peek), the photo comes out and the name goes to it, as on the whole map */
+        /* No name at rest: pointed at, the photo comes out with its name; in its turn (peek), the photo alone */
         body[data-level='1']:not(.full, .hot) .node .nm { translate: var(--name-x, 0px) var(--name-y, 0px); pointer-events: none }
-        body[data-level='1']:not(.full, .hot) .node:is(.now, .named) .name-hit { position: absolute; left: var(--hit-x); top: var(--hit-y); width: var(--hit-w); height: var(--hit-h) }
-        body[data-level='1']:not(.full, .hot) .node:is(.pick, .peek) .nm { translate: var(--caption-x, 0px) var(--caption-y, 0px); pointer-events: auto }
+        body[data-level='1']:not(.full, .hot) .node.pick .nm { translate: var(--caption-x, 0px) var(--caption-y, 0px); pointer-events: auto }
         body[data-level='1']:not(.full, .hot) .node:is(.pick, .peek) .thumb { opacity: 1; transform: rotate(var(--r)); pointer-events: auto }
         body.picking[data-level='1']:not(.full, .hot) .node.peek:not(.pick) .thumb { opacity: 0; pointer-events: none } /* one at a time, once you point */
-        body.picking[data-level='1']:not(.full, .hot) .node.peek:not(.pick) .nm { translate: var(--name-x, 0px) var(--name-y, 0px) }
         /* what is pointed at is what is seen: a photo lies over its neighbour's target, which is wider than the mark */
         body[data-level='1']:not(.full, .hot) .node::before { z-index: 3 }
         body[data-level='1']:not(.full, .hot) .node :is(.thumb, .nm) { z-index: 4 } body[data-level='1']:not(.full, .hot) .node.pick :is(.thumb, .nm) { z-index: 5 }
@@ -1162,7 +1160,8 @@ const SITE = (() => {
   <div class="figs" aria-hidden="true">{reelFigs.map(k => { const C = FIGS[k]; return <div class="fig" data-fig={k}><C alt={k === 'lino-spark' ? linoAlts[k] : undefined} first={!!reelAt && !!newPages[reelAt]?.reel?.some(m => m.split('@')[0] === `fig:${k}`)} /></div>; })}</div>
 
   <script define:vars={{ items, MAN, treesUrl }}>
-    const NAME = { D: 'Digital', P: 'Physical', R: 'Grounded', V: 'Speculative' };
+    const NAME = { D: 'Digital', P: 'Physical', R: 'Grounded', V: 'Speculative', S: 'Selected' }; // S: not a direction, the few that stay lit on the cross
+    const holds = (w, k) => k === 'S' ? !!(w.now || w.named) : w.v === k || w.h === k; // whether a reel of k has this work
     // What each direction means, said once, under the cross while you point at it (or step to it).
     // Up and down: what a work is mostly made of. Left and right: how far it reached past its own time, as it was made
     // (a guess that has since come true stays speculative).
@@ -1198,7 +1197,7 @@ const SITE = (() => {
     const pills = [...document.querySelectorAll('.pill[data-k]')];
     const nodes = [...document.querySelectorAll('.node')];
     const walker = document.getElementById('walker');
-    let scopeKeys = null; // what the open reel holds: [] every work, [k] a half, [k, k2] a quarter
+    let scopeKeys = null; // what the open reel holds: [] every work, [k] a half, [k, k2] a quarter, ['S'] the selected
 
     // Light the part of the map a direction (or a quadrant, two letters) stands for; null lights nothing.
     let laid = false; // fitNames has run
@@ -1232,7 +1231,7 @@ const SITE = (() => {
     }
     // A direction, from the cross: its half opens in the reel at once, from the first. The second direction is chosen there, on the label.
     const enter = k => openScope(walkerTarget([k]), [k]);
-    const few = n => n.matches('.now, .named'); // the ones that keep their names on the cross
+    const few = n => n.matches('.now, .named'); // the ones that stay lit on the cross
     // What can be opened: every work; on a phone's cross, where the marks are small and close, the few.
     const canOpen = n => isFull() || (body.dataset.level === '1' && (!phone.matches || few(n)) && getComputedStyle(n).pointerEvents !== 'none');
     // Only these take the keyboard, as only they take the pointer.
@@ -1369,7 +1368,7 @@ const SITE = (() => {
     // The reel has its own address, the work shown: /reel/risee. A work sits in one quarter, so that is enough,
     // and a link still holds when the work moves on the map. Opening the reel is a step in the browser's history (so
     // Back closes it); turning a page only changes the address.
-    const reelUrl = id => `/reel/${id}` + (scopeKeys ? `?in=${scopeKeys.length ? scopeKeys.join('').toLowerCase() : 'all'}` : '');
+    const reelUrl = id => `/reel/${id}` + (scopeKeys ? `?in=${scopeKeys[0] === 'S' ? 'selected' : scopeKeys.length ? scopeKeys.join('').toLowerCase() : 'all'}` : '');
     const mapUrl = () => '/';
     // The moving pictures are heavy (up to 1 MB): each shows its first frame, <name>-still.webp, until it has come whole
     const MOVING = ['/media/works/piko/caught-reel.webp', '/media/works/piko/happy-reel.webp', '/media/works/banana-exoskeleton/dataset.webp'];
@@ -1412,8 +1411,8 @@ const SITE = (() => {
       if (fromMap && !phone.matches) unfold(false); // or the whole map, if that was the way in
     }
     // What a reel holds, in its order: the pinned works, then the others, newest first.
-    const reelOf = keys => { const ws = items.filter(w => keys.every(k => w.v === k || w.h === k)).reverse(); return [...ws.filter(w => w.pin !== null).sort((a, b) => a.pin - b.pin), ...ws.filter(w => w.pin === null)]; };
-    // A reel of what is lit, opened at one work: every work, a half, or a quarter.
+    const reelOf = keys => { const ws = items.filter(w => keys.every(k => holds(w, k))).reverse(); return [...ws.filter(w => w.pin !== null).sort((a, b) => a.pin - b.pin), ...ws.filter(w => w.pin === null)]; };
+    // A reel of what is lit, opened at one work: every work, a half, a quarter, or the selected.
     function openScope(id, keys, push = true) {
       if (body.dataset.level !== '3') { fromMap = isFull() || (!push && !keys.length); if (isFull()) fold(); level1(); } // else the reel only changes what it holds
       scopeKeys = keys; aim = null;
@@ -1458,7 +1457,7 @@ const SITE = (() => {
     function drawWhere() {
       const ks = scopeKeys || [], up = ks.find(k => k === 'D' || k === 'P'), side = ks.find(k => k === 'R' || k === 'V'), both = up && side;
       whereBtn.classList.toggle('both', !!both);
-      whereBtn.querySelector('.w1').textContent = NAME[up || side] || 'All works';
+      whereBtn.querySelector('.w1').textContent = NAME[up || side || ks[0]] || 'All works';
       whereBtn.querySelector('.w2').textContent = both ? NAME[side] : '';
       whereBtn.querySelector('b').textContent = both ? list.length : '';
       whereBtn.setAttribute('aria-label', `${ks.map(k => NAME[k]).join(' and ') || 'All works'}, ${list.length} works. Change`);
@@ -1475,8 +1474,8 @@ const SITE = (() => {
     const fuseBox = whereEl.querySelector('.where-fuse'), neck = fuseBox.querySelector('path');
     const cell = k => whereEl.querySelector(`.where-panel button[data-k="${k}"]`);
     function fuseWhere(over) { // over: the direction pointed at, if any
-      const ks = scopeKeys || [], axis = k => 'DP'.includes(k) ? 0 : 1;
-      const held = ks.length ? ks : ['']; // All is one of them: held while no direction is
+      const some = scopeKeys?.[0] === 'S', ks = some ? [] : scopeKeys || [], axis = k => 'DP'.includes(k) ? 0 : 1;
+      const held = some ? [] : ks.length ? ks : ['']; // All is one of them: held while no direction is
       const from = over && !ks.includes(over) ? ks.find(k => axis(k) !== axis(over)) : null; // what it would join
       const pair = from ? [from, over] : ks.length === 2 ? ks : null;
       const shown = from ? pair : over !== undefined && !held.includes(over) ? [...held, over] : held; // pointing past a pair: the one it would replace steps back
@@ -1505,10 +1504,10 @@ const SITE = (() => {
       b.addEventListener('focus', () => { if (b.matches(':focus-visible')) fuseWhere(b.dataset.k); }); b.addEventListener('blur', () => fuseWhere());
     });
     function choose(k) {
-      const now = scopeKeys || [], axis = k === 'D' || k === 'P' ? 'DP' : 'RV';
+      const now = (scopeKeys || []).filter(o => o !== 'S'), axis = k === 'D' || k === 'P' ? 'DP' : 'RV';
       const ks = !k ? [] : [...now.filter(o => !axis.includes(o)), ...(now.includes(k) ? [] : [k])].sort((a, b) => 'DPRV'.indexOf(a) - 'DPRV'.indexOf(b));
-      if (ks.join() === now.join()) return;
-      const cur = list[at], stays = ks.every(o => cur.v === o || cur.h === o); // the work on the page stays if it still belongs
+      if (ks.join() === (scopeKeys || []).join()) return;
+      const cur = list[at], stays = ks.every(o => holds(cur, o)); // the work on the page stays if it still belongs
       openScope(stays ? cur.id : walkerTarget(ks), ks, false);
     }
     whereBtn.addEventListener('click', () => openWhere(whereBtn.getAttribute('aria-expanded') !== 'true'));
@@ -1521,14 +1520,14 @@ const SITE = (() => {
       e.preventDefault(); b.click(); // the click it would have made is not made twice
     });
     addEventListener('pointerdown', e => { if (!whereEl.contains(e.target)) openWhere(false); });
-    const scopeOfUrl = () => { const q = new URLSearchParams(location.search).get('in'); if (!q) return null; if (q === 'all') return [];
-      const ks = q.toUpperCase().split(''); return ks.length <= 2 && ks.every(k => NAME[k]) ? ks : null; };
+    const scopeOfUrl = () => { const q = new URLSearchParams(location.search).get('in'); if (!q) return null; if (q === 'all') return []; if (q === 'selected') return ['S'];
+      const ks = q.toUpperCase().split(''); return ks.length <= 2 && ks.every(k => 'DPRV'.includes(k)) ? ks : null; };
     // Opened straight at a work (its address, or Back and Forward): the reel its address names,
     // else its quarter
     function openAt(id, push) {
       const it = items.find(w => w.id === id); if (!it) return false;
       const ks = scopeOfUrl();
-      if (ks && ks.every(k => it.v === k || it.h === k)) { openScope(id, ks, push); return true; } // the address says which reel
+      if (ks && ks.every(k => holds(it, k))) { openScope(id, ks, push); return true; } // the address says which reel
       openScope(id, [it.v, it.h], push);
       return true;
     }
@@ -1917,7 +1916,7 @@ const SITE = (() => {
       // over it), it takes the shortest way off; if there is no open ground, it stays.
       const at = kiwi.offsetParent.getBoundingClientRect(), kr = kiwi.getBoundingClientRect();
       const kw = kr.width / 2 + 8, kh = kr.height / 2 + 8;
-      const sel = '.node, .who, .who *, .corner button, .pill, .walker, .hint, .pt, #ufo, .sl, .book' + (body.classList.contains('full') ? ', .node .nm' : ', .node:is(.now, .named) .nm' + (phone.matches ? '' : ', .node:is(.now, .named) .thumb'));
+      const sel = '.node, .who, .who *, .corner button, .pill, .walker, .hint, .pt, #ufo, .sl, .book' + (body.classList.contains('full') ? ', .node .nm' : phone.matches ? ', .node:is(.now, .named) .nm' : ', .node:is(.now, .named) .thumb');
       const taken = [...document.querySelectorAll(sel)].map(el => el.getBoundingClientRect()).filter(b => b.width);
       const clear = (x, y) => {
         const cx = at.left + x * at.width / 100, cy = at.top + y * at.height / 100;
@@ -2287,9 +2286,8 @@ const SITE = (() => {
             .sort((a,b) => a.score-b.score).slice(0,80);
         }
         order.forEach((row,i) => row.spot = sets[0].spots[i]);
-        // The others come out one at a time, when pointed at: clear of the names that stay
-        const names = stay.map(r => r.name);
-        for (const row of rows) if (!row.spot) row.spot = places(row).map(c => ({ ...c, score: c.score+clash(c,names,1) })).reduce((a,b) => b.score < a.score ? b : a);
+        // The others come out one at a time, when pointed at
+        for (const row of rows) if (!row.spot) row.spot = places(row).reduce((a,b) => b.score < a.score ? b : a);
       } else for (const [i,row] of rows.entries()) {
         const others = full ? rows.filter(r => r !== row).map(r => r.name) : taken(rows.slice(0,i).map(r => r.spot),row.h);
         let best = Infinity;
@@ -2306,7 +2304,7 @@ const SITE = (() => {
         const dx = photo.x+4+pw/2-x, dy = photo.y+5+ph/2-y;
         n.style.setProperty('--path-length', Math.hypot(dx,dy)+'px');
         n.style.setProperty('--path-angle', Math.atan2(dy,dx)+'rad');
-        if (full || rest) {
+        if (full) {
           offset('hit',name.x+3-x,name.y+3-y);
           n.style.setProperty('--hit-w', w+'px');
           n.style.setProperty('--hit-h', h+'px');
@@ -2316,7 +2314,7 @@ const SITE = (() => {
         offset('caption',caption.x+3-x-lx,caption.y+3-y-ly);
       }
       const shown = rest ? rows.filter(r => few(r.n)) : rows;
-      return [...taken(shown.map(r => r.spot),1), ...(rest ? shown.map(r => r.name) : [])];
+      return taken(shown.map(r => r.spot),1);
     }
     // A window narrowed to a phone's width with the map unfolded folds it.
     phone.addEventListener('change', () => {
@@ -2343,7 +2341,7 @@ const SITE = (() => {
     // Every work's photo comes up for a moment, in the order they were made. One already out doesn't come up again: it rides along with its mark, and goes in when its turn ends.
     let peeks = [];
     function endPeek() { peeks.forEach(clearTimeout); peeks = []; nodes.forEach(n => n.classList.remove('peek')); }
-    // On the cross, on a computer, the few that keep their names (NAMED, and Lino) do the same once, when the page arrives and when the map folds; then the names stay, and the directions have the floor.
+    // On the cross, on a computer, the few that stay lit (NAMED, and Lino) do the same once, without their names, when the page arrives and when the map folds; then the directions have the floor.
     function peekFew(wait) {
       endPeek();
       if (reduce || phone.matches) return;
@@ -2429,7 +2427,7 @@ const SITE = (() => {
       point(n, preview, () => { clearTimeout(leaving); leaving = setTimeout(() => releaseNode(n), 220); });
       n.addEventListener('focus', preview);
       n.addEventListener('click', e => { if (!canOpen(n)) return; e.preventDefault(); releaseNode(n);
-        openScope(n.dataset.id, isFull() ? [] : phone.matches ? [n.dataset.v] : [n.dataset.v, n.dataset.h]); }); // unfolded: every work; from the cross: its quarter (a phone knows only halves)
+        openScope(n.dataset.id, !isFull() && few(n) ? ['S'] : []); }); // on the cross, one of the lit few opens the selected; any other work, or the whole map, every work
       n.addEventListener('blur', () => releaseNode(n));
     }
     // Pointing at Lino in the introduction finds it on the map
