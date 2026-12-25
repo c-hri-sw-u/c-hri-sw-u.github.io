@@ -756,12 +756,15 @@ const SITE = (() => {
       /* The products: icons on a drum seen from outside, the sides turning away and fading into the card */
       .wheel { margin: 22px -22px 0 }
       .drum { position: relative; height: 84px; perspective: 520px; overflow: hidden; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none } .drum.held { cursor: grabbing }
-      .drum img { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px; border-radius: 22.5%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 12%, transparent); backface-visibility: hidden; will-change: transform }
+      .drum img { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px; border-radius: 22.5%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 12%, transparent); backface-visibility: hidden; will-change: transform; cursor: pointer; transition: scale .25s cubic-bezier(.2, .8, .2, 1) } .drum.held img { cursor: grabbing }
+      @media (hover: hover) { .drum:not(.held) img:hover { scale: 1.07 } } .drum:not(.held) img:active { scale: .97 }
       .says { display: grid; margin-top: 8px; text-align: center }
       .says a { grid-area: 1 / 1; justify-self: center; padding: 4px 12px; border-radius: 10px; color: var(--fg); text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s }
       .says a.on { opacity: 1; visibility: visible; transition: opacity .25s .1s, visibility 0s } .says a:focus-visible { outline: 2px solid var(--dim) }
       .says :is(b, span) { display: block } .says b { font-weight: 600; line-height: 1.4 } .says span { font-size: 13px; line-height: 1.4; color: var(--dim) }
-      [data-style='b'] .says b { font: 700 23px/1.1 Caveat, cursive } .says a:hover b { text-decoration: underline 1px; text-underline-offset: 4px }
+      [data-style='b'] .says b { font: 700 23px/1.1 Caveat, cursive } .says a:hover b, .drum:not(.held):has(.front:hover) + .says b { text-decoration: underline 1px; text-underline-offset: 4px }
+      .says b { position: relative; width: fit-content; margin-inline: auto } .says svg { position: absolute; left: calc(100% + 5px); top: 50%; width: 9px; height: 9px; margin-top: -4px; fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: translate .2s, stroke .2s } /* out, to its site */
+      :is(.says a:hover, .drum:not(.held):has(.front:hover) + .says) svg { stroke: var(--fg); translate: 2px -2px }
       @media (max-height: 540px) and (min-width: 560px) { /* a phone on its side: beside the words, not under them */
         .me-card.me-card { width: min(660px, 100% - 2 * var(--m)); padding-right: 322px } .me-card .me-man { right: 305px }
         .wheel { position: absolute; right: 0; top: 0; bottom: 0; width: 300px; margin: 0; display: grid; align-content: center }
@@ -1047,7 +1050,7 @@ const SITE = (() => {
     <!-- What I made that you can open: the icons stand on a drum that turns; the one in front has its name and a line. Twice round, so both sides are always filled. -->
     <div class="wheel" id="wheel">
       <div class="drum" aria-hidden="true">{[...PRODUCTS, ...PRODUCTS].map(p => <img src={p.icon} alt="" draggable="false" />)}</div>
-      <div class="says">{PRODUCTS.map((p, i) => <a class:list={{ on: !i }} href={p.url} target="_blank" rel="noopener"><b>{p.name}</b><span>{p.what}</span></a>)}</div>
+      <div class="says">{PRODUCTS.map((p, i) => <a class:list={{ on: !i }} href={p.url} target="_blank" rel="noopener"><b>{p.name}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 8.5l7-7M3 1.5h5.5V7" /></svg></b><span>{p.what}</span></a>)}</div>
     </div>
   </section>
   </div>
@@ -1837,7 +1840,7 @@ const SITE = (() => {
         tiles.forEach((t, i) => {
           const d = away(i), a = Math.abs(d);
           t.style.transform = `translateZ(${-R}px) rotateY(${d * STEP}deg) translateZ(${R}px)`;
-          t.style.opacity = Math.max(0, a < 1 ? 1 - .4 * a : .6 - .4 * (a - 1)); t.style.visibility = a > 2.5 ? 'hidden' : '';
+          t.style.opacity = Math.max(0, a < 1 ? 1 - .4 * a : .6 - .4 * (a - 1)); t.style.visibility = a > 2.5 ? 'hidden' : ''; t.classList.toggle('front', a < .5);
         });
         const f = ((Math.round(p) % m) + m) % m;
         if (f !== front) { const had = says[front] === document.activeElement; says[front].classList.remove('on'); says[front = f].classList.add('on'); if (had) says[f].focus({ preventScroll: true }); }
@@ -1850,7 +1853,7 @@ const SITE = (() => {
         if (still.matches) { p = to; draw(); } else raf = requestAnimationFrame(tick);
       }
       const turn = by => { taken = true; to = Math.round(to) + by; run(); };
-      drum.addEventListener('pointerdown', e => { if (e.button) return; taken = true; moved = false; cancelAnimationFrame(raf); drag = { x: e.clientX, p, v: 0, at: e.clientX, t: e.timeStamp }; });
+      drum.addEventListener('pointerdown', e => { if (e.button) return; taken = true; moved = false; cancelAnimationFrame(raf); clearTimeout(rest); from = null; drag = { x: e.clientX, p, v: 0, at: e.clientX, t: e.timeStamp }; });
       drum.addEventListener('pointermove', e => {
         if (!drag) return;
         if (!moved && Math.abs(e.clientX - drag.x) < 5) return;
@@ -1861,9 +1864,21 @@ const SITE = (() => {
       const drop = e => { if (!drag) return; const flung = e.timeStamp - drag.t < 80 ? drag.v * 1.6 : 0; drag = null; drum.classList.remove('held'); to = Math.round(p + Math.max(-2, Math.min(2, flung))); run(); };
       for (const t of ['pointerup', 'pointercancel', 'pointerleave']) drum.addEventListener(t, drop);
       drum.addEventListener('click', e => { if (moved) return; const i = tiles.indexOf(e.target); if (i < 0) return; const d = Math.round(away(i)); d ? turn(d) : says[front].click(); });
-      const el = document.getElementById('wheel'); point(el, () => { over = true; }, () => { over = false; });
+      // Two fingers on a trackpad (or a mouse's wheel) turn it too; once they stop, it goes on to the next the way
+      // it was going, so a light flick is a step too
+      let rest = 0, from = null;
+      const el = document.getElementById('wheel');
+      el.addEventListener('wheel', e => {
+        if (e.ctrlKey) return; // a pinch: the page's own zoom
+        e.preventDefault(); if (drag) return;
+        taken = true; cancelAnimationFrame(raf); clearTimeout(rest); from ??= p;
+        const by = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 30 : 1);
+        p += Math.max(-1, Math.min(1, by / 110)); draw();
+        rest = setTimeout(() => { const went = p - from; from = null; to = Math.abs(went) < .12 ? Math.round(p) : Math.round(p + Math.sign(went) * .35); run(); }, 140);
+      }, { passive: false });
+      point(el, () => { over = true; }, () => { over = false; });
       draw();
-      return { turn, has: t => says.includes(t), open(on) { clearInterval(timer); taken = false; if (!on) return; cancelAnimationFrame(raf); p = to = 0; draw();
+      return { turn, has: t => says.includes(t), open(on) { clearInterval(timer); clearTimeout(rest); from = null; taken = false; if (!on) return; cancelAnimationFrame(raf); p = to = 0; draw();
         if (!still.matches) timer = setInterval(() => { if (taken) return clearInterval(timer); if (!over && !document.hidden && !el.contains(document.activeElement)) { to += 1; run(); } }, 2800); } };
     })();
     const openMe = on => { wheel.open(on); body.classList.toggle('me', on); meBtn.setAttribute('aria-expanded', String(on)); if (on) { meCard.focus({ preventScroll: true }); walkIn(); } };
