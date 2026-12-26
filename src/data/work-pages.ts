@@ -474,8 +474,7 @@ export const pages: Record<string, WorkPage> = {
         title: 'The idea',
         text: [
           'I boulder, and I’m learning to set, which means designing the routes for other climbers. The ones at my gym are the best teachers I have. But every few weeks they come down and new ones go up, and all I had left was a flat photo on my phone.',
-          'At first, I wanted to rebuild every route in 3D. That was too much work to do each time. Most days, I only want to write down what I climbed and go home.',
-          'What if that took a few taps, and left me with something I’d want to look at again?',
+          'Most days, I just want to write down what I climbed and go home. What if that took a few taps, and left me with something I’d want to look at again?',
         ],
         figure: 'bold-reset',
       },
@@ -500,7 +499,7 @@ export const pages: Record<string, WorkPage> = {
       {
         title: 'The wall, in gray',
         text: [
-          'Some routes I still want to keep whole. A photo gets the holds, but it flattens the wall, and how far a wall leans can change everything about a climb.',
+          'Some routes I want to keep whole. A photo gets the holds, but it flattens the wall, and how far a wall leans can change everything about a climb.',
           'So I take a photo and tap the holds of my route. BOLD measures the wall and lays the photo back over it in 3D. A gym wall is crowded with other people’s routes, so I turn everything gray except mine.',
           'Then the crayon goes on top, one line for each session. On this wall, the first one stops halfway up, at an X. The second gets to just below the last hold. The third ends in a star.',
         ],
