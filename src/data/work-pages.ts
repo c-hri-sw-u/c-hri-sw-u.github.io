@@ -473,10 +473,12 @@ export const pages: Record<string, WorkPage> = {
       {
         title: 'The idea',
         text: [
-          'I boulder, and I’m learning to set, which means designing the routes for other climbers. The ones at my gym are the best teachers I have. But every few weeks they come down and new ones go up, and all I had left was a flat photo on my phone.',
-          'Most days, I just want to write down what I climbed and go home. What if that took a few taps, and left me with something I’d want to look at again?',
+          'Climbing is a big part of my life. I’ve climbed thousands of routes, and a few of them were so much fun that I want to remember them. I like to climb them again in my head, going over how my body was placed and how each move felt. In Chinese, climbers call it naopan (脑攀), or brain climbing. It makes me a better climber. It also teaches me how good routes are put together, and I’m hoping to become a route setter.',
+          'But I can’t keep them all in my head.',
+          'My friend X has a similar problem. In every city, X goes looking for climbing gyms. Some of it is for the local culture and the community at each gym. And some of it is for the fun of collecting: new holds to try, new styles of setting to climb.',
+          '“It’s like catching Pokémon!” we said at the same time.',
+          'So I started making a little app called BOLD. Say “bouldering” and you’ll hear it.',
         ],
-        figure: 'bold-reset',
       },
       {
         title: 'One climb, one line',
