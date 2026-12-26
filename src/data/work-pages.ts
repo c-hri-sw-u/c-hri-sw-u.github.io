@@ -473,7 +473,7 @@ export const pages: Record<string, WorkPage> = {
       {
         title: 'The idea',
         text: [
-          'I boulder, and I’m learning to set, which means deciding where the holds go. The routes at my gym are the best teachers I have. But every few weeks they come down and new ones go up, and all I had left was a flat photo on my phone.',
+          'I boulder, and I’m learning to set, which means designing the routes for other climbers. The ones at my gym are the best teachers I have. But every few weeks they come down and new ones go up, and all I had left was a flat photo on my phone.',
           'At first, I wanted to rebuild every route in 3D. That was too much work to do each time. Most days, I only want to write down what I climbed and go home.',
           'What if that took a few taps, and left me with something I’d want to look at again?',
         ],
