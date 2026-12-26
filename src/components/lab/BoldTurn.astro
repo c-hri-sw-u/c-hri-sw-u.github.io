@@ -1,0 +1,50 @@
+---
+// A gym wall in BOLD: the photo laid on the measured wall, gray, with the route's holds in color. Seventeen pictures from
+// the app's own 3D page, 23 degrees to either side, in one strip, and the same strip once more for the crayon line of each of
+// three sessions (made up). Drag to turn it, press a session to have its line drawn again.
+---
+<figure class="boldturn" aria-label="A gym wall in 3D, turning. The photo of the wall lies over its panels in gray, and the green holds of one route keep their color. Three purple crayon lines go up through them, one for each session: the first two end in an X, the third in a star.">
+  <div class="btu-wall">
+    <i data-kind="flat"></i><i data-kind="try-3" data-n="3"></i><i data-kind="try-2" data-n="2"></i><i data-kind="try-1" data-n="1"></i>
+  </div>
+  <div class="btu-days">{['First session', 'Second', 'Third'].map((d, i) => <button type="button" data-n={i + 1}>{d}</button>)}</div>
+  <p class="btu-say">Drag the wall to turn it.</p>
+</figure>
+
+<style is:inline>
+  .boldturn { margin: 0 auto; max-width: 400px; padding: 0 12px; box-sizing: border-box }
+  .boldturn .btu-wall { position: relative; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none }
+  .boldturn .btu-wall.held { cursor: grabbing }
+  .boldturn i { display: block; width: 100%; aspect-ratio: 400 / 620; background-size: 1700% 100%; background-repeat: no-repeat }
+  .boldturn i + i { position: absolute; inset: 0 }
+  .boldturn .btu-days { display: flex; justify-content: center; gap: 8px; margin-top: 14px }
+  .boldturn button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); font: 500 14px/1 Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s }
+  .boldturn button.on { background: var(--fg); color: var(--bg) }
+  .boldturn .btu-say { margin: 16px 0 0; text-align: center; font-size: 13px; color: var(--dim) }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.boldturn'), wall = fig.querySelector('.btu-wall'), walls = [...fig.querySelectorAll('i')], N = 17;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let at = 3, held = null, mine = false, visible = false, t = 0, last = 0, seen = -1, awake = false;
+    // Sessions: how much of each line is there, drawn from the floor up
+    const lines = walls.slice(1), days = [...fig.querySelectorAll('button')], FROM = 91, UP = [41, 69, 87]; let clock = 0, drawn = '', from = null;
+    const draw = (upto, k) => { const now = `${upto} ${k}`; if (now === drawn) return; drawn = now; lines.forEach((i) => { const n = +i.dataset.n, f = n < upto ? 1 : n > upto ? 0 : k; i.style.clipPath = `inset(${FROM - UP[n - 1] * f}% 0 0 0)`; i.style.visibility = f > 0 ? 'visible' : 'hidden'; }); days.forEach((b) => b.classList.toggle('on', +b.dataset.n === upto)); };
+    const sessions = () => { if (from) { draw(from.n, Math.min(1, (clock - from.t) / 1.5)); return; } const s = clock % 13, n = Math.min(3, 1 + Math.floor(s / 2.8)); draw(n, Math.min(1, Math.max(0, s - (n - 1) * 2.8 - 0.3) / 1.5)); };
+    days.forEach((b) => b.addEventListener('click', () => { from = { n: +b.dataset.n, t: calm ? -9 : clock }; sessions(); }));
+    const skin = () => walls.forEach((i) => { i.style.backgroundImage = `url(/media/works/bold/wall/${i.dataset.kind}${i.dataset.n === '3' ? '' : document.documentElement.dataset.style === 'b' ? '-b' : '-a'}.webp)`; });
+    const show = (v) => { at = Math.max(0, Math.min(N - 1, v)); const n = Math.round(at); if (n !== seen) { seen = n; walls.forEach((i) => { i.style.backgroundPosition = `${n / (N - 1) * 100}% 0`; }); } };
+    show(3); calm ? draw(3, 1) : draw(1, 0); const wake = () => { if (awake) return; awake = true; skin(); }; new IntersectionObserver((l, o) => { if (l.some((e) => e.isIntersecting)) { o.disconnect(); wake(); } }, { rootMargin: '700px 0px' }).observe(fig); // on the map it waits for the reel
+    new MutationObserver(() => awake && skin()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
+    wall.addEventListener('pointerdown', (e) => { held = { x: e.clientX, at }; mine = true; wall.classList.add('held'); wall.setPointerCapture(e.pointerId); });
+    wall.addEventListener('pointermove', (e) => { if (held) show(held.at - (e.clientX - held.x) / wall.getBoundingClientRect().width * 18); });
+    for (const n of ['pointerup', 'pointercancel']) wall.addEventListener(n, () => { held = null; wall.classList.remove('held'); });
+    const run = (now) => {
+      requestAnimationFrame(run); const d = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;
+      wake(); if (calm) return; clock += d; sessions(); if (mine) return;
+      t += d; show(8 - Math.cos(t * 0.8) * 5 - 0.0001);
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) mine = false; }, { threshold: 0.3 }).observe(fig); requestAnimationFrame(run);
+  })();
+</script>

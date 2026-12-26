@@ -57,12 +57,12 @@
       });
     });
     // What the hint says a drawn figure does. One that says it in its own words, inside it, needs none.
-    const TRY = { lspark: 'drag S once the curve is there', lsees: 'point at a card', nstouch: 'drag on the trackpad to scratch', nsnotch: 'point at the notch', nsminute: 'drag across the picture', bdecode: 'drag across the bread to scan it', pktaps: "tap Piko's head", 'jj-away': 'tap the cup' };
+    const TRY = { lspark: 'drag S once the curve is there', lsees: 'point at a card', nstouch: 'drag on the trackpad to scratch', nsnotch: 'point at the notch', nsminute: 'drag across the picture', bdecode: 'drag across the bread to scan it', pktaps: "tap Piko's head", 'jj-away': 'tap the cup', boldturn: 'drag to turn the wall', boldtally: 'tap a grade to add a climb' };
     const TOUCH = { lsees: 'touch a card', nsnotch: 'tap the notch' }, finger = matchMedia('(hover: none)').matches; // where a finger does it otherwise
     function does(p) {
       const own = Object.keys(TRY).find(c => p.classList.contains(c));
       if (own) return (finger && TOUCH[own]) || TRY[own];
-      if (p.querySelector('[class$="-hint"], .interaction-hint, .boldbeta figcaption')) return '';
+      if (p.querySelector('[class$="-hint"], .interaction-hint')) return '';
       if (p.querySelector('[class$="-tabs"] button')) return `${finger ? 'tap' : 'click'} a label to switch`;
       return p.querySelector('.lab-play') ? 'pause, or drag the bar' : '';
     }

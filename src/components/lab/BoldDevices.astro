@@ -1,12 +1,11 @@
 ---
 // The opening, as on BOLD's site (GitHub/BOLD-website, the "wall" section): the home screen on an iPhone and on an
-// iPhone Duo, in their frames, tilted a little, with a pink marker loop round the Duo drawn the way the site's strokes.js
-// draws it. Shots and frames copied from the site's img/shots and img/bezel; dark in A, light in B.
+// iPhone Duo, in their frames, tilted a little. The app's own screens (simulator, a made-up year of data), frames from the
+// site's img/bezel; dark in A, light in B.
 ---
-<figure class="bolddev" data-pics="/media/works/bold/iphone-18-pro.webp /media/works/bold/iphone-duo.webp" aria-label="BOLD's home screen on an iPhone and on an iPhone Duo: the routes this month over grey holds with marker lines, the week's climbing days, and the wall of routes">
+<figure class="bolddev" data-pics="/media/works/bold/iphone-18-pro.webp /media/works/bold/iphone-duo.webp" aria-label="BOLD's home screen on an iPhone and on an iPhone Duo: the number of routes this month in big crayon letters, a crayon line for each climb of the week rising to its grade, and a collection of climbing walls, shoes and gear below">
   <div class="bd-phone"><img data-shot="home" loading="lazy" alt="" /></div>
   <div class="bd-duo"><img data-shot="duo" loading="lazy" alt="" /></div>
-  <svg class="bd-marks" aria-hidden="true"><path /></svg>
 </figure>
 
 <style is:inline>
@@ -20,8 +19,6 @@
   .bolddev .bd-phone::after, .bolddev .bd-duo::after { content: ''; position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none }
   .bolddev .bd-phone::after { background-image: url(/media/works/bold/iphone-18-pro.webp) }
   .bolddev .bd-duo::after { background-image: url(/media/works/bold/iphone-duo.webp) }
-  .bolddev .bd-marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
-  .bolddev .bd-marks path { fill: none; stroke: #ff78bd; stroke-linecap: round; stroke-linejoin: round }
   @media (max-width: 640px) {
     .bolddev { grid-template-columns: 1fr; gap: 48px; padding: 16px 20px }
     .bolddev .bd-phone { width: 62%; margin: 0 auto }
@@ -30,35 +27,10 @@
 
 <script is:inline>
   (() => {
-    const fig = document.querySelector('figure.bolddev'), path = fig.querySelector('.bd-marks path'), duo = fig.querySelector('.bd-duo');
+    const fig = document.querySelector('figure.bolddev');
     const dark = () => document.documentElement.dataset.style !== 'b';
     const shots = () => fig.querySelectorAll('img[data-shot]').forEach((i) => { i.src = `/media/works/bold/shots/${i.dataset.shot}-${dark() ? 'a' : 'b'}.webp`; });
     shots();
     new MutationObserver(shots).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
-
-    // The site's marker loop (BOLD-website/strokes.js): a rounded rectangle, wobbling, not quite closed
-    const loop = (x, y, w, h, pad, amp) => {
-      let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-      const a = rnd() * 6, b = rnd() * 6, f = 1 + rnd(), wob = (t) => amp * (Math.sin(t * 6.3 * f + a) * 0.6 + Math.sin(t * 15 + b) * 0.4);
-      const cx = x + w / 2, cy = y + h / 2, rx = w / 2 + pad, ry = h / 2 + pad, start = rnd() * 6.28, n = 64, p = [];
-      for (let i = 0; i <= n * 1.08; i++) {
-        const t = start + (i / n) * 6.283, k = 1 + wob(i / n) / Math.min(rx, ry), c = Math.cos(t), s = Math.sin(t);
-        p.push([cx + Math.sign(c) * Math.abs(c) ** 0.3 * rx * k, cy + Math.sign(s) * Math.abs(s) ** 0.3 * ry * k + (i / n) * amp * 0.8]);
-      }
-      let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
-      for (let i = 0; i < p.length - 1; i++) {
-        const q = p[i - 1] || p[i], u = p[i], v = p[i + 1], e = p[i + 2] || v;
-        d += `C${(u[0] + (v[0] - q[0]) / 6).toFixed(1)} ${(u[1] + (v[1] - q[1]) / 6).toFixed(1)} ${(v[0] - (e[0] - u[0]) / 6).toFixed(1)} ${(v[1] - (e[1] - u[1]) / 6).toFixed(1)} ${v[0].toFixed(1)} ${v[1].toFixed(1)}`;
-      }
-      return d;
-    };
-    const draw = () => {
-      // offsets, not the screen: on the map's reel the figure is scaled, and its marks are drawn in its own units
-      const small = fig.offsetWidth < 640;
-      path.setAttribute('d', loop(duo.offsetLeft, duo.offsetTop, duo.offsetWidth, duo.offsetHeight, small ? 12 : 18, 7));
-      path.setAttribute('stroke-width', small ? 8 : 11);
-    };
-    draw();
-    new ResizeObserver(draw).observe(fig);
   })();
 </script>
