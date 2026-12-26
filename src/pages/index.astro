@@ -519,7 +519,7 @@ const SITE = (() => {
       .fig { --cap: initial; --fw: 920px; width: var(--fw); background: var(--bg); transform-origin: 0 0 } /* the reel's --cap (the caption's height) is not the orbit's capsule colour */
       .fig :is(.rm-hint, .re-hint) { display: none } /* the hints are for the work page, where you can try it */
       [data-style='b'] .slide .fs:is([data-fig='bold-devices'], [data-fig='bold-turn'], [data-fig='bold-meadow']):not(.fig *), [data-style='b'] .zoomer > .fig:is([data-fig='bold-devices'], [data-fig='bold-turn'], [data-fig='bold-meadow']) { box-shadow: none; border-radius: 0; overflow: visible }
-      .fig:is([data-fig='bold-devices'], [data-fig='bold-turn'], [data-fig='bold-meadow']) { background: none } .fig[data-fig='bold-meadow'] { --fw: 320px } .fig[data-fig='bold-turn'] { --fw: 400px } .fig .btu-say { display: none }
+      .fig:is([data-fig='bold-devices'], [data-fig='bold-turn'], [data-fig='bold-meadow']) { background: none } .fig[data-fig='bold-meadow'] { --fw: 320px } .fig[data-fig='bold-turn'] { --fw: 400px } .fig .boldturn :is(.btu-say, .btu-days) { display: none }
       /* (BOLD's icon: see below, with every work's) */
       .fig :is(.nsscreen figcaption, .nsscreen .lab-ctl, .nstouch .nt-try) { display: none } /* Nightshift's: its words and controls are the page's */
       .fig .nstouch :is(.nt-tile p, .nt-cap) { display: none } /* on the reel, the two pictures alone */

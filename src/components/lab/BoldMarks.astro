@@ -1,0 +1,52 @@
+---
+// Everything in BOLD that is drawn in crayon and means something, side by side. Tap one and it is drawn again, in the
+// color of the next grade. Shapes, colors and the climber are the app's (Crayon.swift, Art.swift), drawn with crayon.js.
+const MARKS = ['A climb', 'Got to the top', 'First try', 'Fell here', 'A day I climbed', 'A month', 'My hardest grade', 'The one after that'];
+---
+<figure class="boldmarks" aria-label="Eight crayon drawings and what each one means: a line is a climb, a star is the top, a lightning bolt is a first try, an X is a fall, a ring is a day of climbing, a pile of strokes is a month, a big V and number is the hardest grade, and a little climber reaches for the next one.">
+  {MARKS.map((m, i) => <button type="button" data-i={i}><canvas></canvas><span>{m}</span></button>)}
+</figure>
+
+<style is:inline>
+  .boldmarks { margin: 0 auto; max-width: 820px; padding: 0 16px; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 12px }
+  .boldmarks button { min-width: 0; padding: 0; border: 0; background: none; color: var(--dim); font: 500 14px/1.35 Inter, system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent }
+  .boldmarks canvas { display: block; width: 100%; height: 150px; margin-bottom: 10px }
+  @media (max-width: 640px) { .boldmarks { grid-template-columns: 1fr 1fr } .boldmarks canvas { height: 128px } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.boldmarks'), cells = [...fig.querySelectorAll('button')].map((b, i) => ({ b, c: b.querySelector('canvas'), v: [3, 5, 4, 1, 2, 4, 5, 6][i], k: 1, at: -9 }));
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wax = window.__boldWax ||= new Promise((r) => { const s = document.createElement('script'); s.src = '/media/works/bold/crayon.js'; s.onload = () => window.BoldCrayon.ready.then(() => r(window.BoldCrayon)); document.head.append(s); });
+    let C = null, visible = false, t = 0, last = 0, played = false, idle = 0, turn = 0;
+    // The first part of a line, by length: every mark is drawn, not faded in
+    const part = (q, k) => { if (k >= 1) return q; const L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); const d = L.at(-1) * k, n = L.findIndex((l) => l > d); if (n < 1) return q.slice(0, 1); const f = (d - L[n - 1]) / (L[n] - L[n - 1]); return [...q.slice(0, n), [q[n - 1][0] + (q[n][0] - q[n - 1][0]) * f, q[n - 1][1] + (q[n][1] - q[n - 1][1]) * f]]; };
+    const mark = (w, i, v, k, W, H, ink) => {
+      const G = C.GRADES[v], x = W / 2, y = H / 2, poly = w.poly.bind(w), two = (a) => Math.min(1, Math.max(0, k * 2 - a));
+      if (i === 0) w.line([[x - 12, H - 14], [x - 20, H - 52], [x + 10, H - 88], [x + 6, 16]], G, 11, k);
+      else if (i === 5) { const n = 9; for (let j = 0; j < Math.ceil(n * k); j++) { const l = 30, h = 11, f = H - 16 - j * h; poly([[x - l + w.next(2), f + w.next(1)], [x, f + w.next(1)], [x + l + w.next(2), f - 1]], C.GRADES[[0, 1, 1, 2, 2, 2, 3, 3, 4][j]], 8.6); } }
+      else if (i === 6) { const c = w.c; c.save(); c.beginPath(); c.rect(0, 0, W * k, H); c.clip(); let h = 74, wide = w.word('V' + v, -999, -999, h, G); if (wide > W - 12) { h *= (W - 12) / wide; wide = W - 12; } w.word('V' + v, x - wide / 2, y - h / 2, h, G); c.restore(); }
+      else if (i === 7) { const u = Math.min(1, H / 150); w.burst(x + 26, 25 * u, 13 * u * (0.6 + 0.4 * k), G, 5, 7, 0.86); w.climber('reach', 'rightHand', x + 21, 39 * u + (1 - k) * 12, 0.92 * u, ink); }
+      else if (i === 3) { w.poly = (q, c, l) => poly(q, c, l); const r = 28; poly(part([[x - r, y - r * 0.8], [x + r * 0.9, y + r * 0.9]], two(0)), ink, 12); if (k > 0.5) poly(part([[x + r * 0.8, y - r], [x - r * 0.9, y + r * 0.8]], two(1)), ink, 12); }
+      else { w.poly = (q, c, l) => poly(part(q, k), c, l); if (i === 1) w.star(x, y, 44, G, 11); if (i === 2) w.bolt(x, y, 48, G, 11); if (i === 4) w.burst(x, y, 44, G, 9, 11, 0.8); }
+    };
+    const paint = (m, i) => {
+      const ink = getComputedStyle(fig).getPropertyValue('--fg').trim() || '#888';
+      C.draw(m.c, (w, W, H) => mark(w, i, m.v, m.k, W, H, ink), { seed: i + 3, gaps: 1.5 });
+      if (i === 4) { const c = m.c.getContext('2d'), z = m.c.width / m.c.clientWidth; c.setTransform(z, 0, 0, z, 0, 0); c.fillStyle = ink; c.font = '600 26px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('25', m.c.clientWidth / 2, m.c.clientHeight / 2 + 1); }
+    };
+    const all = () => C && cells.forEach(paint);
+    const again = (i, next = true) => { const m = cells[i]; if (next) m.v = m.v % 6 + 1; if (calm) return paint(m, i); m.at = t; m.k = 0; };
+    cells.forEach((m, i) => m.b.addEventListener('click', () => { if (C) { again(i); idle = t; } }));
+    wax.then((c) => { C = c; if (!calm) cells.forEach((m) => { m.k = 0; }); all(); });
+    new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] }); new ResizeObserver(all).observe(fig);
+    if (calm) return;
+    const run = (now) => {
+      requestAnimationFrame(run); const d = Math.min(0.05, (now - last) / 1000); last = now; if (!C || !visible) return; t += d;
+      if (!played) { played = true; cells.forEach((m, i) => { m.at = t + i * 0.28; }); idle = t + 3; }
+      if (t - idle > 1.9) { again(turn); turn = (turn + 3) % 8; idle = t; }
+      cells.forEach((m, i) => { const k = Math.min(1, Math.max(0, (t - m.at) / 0.7)), e = 1 - Math.pow(1 - k, 2); if (e !== m.k) { m.k = e; paint(m, i); } });
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.3 }).observe(fig); requestAnimationFrame(run);
+  })();
+</script>

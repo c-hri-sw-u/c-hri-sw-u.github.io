@@ -236,12 +236,12 @@ export const facts: Record<string, Facts> = {
       // It shows the finished design, not the versions before it (Chris, December 25, 2026).
       intro: 'a climbing log in one crayon',
       sections: [
+        // Told as the other products' pages are: a problem, then one decision a section, each raising the next, one figure each.
         { title: 'One climb, one line', why: 'The rules in design/README.md: every line means something, colour is the grade.' },
-        { title: 'The same crayon on every screen', why: 'design/README.md: one climber, one set of icons with one line width, neutral greys, black or white page.' },
-        { title: 'The wall, in gray', why: 'Photo on the measured wall, holds picked by tap, a line per session (cross where it ended, star when sent), the page after a first send.' },
-        { title: 'Shoes and gear', why: 'Cut out on the phone; ring in a colour from the photo, 2 pt off the edge (Ring.swift).' },
-        { title: 'A card to send', why: 'Share styles of the app, pictures as the app saves them.' },
-        { title: 'Flowers', why: 'Meadow and GearLine in Garden.swift.' },
+        { title: 'Crayon means climbing', why: 'design/README.md: one climber, one set of icons with one line width, neutral greys, black or white page.' },
+        { title: 'The wall, in gray', why: 'Photo on the measured wall, holds picked by tap, a line per session (cross where it ended, star when sent). The three sessions in the figure are made up.' },
+        { title: 'Shoes don\'t have a grade', why: 'Cut out on the phone; ring in a colour from the photo, 2 pt off the edge (Ring.swift).' },
+        { title: 'Flowers at the bottom', why: 'Meadow in Garden.swift.' },
       ],
     },
   },
