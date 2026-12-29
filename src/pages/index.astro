@@ -947,9 +947,11 @@ const SITE = (() => {
       .folder > i { position: absolute; top: 0; bottom: 0; box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 0 var(--hi) }
       .folder .bk { right: 0; width: 50%; border-radius: 0 10px 10px 0; background: linear-gradient(90deg, var(--crease), transparent 7%), var(--fold) } /* the back, with the tab; the fold casts a little shade */
       .folder .fr { left: 0; width: 50%; border-radius: 10px 0 0 10px; background: linear-gradient(270deg, var(--crease), transparent 5%), var(--front) } /* the front: as tall as the back, only the tab stands above */
-      .folder.one .fr { display: none } .folder.one .bk { width: 100%; border-radius: 0 10px 10px 10px; background: var(--fold) }
       .folder .tab { position: absolute; bottom: calc(100% - 1px); left: calc(50% + 32px); width: 104px; height: 16px; background: var(--fold); border-radius: 7px 7px 0 0; box-shadow: inset 0 1px 0 0 var(--hi), inset 1px 0 0 0 var(--edge), inset -1px 0 0 0 var(--edge) }
-      .folder.one .tab { left: 0 }
+      /* on a phone the whole folder turns a quarter: the back above, the front below, the fold across, the tab out to the left */
+      .folder.one > i { left: 0; right: 0; width: auto } .folder.one .bk { top: 0; bottom: 50%; border-radius: 10px 10px 0 0; background: linear-gradient(0deg, var(--crease), transparent 7%), var(--fold) }
+      .folder.one .fr { top: 50%; bottom: 0; border-radius: 0 0 10px 10px; background: linear-gradient(180deg, var(--crease), transparent 5%), var(--front) }
+      .folder.one .tab { left: auto; right: calc(100% - 1px); bottom: calc(50% + 28px); width: 16px; height: 96px; border-radius: 7px 0 0 7px; box-shadow: inset 1px 0 0 0 var(--hi), inset 0 1px 0 0 var(--edge), inset 0 -1px 0 0 var(--edge) }
       [data-style='b'] .folder { filter: drop-shadow(0 1px 1px rgba(60, 40, 0, .08)) drop-shadow(0 14px 30px rgba(60, 40, 0, .07)) }
       [data-style='a'] .folder { filter: drop-shadow(0 16px 36px rgba(0, 0, 0, .9)) }
       /* the papers: the picture itself, a small corner, a shadow close under it and a softer one further off */
@@ -1365,11 +1367,11 @@ const SITE = (() => {
       // The folder: open flat, two halves side by side where the screen is wide, its back alone where it is tall.
       // It takes the safe zone, less room for its tab above; the papers are laid out inside it, then drawn in so they overlap.
       const folder = slide.querySelector('.folder'), one = ZW / ZH < 1.15, TABH = 26;
-      const fw = ZW, fh = ZH - TABH; // the whole zone: the folder is the page
-      const fx = zone.offsetLeft + (ZW - fw) / 2, fy = zone.offsetTop + TABH + (ZH - TABH - fh) / 2;
+      const fw = one ? ZW - 16 : ZW, fh = one ? ZH : ZH - TABH; // the whole zone: the folder is the page (on a phone its tab stands out to the left)
+      const fx = zone.offsetLeft + (one ? 16 : 0), fy = zone.offsetTop + (one ? 0 : TABH);
       folder.classList.toggle('one', one); Object.assign(folder.style, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' });
-      const pad = Math.max(12, Math.min(fw, fh) * (one ? .05 : .06)), ox = fx - zone.offsetLeft + pad, oy = fy - zone.offsetTop + pad + (one ? 0 : 6);
-      const W = fw - 2 * pad, H = fh - 2 * pad - (one ? 0 : 6);
+      const pad = Math.max(12, Math.min(fw, fh) * (one ? .05 : .06)), ox = fx - zone.offsetLeft + pad, oy = fy - zone.offsetTop + pad;
+      const W = fw - 2 * pad, H = fh - 2 * pad;
       const G = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) || 24;
       // what lies in it as a thing, not a paper: an icon, a device cut out of its ground
       const CUT = /device-side|\/bold\/look\/stones|banana-exoskeleton\/dataset/, CUTFIG = ['rabbit-opener', 'rabbit-loop', 'bold-devices'];
