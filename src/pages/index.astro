@@ -961,6 +961,15 @@ const SITE = (() => {
       [data-style='a'] .slide .zone > .sheet { box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 2px 3px rgba(0, 0, 0, .5), 0 18px 32px -10px rgba(0, 0, 0, .85) !important }
       .slide .zone > .obj { box-shadow: none !important; border-radius: 0 !important; background: none !important; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .14)) drop-shadow(0 10px 16px rgba(0, 0, 0, .16)) !important }
       [data-style='a'] .slide .zone > .obj { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)) drop-shadow(0 12px 18px rgba(0, 0, 0, .6)) !important }
+      /* Turning the page puts this folder away and opens the next: the papers go first, then the front swings shut over
+         the fold (on a phone it folds up from below); the next folder opens the same way back. --p: how far the page is
+         from the middle, 0 to 1, set from the scroll. */
+      .slide { --p: 0 }
+      .folder { perspective: 3400px }
+      .folder .fr { transform-origin: right center; transform: rotateY(calc(clamp(0, (var(--p) - .12) * 2.6, 1) * 180deg)); backface-visibility: visible; will-change: transform }
+      .folder.one .fr { transform-origin: center top; transform: rotateX(calc(clamp(0, (var(--p) - .12) * 2.6, 1) * 180deg)) }
+      .slide .zone { opacity: clamp(0, 1 - var(--p) * 5, 1); scale: calc(1 - clamp(0, var(--p) * 5, 1) * .04) }
+      .slide.opening .folder .fr, .slide.opening .zone { transition: transform .9s cubic-bezier(.3, .7, .2, 1), opacity .5s .45s, scale .6s .45s cubic-bezier(.2, .8, .2, 1) }
       .slide .zone > :is(.sheet, .obj) { translate: var(--dx, 0px) calc(var(--dy, 0px) - var(--lift, 0px)); scale: var(--up, 1); rotate: var(--tilt, 0deg); touch-action: pan-x pan-y; cursor: grab;
         transition: opacity .6s calc(var(--i) * 70ms), transform .8s calc(var(--i) * 70ms) cubic-bezier(.2, .8, .2, 1), translate .45s cubic-bezier(.2, .8, .2, 1), scale .3s cubic-bezier(.2, .8, .2, 1), rotate .45s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, filter .3s }
       @media (hover: hover) {
@@ -1482,7 +1491,7 @@ const SITE = (() => {
       track.querySelectorAll('.slide').forEach(sl => { lay(sl); sl.querySelectorAll('img').forEach(im => im.addEventListener('load', () => lay(sl))); });
       reel.dataset.title = title;
       drawWhere();
-      drawMini(ws); drawDots(ws); seat(0); moveDots(); show(0); fitZone(); track.querySelectorAll('.slide').forEach(lay);
+      drawMini(ws); drawDots(ws); seat(0); moveDots(); show(0); fitZone(); track.querySelectorAll('.slide').forEach(lay); openFolder();
     }
     function closeReel(fromHistory = false) {
       if (!fromHistory && history.state?.reel) return history.back();   // the popstate below closes it
@@ -1821,6 +1830,15 @@ const SITE = (() => {
       addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
       track.addEventListener('click', e => { if (justDragged || held?.on) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
       track.addEventListener('dragstart', e => e.preventDefault()); // an image is not to be dragged out of the page
+    }
+    // How far each page is from the middle (0 there, 1 a page off): the folder on it closes as it goes and opens as it comes.
+    function shut() { const W = track.clientWidth || 1, x = track.scrollLeft; [...track.children].forEach((sl, j) => sl.style.setProperty('--p', Math.min(1, Math.abs(j * W - x) / W).toFixed(3))); }
+    let shutRaf = 0; track.addEventListener('scroll', () => { if (!shutRaf) shutRaf = requestAnimationFrame(() => { shutRaf = 0; shut(); }); }, { passive: true });
+    // Opened from the map, the first folder starts shut and opens.
+    function openFolder() {
+      shut(); const sl = track.children[off()]; if (!sl || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      sl.style.setProperty('--p', 1); sl.offsetWidth; sl.classList.add('opening');
+      requestAnimationFrame(() => { sl.style.setProperty('--p', 0); setTimeout(() => sl.classList.remove('opening'), 1300); });
     }
     let settle;
     track.addEventListener('scroll', () => {
