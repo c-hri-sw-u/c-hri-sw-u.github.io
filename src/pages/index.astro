@@ -942,16 +942,25 @@ const SITE = (() => {
       /* The reel as a file folder: each work lies open in its own folder, and its pictures are the papers in it, laid
          a little over each other as they would be. Point at one and it lifts; take it and it moves where you put it
          (on a phone, hold it first, so a swipe still turns the page). Cut-outs (an icon, a device) lie in it as things. */
-      .folder { position: absolute; pointer-events: none; --fold: #e6dfcf; --front: #ebe5d7; --edge: rgba(70, 55, 25, .12); --crease: rgba(70, 50, 10, .09); --hi: rgba(255, 255, 255, .55) }
-      [data-style='a'] .folder { --fold: #1d1c1a; --front: #21201e; --edge: rgba(255, 255, 255, .06); --crease: rgba(0, 0, 0, .45); --hi: rgba(255, 255, 255, .05) }
+      .folder { position: absolute; pointer-events: none; --fold: #e6dfcf; --front: #ebe5d7; --edge: rgba(70, 55, 25, .12); --crease: rgba(70, 50, 10, .09); --behind: #ddd5c2; --hi: rgba(255, 255, 255, .55) }
+      [data-style='a'] .folder { --fold: #1d1c1a; --front: #21201e; --edge: rgba(255, 255, 255, .06); --crease: rgba(0, 0, 0, .45); --behind: #121110; --hi: rgba(255, 255, 255, .05) }
       .folder > i { position: absolute; top: 0; bottom: 0; box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 0 var(--hi) }
       .folder .bk { right: 0; width: 50%; border-radius: 0 10px 10px 0; background: linear-gradient(90deg, var(--crease), transparent 7%), var(--fold) } /* the back, with the tab; the fold casts a little shade */
       .folder .fr { left: 0; width: 50%; border-radius: 10px 0 0 10px; background: linear-gradient(270deg, var(--crease), transparent 5%), var(--front) } /* the front: as tall as the back, only the tab stands above */
-      .folder .tab { position: absolute; bottom: calc(100% - 1px); left: calc(50% + 32px); width: 104px; height: 16px; background: var(--fold); border-radius: 7px 7px 0 0; box-shadow: inset 0 1px 0 0 var(--hi), inset 1px 0 0 0 var(--edge), inset -1px 0 0 0 var(--edge) }
+      /* Behind it, the other works' folders: their tabs stand in a row, each in its own place, this one's in front in the
+         folder's colour. Where this one's tab stands in the row says where you are; a tab behind opens that work. */
+      .folder .stack { position: absolute; inset: 0 }
+      .folder .stack::before { content: ''; position: absolute; left: 50%; right: 3px; top: -4px; height: 8px; border-radius: 8px 8px 0 0; background: var(--behind); box-shadow: inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge) } /* the edge of the folders behind */
+      .folder .stack i { position: absolute; bottom: calc(100% - 1px); height: 16px; border-radius: 7px 7px 0 0; background: var(--behind); box-shadow: inset 0 1px 0 0 var(--hi), inset 1px 0 0 0 var(--edge), inset -1px 0 0 0 var(--edge); pointer-events: auto; cursor: pointer; transition: translate .25s cubic-bezier(.2, .8, .2, 1), background-color .2s }
+      .folder .stack i:not(.cur) { bottom: calc(100% + 3px) }
+      .folder .stack i:not(.cur):hover { translate: 0 -3px; background: var(--fold) }
+      .folder .stack i.cur { background: var(--fold); cursor: default; z-index: 1 }
       /* on a phone the whole folder turns a quarter: the back above, the front below, the fold across, the tab out to the left */
       .folder.one > i { left: 0; right: 0; width: auto } .folder.one .bk { top: 0; bottom: 50%; border-radius: 10px 10px 0 0; background: linear-gradient(0deg, var(--crease), transparent 7%), var(--fold) }
       .folder.one .fr { top: 50%; bottom: 0; border-radius: 0 0 10px 10px; background: linear-gradient(180deg, var(--crease), transparent 5%), var(--front) }
-      .folder.one .tab { left: auto; right: calc(100% - 1px); bottom: calc(50% + 28px); width: 16px; height: 96px; border-radius: 7px 0 0 7px; box-shadow: inset 1px 0 0 0 var(--hi), inset 0 1px 0 0 var(--edge), inset 0 -1px 0 0 var(--edge) }
+      .folder.one .stack::before { left: -4px; right: auto; top: 3px; bottom: 50%; width: 8px; height: auto; border-radius: 8px 0 0 8px }
+      .folder.one .stack i { bottom: auto; right: calc(100% - 1px); width: 16px; border-radius: 7px 0 0 7px; box-shadow: inset 1px 0 0 0 var(--hi), inset 0 1px 0 0 var(--edge), inset 0 -1px 0 0 var(--edge) }
+      .folder.one .stack i:not(.cur) { bottom: auto; right: calc(100% + 3px) } .folder.one .stack i:not(.cur):hover { translate: -3px 0 }
       [data-style='b'] .folder { filter: drop-shadow(0 1px 1px rgba(60, 40, 0, .08)) drop-shadow(0 14px 30px rgba(60, 40, 0, .07)) }
       [data-style='a'] .folder { filter: drop-shadow(0 16px 36px rgba(0, 0, 0, .9)) }
       /* the papers: the picture itself, a small corner, a shadow close under it and a softer one further off */
@@ -1379,6 +1388,9 @@ const SITE = (() => {
       const fw = one ? ZW - 16 : ZW, fh = one ? ZH : ZH - TABH; // the whole zone: the folder is the page (on a phone its tab stands out to the left)
       const fx = zone.offsetLeft + (one ? 16 : 0), fy = zone.offsetTop + (one ? 0 : TABH);
       folder.classList.toggle('one', one); Object.assign(folder.style, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' });
+      { const n = list.length, j = +slide.dataset.j, half = (one ? fh : fw) / 2, room = half - 48, t = Math.max(22, Math.min(96, room / Math.max(n, 1) - 6));
+        folder.querySelector('.stack').innerHTML = (n > 1 ? list : [list[j]]).map((w, k) => { const at = 24 + (n > 1 ? k : 0) * (t + 6);
+          return `<i class="${k === j || n < 2 ? 'cur' : ''}" data-j="${k}" title="${w.name}" style="${one ? `top:${at}px;height:${t}px` : `left:${half + at}px;width:${t}px`}"></i>`; }).join(''); }
       const pad = Math.max(12, Math.min(fw, fh) * (one ? .05 : .06)), ox = fx - zone.offsetLeft + pad, oy = fy - zone.offsetTop + pad;
       const W = fw - 2 * pad, H = fh - 2 * pad;
       const G = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) || 24;
@@ -1485,7 +1497,7 @@ const SITE = (() => {
       const pic = (e, i) => { const [m, sz] = e.split('@'), s = sz ? ` data-s="${sz}"` : ''; // 'picture@1.2': its size set by hand
         if (m.startsWith('icon:')) return `<img class="ic" data-src="${m.slice(5)}" alt=""${s} style="--i:${i}">`; // an app icon: its own shape, no frame
         return m.startsWith('fig:') ? `<div class="fs" data-fig="${m.slice(4)}"${s} style="--i:${i}"></div>` : `<img data-src="${stillOf(m).replace('{style}', document.documentElement.dataset.style)}"${MOVING.includes(m) ? ` data-move="${m}"` : ''}${m.includes('{style}') ? ` data-tpl="${m}"` : ''} alt=""${s} style="--i:${i}">`; };
-      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="folder" aria-hidden="true"><i class="fr"></i><i class="bk"></i><span class="tab"></span></div><div class="zone">${w.media.map(pic).join('')}</div></article>`;   // no picture is asked for yet: see wake
+      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}" data-j="${ws.indexOf(w)}"${copy ? ' aria-hidden="true"' : ''}><div class="folder" aria-hidden="true"><span class="stack"></span><i class="bk"></i><i class="fr"></i></div><div class="zone">${w.media.map(pic).join('')}</div></article>`;   // no picture is asked for yet: see wake
       track.innerHTML = (ws.length > 1 ? page(ws.at(-1), true) : '') + ws.map(w => page(w)).join('') + (ws.length > 1 ? page(ws[0], true) : '');
       track.querySelectorAll('.fs').forEach(s => { const f = FIG[s.dataset.fig]; if (!f) return s.remove(); s.dataset.a = f.dataset.a; f.querySelectorAll('iframe[data-go]').forEach(fr => fr.removeAttribute('src')); s.append(s.closest('.copy') ? still(f) : f); });
       track.querySelectorAll('.slide').forEach(sl => { lay(sl); sl.querySelectorAll('img').forEach(im => im.addEventListener('load', () => lay(sl))); });
@@ -1789,7 +1801,8 @@ const SITE = (() => {
       setTimeout(end, 340);
     }
     lb.addEventListener('click', e => { if (e.target === lb) unzoom(); });   // the dimmed reel around it closes it too
-    track.addEventListener('click', e => { const p = e.target.closest('.slide :is(img, .fs):not(.fig *)'); if (p) zoom(p); }); // a picture comes up large; the caption opens the work
+    track.addEventListener('click', e => { const p = e.target.closest('.slide :is(img, .fs):not(.fig *)'); if (p) zoom(p); });
+    track.addEventListener('click', e => { const t = e.target.closest('.stack i:not(.cur)'); if (t) turnTo(+t.dataset.j + off()); }); // a picture comes up large; the caption opens the work
     // The papers in the folder can be taken and moved: a mouse takes one as it starts to drag; a finger holds it a moment
     // first (a quick swipe still turns the page). The one taken comes on top and stays where it is put while the reel is open.
     {
