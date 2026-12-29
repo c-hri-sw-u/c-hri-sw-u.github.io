@@ -942,24 +942,21 @@ const SITE = (() => {
       /* The reel as a file folder: each work lies open in its own folder, and its pictures are the papers in it, laid
          a little over each other as they would be. Point at one and it lifts; take it and it moves where you put it
          (on a phone, hold it first, so a swipe still turns the page). Cut-outs (an icon, a device) lie in it as things. */
-      .folder { position: absolute; pointer-events: none; --fold: #e8dfc9; --fold2: #ded3b9; --edge: rgba(80, 60, 20, .13); --ink: rgba(60, 45, 15, .55) }
-      [data-style='a'] .folder { --fold: #22211f; --fold2: #1c1b19; --edge: rgba(255, 255, 255, .07); --ink: rgba(255, 255, 255, .4) }
-      .folder > i { position: absolute; top: 0; bottom: 0; background: var(--fold); box-shadow: inset 0 0 0 1px var(--edge) }
-      .folder .bk { right: 0; width: 50%; border-radius: 0 6px 6px 0 } /* the back, with the tab */
-      .folder .fr { left: 0; width: 50%; top: 12px; border-radius: 6px 0 0 6px; background: linear-gradient(90deg, var(--fold) 70%, var(--fold2)) } /* the front, cut lower, darker toward the fold */
-      .folder .bk { background: linear-gradient(90deg, var(--fold2), var(--fold) 22%) }
-      .folder.one .fr { display: none } .folder.one .bk { width: 100%; border-radius: 0 6px 6px 6px; background: var(--fold) }
-      .folder .tab { position: absolute; bottom: 100%; left: calc(50% + 28px); height: 26px; padding: 0 22px; display: flex; align-items: center; background: var(--fold);
-        border-radius: 8px 8px 0 0; box-shadow: inset 0 1px 0 0 var(--edge), inset 1px 0 0 0 var(--edge), inset -1px 0 0 0 var(--edge); color: var(--ink); font: 500 12px/1 Inter, sans-serif; letter-spacing: .01em; white-space: nowrap }
+      .folder { position: absolute; pointer-events: none; --fold: #e6dfcf; --front: #ebe5d7; --edge: rgba(70, 55, 25, .12); --crease: rgba(70, 50, 10, .09); --hi: rgba(255, 255, 255, .55) }
+      [data-style='a'] .folder { --fold: #1d1c1a; --front: #21201e; --edge: rgba(255, 255, 255, .06); --crease: rgba(0, 0, 0, .45); --hi: rgba(255, 255, 255, .05) }
+      .folder > i { position: absolute; top: 0; bottom: 0; box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 0 var(--hi) }
+      .folder .bk { right: 0; width: 50%; border-radius: 0 10px 10px 0; background: linear-gradient(90deg, var(--crease), transparent 7%), var(--fold) } /* the back, with the tab; the fold casts a little shade */
+      .folder .fr { left: 0; width: 50%; top: 10px; border-radius: 10px 0 0 10px; background: linear-gradient(270deg, var(--crease), transparent 5%), var(--front) } /* the front, cut lower */
+      .folder.one .fr { display: none } .folder.one .bk { width: 100%; border-radius: 0 10px 10px 10px; background: var(--fold) }
+      .folder .tab { position: absolute; bottom: calc(100% - 1px); left: calc(50% + 32px); width: 104px; height: 16px; background: var(--fold); border-radius: 7px 7px 0 0; box-shadow: inset 0 1px 0 0 var(--hi), inset 1px 0 0 0 var(--edge), inset -1px 0 0 0 var(--edge) }
       .folder.one .tab { left: 0 }
-      [data-style='b'] .folder .tab { font: 700 19px/1 Caveat, cursive; letter-spacing: 0 }
-      [data-style='b'] .folder { filter: drop-shadow(0 1px 1px rgba(60, 40, 0, .1)) drop-shadow(0 10px 22px rgba(60, 40, 0, .08)) }
-      [data-style='a'] .folder { filter: drop-shadow(0 12px 28px rgba(0, 0, 0, .8)) }
-      /* the papers: a white edge, a soft shadow close under them and a wider one further off */
-      [data-style] .slide .zone > .sheet { box-sizing: border-box; padding: 7px !important; border-radius: 3px !important; background: linear-gradient(160deg, #fffefb, #f4f2ec) !important;
-        box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07), 0 1px 2px rgba(0, 0, 0, .12), 0 8px 18px -6px rgba(0, 0, 0, .22) !important }
-      [data-style='a'] .slide .zone > .sheet { background: linear-gradient(160deg, #eeede8, #dddcd5) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 22px -6px rgba(0, 0, 0, .7) !important }
-      .slide .zone > .sheet.fs > .fig { border-radius: 1px }
+      [data-style='b'] .folder { filter: drop-shadow(0 1px 1px rgba(60, 40, 0, .08)) drop-shadow(0 14px 30px rgba(60, 40, 0, .07)) }
+      [data-style='a'] .folder { filter: drop-shadow(0 16px 36px rgba(0, 0, 0, .9)) }
+      /* the papers: the picture itself, a small corner, a shadow close under it and a softer one further off */
+      [data-style] .slide .zone > .sheet { box-sizing: border-box; padding: 0 !important; border-radius: 4px !important; background: var(--bg) !important;
+        box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 1.5px rgba(0, 0, 0, .1), 0 4px 8px -2px rgba(0, 0, 0, .07), 0 16px 28px -10px rgba(0, 0, 0, .22) !important }
+      [data-style] .slide .zone > img.sheet { background: none !important }
+      [data-style='a'] .slide .zone > .sheet { box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 2px 3px rgba(0, 0, 0, .5), 0 18px 32px -10px rgba(0, 0, 0, .85) !important }
       .slide .zone > .obj { box-shadow: none !important; border-radius: 0 !important; background: none !important; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .14)) drop-shadow(0 10px 16px rgba(0, 0, 0, .16)) !important }
       [data-style='a'] .slide .zone > .obj { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)) drop-shadow(0 12px 18px rgba(0, 0, 0, .6)) !important }
       .slide .zone > :is(.sheet, .obj) { translate: var(--dx, 0px) calc(var(--dy, 0px) - var(--lift, 0px)); scale: var(--up, 1); rotate: var(--tilt, 0deg); touch-action: pan-x pan-y; cursor: grab;
@@ -1394,7 +1391,7 @@ const SITE = (() => {
       }
       const h = Math.min(best.h, H * .9);   // one or two pictures come big, but don't fill the folder
       const rows = best.rows.map(r => { const d = r.map(o => dims(o, h)); return { r, d, w: d.reduce((x, e) => x + e.bw, 0) + G * (r.length - 1), h: Math.max(...d.map(e => e.bh)) }; });
-      let y = (H - rows.reduce((x, r) => x + r.h, 0) - G * (rows.length - 1)) / 2;
+      let y = (H - rows.reduce((x, r) => x + r.h, 0) - G * (rows.length - 1)) / 2; const box = [];
       rows.forEach((row, ri) => {
         const slack = W - row.w; let x = Math.min(slack, Math.max(0, slack / 2 + SHIFT[ri % 4] * slack));
         row.r.forEach((o, k) => { const d = row.d[k], im = imgs[o.i];
@@ -1402,9 +1399,17 @@ const SITE = (() => {
           const L = one ? 1.14 : 1.1, cx = x + d.bw / 2, cy = y + (NUDGE[o.i] ?? .5) * (row.h - d.bh) + d.bh / 2, w = d.w * L, hh = d.h * L;
           const mx = W / 2 + (cx - W / 2) * .84, my = H / 2 + (cy - H / 2) * .84;
           Object.assign(im.style, { left: ox + mx - w / 2 + 'px', top: oy + my - hh / 2 + 'px', width: w + 'px', height: hh + 'px' });
-          im.style.setProperty('--r', (TILT[o.i] ?? 0) + 'deg'); if (im.classList.contains('fs')) im.style.setProperty('--k', (w - o.px) / FW); x += d.bw + G; });
+          im.style.setProperty('--r', (TILT[o.i] ?? 0) + 'deg'); if (im.classList.contains('fs')) im.style.setProperty('--k', (w - o.px) / FW); x += d.bw + G;
+          box.push([ox + mx - d.bw * L / 2, oy + my - d.bh * L / 2, ox + mx + d.bw * L / 2, oy + my + d.bh * L / 2]); });
         y += row.h + G;
       });
+      // The folder closes in round the papers, a margin clear of them, and keeps a folder's shape; never past the zone.
+      { const m = Math.max(20, Math.min(ZW, ZH) * .06), x0 = Math.min(...box.map(b => b[0])) - m, y0 = Math.min(...box.map(b => b[1])) - m, x1 = Math.max(...box.map(b => b[2])) + m, y1 = Math.max(...box.map(b => b[3])) + m;
+        let w = x1 - x0, hh = y1 - y0; const lo = one ? .7 : 1.35, hi = one ? .85 : 1.7;
+        if (w / hh < lo) w = hh * lo; if (w / hh > hi) hh = w / hi;
+        w = Math.min(w, ZW); hh = Math.min(hh, ZH - TABH);
+        const cx = Math.min(Math.max((x0 + x1) / 2, w / 2), ZW - w / 2), cy = Math.min(Math.max((y0 + y1) / 2, TABH + hh / 2), ZH - hh / 2);
+        Object.assign(folder.style, { left: zone.offsetLeft + cx - w / 2 + 'px', top: zone.offsetTop + cy - hh / 2 + 'px', width: w + 'px', height: hh + 'px' }); }
       slide.classList.add('laid');
     }
     const layAll = () => { if (reel.hidden) return; drawMini(list); show(at); placeWhere(); fitZone(); track.querySelectorAll('.slide').forEach(lay); };
@@ -1476,7 +1481,7 @@ const SITE = (() => {
       const pic = (e, i) => { const [m, sz] = e.split('@'), s = sz ? ` data-s="${sz}"` : ''; // 'picture@1.2': its size set by hand
         if (m.startsWith('icon:')) return `<img class="ic" data-src="${m.slice(5)}" alt=""${s} style="--i:${i}">`; // an app icon: its own shape, no frame
         return m.startsWith('fig:') ? `<div class="fs" data-fig="${m.slice(4)}"${s} style="--i:${i}"></div>` : `<img data-src="${stillOf(m).replace('{style}', document.documentElement.dataset.style)}"${MOVING.includes(m) ? ` data-move="${m}"` : ''}${m.includes('{style}') ? ` data-tpl="${m}"` : ''} alt=""${s} style="--i:${i}">`; };
-      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="folder" aria-hidden="true"><i class="fr"></i><i class="bk"></i><span class="tab">${w.name}</span></div><div class="zone">${w.media.map(pic).join('')}</div></article>`;   // no picture is asked for yet: see wake
+      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="folder" aria-hidden="true"><i class="fr"></i><i class="bk"></i><span class="tab"></span></div><div class="zone">${w.media.map(pic).join('')}</div></article>`;   // no picture is asked for yet: see wake
       track.innerHTML = (ws.length > 1 ? page(ws.at(-1), true) : '') + ws.map(w => page(w)).join('') + (ws.length > 1 ? page(ws[0], true) : '');
       track.querySelectorAll('.fs').forEach(s => { const f = FIG[s.dataset.fig]; if (!f) return s.remove(); s.dataset.a = f.dataset.a; f.querySelectorAll('iframe[data-go]').forEach(fr => fr.removeAttribute('src')); s.append(s.closest('.copy') ? still(f) : f); });
       track.querySelectorAll('.slide').forEach(sl => { lay(sl); sl.querySelectorAll('img').forEach(im => im.addEventListener('load', () => lay(sl))); });
