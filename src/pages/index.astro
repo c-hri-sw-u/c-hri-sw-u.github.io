@@ -938,6 +938,42 @@ const SITE = (() => {
       [data-style='b'] .mini .ax { stroke: var(--fg); stroke-width: 1.3 }
       [data-style='b'] .mini .tr { stroke: var(--fg); stroke-dasharray: 2 3; opacity: .45 }
       [data-style='b'] .ring { width: 28px; height: 24px; border: 1.4px dashed var(--fg); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; rotate: 4deg; filter: url(#pencil) }
+
+      /* The reel as a file folder: each work lies open in its own folder, and its pictures are the papers in it, laid
+         a little over each other as they would be. Point at one and it lifts; take it and it moves where you put it
+         (on a phone, hold it first, so a swipe still turns the page). Cut-outs (an icon, a device) lie in it as things. */
+      .folder { position: absolute; pointer-events: none; --fold: #e8dfc9; --fold2: #ded3b9; --edge: rgba(80, 60, 20, .13); --ink: rgba(60, 45, 15, .55) }
+      [data-style='a'] .folder { --fold: #22211f; --fold2: #1c1b19; --edge: rgba(255, 255, 255, .07); --ink: rgba(255, 255, 255, .4) }
+      .folder > i { position: absolute; top: 0; bottom: 0; background: var(--fold); box-shadow: inset 0 0 0 1px var(--edge) }
+      .folder .bk { right: 0; width: 50%; border-radius: 0 6px 6px 0 } /* the back, with the tab */
+      .folder .fr { left: 0; width: 50%; top: 12px; border-radius: 6px 0 0 6px; background: linear-gradient(90deg, var(--fold) 70%, var(--fold2)) } /* the front, cut lower, darker toward the fold */
+      .folder .bk { background: linear-gradient(90deg, var(--fold2), var(--fold) 22%) }
+      .folder.one .fr { display: none } .folder.one .bk { width: 100%; border-radius: 0 6px 6px 6px; background: var(--fold) }
+      .folder .tab { position: absolute; bottom: 100%; left: calc(50% + 28px); height: 26px; padding: 0 22px; display: flex; align-items: center; background: var(--fold);
+        border-radius: 8px 8px 0 0; box-shadow: inset 0 1px 0 0 var(--edge), inset 1px 0 0 0 var(--edge), inset -1px 0 0 0 var(--edge); color: var(--ink); font: 500 12px/1 Inter, sans-serif; letter-spacing: .01em; white-space: nowrap }
+      .folder.one .tab { left: 0 }
+      [data-style='b'] .folder .tab { font: 700 19px/1 Caveat, cursive; letter-spacing: 0 }
+      [data-style='b'] .folder { filter: drop-shadow(0 1px 1px rgba(60, 40, 0, .1)) drop-shadow(0 10px 22px rgba(60, 40, 0, .08)) }
+      [data-style='a'] .folder { filter: drop-shadow(0 12px 28px rgba(0, 0, 0, .8)) }
+      /* the papers: a white edge, a soft shadow close under them and a wider one further off */
+      [data-style] .slide .zone > .sheet { box-sizing: border-box; padding: 7px !important; border-radius: 3px !important; background: linear-gradient(160deg, #fffefb, #f4f2ec) !important;
+        box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07), 0 1px 2px rgba(0, 0, 0, .12), 0 8px 18px -6px rgba(0, 0, 0, .22) !important }
+      [data-style='a'] .slide .zone > .sheet { background: linear-gradient(160deg, #eeede8, #dddcd5) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 22px -6px rgba(0, 0, 0, .7) !important }
+      .slide .zone > .sheet.fs > .fig { border-radius: 1px }
+      .slide .zone > .obj { box-shadow: none !important; border-radius: 0 !important; background: none !important; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .14)) drop-shadow(0 10px 16px rgba(0, 0, 0, .16)) !important }
+      [data-style='a'] .slide .zone > .obj { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)) drop-shadow(0 12px 18px rgba(0, 0, 0, .6)) !important }
+      .slide .zone > :is(.sheet, .obj) { translate: var(--dx, 0px) calc(var(--dy, 0px) - var(--lift, 0px)); scale: var(--up, 1); rotate: var(--tilt, 0deg); touch-action: pan-x pan-y; cursor: grab;
+        transition: opacity .6s calc(var(--i) * 70ms), transform .8s calc(var(--i) * 70ms) cubic-bezier(.2, .8, .2, 1), translate .45s cubic-bezier(.2, .8, .2, 1), scale .3s cubic-bezier(.2, .8, .2, 1), rotate .45s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, filter .3s }
+      @media (hover: hover) {
+        .slide.in .zone > :is(.sheet, .obj):hover { --lift: 5px; --up: 1.012 }
+        [data-style] .slide.in .zone > .sheet:hover { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 3px 6px rgba(0, 0, 0, .1), 0 22px 40px -12px rgba(0, 0, 0, .3) !important }
+        [data-style='a'] .slide.in .zone > .sheet:hover { box-shadow: 0 3px 6px rgba(0, 0, 0, .5), 0 24px 44px -10px rgba(0, 0, 0, .85) !important }
+      }
+      /* held: it follows the hand at once, a little bigger and higher off the folder */
+      .slide .zone > .held { --lift: 6px; --up: 1.035; cursor: grabbing; transition: opacity .6s, transform .8s cubic-bezier(.2, .8, .2, 1), scale .2s, rotate .25s, box-shadow .2s, filter .2s }
+      [data-style] .slide .zone > .sheet.held { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .05), 0 6px 10px rgba(0, 0, 0, .08), 0 32px 50px -14px rgba(0, 0, 0, .34) !important }
+      [data-style='a'] .slide .zone > .sheet.held { box-shadow: 0 6px 10px rgba(0, 0, 0, .5), 0 34px 54px -12px rgba(0, 0, 0, .9) !important }
+      .reel.dragging, .reel.dragging * { cursor: grabbing !important }
   
       @media (max-width: 700px) {
         :root { --reach: 92px !important; --reach-x: 112px !important; --walker: 70px !important }
@@ -1327,15 +1363,25 @@ const SITE = (() => {
     const NUDGE = [0, .6, 1, .3, .8, .15], SHIFT = [-.3, .35, -.15, .25];   // where in its row a picture sits; where a row sits
     function lay(slide) {
       const zone = slide.querySelector('.zone'), imgs = [...zone.children];
-      const W = zone.clientWidth, H = zone.clientHeight;
-      if (!imgs.length || !W || imgs.some(im => im.tagName === 'IMG' && (im.dataset.src || !im.complete))) return;
+      const ZW = zone.clientWidth, ZH = zone.clientHeight;
+      if (!imgs.length || !ZW || imgs.some(im => im.tagName === 'IMG' && (im.dataset.src || !im.complete))) return;
+      // The folder: open flat, two halves side by side where the screen is wide, its back alone where it is tall.
+      // It takes the safe zone, less room for its tab above; the papers are laid out inside it, then drawn in so they overlap.
+      const folder = slide.querySelector('.folder'), one = ZW / ZH < 1.15, TABH = 26;
+      const fa = one ? .78 : 1.62, fw = Math.min(ZW, (ZH - TABH) * fa), fh = Math.min(ZH - TABH, fw / fa);
+      const fx = zone.offsetLeft + (ZW - fw) / 2, fy = zone.offsetTop + TABH + (ZH - TABH - fh) / 2;
+      folder.classList.toggle('one', one); Object.assign(folder.style, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' });
+      const pad = Math.max(12, Math.min(fw, fh) * (one ? .05 : .07)), ox = fx - zone.offsetLeft + pad, oy = fy - zone.offsetTop + pad + (one ? 0 : 6);
+      const W = fw - 2 * pad, H = fh - 2 * pad - (one ? 0 : 6);
       const G = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) || 24;
-      const cs = getComputedStyle(imgs[0]);
-      const px = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), py = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); // B's paper edge
+      // what lies in it as a thing, not a paper: an icon, a device cut out of its ground
+      const CUT = /device-side|\/bold\/look\/stones|banana-exoskeleton\/dataset/, CUTFIG = ['rabbit-opener', 'rabbit-loop', 'bold-devices'];
+      imgs.forEach(im => { const obj = im.classList.contains('ic') || CUT.test(im.getAttribute('src') || '') || CUTFIG.includes(im.dataset.fig); im.classList.toggle('obj', obj); im.classList.toggle('sheet', !obj); });
+      const padOf = im => { const c = getComputedStyle(im); return [parseFloat(c.paddingLeft) + parseFloat(c.paddingRight), parseFloat(c.paddingTop) + parseFloat(c.paddingBottom)]; };
       const shape = im => im.tagName === 'IMG' ? im.naturalWidth / im.naturalHeight : im.firstElementChild ? im.firstElementChild.offsetWidth / im.firstElementChild.offsetHeight : +im.dataset.a;
-      const it = imgs.map((im, i) => ({ i, a: shape(im) || 4 / 3, s: +im.dataset.s || (SIZE[i] ?? .85), t: (TILT[i] ?? 0) * Math.PI / 180 }));
+      const it = imgs.map((im, i) => { const [px, py] = padOf(im); return { i, px, py, a: shape(im) || 4 / 3, s: +im.dataset.s || (SIZE[i] ?? .85), t: (TILT[i] ?? 0) * Math.PI / 180 }; });
       const dims = (o, h) => { // a picture h tall (before its size and paper): its box, and the box of it turned
-        const w = o.a * h * o.s + px, hh = h * o.s + py, c = Math.cos(o.t), sn = Math.abs(Math.sin(o.t));
+        const w = o.a * h * o.s + o.px, hh = h * o.s + o.py, c = Math.cos(o.t), sn = Math.abs(Math.sin(o.t));
         return { w, h: hh, bw: w * c + hh * sn, bh: w * sn + hh * c };
       };
       const n = it.length; let best = null;
@@ -1346,14 +1392,17 @@ const SITE = (() => {
         let lo = 0, hi = H; for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
         if (!best || lo > best.h + .5) best = { h: lo, rows };
       }
-      const h = Math.min(best.h, H * .62);   // one or two pictures come big, but don't fill the screen
+      const h = Math.min(best.h, H * .9);   // one or two pictures come big, but don't fill the folder
       const rows = best.rows.map(r => { const d = r.map(o => dims(o, h)); return { r, d, w: d.reduce((x, e) => x + e.bw, 0) + G * (r.length - 1), h: Math.max(...d.map(e => e.bh)) }; });
       let y = (H - rows.reduce((x, r) => x + r.h, 0) - G * (rows.length - 1)) / 2;
       rows.forEach((row, ri) => {
         const slack = W - row.w; let x = Math.min(slack, Math.max(0, slack / 2 + SHIFT[ri % 4] * slack));
         row.r.forEach((o, k) => { const d = row.d[k], im = imgs[o.i];
-          Object.assign(im.style, { left: x + (d.bw - d.w) / 2 + 'px', top: y + (NUDGE[o.i] ?? .5) * (row.h - d.bh) + (d.bh - d.h) / 2 + 'px', width: d.w + 'px', height: d.h + 'px' });
-          im.style.setProperty('--r', (TILT[o.i] ?? 0) + 'deg'); if (im.classList.contains('fs')) im.style.setProperty('--k', (d.w - px) / FW); x += d.bw + G; });
+          // drawn in toward the folder's middle and a little bigger, so neighbours lie partly over each other
+          const L = one ? 1.14 : 1.1, cx = x + d.bw / 2, cy = y + (NUDGE[o.i] ?? .5) * (row.h - d.bh) + d.bh / 2, w = d.w * L, hh = d.h * L;
+          const mx = W / 2 + (cx - W / 2) * .84, my = H / 2 + (cy - H / 2) * .84;
+          Object.assign(im.style, { left: ox + mx - w / 2 + 'px', top: oy + my - hh / 2 + 'px', width: w + 'px', height: hh + 'px' });
+          im.style.setProperty('--r', (TILT[o.i] ?? 0) + 'deg'); if (im.classList.contains('fs')) im.style.setProperty('--k', (w - o.px) / FW); x += d.bw + G; });
         y += row.h + G;
       });
       slide.classList.add('laid');
@@ -1427,7 +1476,7 @@ const SITE = (() => {
       const pic = (e, i) => { const [m, sz] = e.split('@'), s = sz ? ` data-s="${sz}"` : ''; // 'picture@1.2': its size set by hand
         if (m.startsWith('icon:')) return `<img class="ic" data-src="${m.slice(5)}" alt=""${s} style="--i:${i}">`; // an app icon: its own shape, no frame
         return m.startsWith('fig:') ? `<div class="fs" data-fig="${m.slice(4)}"${s} style="--i:${i}"></div>` : `<img data-src="${stillOf(m).replace('{style}', document.documentElement.dataset.style)}"${MOVING.includes(m) ? ` data-move="${m}"` : ''}${m.includes('{style}') ? ` data-tpl="${m}"` : ''} alt=""${s} style="--i:${i}">`; };
-      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="zone">${w.media.map(pic).join('')}</div></article>`;   // no picture is asked for yet: see wake
+      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}"${copy ? ' aria-hidden="true"' : ''}><div class="folder" aria-hidden="true"><i class="fr"></i><i class="bk"></i><span class="tab">${w.name}</span></div><div class="zone">${w.media.map(pic).join('')}</div></article>`;   // no picture is asked for yet: see wake
       track.innerHTML = (ws.length > 1 ? page(ws.at(-1), true) : '') + ws.map(w => page(w)).join('') + (ws.length > 1 ? page(ws[0], true) : '');
       track.querySelectorAll('.fs').forEach(s => { const f = FIG[s.dataset.fig]; if (!f) return s.remove(); s.dataset.a = f.dataset.a; f.querySelectorAll('iframe[data-go]').forEach(fr => fr.removeAttribute('src')); s.append(s.closest('.copy') ? still(f) : f); });
       track.querySelectorAll('.slide').forEach(sl => { lay(sl); sl.querySelectorAll('img').forEach(im => im.addEventListener('load', () => lay(sl))); });
@@ -1732,6 +1781,47 @@ const SITE = (() => {
     }
     lb.addEventListener('click', e => { if (e.target === lb) unzoom(); });   // the dimmed reel around it closes it too
     track.addEventListener('click', e => { const p = e.target.closest('.slide :is(img, .fs):not(.fig *)'); if (p) zoom(p); }); // a picture comes up large; the caption opens the work
+    // The papers in the folder can be taken and moved: a mouse takes one as it starts to drag; a finger holds it a moment
+    // first (a quick swipe still turns the page). The one taken comes on top and stays where it is put while the reel is open.
+    {
+      let held = null, sx = 0, sy = 0, bx = 0, by = 0, lastX = 0, moved = false, timer = 0, top = 10, justDragged = false;
+      const PICK = '.slide:not(.copy) .zone > :is(.sheet, .obj)';
+      const take = () => { held.el.classList.add('held'); held.el.style.zIndex = ++top; reel.classList.add('dragging'); held.on = true; };
+      track.addEventListener('pointerdown', e => {
+        const el = e.target.closest(PICK); if (!el || e.button || body.classList.contains('zoom')) return;
+        held = { el, id: e.pointerId, touch: e.pointerType !== 'mouse', on: false };
+        sx = e.clientX; sy = e.clientY; lastX = sx; moved = false;
+        bx = parseFloat(el.style.getPropertyValue('--dx')) || 0; by = parseFloat(el.style.getPropertyValue('--dy')) || 0;
+        if (held.touch) timer = setTimeout(() => { if (held && !moved) { take(); navigator.vibrate?.(8); } }, 260);
+      });
+      addEventListener('pointermove', e => {
+        if (!held || e.pointerId !== held.id) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (!held.on) {
+          if (Math.hypot(dx, dy) < 5) return;
+          if (held.touch) { clearTimeout(timer); held = null; return; } // a finger that moves before it holds is swiping
+          take();
+        }
+        moved = true; e.preventDefault();
+        const vx = e.clientX - lastX; lastX = e.clientX;
+        // keep it on the screen; it leans a little the way it is pulled, as paper does
+        const r = held.el.getBoundingClientRect(), nx = bx + dx, ny = by + dy;
+        held.el.style.setProperty('--dx', nx + 'px'); held.el.style.setProperty('--dy', ny + 'px');
+        held.el.style.setProperty('--tilt', Math.max(-6, Math.min(6, vx * .6)) + 'deg');
+        if (r.right < 40 || r.left > innerWidth - 40 || r.bottom < 40 || r.top > innerHeight - 40) { held.el.style.setProperty('--dx', bx + dx * .98 + 'px'); }
+      }, { passive: false });
+      // a finger holding a paper keeps the page from scrolling under it
+      track.addEventListener('touchmove', e => { if (held?.on) e.preventDefault(); }, { passive: false });
+      const drop = e => {
+        clearTimeout(timer); if (!held || (e && e.pointerId !== held.id)) return;
+        if (held.on) { held.el.classList.remove('held'); held.el.style.setProperty('--tilt', '0deg'); reel.classList.remove('dragging');
+          if (moved) { justDragged = true; setTimeout(() => (justDragged = false), 0); } }
+        held = null;
+      };
+      addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+      track.addEventListener('click', e => { if (justDragged || held?.on) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+      track.addEventListener('dragstart', e => e.preventDefault()); // an image is not to be dragged out of the page
+    }
     let settle;
     track.addEventListener('scroll', () => {
       if (reel.hidden) return; // closed while it still glided: it has no width, so no page to name
