@@ -974,6 +974,7 @@ const SITE = (() => {
          the fold (on a phone it folds up from below); the next folder opens the same way back. --p: how far the page is
          from the middle, 0 to 1, set from the scroll. */
       .slide { --p: 0 }
+      .slide .zone { pointer-events: none } .slide .zone > * { pointer-events: auto } /* the tabs behind can be reached past the papers' zone */
       .folder { perspective: 3400px }
       .folder .fr { transform-origin: right center; transform: rotateY(calc(clamp(0, (var(--p) - .12) * 2.6, 1) * 180deg)); backface-visibility: visible; will-change: transform }
       .folder.one .fr { transform-origin: center top; transform: rotateX(calc(clamp(0, (var(--p) - .12) * 2.6, 1) * 180deg)) }
