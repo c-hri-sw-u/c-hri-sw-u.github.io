@@ -877,9 +877,9 @@ const SITE = (() => {
       .hand { overflow: visible } .hand :is(path, circle) { stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round }
       .hand .o { fill: var(--bg) } .hand .l { fill: none } .hand .d { fill: var(--fg); stroke: none }
       .ground { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: var(--ground); transition: opacity .5s } body.full .ground { opacity: calc(var(--ground) * .55) } /* unfolded, the way through time is the line to follow */
-      /* PREVIEW: in A the contours can be printed as dots on a pixel grid instead (?px=1 lines, ?px=2 lines + dotted high ground, ?px=0 off) */
+      /* In A the contours are printed as dots on a pixel grid (drawPx), not drawn as lines */
       .ground-px { display: none; position: absolute; pointer-events: none; opacity: calc(var(--ground) * 3); transition: opacity .5s } body.full .ground-px { opacity: calc(var(--ground) * 3 * .55) }
-      html.px[data-style='a'] .ground-px { display: block } html.px[data-style='a'] .ground { visibility: hidden }
+      [data-style='a'] .ground-px { display: block } [data-style='a'] .ground { visibility: hidden }
       .ground .index { stroke-width: 1.7 } .ground .dash { stroke-dasharray: 4 5 } .ground path { opacity: 0; transition: opacity .8s; fill: none; stroke: var(--fg); stroke-linecap: round; stroke-linejoin: round }
       .woods { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: .55 }
       .woods .forest { pointer-events: auto; cursor: pointer }
@@ -2151,7 +2151,7 @@ const SITE = (() => {
       place(isFull() ? truePlaces() : cleared()); // the buttons' reach differs between styles
       raiseReach(); // the name's size differs too
       seatPlant();
-      drawLines(bent); // PREVIEW: the dotted contours are only printed in A
+      drawLines(bent); // the dotted contours are only printed in A
       // the woods and the drawings stay where they are: their layout already holds for both styles
     });
     // The cross stands in a clearing: every work is pushed out from the middle, so nothing sits under a button.
@@ -2237,14 +2237,12 @@ const SITE = (() => {
       }
       drawPx(f);
     }
-    // PREVIEW: the same contour lines, printed as dots on a fixed grid of the window, the way an LED board or an old
+    // In A the same contour lines are printed as dots on a fixed grid of the window, the way an LED board or an old
     // plotter map would show them: every line falls onto the nearest grid points; dashed lines keep every other point;
-    // the heavier lines get bigger dots; with ?px=2 the higher ground is also dotted in, thinner and sparser.
-    const PX = new URLSearchParams(location.search).get('px') ?? '2';
-    if (PX !== '0') document.documentElement.classList.add('px');
+    // the heavier lines get bigger dots; the higher ground is also dotted in, thinner and sparser.
     const pxCanvas = document.getElementById('ground-px');
     function drawPx(f) {
-      if (PX === '0' || document.documentElement.dataset.style !== 'a') return;
+      if (document.documentElement.dataset.style !== 'a') return;
       const r = ground.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), Wv = innerWidth, Hv = innerHeight;
       Object.assign(pxCanvas.style, { left: -r.left + 'px', top: -r.top + 'px', width: Wv + 'px', height: Hv + 'px' });
       if (pxCanvas.width !== Wv * dpr || pxCanvas.height !== Hv * dpr) { pxCanvas.width = Wv * dpr; pxCanvas.height = Hv * dpr; }
@@ -2271,7 +2269,7 @@ const SITE = (() => {
           }
         }
       }
-      if (PX === '2') for (const { p, on } of land.fill || []) { const a = alpha[on]; if (a > .02) put(p[0] + (p[2] - p[0]) * f, p[1] + (p[3] - p[1]) * f, 'fill', a); }
+      for (const { p, on } of land.fill || []) { const a = alpha[on]; if (a > .02) put(p[0] + (p[2] - p[0]) * f, p[1] + (p[3] - p[1]) * f, 'fill', a); }
       for (const [k, [kind, a]] of taken) {
         const i = k % 4096, j = (k - i) / 4096, d = kind === 'index' ? 2.2 : kind === 'fill' ? 1.1 : 1.6;
         c.globalAlpha = a * (kind === 'fill' ? .55 : kind === 'dash' ? .8 : 1);
@@ -2995,8 +2993,8 @@ const SITE = (() => {
           let high = true; for (let v = -4; v <= 4 && high; v++) for (let u = -4; u <= 4; u++) if ((u || v) && z[j + v][i + u] >= top) { high = false; break; }
           if (high) out[`${showsOn(x, y)} index`].push({ p: [[0, -4.5], [4.2, 3], [-4.2, 3], [0, -4.5]].flatMap(([u, v]) => [x + u, y + v, a + u, b + v]) });
         }
-        // PREVIEW (?px=2): the higher ground dotted in, ordered like a halftone, denser the higher it stands
-        if (PX === '2') {
+        // for A: the higher ground dotted in, ordered like a halftone, denser the higher it stands
+        {
           const fill = [], B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], P = 5;
           const hs = z.flat().sort((a, b) => a - b), lo = hs[Math.floor(hs.length * .55)], hi = hs[Math.floor(hs.length * .97)];
           for (let y = y0, j = 0; y < y0 + ny * g; y += P, j++) for (let x = x0, i = 0; x < x0 + nx * g; x += P, i++) {
