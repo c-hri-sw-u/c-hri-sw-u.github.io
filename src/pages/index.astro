@@ -1365,10 +1365,10 @@ const SITE = (() => {
       // The folder: open flat, two halves side by side where the screen is wide, its back alone where it is tall.
       // It takes the safe zone, less room for its tab above; the papers are laid out inside it, then drawn in so they overlap.
       const folder = slide.querySelector('.folder'), one = ZW / ZH < 1.15, TABH = 26;
-      const fa = one ? .78 : 1.62, fw = Math.min(ZW, (ZH - TABH) * fa), fh = Math.min(ZH - TABH, fw / fa);
+      const fw = ZW, fh = ZH - TABH; // the whole zone: the folder is the page
       const fx = zone.offsetLeft + (ZW - fw) / 2, fy = zone.offsetTop + TABH + (ZH - TABH - fh) / 2;
       folder.classList.toggle('one', one); Object.assign(folder.style, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' });
-      const pad = Math.max(12, Math.min(fw, fh) * (one ? .05 : .07)), ox = fx - zone.offsetLeft + pad, oy = fy - zone.offsetTop + pad + (one ? 0 : 6);
+      const pad = Math.max(12, Math.min(fw, fh) * (one ? .05 : .06)), ox = fx - zone.offsetLeft + pad, oy = fy - zone.offsetTop + pad + (one ? 0 : 6);
       const W = fw - 2 * pad, H = fh - 2 * pad - (one ? 0 : 6);
       const G = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) || 24;
       // what lies in it as a thing, not a paper: an icon, a device cut out of its ground
@@ -1396,20 +1396,13 @@ const SITE = (() => {
         const slack = W - row.w; let x = Math.min(slack, Math.max(0, slack / 2 + SHIFT[ri % 4] * slack));
         row.r.forEach((o, k) => { const d = row.d[k], im = imgs[o.i];
           // drawn in toward the folder's middle and a little bigger, so neighbours lie partly over each other
-          const L = one ? 1.14 : 1.1, cx = x + d.bw / 2, cy = y + (NUDGE[o.i] ?? .5) * (row.h - d.bh) + d.bh / 2, w = d.w * L, hh = d.h * L;
+          const L = one ? 1.06 : 1.12, cx = x + d.bw / 2, cy = y + (NUDGE[o.i] ?? .5) * (row.h - d.bh) + d.bh / 2, w = d.w * L, hh = d.h * L;
           const mx = W / 2 + (cx - W / 2) * .84, my = H / 2 + (cy - H / 2) * .84;
           Object.assign(im.style, { left: ox + mx - w / 2 + 'px', top: oy + my - hh / 2 + 'px', width: w + 'px', height: hh + 'px' });
           im.style.setProperty('--r', (TILT[o.i] ?? 0) + 'deg'); if (im.classList.contains('fs')) im.style.setProperty('--k', (w - o.px) / FW); x += d.bw + G;
           box.push([ox + mx - d.bw * L / 2, oy + my - d.bh * L / 2, ox + mx + d.bw * L / 2, oy + my + d.bh * L / 2]); });
         y += row.h + G;
       });
-      // The folder closes in round the papers, a margin clear of them, and keeps a folder's shape; never past the zone.
-      { const m = Math.max(20, Math.min(ZW, ZH) * .06), x0 = Math.min(...box.map(b => b[0])) - m, y0 = Math.min(...box.map(b => b[1])) - m, x1 = Math.max(...box.map(b => b[2])) + m, y1 = Math.max(...box.map(b => b[3])) + m;
-        let w = x1 - x0, hh = y1 - y0; const lo = one ? .7 : 1.35, hi = one ? .85 : 1.7;
-        if (w / hh < lo) w = hh * lo; if (w / hh > hi) hh = w / hi;
-        w = Math.min(w, ZW); hh = Math.min(hh, ZH - TABH);
-        const cx = Math.min(Math.max((x0 + x1) / 2, w / 2), ZW - w / 2), cy = Math.min(Math.max((y0 + y1) / 2, TABH + hh / 2), ZH - hh / 2);
-        Object.assign(folder.style, { left: zone.offsetLeft + cx - w / 2 + 'px', top: zone.offsetTop + cy - hh / 2 + 'px', width: w + 'px', height: hh + 'px' }); }
       slide.classList.add('laid');
     }
     const layAll = () => { if (reel.hidden) return; drawMini(list); show(at); placeWhere(); fitZone(); track.querySelectorAll('.slide').forEach(lay); };
