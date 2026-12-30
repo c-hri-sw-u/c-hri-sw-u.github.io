@@ -1,0 +1,81 @@
+---
+// One climb, four places. Tap a grade, as in BOLD's form for a day, and the same crayon stroke turns up as a line on the
+// first page, as the ring round the day in the calendar, and as a stroke in the month. Shapes and colours are the app's
+// (DayForm, HomePage, StatsPage in BOLD ios/BOLD/App), drawn with the crayon in /media/works/bold/crayon.js. The days
+// before today are made up. Left alone, it adds a few climbs by itself and starts over.
+---
+<figure class="boldtally" aria-label="Four parts of the app that change together. A row of grades to tap, V0 to V6, where each tap draws one crayon stroke. The first page, where the climb is a line that rises to its grade and ends in a star. The calendar, where the day gets a ring in the colour of its hardest climb. And the month, where the climb is one more stroke on the pile, with the climber on top.">
+  <div class="bta-form"><h5>Today</h5><canvas data-part="form"></canvas><div class="bta-grades">{Array.from({ length: 7 }, (_, v) => <button type="button" aria-label={`Add a V${v}`}>V{v}</button>)}</div></div>
+  <div class="bta-rest">
+    <div><h5>Home screen</h5><canvas data-part="page"></canvas></div>
+    <div><h5>Calendar</h5><canvas data-part="days"></canvas></div>
+    <div><h5>Months</h5><canvas data-part="months"></canvas></div>
+  </div>
+  <p class="bta-say">Tap a grade to add a climb.</p>
+</figure>
+
+<style is:inline>
+  .boldtally { margin: 0 auto; max-width: 820px; padding: 0 16px; box-sizing: border-box }
+  .boldtally h5 { margin: 0 0 10px; font-size: 14px; font-weight: 500; color: var(--dim); text-align: center }
+  .boldtally canvas { display: block; width: 100% }
+  .boldtally .bta-form { max-width: 480px; margin: 0 auto 36px } .boldtally [data-part='form'] { height: 92px }
+  .boldtally .bta-grades { display: grid; grid-template-columns: repeat(7, 1fr) }
+  .boldtally button { justify-self: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); font: 600 15px/44px Inter, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s, scale .15s }
+  .boldtally button.on { background: var(--fg); color: var(--bg) } .boldtally button.hit { scale: .88 }
+  .boldtally .bta-rest { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: clamp(20px, 5vw, 48px) } .boldtally .bta-rest canvas { height: 240px }
+  .boldtally .bta-say { margin: 24px 0 0; text-align: center; font-size: 13px; color: var(--dim) }
+  @media (max-width: 640px) { .boldtally .bta-rest { grid-template-columns: 1fr 1fr } .boldtally .bta-rest > :nth-child(2) { grid-column: 1 / -1; order: 3 } .boldtally .bta-rest canvas { height: 210px } .boldtally [data-part='days'] { max-width: 300px; margin: 0 auto } }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.boldtally'), part = (n) => fig.querySelector(`[data-part="${n}"]`), buttons = [...fig.querySelectorAll('button')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wax = window.__boldWax ||= new Promise((r) => { const s = document.createElement('script'); s.src = '/media/works/bold/crayon.js'; s.onload = () => window.BoldCrayon.ready.then(() => r(window.BoldCrayon)); document.head.append(s); });
+    const BEFORE = { 7: [2, 3, 4], 9: [1, 2, 3], 12: [2, 2], 14: [3, 4], 16: [1, 3], 19: [2, 3], 21: [3, 4, 2], 23: [2, 3, 3] }, OLDER = [['Oct', [1, 1, 2, 2, 2, 3, 3, 4]], ['Nov', [0, 1, 2, 2, 2, 2, 3, 3, 3, 4]]];
+    const PLAN = [2, 3, 3, 1, 4, 5], out = (k) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
+    let C = null, mine = [], visible = false, t = 0, last = 0, own = 0, settled = true;
+    const css = (n) => getComputedStyle(fig).getPropertyValue(n).trim() || '#888', words = (c, a, font) => { c.textAlign = a; c.textBaseline = 'middle'; c.font = `${font} Inter, system-ui, sans-serif`; };
+    // Words go over the wax: the wax has gaps, they do not
+    const over = (canvas, fn) => { const c = canvas.getContext('2d'), z = canvas.width / canvas.clientWidth; c.setTransform(z, 0, 0, z, 0, 0); c.globalCompositeOperation = 'source-over'; fn(c, canvas.clientWidth, canvas.clientHeight); };
+    const grown = (m) => m.at === undefined ? 1 : out((t - m.at) / 0.55);
+    function paint() {
+      if (!C) return; const G = C.GRADES, ink = css('--fg'), dim = css('--dim'), page = css('--bg'), faint = document.documentElement.dataset.style === 'b' ? '#d2d2d2' : '#4d4d4d';
+      C.draw(part('form'), (w, W, H) => { for (let v = 0; v < 7; v++) { const x = W * (v + 0.5) / 7, go = mine.filter((m) => m.v === v); w.next = C.shake(v + 2); if (!go.length) w.line([[x - 15, H - 13], [x, H - 15], [x + 15, H - 13]], faint, 3.4); go.slice(-6).forEach((m, i) => { const y = H - 14 - i * 11; w.line([[x - 19, y + w.next(1.6)], [x, y + w.next(1.6)], [x + 19, y - 1 + w.next(1.6)]], G[v], 7.4, grown(m)); }); } }, { seed: 2 });
+      const days = [[21, 'M'], [23, 'W'], [25, 'F']];
+      C.draw(part('page'), (w, W, H) => {
+        const top = 18, f = H - 46, rise = (v) => (f - top) * (0.2 + v * 0.8 / 6);
+        days.forEach(([d], i) => { const x = W * (i * 2 + 1) / 6, go = d === 25 ? mine.slice(-6) : BEFORE[d].map((v) => ({ v })), n = go.length; w.next = C.shake(d); if (!n) w.line([[x - 11, f - 2], [x, f - 4], [x + 11, f - 2]], faint, 3.4);
+          go.forEach((g, j) => { const m = j - (n - 1) / 2, lx = x + m * 5, ex = lx + m * (n > 4 ? 5 : 8), up = rise(g.v), k = grown(g), R = 10; w.line([[lx, f], [lx + m + w.next(1.6), f - up * 0.35], [ex - m * 2 + w.next(2.5), f - up * 0.7], [ex, f - up + R]], G[g.v], 5, k); if (k > 0.8) w.star(ex, f - up, R * Math.min(1, (k - 0.8) * 6), G[g.v], 4); });
+        });
+      }, { seed: 3 });
+      over(part('page'), (c, W, H) => { const f = H - 46; days.forEach(([d, l], i) => { const x = W * (i * 2 + 1) / 6, now = d === 25; if (now) { c.fillStyle = ink; c.beginPath(); c.arc(x, f + 17, 13, 0, 7); c.fill(); } words(c, 'center', '600 14px'); c.fillStyle = now ? page : ink; c.fillText(d, x, f + 17.5); words(c, 'center', '500 12px'); c.fillStyle = dim; c.fillText(l, x, f + 39); }); });
+      const spot = (d, W, H) => { const i = d - 6; return [W * (i % 7 + 0.5) / 7, 44 + Math.floor(i / 7) * ((H - 60) / 3) + 14]; }, best = mine.length ? Math.max(...mine.map((m) => m.v)) : -1, fresh = mine.length ? grown(mine.find((m) => m.v === best)) : 0;
+      C.draw(part('days'), (w, W, H) => { const r = Math.min(19, W / 14); for (const [d, g] of [...Object.entries(BEFORE), [25, best < 0 ? null : [best]]]) { if (!g) continue; const [x, y] = spot(+d, W, H), v = Math.max(...g), k = +d === 25 ? 0.6 + 0.4 * fresh : 1; w.next = C.shake(+d); w.burst(x, y, r * k, G[v], 3.4, 11, 0.76); } }, { seed: 6 });
+      over(part('days'), (c, W, H) => { words(c, 'center', '500 12px'); c.fillStyle = dim; [...'SMTWTFS'].forEach((l, i) => c.fillText(l, W * (i + 0.5) / 7, 12)); for (let d = 6; d < 27; d++) { const [x, y] = spot(d, W, H); if (d === 25) { c.fillStyle = ink; c.beginPath(); c.arc(x, y, 10.5, 0, 7); c.fill(); } words(c, 'center', `600 ${d === 25 ? 12 : 13}px`); c.fillStyle = d === 25 ? page : d > 25 ? dim : ink; c.fillText(d, x, y + 0.5); } });
+      const now = [...Object.values(BEFORE).flat().map((v) => ({ v })), ...mine].sort((a, b) => a.v - b.v), piles = [...OLDER.map(([n, l]) => [n, l.map((v) => ({ v }))]), ['Dec', now]];
+      const line = (H) => (H - 26 - 62) / 27;
+      C.draw(part('months'), (w, W, H) => { const h = line(H), f = H - 26; piles.forEach(([n, go], m) => { const x = W * (m * 2 + 1) / 6, l = Math.min(27, W / 7.6); w.next = C.shake(m + 3); go.forEach((g, i) => { const y = f - (i + 0.5) * h, k = grown(g); w.poly([[x - l + w.next(1.5), y + w.next(0.4)], [x - l + l * k, y + w.next(0.5)], [x - l + 2 * l * k + w.next(1.5), y - 0.4]], G[g.v], h * 0.72); }); if (m === 2) w.climber('top', 'leftFoot', x - 9, f - go.length * h - 1, 0.52, ink); }); }, { seed: 4 });
+      over(part('months'), (c, W, H) => { piles.forEach(([n], m) => { words(c, 'center', `${m === 2 ? 600 : 500} 13px`); c.fillStyle = m === 2 ? ink : dim; c.fillText(n, W * (m * 2 + 1) / 6, H - 9); }); });
+      buttons.forEach((b, v) => { b.classList.toggle('on', mine.some((m) => m.v === v)); b.classList.toggle('hit', mine.some((m) => m.v === v && t - m.at < 0.16)); });
+    }
+    const add = (v) => { mine.push({ v, at: calm ? t - 9 : t }); if (mine.length > 12) mine.shift(); settled = false; };
+    buttons.forEach((b, v) => b.addEventListener('click', () => { if (!own) mine = []; own = t + 0.001; add(v); if (calm) paint(); }));
+    const full = () => { mine = PLAN.map((v) => ({ v })); paint(); };
+    new MutationObserver(() => paint()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
+    new ResizeObserver(() => paint()).observe(fig);
+    // Not empty at the start: the first two climbs are there already
+    let step = 2, next = 1.4; mine = PLAN.slice(0, 2).map((v) => ({ v }));
+    wax.then((c) => { C = c; calm ? full() : paint(); });
+    if (calm) return;
+    const run = (now) => {
+      requestAnimationFrame(run); const d = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!C || !(visible || fig.closest('.fs, .zoomer'))) return;
+      t += d;
+      if (own && t - own > 14) { own = 0; step = PLAN.length; next = t; }
+      if (!own && t >= next) { if (step < PLAN.length) { add(PLAN[step++]); next = t + (step === PLAN.length ? 3.6 : 1.15); } else { mine = PLAN.slice(0, 2).map((v) => ({ v })); step = 2; next = t + 1.2; settled = false; } }
+      if (!settled) { paint(); if (!mine.some((m) => t - m.at < 0.7)) settled = true; }
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.3 }).observe(fig); requestAnimationFrame(run);
+  })();
+</script>

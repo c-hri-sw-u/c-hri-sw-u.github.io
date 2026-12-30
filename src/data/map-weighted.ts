@@ -27,8 +27,8 @@ export const weighted:Record<string,{scores:Six<Grade>;notes:Six<string>}>={
    'Mixing streamed music required preparation.','Buffering changes access to tracks within familiar DJ practice.','Mac audio capture already supported it.',
    'Virtual decks.','Finger motion controls scratching.','Works wherever the Mac is used.']},
  'bold':{scores:[0,1,0, 0,1,2],notes:[
-   'Climbers already document routes.','A 3D log extends photo records.','Manual correction covers limitations of local detection.',
-   'The wall is input to a digital editor.','The climber frames and aligns a photograph.','Capture needs a climbing wall, though review works anywhere.']},
+   'Climbers already document routes.','A 3D wall extends photo records.','Manual correction covers limitations of local detection.',
+   'The wall is input to a digital editor.','The climber logs by touch; a photograph is only for some routes.','A route needs a climbing wall, though logging and review work anywhere.']},
  'space-self-log':{scores:[3,3,2, 1,3,1],notes:[
    'What if an agent saw ordinary offline life?','An assistant becomes a continuous witness.','Routine observation around bystanders requires privacy and consent arrangements.',
    'Stock phone and chest mount.','The camera travels on the wearer’s body.','Surroundings supply evidence across many locations.']},

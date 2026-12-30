@@ -1,0 +1,72 @@
+---
+// The end of BOLD's first page: scrolled to the bottom, a row of flowers grows, from the middle out. The page is the
+// app's own (two simulator screens joined, a made-up year of data); the flowers are the app's drawing and timing (Meadow
+// in BOLD ios/BOLD/App/Garden.swift), drawn here with the crayon in /media/works/bold/crayon.js. Dark in A, light in B.
+---
+<figure class="boldmeadow" aria-label="An iPhone with BOLD open. The page scrolls down past the climbs of the last days and three pairs of shoes to its end, where a row of faint crayon flowers grows from the middle outwards.">
+  <div class="bmw-phone">
+    <div class="bmw-screen">
+      <div class="bmw-page"><img class="bmw-long" alt="" /><canvas></canvas></div>
+      <img class="bmw-status" alt="" /><i class="bmw-island"></i><img class="bmw-tabs" alt="" />
+    </div>
+  </div>
+</figure>
+
+<style is:inline>
+  .boldmeadow { margin: 0 auto; width: min(320px, 78vw) }
+  .boldmeadow .bmw-phone { position: relative; aspect-ratio: 1350 / 2760 }
+  .boldmeadow .bmw-phone::after { content: ''; position: absolute; inset: 0; background: url(/media/works/bold/iphone-18-pro.webp) center / 100% 100% no-repeat; pointer-events: none }
+  .boldmeadow .bmw-screen { position: absolute; left: 5.333%; top: 2.5%; width: 89.333%; height: 95%; border-radius: 13% / 6%; overflow: hidden; background: #000; box-shadow: 0 0 0 4px #000 }
+  [data-style='b'] .boldmeadow .bmw-screen { background: #fff }
+  .boldmeadow .bmw-page { position: absolute; inset: 0 0 auto; will-change: transform }
+  .boldmeadow .bmw-page img { display: block; width: 100%; height: auto; aspect-ratio: 804 / 2397 }
+  .boldmeadow canvas { position: absolute; left: 2.4876%; bottom: 8.676%; width: 95.0249%; height: 10.512% }   /* the app's row: 10 pt in from each side, 126 of the page's 1198.67 pt high */
+  .boldmeadow .bmw-status { position: absolute; inset: 0 0 auto; width: 100%; background: linear-gradient(#000 45%, transparent); mix-blend-mode: normal }
+  [data-style='a'] .boldmeadow .bmw-status { mix-blend-mode: screen }
+  [data-style='b'] .boldmeadow .bmw-status { mix-blend-mode: multiply; background: none }
+  .boldmeadow .bmw-island { position: absolute; left: 34.5%; top: 1.6%; width: 31%; height: 4.2%; border-radius: 99px; background: #000 }
+  .boldmeadow .bmw-tabs { position: absolute; left: 3.317%; top: 89.245%; width: 93.367% }
+</style>
+
+<script is:inline>
+  (() => {
+    const fig = document.querySelector('figure.boldmeadow'), page = fig.querySelector('.bmw-page'), canvas = fig.querySelector('canvas');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, DOWN = 974 / 3596 * 100; // how far the page scrolls, in % of its own height
+    const dark = () => document.documentElement.dataset.style !== 'b';
+    const wax = () => window.__boldWax ||= new Promise((r) => { const s = document.createElement('script'); s.src = '/media/works/bold/crayon.js'; s.onload = () => window.BoldCrayon.ready.then(() => r(window.BoldCrayon)); document.head.append(s); });
+    let C = null, visible = false, t = 0, last = 0, drawn = -1, awake = false;
+    const TALL = [52, 74, 40, 62, 66, 46, 80, 58], N = 11;
+    // SwiftUI's spring(duration: 0.7, bounce: 0.3), from 0 to 1
+    const spring = (s) => { if (s <= 0) return 0; const w = 2 * Math.PI / 0.7, z = 0.7, d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * s) * (Math.cos(d * s) + z * w / d * Math.sin(d * s)); };
+    const flowers = (s) => {
+      if (!C) return;
+      C.draw(canvas, (w, W, H) => {
+        const u = W / 382, step = 382 / N; w.c.scale(u, u);
+        for (let i = 0; i < N; i++) {
+          const k = spring(s - 0.05 * Math.abs(i - (N - 1) / 2)); if (k <= 0) continue;
+          w.next = C.shake(i + 11); w.c.save(); w.c.translate(step * (i + 0.5), H / u); w.c.scale(0.5 + k / 2, k); w.plant(0, -3, TALL[i % 8], i * 5 + Math.floor(i / 6), dark() ? '#4d4d4d' : '#d2d2d2'); w.c.restore();
+        }
+      }, { gaps: canvas.clientWidth / 382 });
+    };
+    // One round: a look at the top, two flicks down, the flowers, a rest, back up
+    const ease = (k) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3), END = 8.6;
+    const at = (t) => t > 7.4 ? 1 - ease((t - 7.4) / 1.1) : 0.42 * ease((t - 1) / 0.9) + 0.58 * ease((t - 2) / 1.1);
+    const GROW = 2.5; // when six tenths of the row are in sight, as in the app
+    const put = (t) => {
+      page.style.transform = `translateY(${-DOWN * at(t)}%)`;
+      const s = t < GROW || t > 8.3 ? 0 : Math.min(2, t - GROW); if (s !== drawn) { drawn = s; flowers(s); }
+    };
+    const shots = () => { const s = dark() ? 'a' : 'b', B = '/media/works/bold/shots/'; fig.querySelector('.bmw-long').src = `${B}shoes-long-${s}.webp`; fig.querySelector('.bmw-status').src = `${B}status-${s}.webp`; fig.querySelector('.bmw-tabs').src = `${B}tabs-${s}.webp`; drawn = -1; put(calm ? 6 : t); };
+    const wake = () => { if (awake) return; awake = true; shots(); wax().then((c) => { C = c; drawn = -1; put(calm ? 6 : t); }); };
+    new IntersectionObserver((l, o) => { if (l.some((e) => e.isIntersecting)) { o.disconnect(); wake(); } }, { rootMargin: '700px 0px' }).observe(fig); // on the map it waits for the reel
+    new MutationObserver(() => awake && shots()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
+    new ResizeObserver(() => { if (awake) { drawn = -1; put(calm ? 6 : t); } }).observe(fig);
+    const run = (now) => {
+      requestAnimationFrame(run); const d = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!(visible || fig.closest('.fs, .zoomer'))) return;
+      wake(); if (calm) return;
+      t = (t + d) % END; put(t);
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.35 }).observe(fig); requestAnimationFrame(run);
+  })();
+</script>
