@@ -12,7 +12,7 @@ export const linoEn: WorkPage = {
   intro: 'Lino is an infinite canvas for thinking. Picture Notion spread out on a table, with your notes, images, sketches and tables side by side and an AI agent working next to you. What you leave behind as you think helps that agent understand you, and it can do the same for the other AIs you use. Lino began in 2024 as a class project at Carnegie Mellon. Today it’s a released product and my company. I design it, build it and run it on my own.',
   hero: { src: `${L}/hero-{style}.mp4`, poster: `${L}/hero-{style}-poster.jpg`, alt: 'A musician gathers references for a live show and asks Lino AI to build a visual from them.' },
   thumb: `${L}/window-b.webp`, // the light window, in both styles
-  reel: [`${L}/window-{style}.webp@1`, 'fig:lino-spark@1.02', 'fig:lino-monkey@.56', 'icon@.42'], // Lino itself, not what is made in it: its window, light or dark (the monkey without the winter hat of the page's film); its AI's panel with the monkey on it, at work, live; the monkey itself, in its three looks; the icon
+  reel: [`${L}/window-{style}.webp@1.2`, 'fig:lino-monkey@.5', 'icon@.42'], // Lino itself, not what is made in it: its window, light or dark (the monkey without the winter hat of the page's film); the monkey itself, in its three looks; the icon
   reelNotes: [
     '**A canvas in Lino.** Notes, images, sketches and tables sit side by side, and what I leave there helps an AI agent understand me.',
     '**Lino’s AI, making a Spark.** Say what you’re trying to understand and it builds a small working tool. This one lets you bend the forgetting curve.',

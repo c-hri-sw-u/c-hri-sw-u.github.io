@@ -961,6 +961,12 @@ const SITE = (() => {
       .folder.one .stack::before { left: -4px; right: auto; top: 3px; bottom: 50%; width: 8px; height: auto; border-radius: 8px 0 0 8px }
       .folder.one .stack i { bottom: auto; right: calc(100% - 1px); width: 16px; border-radius: 7px 0 0 7px; box-shadow: inset 1px 0 0 0 var(--hi), inset 0 1px 0 0 var(--edge), inset 0 -1px 0 0 var(--edge) }
       .folder.one .stack i:not(.cur) { bottom: auto; right: calc(100% + 3px) } .folder.one .stack i:not(.cur):hover { translate: -3px 0 }
+      /* The work of now (Lino) has it written by hand on its folder's back, in the map's orange, under the papers: seen as soon as the folder opens */
+      .folder .note { position: absolute; right: 9%; top: 9%; display: grid; justify-items: start; color: var(--now); font: 700 92px/.9 Caveat, cursive; rotate: -8deg; pointer-events: none }
+      .folder .note small { font-size: 30px; line-height: 1; margin-left: 4px; opacity: .85 }
+      .folder.one .note { top: 5%; right: 7%; font-size: 64px } .folder.one .note small { font-size: 22px }
+      [data-style='a'] .folder .note { font: italic 400 76px/1 Georgia, serif; rotate: 0deg } [data-style='a'] .folder .note small { font-size: 22px; margin: 6px 0 0 6px; opacity: .7 } /* A writes "now" as its caption does: Georgia, italic */
+      [data-style='a'] .folder.one .note { font-size: 54px } [data-style='a'] .folder.one .note small { font-size: 17px }
       [data-style='b'] .folder { filter: drop-shadow(0 1px 1px rgba(60, 40, 0, .08)) drop-shadow(0 14px 30px rgba(60, 40, 0, .07)) }
       [data-style='a'] .folder { filter: drop-shadow(0 16px 36px rgba(0, 0, 0, .9)) }
       /* the papers: the picture itself, a small corner, a shadow close under it and a softer one further off */
@@ -1465,7 +1471,9 @@ const SITE = (() => {
         const slack = W - row.w; let x = Math.min(slack, Math.max(0, slack / 2 + SHIFT[ri % 4] * slack));
         row.r.forEach((o, k) => { const d = row.d[k], im = imgs[o.i];
           // drawn in toward the folder's middle and a little bigger, so neighbours lie partly over each other
-          const L = one ? 1.06 : 1.12, cx = x + d.bw / 2, cy = y + (NUDGE[o.i] ?? .5) * (row.h - d.bh) + d.bh / 2, w = d.w * L, hh = d.h * L;
+          // an app's icon is the same size in every work's folder, whatever else lies there
+          const IC = im.classList.contains('ic') ? Math.round(Math.min(W, H) * .26) : 0;
+          const L = one ? 1.06 : 1.12, cx = x + d.bw / 2, cy = y + (NUDGE[o.i] ?? .5) * (row.h - d.bh) + d.bh / 2, w = IC ? IC / o.a + o.px : d.w * L, hh = IC ? IC + o.py : d.h * L;
           const mx = W / 2 + (cx - W / 2) * .84, my = H / 2 + (cy - H / 2) * .84;
           Object.assign(im.style, { left: ox + mx - w / 2 + 'px', top: oy + my - hh / 2 + 'px', width: w + 'px', height: hh + 'px' });
           im.style.setProperty('--r', (TILT[o.i] ?? 0) + 'deg'); if (im.classList.contains('fs')) im.style.setProperty('--k', (w - o.px) / FW); if (im.classList.contains('vel')) scratch(im, w, hh); x += d.bw + G;
@@ -1551,7 +1559,7 @@ const SITE = (() => {
       const pic = (e, i) => { const [m, sz] = e.split('@'), s = sz ? ` data-s="${sz}"` : ''; // 'picture@1.2': its size set by hand
         if (m.startsWith('icon:')) return `<img class="ic" data-src="${m.slice(5)}" alt=""${s} style="--i:${i}">`; // an app icon: its own shape, no frame
         return m.startsWith('fig:') ? `<div class="fs" data-fig="${m.slice(4)}"${s} style="--i:${i}"></div>` : `<img data-src="${stillOf(m).replace('{style}', document.documentElement.dataset.style)}"${MOVING.includes(m) ? ` data-move="${m}"` : ''}${m.includes('{style}') ? ` data-tpl="${m}"` : ''} alt=""${s} style="--i:${i}">`; };
-      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}" data-j="${ws.indexOf(w)}"${copy ? ' aria-hidden="true"' : ''}><div class="folder" aria-hidden="true"><span class="stack"></span><i class="bk"></i><i class="fr"></i></div><div class="zone">${w.media.map(pic).join('')}</div></article>`;   // no picture is asked for yet: see wake
+      const page = (w, copy) => `<article class="slide${copy ? ' copy' : ''}" data-j="${ws.indexOf(w)}"${copy ? ' aria-hidden="true"' : ''}><div class="folder" aria-hidden="true"><span class="stack"></span><i class="bk">${w.now ? '<b class="note">now<small>what I’m building</small></b>' : ''}</i><i class="fr"></i></div><div class="zone">${w.media.map(pic).join('')}</div></article>`;   // no picture is asked for yet: see wake
       track.innerHTML = (ws.length > 1 ? page(ws.at(-1), true) : '') + ws.map(w => page(w)).join('') + (ws.length > 1 ? page(ws[0], true) : '');
       track.querySelectorAll('.fs').forEach(s => { const f = FIG[s.dataset.fig]; if (!f) return s.remove(); s.dataset.a = f.dataset.a; f.querySelectorAll('iframe[data-go]').forEach(fr => fr.removeAttribute('src')); s.append(s.closest('.copy') ? still(f) : f); });
       track.querySelectorAll('.slide').forEach(sl => { lay(sl); sl.querySelectorAll('img').forEach(im => im.addEventListener('load', () => lay(sl))); });
