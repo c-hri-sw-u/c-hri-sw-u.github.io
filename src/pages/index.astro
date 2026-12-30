@@ -1445,7 +1445,7 @@ const SITE = (() => {
       const W = fw - 2 * pad, H = fh - 2 * pad;
       const G = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) || 24;
       // what lies in it as a thing, not a paper: an icon, a device cut out of its ground
-      const CUT = /device-side|\/bold\/look\/stones|banana-exoskeleton\/dataset/, CUTFIG = ['rabbit-opener', 'rabbit-loop', 'bold-devices'];
+      const CUT = /device-side|\/bold\/look\/stones|banana-exoskeleton\/dataset|glance-t1\/(open|iterations)-cut\.webp/, CUTFIG = ['rabbit-opener', 'rabbit-loop', 'bold-devices'];
       const CLEAR = ['lino-monkey', 'risee-orbit', 'bread-decode', 'banana-case', 'banana-fit', 'banana-shapes']; // figures drawn on no ground
       imgs.forEach(im => { const obj = im.classList.contains('ic'), vel = !obj && (CUT.test(im.getAttribute('src') || '') || CUTFIG.includes(im.dataset.fig) || CLEAR.includes(im.dataset.fig));
         im.classList.toggle('obj', obj); im.classList.toggle('vel', vel); im.classList.toggle('sheet', !obj && !vel); });

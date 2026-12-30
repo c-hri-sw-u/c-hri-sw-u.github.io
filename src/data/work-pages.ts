@@ -176,7 +176,7 @@ export const pages: Record<string, WorkPage> = {
   // animation of the case's versions as the process. No sections: Chris wants no process text.
   't1': {
     title: 'T1',
-    reel: [`${T1}/open.webp@1.2`, `${T1}/iterations.webp@.9`],
+    reel: [`${T1}/open-cut.webp@1.2`, `${T1}/iterations-cut.webp@.9`], // cut out of their grey ground (scripts/t1-cutout.py): they lie on vellum
     reelNotes: [
       '**T1, an earbud case with a voice assistant.** It gets half the screen for a face. Slide the screen up and the earbuds are underneath.',
       '**Four studies of the case.** Where do the screen and the buttons go on something this small?',
