@@ -1,31 +1,36 @@
 ---
 // Lino AI's monkey on the map's reel: a day at its desk, then as a ghost (Halloween), then in its Christmas hat, and round again.
 // Rendered from the app's own 3D monkey (Lino-lab, docs/~feature_docs/monkey-3d), its poses and loops, in the app's tall frame.
+// One clip for both styles, with no ground of its own: it lies on the reel's frosted vellum (scripts/lino-monkey/enc.sh).
+// WebM with alpha where it plays; Safari shows no WebM alpha, so there it is an animated WebP.
 const L = '/media/works/lino-app';
 ---
 <div class="lmonkey" role="img" aria-label="Lino AI's monkey types, has an idea and drinks its coffee; a sheet falls on it and it is a ghost; then a Santa hat lands on its head and it writes a list, listens to music and gives a thumbs up.">
-  {['a', 'b'].map(s => <video class={`lm-${s}`} data-src={`${L}/monkey-${s}.mp4`} poster={`${L}/monkey-${s}-poster.webp`} width="780" height="860" muted loop playsinline preload="none"></video>)}
+  <video data-src={`${L}/monkey.webm`} data-anim={`${L}/monkey.webp`} poster={`${L}/monkey-poster.webp`} width="780" height="860" muted loop playsinline preload="none"></video>
 </div>
 
 <style is:global>
-  .lmonkey { aspect-ratio: 780 / 860; background: #fff; overflow: hidden } [data-style='a'] .lmonkey { background: #2e2e2e } /* the canvas in the dark app */
-  .lmonkey video { display: block; width: 100%; height: 100%; margin: 0; border-radius: 0; background: none }
-  [data-style='a'] .lm-b, [data-style='b'] .lm-a { display: none }
+  .lmonkey { aspect-ratio: 780 / 860; overflow: hidden }
+  .lmonkey :is(video, img) { display: block; width: 100%; height: 100%; margin: 0; border-radius: 0; background: none; object-fit: contain }
 </style>
 
 <script>
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
   document.querySelectorAll<HTMLElement>('.lmonkey').forEach(box => {
-    const pair = [...box.querySelectorAll('video')];
+    const v = box.querySelector('video')!;
+    if (safari) { // the animated picture, put in once its work is on screen
+      const t = setInterval(() => { if (still.matches || !box.closest('.slide.in, .zoomer')) return;
+        const im = new Image(); im.src = v.dataset.anim!; im.alt = ''; im.width = 780; im.height = 860; v.replaceWith(im); clearInterval(t); }, 250);
+      return;
+    }
     // Moving a video in the page stops it, and the reel moves its figures: so look now and then whether it should be playing,
-    // rather than start it once. Only the page's own style is ever loaded, and only once its work is on screen.
+    // rather than start it once. It is loaded only once its work is on screen.
     setInterval(() => {
       const on = !document.hidden && !still.matches && !!box.closest('.slide.in, .zoomer') && box.getClientRects().length > 0;
-      const now = pair[document.documentElement.dataset.style === 'a' ? 0 : 1], other = pair[now === pair[0] ? 1 : 0];
-      if (!other.paused) { const t = other.currentTime; other.pause(); if (!now.src) now.src = now.dataset.src!; now.currentTime = t; } // the other style: go on from the same moment
-      if (!on) { if (!now.paused) now.pause(); return; }
-      if (!now.src) now.src = now.dataset.src!;
-      if (now.paused) now.play().catch(() => {});
+      if (!on) { if (!v.paused) v.pause(); return; }
+      if (!v.src) v.src = v.dataset.src!;
+      if (v.paused) v.play().catch(() => {});
     }, 250);
   });
 </script>
