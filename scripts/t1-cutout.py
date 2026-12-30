@@ -3,8 +3,9 @@
 #   glance-t1/iterations.webp -> iterations-cut.webp  (four bodies, one after another)
 # The originals stay as they are for the work page.
 # The ground is a smooth grey (darker at the corners); a surface fitted to the frame's edges stands in for it.
-# What differs from it is the device (what is lighter than the ground or is its dark screen, gaps closed and holes filled); what is only darker than it is the
-# device's shadow, kept as black at that strength. Run: python3 scripts/t1-cutout.py [in] [out]
+# The case is drawn as a clean rounded rectangle over the extent the device fills (colour alone frays its
+# edge, light grey on grey); what stands out of it (earbuds, the top button) is taken by colour. What is
+# only darker than the ground is the device's shadow, kept as black at that strength. Run: python3 scripts/t1-cutout.py [in] [out]
 import sys, struct
 import numpy as np, cv2
 from PIL import Image
@@ -31,33 +32,49 @@ def ground(frames):
         g = fit(np.median(st, 0), cover == 0)
     return g
 
+R = 24   # the case's corner radius, in pixels of the renders
+
+def rounded(h, w, x0, y0, x1, y1, r, k=4):
+    """A rounded rectangle as a soft mask, drawn k times larger and shrunk, so its edge is smooth."""
+    big = np.zeros((h * k, w * k), np.uint8)
+    X0, Y0, X1, Y1, rr = [int(round(v * k)) for v in (x0, y0, x1, y1, r)]
+    cv2.rectangle(big, (X0 + rr, Y0), (X1 - rr, Y1), 255, -1); cv2.rectangle(big, (X0, Y0 + rr), (X1, Y1 - rr), 255, -1)
+    for cx, cy in ((X0 + rr, Y0 + rr), (X1 - rr, Y0 + rr), (X0 + rr, Y1 - rr), (X1 - rr, Y1 - rr)):
+        cv2.circle(big, (cx, cy), rr, 255, -1, cv2.LINE_AA)
+    return cv2.resize(big, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+
 def cut(f, g):
-    L, G = f.mean(2), g.mean(2)
+    L, G = f.mean(2), g.mean(2); h, w = L.shape
     up, down = (f - g).max(2), (g - f).max(2)
-    # the device: lighter than the ground, much darker (its screen, the open case), the shadow only somewhat darker
-    dev = ((up > 10) | (down > 36) | (L < G * .45)).astype(np.uint8)   # the case's inside is well darker than any shadow
-    dev = cv2.morphologyEx(dev, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(dev)
-    keep = np.zeros_like(dev)
+    light = (up > 10) | (L < G * .45)                      # the body is lighter than the ground; its screen far darker
+    dev = light | (down > 36)                              # the open case's inside is darker than any shadow
+    # the case: one rounded block (lid over base) whose sides are straight. Its extent from the columns and
+    # rows the device fills, its outline drawn, not taken from the colours, so the edge stays clean
+    cs = light[:, 20:-20].sum(0); cols = np.where(cs > .4 * cs.max())[0] + 20; x0, x1 = cols[0], cols[-1]
+    rs = dev[:, x0:x1 + 1].sum(1); rows = np.where(rs > .5 * (x1 - x0))[0]; y0, y1 = rows[0], rows[-1]
+    body = rounded(h, w, x0 - .5, y0 - .5, x1 + .5, y1 + .5, R)
+    # what stands out of it (the earbuds coming out at the sides, the button on top): by colour, cleaned up
+    near = np.zeros((h, w), np.uint8); near[max(0, y0 - 14):y1 + 14] = 1   # the earbuds fly in from beyond the frame's sides
+    out = (((up > 8) | (down > 40)) & (cv2.dilate((body > .02).astype(np.uint8), np.ones((5, 5), np.uint8)) == 0)).astype(np.uint8) & near
+    out = cv2.morphologyEx(out, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    out = cv2.morphologyEx(out, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(out); keep = np.zeros_like(out)
     for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] > 400: keep[lab == i] = 1
-    # fill in the case's inside, which comes near the ground's grey or is darker than it: a pixel belongs
-    # if the device lies on both sides of it along its row and along its column (a convex hull would also
-    # fill the space beside the earbuds when they come out to the sides)
-    keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, np.ones((15, 1), np.uint8)).astype(bool)   # the lip under the case meets the ground grey at the sides
-    row = np.maximum.accumulate(keep, 1) & np.maximum.accumulate(keep[:, ::-1], 1)[:, ::-1]
-    col = np.maximum.accumulate(keep, 0) & np.maximum.accumulate(keep[::-1], 0)[::-1]
-    keep = (row & col).astype(np.uint8)
-    # the darker outline round the body belongs to it: take in what is clearly darker and touches it
-    keep = keep | (cv2.dilate(keep, np.ones((5, 5), np.uint8)) & (down > 28).astype(np.uint8))
-    a_dev = cv2.GaussianBlur(cv2.erode(keep, np.ones((2, 2), np.uint8)).astype(np.float32), (3, 3), 0)
+        if st[i, cv2.CC_STAT_AREA] > 40: keep[lab == i] = 1
+    # join them to the case across the few pixels left out beside it, and fill them in
+    keep = np.maximum(keep, (body > .5).astype(np.uint8))
+    keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    ff = keep.copy(); msk = np.zeros((h + 2, w + 2), np.uint8); cv2.floodFill(ff, msk, (0, 0), 1); keep = keep | (1 - ff)
+    # the earbuds are soft and fast: a little of the ground left round them, feathered out
+    extra = cv2.GaussianBlur(cv2.dilate(keep, np.ones((3, 3), np.uint8)).astype(np.float32), (7, 7), 0)
+    a_dev = np.maximum(body, extra)
     shade = np.clip((G - L) / G * 1.3, 0, .55)
     shade = cv2.GaussianBlur(shade, (5, 5), 0); shade[shade < .025] = 0
+    shade[:max(0, y0 - 30)] = 0
     a = np.maximum(a_dev, shade * (1 - a_dev))
     rgb = np.where(a_dev[..., None] > 0, f, 0)
     e = (a_dev > 0) & (a_dev < 1)
-    rgb[e] = np.clip((f[e] - (1 - a_dev[e, None]) * g[e]) / np.maximum(a_dev[e, None], .2), 0, 255)
+    rgb[e] = np.clip((f[e] - (1 - a_dev[e, None]) * g[e]) / np.maximum(a_dev[e, None], .35), 0, 255)
     return np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8)
 
 def durations(src):
