@@ -980,10 +980,24 @@ const SITE = (() => {
       .folder.one .fr { transform-origin: center top; transform: rotateX(calc(clamp(0, (var(--p) - .12) * 2.6, 1) * 180deg)) }
       .slide .zone { opacity: clamp(0, 1 - var(--p) * 5, 1); scale: calc(1 - clamp(0, var(--p) * 5, 1) * .04) }
       .slide.opening .folder .fr, .slide.opening .zone { transition: transform .9s cubic-bezier(.3, .7, .2, 1), opacity .5s .45s, scale .6s .45s cubic-bezier(.2, .8, .2, 1) }
-      .slide .zone > :is(.sheet, .obj) { translate: var(--dx, 0px) calc(var(--dy, 0px) - var(--lift, 0px)); scale: var(--up, 1); rotate: var(--tilt, 0deg); touch-action: pan-x pan-y; cursor: grab;
+      /* Vellum: what has no ground of its own (a cut-out, a figure drawn on nothing) lies on a sheet of tracing paper,
+         frosted, so what is under it shows through blurred */
+      [data-style] .slide .zone > .vel { box-sizing: border-box; padding: 16px !important; border-radius: 3px !important; background: rgba(252, 251, 246, .5) !important;
+        backdrop-filter: blur(3px) saturate(.85); -webkit-backdrop-filter: blur(3px) saturate(.85); filter: none !important;
+        box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .7), 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .06), 0 12px 24px -10px rgba(0, 0, 0, .16) !important }
+      [data-style='a'] .slide .zone > .vel { background: rgba(255, 255, 255, .075) !important; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 2px 3px rgba(0, 0, 0, .35), 0 16px 30px -10px rgba(0, 0, 0, .7) !important }
+      [data-style] .slide .zone > .vel > .fig { background: none !important }
+      [data-style] .slide .zone > img.vel { object-fit: contain }
+      /* the paper clip on the cover: wire, catching the light, its shadow on the paper */
+      .clip { position: absolute; z-index: 3; width: 21px; height: 67px; pointer-events: none; opacity: 0; translate: var(--dx, 0px) calc(var(--dy, 0px) - var(--lift, 0px)); transform: rotate(var(--r)) translateY(20px);
+        transition: opacity .6s, transform .8s cubic-bezier(.2, .8, .2, 1), translate .45s cubic-bezier(.2, .8, .2, 1); filter: drop-shadow(.5px 1.5px .6px rgba(0, 0, 0, .35)) drop-shadow(1px 4px 3px rgba(0, 0, 0, .12)) }
+      .clip.held { transition: opacity .6s, transform .8s cubic-bezier(.2, .8, .2, 1) }
+      .slide.in .clip, .track.near .slide .clip { opacity: 1; transform: rotate(var(--r)) }
+      .clip svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: url(#wire); stroke-width: 1.9; stroke-linecap: round }
+      .slide .zone > :is(.sheet, .obj, .vel) { translate: var(--dx, 0px) calc(var(--dy, 0px) - var(--lift, 0px)); scale: var(--up, 1); rotate: var(--tilt, 0deg); touch-action: pan-x pan-y; cursor: grab;
         transition: opacity .6s calc(var(--i) * 70ms), transform .8s calc(var(--i) * 70ms) cubic-bezier(.2, .8, .2, 1), translate .45s cubic-bezier(.2, .8, .2, 1), scale .3s cubic-bezier(.2, .8, .2, 1), rotate .45s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, filter .3s }
       @media (hover: hover) {
-        .slide.in .zone > :is(.sheet, .obj):hover { --lift: 5px; --up: 1.012 }
+        .slide.in .zone > :is(.sheet, .obj, .vel):hover { --lift: 5px; --up: 1.012 }
         [data-style] .slide.in .zone > .sheet:hover { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 3px 6px rgba(0, 0, 0, .1), 0 22px 40px -12px rgba(0, 0, 0, .3) !important }
         [data-style='a'] .slide.in .zone > .sheet:hover { box-shadow: 0 3px 6px rgba(0, 0, 0, .5), 0 24px 44px -10px rgba(0, 0, 0, .85) !important }
       }
@@ -1065,6 +1079,7 @@ const SITE = (() => {
     <filter id="goo3" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" /></filter> <!-- the goo for small capsules: they keep their round ends, and in sRGB their dark grey stays even -->
     <filter id="goo2" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter> <!-- the goo, with the shapes kept sharp on top (the caption's join) -->
     <filter id="sheet" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" /></filter> <!-- a long line drawn by hand: slower and wider than the pencil, which would nick it -->
+    <linearGradient id="wire" x1="0" y1="0" x2="17" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8d9096" /><stop offset=".35" stop-color="#f6f7f9" /><stop offset=".6" stop-color="#a9acb2" /><stop offset="1" stop-color="#e4e6e9" /></linearGradient>
     <filter id="pencil"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="2.6" /></filter>
   </svg>
 
@@ -1380,7 +1395,7 @@ const SITE = (() => {
     const TILT = [-5, 4, 3, -3, -2, 5], SIZE = [1, .9, .82, .94, .86, .9];   // the first, the cover, is the biggest; a work's reel list can set a picture's own ('…@1.2')
     const NUDGE = [0, .6, 1, .3, .8, .15], SHIFT = [-.3, .35, -.15, .25];   // where in its row a picture sits; where a row sits
     function lay(slide) {
-      const zone = slide.querySelector('.zone'), imgs = [...zone.children];
+      const zone = slide.querySelector('.zone'), imgs = [...zone.children].filter(e => !e.classList.contains('clip'));
       const ZW = zone.clientWidth, ZH = zone.clientHeight;
       if (!imgs.length || !ZW || imgs.some(im => im.tagName === 'IMG' && (im.dataset.src || !im.complete))) return;
       // The folder: open flat, two halves side by side where the screen is wide, its back alone where it is tall.
@@ -1397,7 +1412,9 @@ const SITE = (() => {
       const G = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) || 24;
       // what lies in it as a thing, not a paper: an icon, a device cut out of its ground
       const CUT = /device-side|\/bold\/look\/stones|banana-exoskeleton\/dataset/, CUTFIG = ['rabbit-opener', 'rabbit-loop', 'bold-devices'];
-      imgs.forEach(im => { const obj = im.classList.contains('ic') || CUT.test(im.getAttribute('src') || '') || CUTFIG.includes(im.dataset.fig); im.classList.toggle('obj', obj); im.classList.toggle('sheet', !obj); });
+      const CLEAR = ['risee-orbit', 'bread-decode', 'banana-case', 'banana-fit', 'banana-shapes']; // figures drawn on no ground
+      imgs.forEach(im => { const obj = im.classList.contains('ic'), vel = !obj && (CUT.test(im.getAttribute('src') || '') || CUTFIG.includes(im.dataset.fig) || CLEAR.includes(im.dataset.fig));
+        im.classList.toggle('obj', obj); im.classList.toggle('vel', vel); im.classList.toggle('sheet', !obj && !vel); });
       const padOf = im => { const c = getComputedStyle(im); return [parseFloat(c.paddingLeft) + parseFloat(c.paddingRight), parseFloat(c.paddingTop) + parseFloat(c.paddingBottom)]; };
       const shape = im => im.tagName === 'IMG' ? im.naturalWidth / im.naturalHeight : im.firstElementChild ? im.firstElementChild.offsetWidth / im.firstElementChild.offsetHeight : +im.dataset.a;
       const it = imgs.map((im, i) => { const [px, py] = padOf(im); return { i, px, py, a: shape(im) || 4 / 3, s: +im.dataset.s || (SIZE[i] ?? .85), t: (TILT[i] ?? 0) * Math.PI / 180 }; });
@@ -1427,6 +1444,14 @@ const SITE = (() => {
           box.push([ox + mx - d.bw * L / 2, oy + my - d.bh * L / 2, ox + mx + d.bw * L / 2, oy + my + d.bh * L / 2]); });
         y += row.h + G;
       });
+      // A paper clip on the cover, over its top edge a little in from the left; it turns and moves with the cover
+      { const cov = imgs[0]; let clip = zone.querySelector('.clip');
+        if (cov && !cov.classList.contains('obj')) {
+          if (!clip) { clip = document.createElement('i'); clip.className = 'clip'; clip.innerHTML = '<svg viewBox="0 0 17 54"><path d="M5.5 40V11a5 5 0 0 1 10 0v32a7 7 0 0 1-14 0V16"/></svg>'; zone.append(clip); }
+          const L = parseFloat(cov.style.left), T = parseFloat(cov.style.top), Wc = parseFloat(cov.style.width), Hc = parseFloat(cov.style.height);
+          const cl = L + Math.min(Wc * .16, 90), ct = T - 20; Object.assign(clip.style, { left: cl + 'px', top: ct + 'px', transformOrigin: `${L + Wc / 2 - cl}px ${T + Hc / 2 - ct}px` });
+          clip.style.setProperty('--r', cov.style.getPropertyValue('--r')); clip.style.zIndex = (+cov.style.zIndex || 0) + 1; cov.clip = clip;
+        } else clip?.remove(); }
       slide.classList.add('laid');
     }
     const layAll = () => { if (reel.hidden) return; drawMini(list); show(at); placeWhere(); fitZone(); track.querySelectorAll('.slide').forEach(lay); };
@@ -1808,8 +1833,8 @@ const SITE = (() => {
     // first (a quick swipe still turns the page). The one taken comes on top and stays where it is put while the reel is open.
     {
       let held = null, sx = 0, sy = 0, bx = 0, by = 0, lastX = 0, moved = false, timer = 0, top = 10, justDragged = false;
-      const PICK = '.slide:not(.copy) .zone > :is(.sheet, .obj)';
-      const take = () => { held.el.classList.add('held'); held.el.style.zIndex = ++top; reel.classList.add('dragging'); held.on = true; };
+      const PICK = '.slide:not(.copy) .zone > :is(.sheet, .obj, .vel)';
+      const take = () => { held.el.classList.add('held'); held.el.style.zIndex = ++top; if (held.el.clip) { held.el.clip.classList.add('held'); held.el.clip.style.zIndex = ++top; } reel.classList.add('dragging'); held.on = true; };
       track.addEventListener('pointerdown', e => {
         const el = e.target.closest(PICK); if (!el || e.button || body.classList.contains('zoom')) return;
         held = { el, id: e.pointerId, touch: e.pointerType !== 'mouse', on: false };
@@ -1829,7 +1854,7 @@ const SITE = (() => {
         const vx = e.clientX - lastX; lastX = e.clientX;
         // keep it on the screen; it leans a little the way it is pulled, as paper does
         const r = held.el.getBoundingClientRect(), nx = bx + dx, ny = by + dy;
-        held.el.style.setProperty('--dx', nx + 'px'); held.el.style.setProperty('--dy', ny + 'px');
+        for (const el of [held.el, held.el.clip].filter(Boolean)) { el.style.setProperty('--dx', nx + 'px'); el.style.setProperty('--dy', ny + 'px'); }
         held.el.style.setProperty('--tilt', Math.max(-6, Math.min(6, vx * .6)) + 'deg');
         if (r.right < 40 || r.left > innerWidth - 40 || r.bottom < 40 || r.top > innerHeight - 40) { held.el.style.setProperty('--dx', bx + dx * .98 + 'px'); }
       }, { passive: false });
@@ -1837,7 +1862,7 @@ const SITE = (() => {
       track.addEventListener('touchmove', e => { if (held?.on) e.preventDefault(); }, { passive: false });
       const drop = e => {
         clearTimeout(timer); if (!held || (e && e.pointerId !== held.id)) return;
-        if (held.on) { held.el.classList.remove('held'); held.el.style.setProperty('--tilt', '0deg'); reel.classList.remove('dragging');
+        if (held.on) { held.el.clip?.classList.remove('held'); held.el.classList.remove('held'); held.el.style.setProperty('--tilt', '0deg'); reel.classList.remove('dragging');
           if (moved) { justDragged = true; setTimeout(() => (justDragged = false), 0); } }
         held = null;
       };
